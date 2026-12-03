@@ -445,7 +445,7 @@ try{
   if(!atWanluan()||siteOpen)return;
   const view=saveCountyReturn({pos,look,overview});siteOpen=true;tapStop();
   const restore=()=>{({pos,look,overview}=view);last=performance.now();siteOpen=false;wanluanEntry.focus({preventScroll:true});};
-  try{const {mountWanluanStreet}=await import('./wanluan-street-walk.js');mountWanluanStreet(restore,{buildWalker:group=>buildAvatarModel(group,player)});}
+  try{const {mountWanluanStreet}=await import('./wanluan-street-walk.js?v=20261204-street-depth');mountWanluanStreet(restore,{buildWalker:group=>buildAvatarModel(group,player)});}
   catch(err){restore();txt('目前無法進入萬巒豬腳街；仍可逛縣圖。');console.error(err);}
  };
  const atTaiwu=()=>!ride&&!bikeRide&&taiwuGate&&townAt(...pos)==='T29'&&Math.hypot(pos[0]-taiwuGate[0],pos[1]-taiwuGate[1])<3.1;

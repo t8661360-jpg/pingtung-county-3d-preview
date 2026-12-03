@@ -56,5 +56,27 @@ export function buildWanluanFacades(){
    awn.rotation.x=.14;
   }
  }
+ // Unnamed low roofs and greenery suggest the street continues beyond the walkable vignette.
+ // Their projected footprint always stays outside the street; no visitable shops or new routes.
+ const far=-WANLUAN_STREET.length-5,tree=new T.IcosahedronGeometry(1,1);
+ make(scene,'#c3ad91',0,-.16,far,19,.30,13.25);
+ make(scene,'#867a70',0,-.013,far,4.9,.024,13.25);
+ for(const side of [-1,1]){
+  make(scene,'#c5ae98',side*2.73,.012,far,.55,.06,13.25);
+  for(let i=0;i<3;i++){
+   const near=side*(5.25+i*1.95),back=-28.5-i*4.25+(side===1?-.7:0),height=[2.54,2.08,2.85][i];
+   make(scene,['#aa9a7d','#b3a68d','#a7aa90'][i],near,height*.5,back,2.85,height,2.32);
+   make(scene,['#705d4d','#786758','#617367'][i],near,height+.09,back-.03,3.05,.18,2.48);
+  }
+  for (let i=0;i<3;i++){
+   const x=side*(4.65+i*2.38), zz=-31.2-i*4.1+(side===1?.8:0), h=[2.60,3.24,2.98][i];
+   make(scene,'#7c6852',x,h*.38,zz,.17,h*.76,.17);
+   for(const [dx,dy,dz,scale,color] of [[0,0,0,.87,'#7c9369'],[.55,-.28,.13,.69,'#8b9f75'],[-.46,-.24,-.20,.67,'#6d8764']]){
+    if(!materials.has(color))materials.set(color,new T.MeshStandardMaterial({color,roughness:.95}));
+    const crown=new T.Mesh(tree,materials.get(color));crown.position.set(x+dx,h+dy,zz+dz);
+    crown.scale.set(scale,scale*.87,scale*.88);scene.add(crown);
+   }
+  }
+ }
  return scene;
 }

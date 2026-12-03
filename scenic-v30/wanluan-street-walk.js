@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {buildWanluanFacades} from './wanluan-street-facades.js';
+import {buildWanluanFacades} from './wanluan-street-facades.js?v=20261204-street-depth';
 import {WANLUAN_SOURCES,WANLUAN_STREET,wanluanWalk,wanluanStep} from './wanluan-street-model.js';
 
 export function mountWanluanStreet(onReturn,{buildWalker}={}){
