@@ -1,0 +1,66 @@
+// Exact V4.8 locomotive and passenger-car geometry, with a county-track adapter.
+import * as THREE from 'three';
+import {sampleRoute} from './county-world-model.js';
+export function mountOriginalCountyTrain(world,route) {
+ const metal=new THREE.MeshStandardMaterial({color:0x536c71,metalness:.48,roughness:.43});
+ const sleepers=new THREE.MeshStandardMaterial({color:0x9b775a,roughness:.91});
+ const concrete=new THREE.MeshStandardMaterial({color:0xd8d4bf,roughness:.83});
+ const ballast=new THREE.MeshStandardMaterial({color:0xb9ae94,roughness:.98});
+ const gold=new THREE.MeshStandardMaterial({color:0xe6b96c,roughness:.7});
+ const cream=new THREE.MeshStandardMaterial({color:0xfff4d7,roughness:.8});
+ const teal=new THREE.MeshStandardMaterial({color:0x3d9a91,roughness:.55});
+ const glass=new THREE.MeshStandardMaterial({color:0x84cbd7,metalness:.1,roughness:.28});
+ const red=new THREE.MeshStandardMaterial({color:0xcf6c57,roughness:.7});
+ const stationWood=new THREE.MeshStandardMaterial({color:0x956a4e,roughness:.87});
+ const slate=new THREE.MeshStandardMaterial({color:0x63778a,roughness:.78});
+ const parkGreen=new THREE.MeshStandardMaterial({color:0x7ead83,roughness:.92});
+ const add=(parent,geo,material,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);parent.add(m);return m};
+ const cube=(p,w,h,d,m,x=0,y=0,z=0)=>add(p,new THREE.BoxGeometry(w,h,d),m,x,y,z);
+ // Five-part steam consist: one steam locomotive and four passenger carriages.
+ const train=new THREE.Group();world.add(train);
+ const carriages=[],wheels=[];
+ const charcoal=new THREE.MeshStandardMaterial({color:0x333e42,metalness:.2,roughness:.7});
+ const copper=new THREE.MeshStandardMaterial({color:0xa87042,metalness:.45,roughness:.5});
+ const smokeMat=new THREE.MeshStandardMaterial({color:0xe4e3d7,transparent:true,opacity:.52,depthWrite:false});
+ const smoke=[];
+ for(let i=0;i<5;i++){
+  const car=new THREE.Group();train.add(car);carriages.push(car);
+  const isEngine=i===0,isTender=false;
+  if(isEngine){
+   cube(car,.46,.34,.7,charcoal,0,.34,0);
+   const boiler=add(car,new THREE.CylinderGeometry(.20,.20,.58,12),charcoal,0,.44,-.08);boiler.rotation.x=Math.PI/2;
+   cube(car,.46,.39,.23,teal,0,.49,.32);
+   cube(car,.51,.075,.32,gold,0,.74,.32);
+   cube(car,.16,.3,.16,charcoal,0,.77,-.20);
+   add(car,new THREE.ConeGeometry(.16,.17,10),copper,0,.93,-.20);
+   cube(car,.38,.15,.11,red,0,.25,-.43);
+   add(car,new THREE.SphereGeometry(.08,9,7),gold,0,.42,-.46);
+  }else if(isTender){
+   cube(car,.44,.30,.65,teal,0,.34,0);
+   cube(car,.40,.11,.5,charcoal,0,.56,0);
+   for(const z of [-.17,0,.17])add(car,new THREE.SphereGeometry(.11,8,6),charcoal,0,.65,z);
+  }else{
+   cube(car,.46,.42,.74,i%2?cream:teal,0,.35,0);
+   cube(car,.51,.1,.79,i%2?teal:gold,0,.62,0);
+   for(const x of [-.237,.237])for(const z of [-.22,0,.22])cube(car,.015,.16,.14,glass,x,.43,z);
+   cube(car,.49,.045,.74,copper,0,.18,0);
+  }
+  for(const z of [-.25,.25])for(const x of [-.245,.245]){
+   const wheel=add(car,new THREE.CylinderGeometry(isEngine?.13:.09,isEngine?.13:.09,.05,12),charcoal,x,.14,z);
+   wheel.rotation.z=Math.PI/2;wheels.push(wheel);
+  }
+  if(i<4)cube(car,.09,.055,.14,metal,0,.20,.44);
+ }
+
+ for(const car of carriages)car.scale.setScalar(2.05);
+ const gap=1.82,span=gap*4,travel=Math.max(0,route.length-span-2),one=travel/9,dwell=2.4,period=2*(one+dwell);
+ return clock=>{
+  const time=clock%period,heading=time<one+dwell?1:-1;
+  const local=heading>0?time:time-(one+dwell),f=one>0?Math.min(1,local/one):0;
+  const front=heading>0?1+span+travel*f:1+travel*(1-f);
+  for(const [i,car] of carriages.entries()){
+   const p=sampleRoute(route,front-heading*gap*i);if(!p){car.visible=false;continue;}
+   car.position.set(p.x,.26,p.z);car.rotation.y=p.heading+(heading>0?Math.PI:0);
+  }
+ };
+}

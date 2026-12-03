@@ -1,0 +1,574 @@
+import * as T from 'three';
+import {nearbyMainland} from './county-context-land.js';
+import {VENUE_PINS} from './county-content.js';
+import {COUNTY_SHORES} from './county-v48-shore.js';
+import {mountOriginalCountyTrain} from './county-v48-train.js';
+import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js';
+import {buildAvatarModel} from './v48-art/avatar-model.js';
+import {AVATAR_DEFAULTS,AVATAR_OPTIONS,normalizeAvatar} from './v48-art/avatar-wardrobe.js';
+import {mountInterior} from './v48-art/interior.js';
+
+import {makeTaiwuSurface} from './taiwu-relief-model.js';
+import {TAIWU_MARKER} from './taiwu-walk-model.js';
+import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights} from './county-geography.js';
+import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,dryRoadSegments,groundedFootpath} from './county-world-model.js';
+import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
+import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js';
+import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
+const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('#town');
+const colors=['#9bc88c','#76b99a','#b8d7a0','#a4c69d','#b8d7a0','#9bc88c'];
+const townAt=rasterCounty(document.createElement('canvas')),landAt=(x,z)=>{const q=townAt(x,z);return q==='T22'?'isle':q?'main':null;};
+for(const d of countyTowns){const o=document.createElement('option');o.value=d.id;o.textContent=d.name;choice.append(o);}
+try{
+ const sc=new T.Scene();sc.background=new T.Color('#83d6ec');sc.fog=new T.FogExp2('#a8dfe7',.0028);
+ const r=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});
+ const mobileArt=matchMedia('(max-width:720px)').matches;
+ r.setPixelRatio(Math.min(devicePixelRatio||1,mobileArt?1.2:1.62));r.outputColorSpace=T.SRGBColorSpace;
+ r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;
+ // The original lighting palette is kept. Cap the shadow map on mobile.
+ r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+ r.domElement.setAttribute('aria-label','沿用幸福島原版美術的屏東縣立體場景');
+ host.prepend(r.domElement);
+ const cam=new T.PerspectiveCamera(40,1,.2,1000);
+ sc.add(new T.HemisphereLight('#fff7df','#599b91',3));
+ const sun=new T.DirectionalLight('#fff1d6',3.4);sun.position.set(-9,18,10);
+ sun.castShadow=true;sun.shadow.mapSize.set(mobileArt?1024:1536,mobileArt?1024:1536);
+ Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:100});
+ sun.shadow.normalBias=.03;sc.add(sun,sun.target);
+ const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.86});
+ const ocean=mat('#76c7c7');ocean.metalness=.12;ocean.roughness=.38;
+ const ground=new T.Mesh(new T.PlaneGeometry(2300,2300),ocean);ground.rotation.x=-Math.PI/2;ground.position.y=-.73;sc.add(ground);
+ // The original sandy beveled miniature base now follows the county's dissolved exterior.
+ // Only Pingtung mainland and Xiaoliuqiu are outlined, never its inland boundaries.
+ for(const ring of COUNTY_SHORES){
+  const points=ring.map(([x,y])=>{const [wx,wz]=mapToWorld(x,y);return new T.Vector2(wx,-wz);});
+  const shore=new T.ExtrudeGeometry(new T.Shape(points),{depth:.58,steps:1,bevelEnabled:true,bevelThickness:.14,bevelSize:.14,bevelSegments:2});
+  shore.rotateX(-Math.PI/2);const baked=new T.Mesh(shore,mat('#f1ddab'));baked.position.y=-.755;baked.receiveShadow=true;sc.add(baked);
+ }
+ host.dataset.originalStyleRev=ORIGINAL_STYLE_REV;host.dataset.connectedLandmasses=String(COUNTY_SHORES.length);
+ // Draw geographic context below the county surface, never into the walking mask.
+ const backdropShapes=nearbyMainland.map(ring=>new T.Shape(ring.map(([lon,lat])=>{
+  const [x,z]=geo(lon,lat);return new T.Vector2(x,-z);
+ })));
+ const backdropGeometry=new T.ShapeGeometry(backdropShapes);
+ backdropGeometry.rotateX(-Math.PI/2);
+ const hinterland=new T.Mesh(backdropGeometry,mat('#819779'));
+ hinterland.position.y=-.17;sc.add(hinterland);
+ host.dataset.contextLand=String(backdropShapes.length);
+ for(const [i,d] of countyTowns.entries()){
+  const segments=d.shape.match(/M[^Z]+Z/gi)||[];
+  const shapes=segments.map(v=>{
+   const nums=v.match(/-?\d+(?:\.\d+)?/g)?.map(Number)??[];const pts=[];
+   for(let k=0;k<nums.length;k+=2){const [x,z]=mapToWorld(nums[k],nums[k+1]);pts.push(new T.Vector2(x,-z));}
+   return new T.Shape(pts);
+  }).filter(s=>s.getPoints().length>=3);
+  const g=new T.ShapeGeometry(shapes);g.rotateX(-Math.PI/2);const mesh=new T.Mesh(g,mat(colors[i%colors.length]));mesh.receiveShadow=true;sc.add(mesh);
+ }
+ function bar(a,b,y,width,color){
+  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+  const e=new T.Mesh(new T.BoxGeometry(width,.09,l+.03),mat(color));
+  e.position.set((a[0]+b[0])/2,y,(a[1]+b[1])/2);e.rotation.y=Math.atan2(dx,dz);sc.add(e);
+ }
+ const coastalEnd=modelRoads.find(x=>x.name.startsWith('台26線'));
+ const roads=modelRoads.filter(x=>x!==coastalEnd);
+ if(coastalEnd)roads.push({name:coastalEnd.name,points:coastalEnd.points.slice(0,-1)});
+ const candidates=coastalEnd?dryRoadSegments(coastalEnd.points.slice(-2),landAt,.58,.43,0):[];
+ // Keep only the portion attached to the interior road. Do not paint a
+ // detached rectangle of road on the far side of a shoreline indentation.
+ const dryEnd=[];
+ for(const edge of candidates){
+  const prev=dryEnd.length?dryEnd.at(-1)[1]:coastalEnd.points.at(-2);
+  if(Math.hypot(edge[0][0]-prev[0],edge[0][1]-prev[1])>.47)break;
+  dryEnd.push(edge);
+ }
+ const bikeRoads=countyBicycleRoads(roads);
+ const bikeMeshes=new T.Group();sc.add(bikeMeshes);bikeMeshes.visible=false;
+ for(const z of [-.61,.61]){
+  const wheel=new T.Mesh(new T.TorusGeometry(.37,.046,7,18),mat('#243f3e'));
+  wheel.rotation.y=Math.PI/2;wheel.position.set(0,.39,z);bikeMeshes.add(wheel);
+ }
+ const frame=(a,b)=>{
+  const u=new T.Vector3(...a),v=new T.Vector3(...b),bar=new T.Mesh(new T.CylinderGeometry(.055,.055,u.distanceTo(v),7),mat('#28685f'));
+  bar.position.copy(u).lerp(v,.5);bar.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.sub(u).normalize());bikeMeshes.add(bar);
+ };
+ frame([0,.39,-.61],[0,.86,-.22]);frame([0,.86,-.22],[0,.76,.39]);frame([0,.76,.39],[0,.39,.61]);frame([0,.39,.61],[0,.39,-.61]);frame([0,.76,.39],[0,.95,.4]);
+ const scooterMesh=new T.Group();scooterMesh.visible=false;sc.add(scooterMesh);
+ for(const z of [-.55,.55]){
+  const wheel=new T.Mesh(new T.CylinderGeometry(.30,.30,.13,14),mat('#263636'));wheel.rotation.z=Math.PI/2;wheel.position.set(0,.30,z);scooterMesh.add(wheel);
+ }
+ function scooterBox(w,h,d,x,y,z,c){
+  const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);scooterMesh.add(m);return m;
+ }
+ scooterBox(.50,.23,1.42,0,.42,-.03,'#b2704d');scooterBox(.46,.47,.33,0,.66,.46,'#d48b56');
+ scooterBox(.47,.15,.62,0,.65,-.27,'#423a30');scooterBox(.65,.07,.11,0,.91,.4,'#756958');
+ scooterBox(.28,.14,.05,0,.76,.64,'#f8dca3');
+ const routes=[{points:railwayPoints,halfWidth:.48,buffer:.55},...roads.map(x=>({points:x.points,halfWidth:.69,buffer:.55})),...dryEnd.map(points=>({points,halfWidth:.69,buffer:.55}))];
+ for(const {points} of roads)for(let i=1;i<points.length;i++)bar(points[i-1],points[i],.14,1.16,'#d6bd91');
+ for(const [a,b] of dryEnd)bar(a,b,.14,1.16,'#d6bd91');
+ host.dataset.dryCapeRoad=String(dryEnd.length);
+ for(let i=1;i<railwayPoints.length;i++){
+  const a=railwayPoints[i-1],b=railwayPoints[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),off=[dz/l,-dx/l];
+  bar(a,b,.185,.91,'#75655b');for(const s of [-.19,.19])bar([a[0]+s*off[0],a[1]+s*off[1]],[b[0]+s*off[0],b[1]+s*off[1]],.25,.075,'#eee1c7');
+ }
+ for(const d of railwayStations){
+  const pl=new T.Mesh(new T.BoxGeometry(1.15,.18,1.6),mat('#fff0ca'));pl.position.set(d.point[0]+.8,.2,d.point[1]);sc.add(pl);
+ }
+ for(const {points} of modelBeaches)for(let i=1;i<points.length;i++){
+  bar(points[i-1],points[i],.04,2.0,'#eed5a2');const a=points[i-1],b=points[i];bar([a[0]-.8,a[1]+.8],[b[0]-.8,b[1]+.8],.02,.23,'#f2f5ea');
+ }
+ // The hand-built miniature uses the southern cape's round white tower and lantern silhouette.
+ const tower=modelSights.find(d=>d.model==='eluanbi');
+ const radius=2.35,padSamples=[[-1,-1],[-1,1],[1,-1],[1,1],[0,0]];
+ // The simplified cape boundary can cut through the real coordinates. In
+ // that case move the game model only, by the smallest safe inland offset.
+ let towerPos=null;
+ if(tower){
+  outer:for(let step=0;step<=7;step+=.35)for(let k=0;k<24;k++){
+   const angle=k*Math.PI/12,p=[tower.point[0]+step*Math.cos(angle),tower.point[1]+step*Math.sin(angle)];
+   if(padSamples.every(([x,z])=>townAt(p[0]+x*1.56,p[1]+z*1.56)==='T04')&&hasClearFootprint(p,radius,routes)){towerPos=p;break outer;}
+  }
+ }
+ let modelOnGround=false;
+ if(towerPos){
+  tower.point=towerPos;
+  const g=new T.Group();g.position.set(towerPos[0],0,towerPos[1]);sc.add(g);
+  const add=(geometry,y,col,z=0)=>{const m=new T.Mesh(geometry,mat(col));m.position.set(0,y,z);g.add(m);};
+  add(new T.BoxGeometry(3.1,.22,3.1),.11,'#c8c2a6');
+  add(new T.CylinderGeometry(.94,1.08,.43,32),.435,'#f5edda');
+  add(new T.CylinderGeometry(.68,.87,3.45,32),2.36,'#fff8e8');
+  add(new T.BoxGeometry(.43,.66,.12),.99,'#395f63',.765);
+  add(new T.BoxGeometry(.20,.48,.10),2.95,'#426365',.693);
+  add(new T.CylinderGeometry(1.03,1.03,.16,32),4.20,'#465d58');
+  add(new T.CylinderGeometry(.56,.56,.73,12),4.62,'#86ada4');
+  for(let i=0;i<8;i++){
+   const angle=i*Math.PI/4;
+   const m=new T.Mesh(new T.BoxGeometry(.09,.76,.09),mat('#3f5652'));
+   m.position.set(.55*Math.cos(angle),4.62,.55*Math.sin(angle));g.add(m);
+  }
+  add(new T.ConeGeometry(.79,.36,24),5.135,'#3f5652');
+  add(new T.SphereGeometry(.075,10,6),5.36,'#bb8847');
+  modelOnGround=true;
+ }
+ // Park trail inspiration: enter from the inland road, then reach a
+ // clearing before the tower plaza. The curve is a game walk, not a GPX route.
+ const trailStart=dryEnd.at(-1)?.[1], trailRange=2.55;
+ let parkPath=[];
+ if(trailStart&&modelOnGround){
+  for(let i=0;i<20;i++){
+   const a=i*Math.PI/10,end=[towerPos[0]+Math.cos(a)*trailRange,towerPos[1]+Math.sin(a)*trailRange];
+   const path=groundedFootpath(trailStart,end,(x,z)=>{
+    if(Math.hypot(x-towerPos[0],z-towerPos[1])<2.08)return null;
+    return townAt(x,z)==='T04'?'main':null;
+   });
+   if(path.length&&(!parkPath.length||measureRoute(path).length<measureRoute(parkPath).length))parkPath=path;
+  }
+ }
+ if(parkPath.length){
+  routes.push({points:parkPath,halfWidth:.33,buffer:.3});
+  for(let i=1;i<parkPath.length;i++)bar(parkPath[i-1],parkPath[i],.055,.62,'#d6c99e');
+  for(const [x,z] of parkPath.slice(1,-1)){
+   const corner=new T.Mesh(new T.CylinderGeometry(.28,.28,.077,10),mat('#d6c99e'));corner.position.set(x,.037,z);sc.add(corner);
+  }
+ }
+ host.dataset.capeFootpath=String(parkPath.length);
+ // Choose a dry shrub pocket clear of the lawn pad, trail and road.
+ let birdPos=null,capeBird=null;
+ if(modelOnGround&&parkPath.length){
+  outerBird:for(const radius of [3.65,4.25,5,5.8])for(let k=0;k<24;k++){
+   const a=k*Math.PI/12,p=[towerPos[0]+radius*Math.cos(a),towerPos[1]+radius*Math.sin(a)];
+   if([[0,0],[-.55,0],[.55,0],[0,-.55],[0,.55]].every(([dx,dz])=>townAt(p[0]+dx,p[1]+dz)==='T04')&&hasClearFootprint(p,.73,routes)){
+    birdPos=p;capeBird=placeCapeBird(sc,p);break outerBird;
+   }
+  }
+ }
+ host.dataset.capeResidentBird=String(Boolean(capeBird));
+ host.dataset.lighthouse=String(modelOnGround);
+ // Ceremonial gateway: hand-built miniature with a walk-through middle bay.
+ const gateway=modelSights.find(d=>d.model==='donggang-gate');
+ let gateGround=false,gatePos=null;
+ if(gateway){
+  let at=null;
+  const harborKeepout=[modelFerry[0],geo(120.43733,22.47047)];
+  candidates:for(let radius=0;radius<=7.5;radius+=.30)for(let k=0;k<24;k++){
+   const a=k*Math.PI/12,p=[gateway.point[0]+radius*Math.cos(a),gateway.point[1]+radius*Math.sin(a)];
+   if(harborKeepout.every(([x,z])=>Math.hypot(x-p[0],z-p[1])>=6.4)&&hasClearFootprint(p,2.25,routes)&&padSamples.every(([dx,dz])=>townAt(p[0]+dx*1.8,p[1]+dz*1.21)==='T03')){at=p;break candidates;}
+  }
+  if(at){
+   gateway.point=at;gatePos=at;
+   const g=new T.Group();g.position.set(at[0],0,at[1]);sc.add(g);
+   const add=(geometry,x,y,z,col)=>{const m=new T.Mesh(geometry,mat(col));m.position.set(x,y,z);g.add(m);return m;};
+   add(new T.BoxGeometry(3.6,.12,2.42),0,.06,0,'#bb9671');
+   for(const px of [-1.49,-.66,.66,1.49]){
+    add(new T.BoxGeometry(.31,.22,.39),px,.22,0,'#d0aa79');
+    add(new T.CylinderGeometry(.095,.125,1.80,12),px,1.185,0,'#a14f2f');
+    add(new T.BoxGeometry(.27,.13,.31),px,2.10,0,'#d6a448');
+   }
+   for(const [px,w,y] of [[0,1.98,2.55],[-1.19,1.25,2.21],[1.19,1.25,2.21]]){
+    add(new T.BoxGeometry(w,.16,.67),px,y-.17,0,'#a7552f');
+    const roof=add(new T.CylinderGeometry(.48,.48,w,3),px,y+.06,0,'#dda94a');roof.rotation.z=Math.PI/2;roof.rotation.x=Math.PI/2;roof.scale.set(1,.98,.80);
+    add(new T.BoxGeometry(w+.09,.075,.74),px,y-.09,0,'#9f7334');
+    for(const side of [-1,1]){
+     const eave=add(new T.BoxGeometry(.32,.07,.35),px+side*(w/2-.035),y+.15,0,'#f4cd71');eave.rotation.z=side*.53;
+    }
+   }
+   add(new T.BoxGeometry(.83,.24,.068),0,2.10,.351,'#664139');
+   add(new T.BoxGeometry(.64,.07,.074),0,2.11,.387,'#edbe62');
+   gateGround=true;
+  }
+ }
+ host.dataset.donggangGateway=String(gateGround);
+ // Two unoccupied courtyard miniatures, inspired by Qingdao Street's tile and brick palette.
+ const village=modelSights.find(d=>d.model==='victory-village');
+ let villagePos=null;
+ const villageHouseHalf={x:1.37,z:1.04}, villageHouses=[[-1.6,-.5],[1.6,-.5]];
+ if(village){
+  findVillage:for(let rad=0;rad<=6.5;rad+=.26)for(let k=0;k<24;k++){
+   const a=k*Math.PI/12,p=[village.point[0]+rad*Math.cos(a),village.point[1]+rad*Math.sin(a)];
+   if(!hasClearFootprint(p,3.65,routes)||!padSamples.every(([x,z])=>townAt(p[0]+x*3.2,p[1]+z*2.2)==='T01'))continue;
+   villagePos=p;break findVillage;
+  }
+  if(villagePos){
+   village.point=villagePos;
+   const g=new T.Group();g.position.set(villagePos[0],0,villagePos[1]);sc.add(g);
+   const box=(w,h,d,x,y,z,color)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);g.add(m);return m;};
+   box(6.12,.075,4.05,0,.037,.05,'#b2af80');
+   box(.63,.02,3.54,0,.085,.14,'#e4cfa4');
+   for(const [x,z] of villageHouses){
+    box(2.50,.19,1.94,x,.13,z,'#965f43');
+    box(2.29,.83,1.70,x,.65,z,'#e2cda7');
+    box(2.34,.33,1.73,x,.40,z,'#7a5541');
+    const roof=new T.Mesh(new T.CylinderGeometry(1.12,1.12,2.68,3),mat('#3f3b36'));
+    roof.rotation.z=Math.PI/2;roof.rotation.x=Math.PI/2;roof.scale.set(.95,1,1.06);roof.position.set(x,1.11,z);g.add(roof);
+    box(2.62,.055,.1,x,1.83,z,'#504842');
+    box(.56,.66,.05,x,.53,z+.865,'#705844');
+    box(.48,.35,.06,x-.72,.71,z+.865,'#9b8060');
+    box(.48,.35,.06,x+.72,.71,z+.865,'#9b8060');
+    box(2.2,.25,.12,x,.195,1.72,'#995e46');
+    for(const a of [-1.04,1.04])box(.16,.35,.18,x+a,.24,1.72,'#bb8460');
+   }
+  }
+ }
+ host.dataset.victoryVillage=String(Boolean(villagePos));
+ const clearVillage=(x,z)=>!villagePos||villageHouses.every(([u,v])=>Math.abs(x-villagePos[0]-u)>villageHouseHalf.x+.12||Math.abs(z-villagePos[1]-v)>villageHouseHalf.z+.12);
+ const protection=[...routes,{points:modelFerry,halfWidth:1.8,buffer:1}];
+ const terrain=makeTaiwuSurface(geo,landAt,protection),heightAt=terrain.heightAt;
+ if(terrain.faces.length){
+  const geoRelief=new T.BufferGeometry();geoRelief.setAttribute('position',new T.BufferAttribute(terrain.positions,3));geoRelief.setIndex(new T.BufferAttribute(terrain.faces,1));
+  const valley=new T.Color('#92ac77'),ridge=new T.Color('#53785f'),sunlit=new T.Color('#a1b487');
+  const pigment=new T.Color(),rgb=new Float32Array(terrain.positions.length);
+  for(let i=0;i<rgb.length;i+=3){
+   const x=terrain.positions[i],y=terrain.positions[i+1],z=terrain.positions[i+2];
+   const d=countyTowns.findIndex(t=>t.id===townAt(x,z));
+   const softFold=.5+.5*Math.sin(x*.37+z*.24+.9*Math.sin(z*.34));
+   const rise=T.MathUtils.smoothstep(y,.18,2.4),upper=T.MathUtils.smoothstep(y,1.2,4.8);
+   // Warm foothills, layered evergreen slopes: shading only, not a habitat or trail claim.
+   pigment.set(colors[(d+colors.length)%colors.length]).lerp(valley,rise*.73)
+    .lerp(ridge,upper*(.55+.26*softFold)).lerp(sunlit,.13*rise*(1-softFold)).toArray(rgb,i);
+  }
+  geoRelief.setAttribute('color',new T.BufferAttribute(rgb,3));geoRelief.computeVertexNormals();
+  const relief=new T.Mesh(geoRelief,new T.MeshStandardMaterial({vertexColors:true,roughness:.91,polygonOffset:true,polygonOffsetFactor:-1}));sc.add(relief);
+ }
+ host.dataset.taiwuTriangles=String(terrain.faces.length/3);
+ // Other monuments are lightweight markers, not claimed to reproduce actual buildings.
+ for(const d of modelSights){
+  if((d.model==='eluanbi'&&modelOnGround)||(d.model==='donggang-gate'&&gateGround)||(d.model==='victory-village'&&villagePos))continue;
+  const [x,z]=d.point;
+  if(!landAt(x,z))continue;
+  const pole=new T.Mesh(new T.CylinderGeometry(.09,.12,1.65,5),mat('#694e38'));
+  pole.position.set(x,.83+heightAt(x,z),z);
+  const sign=new T.Mesh(new T.BoxGeometry(.86,.62,.14),mat('#b85e46'));
+  sign.position.set(x,1.54+heightAt(x,z),z);
+  if(hasClearFootprint([x,z],.46,routes))sc.add(pole,sign);
+ }
+ const pointSeed=(k)=>{const a=Math.sin(k*12.9898)*43758.5453;return a-Math.floor(a)};
+ const pawn=new T.Group(),human=new T.Group();sc.add(pawn);pawn.add(human);
+ const playerKey='pingtung-county-avatar-v48';let player=normalizeAvatar(AVATAR_DEFAULTS),limbs=null;
+ try{player=normalizeAvatar(JSON.parse(localStorage.getItem(playerKey)||'null')||AVATAR_DEFAULTS);}catch{}
+ function drawAvatar(){limbs=buildAvatarModel(human,player);human.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});}
+ drawAvatar();host.dataset.avatarSource='v48';
+ const profileFields={name:'暱稱',gender:'性別呈現',skin:'膚色',body:'體型',face:'表情',eyeColor:'瞳色',hair:'髮型',hairColor:'髮色',top:'上衣顏色',outfit:'造型',bottom:'下身',hat:'帽子',shoes:'鞋子',accessory:'配件',mobility:'行動方式'};
+ const wardrobe=$('#wardrobe');
+ wardrobe.onclick=()=>{
+  const dlg=document.createElement('dialog');dlg.className='happiness-wardrobe';dlg.setAttribute('aria-label','原版角色自訂');
+  dlg.innerHTML='<header><strong>自訂幸福島角色</strong></header><form></form><div class="actions"><button type="button" data-save>套用角色</button><button type="button" data-quit>取消</button></div>';
+  const form=dlg.querySelector('form'),inputs={};
+  for(const [id,label] of Object.entries(profileFields)){
+   const wrap=document.createElement('label');wrap.textContent=label;const input=document.createElement(id==='name'?'input':'select');
+   if(id==='name')input.maxLength=18;
+   for(const value of AVATAR_OPTIONS[id]||[]){const option=document.createElement('option');option.value=value;option.textContent=value;input.append(option);}
+   input.value=player[id];inputs[id]=input;wrap.append(input);form.append(wrap);
+  }
+  const close=()=>{dlg.remove();wardrobe.focus({preventScroll:true});};
+  dlg.addEventListener('close',close,{once:true});
+  dlg.querySelector('[data-quit]').onclick=()=>dlg.close();
+  dlg.querySelector('[data-save]').onclick=()=>{player=normalizeAvatar(Object.fromEntries(Object.entries(inputs).map(([k,input])=>[k,input.value])));try{localStorage.setItem(playerKey,JSON.stringify(player));}catch{}drawAvatar();dlg.close();};
+  document.body.append(dlg);dlg.showModal();
+ };
+ // Unbranded ferries are game models, not the operators' vessels or timetables.
+ const ship=new T.Group();ship.visible=false;sc.add(ship);
+ const hullShape=new T.Shape();
+ hullShape.moveTo(-1.28,-2.45);hullShape.lineTo(1.28,-2.45);hullShape.lineTo(1.28,1.73);
+ hullShape.quadraticCurveTo(1.13,2.84,0,3.35);hullShape.quadraticCurveTo(-1.13,2.84,-1.28,1.73);hullShape.closePath();
+ const hull=new T.Mesh(new T.ExtrudeGeometry(hullShape,{depth:.49,bevelEnabled:false,curveSegments:7}),mat('#436974'));
+ hull.rotation.set(-Math.PI/2,0,Math.PI);hull.position.y=-.58;ship.add(hull);
+ const piece=(w,h,d,color,x,y,z)=>{
+  const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);ship.add(m);
+ };
+ piece(2.24,.15,4.15,'#e8d7ab',0,0,-.23);
+ piece(1.93,.77,2.75,'#f4eadb',0,.445,-.33);
+ piece(2.08,.13,2.85,'#ca7c4b',0,.89,-.33);
+ piece(1.78,.29,.035,'#568691',0,.58,1.063);
+ for(const x of [-.98,.98])for(const z of [-1.16,-.60,-.04,.52])piece(.035,.24,.35,'#568691',x,.57,z);
+ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ const rail=measureRoute(railwayPoints);
+ const driveOriginalTrain=mountOriginalCountyTrain(sc,rail);host.dataset.trainArt='v48-steam-5';
+ const closestLand=(p,id,requireTown=null)=>{
+  for(let rad=0;rad<34;rad+=.35)for(let k=0;k<24;k++){const q=[p[0]+Math.cos(k*Math.PI/12)*rad,p[1]+Math.sin(k*Math.PI/12)*rad];if(landAt(...q)===id&&(!requireTown||townAt(...q)===requireTown))return q;}
+  return null;
+ };
+ // Ports follow the official place references; waypoints only stage the game ride.
+ const portSpecs=[
+  {key:'donggang',ports:['東港','白沙觀光港'],points:modelFerry,town:'東港鎮'},
+  {key:'yanpu',ports:['新園鹽埔漁港','大福漁港'],points:[[120.43733,22.47047],[120.419,22.459],[120.400,22.420],[120.390,22.368],[120.383,22.344],[120.37396,22.33444]].map(p=>geo(...p)),town:'新園鄉'}
+ ];
+ const crossings=portSpecs.map(x=>({...x,route:measureRoute(x.points),anchors:[closestLand(x.points[0],'main',countyTowns.find(t=>t.name===x.town)?.id),closestLand(x.points.at(-1),'isle')]})).filter(r=>r.anchors.every(Boolean));
+ const mainDock=crossings.find(r=>r.key==='donggang')?.anchors[0],subDock=crossings.find(r=>r.key==='yanpu')?.anchors[0];
+ const direction=(p)=>landAt(...p)==='isle'?1:0;
+ const nearestDock=(p)=>{
+  if(!landAt(...p))return null;
+  const i=direction(p);
+  let best=null,d=7;
+  for(const x of crossings){const a=x.anchors[i],k=Math.hypot(p[0]-a[0],p[1]-a[1]);if(k<d){d=k;best={crossing:x,from:i};}}
+  return best;
+ };
+ // Four grounded, low-poly port markers. Match major colors and each dock's route, not exact buildings.
+ const harborNames={'donggang':['東港','白沙'],'yanpu':['新園鹽埔','大福']};
+ let markerCount=0;
+ for(const crossing of crossings)for(const [idx,a] of crossing.anchors.entries()){
+  const side=idx===0?'main':'isle',town=townAt(...a);
+  const radius=1.36;
+  let spot=null;
+  for(let d=2;d<=5&&!spot;d+=.4)for(let k=0;k<18&&!spot;k++){
+   const b=[a[0]+Math.cos(k*Math.PI/9)*d,a[1]+Math.sin(k*Math.PI/9)*d];
+   if(landAt(...b)!==side||townAt(...b)!==town||!hasClearFootprint(b,radius,routes)||gatePos&&Math.hypot(b[0]-gatePos[0],b[1]-gatePos[1])<radius+3.1)continue;
+   if(Array.from({length:12},(_,i)=>[b[0]+radius*Math.cos(i*Math.PI/6),b[1]+radius*Math.sin(i*Math.PI/6)]).some(p=>landAt(...p)!==side||townAt(...p)!==town))continue;
+   if(crossings.some(c=>c.anchors.some(q=>q!==a&&Math.hypot(q[0]-b[0],q[1]-b[1])<2.4)))continue;
+   spot=b;
+  }
+  if(!spot)continue;
+  const port=new T.Group();port.position.set(spot[0],0,spot[1]);sc.add(port);
+  const add=(x,y,z,w,h,l,col)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,l),mat(col));m.position.set(x,y,z);port.add(m);return m;};
+  const color=crossing.key==='yanpu'?'#2d7972':'#a15135';
+  add(0,.11,0,2.4,.22,1.18,'#c8b991');
+  for(const x of [-.95,.95])for(const z of [-.40,.40])add(x,.80,z,.12,1.54,.12,'#635b45');
+  add(0,1.61,0,2.44,.19,1.22,color);
+  const label=document.createElement('canvas');label.width=256;label.height=96;
+  const g=label.getContext('2d');g.fillStyle='#fff1d3';g.fillRect(0,0,256,96);g.strokeStyle=color;g.lineWidth=9;g.strokeRect(4,4,248,88);
+  g.fillStyle='#243e35';g.font='bold 44px system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(harborNames[crossing.key][idx],128,51,229);
+  const tex=new T.CanvasTexture(label);tex.colorSpace=T.SRGBColorSpace;
+  const sign=new T.Sprite(new T.SpriteMaterial({map:tex}));sign.position.set(0,2.5,0);sign.scale.set(3.4,1.275,1);port.add(sign);
+  markerCount++;
+ }
+ host.dataset.harborMarkers=String(markerCount);
+ const bay=closestLand(geo(...BAY_BRIDGE.location),'main');
+ const taiwuEntry=$('#taiwu-entry'),taiwuNominal=closestLand(geo(...TAIWU_MARKER),'main','T29');
+ let taiwuGate=null;
+ if(taiwuNominal)for(let r=0;r<6&&!taiwuGate;r+=.45)for(let k=0;k<20&&!taiwuGate;k++){
+  const b=[taiwuNominal[0]+r*Math.cos(k*Math.PI/10),taiwuNominal[1]+r*Math.sin(k*Math.PI/10)];
+  if(townAt(...b)==='T29'&&hasClearFootprint(b,.85,routes)&&[[0,.65],[0,-.65],[.65,0],[-.65,0]].every(([x,z])=>townAt(b[0]+x,b[1]+z)==='T29'))taiwuGate=b;
+ }
+ if(taiwuGate){
+  const gate=new T.Group();gate.position.set(taiwuGate[0],heightAt(...taiwuGate),taiwuGate[1]);sc.add(gate);
+  const piece=(w,h,d,x,y,z,color)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);gate.add(m);};
+  for(const x of [-.64,.64])piece(.14,1.33,.16,x,.66,0,'#6d5846');
+  piece(1.56,.33,.18,0,1.36,0,'#53765d');piece(1.64,.07,.32,0,1.56,0,'#c0a07b');
+ }
+ host.dataset.taiwuEntrance=String(Boolean(taiwuGate));
+ // Local miniature of Minhe/Baozhong streets; marker may be offset for road clearance.
+ const wanluanEntry=$('#wanluan-entry'),wanluanNominal=closestLand(geo(120.56875,22.57395),'main','T12');
+ let wanluanGate=null;
+ if(wanluanNominal)for(let r=0;r<5&&!wanluanGate;r+=.35)for(let i=0;i<24&&!wanluanGate;i++){
+  const b=[wanluanNominal[0]+r*Math.cos(i*Math.PI/12),wanluanNominal[1]+r*Math.sin(i*Math.PI/12)];
+  if(townAt(...b)==='T12'&&hasClearFootprint(b,.92,routes)&&[[0,.60],[0,-.60],[.60,0],[-.60,0]].every(([x,z])=>townAt(b[0]+x,b[1]+z)==='T12'))wanluanGate=b;
+ }
+ if(wanluanGate){
+  const marker=new T.Group();marker.position.set(wanluanGate[0],heightAt(...wanluanGate),wanluanGate[1]);sc.add(marker);
+  const panel=(w,h,d,x,y,z,color)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);marker.add(m);};
+  panel(1.52,.09,.66,0,.04,0,'#caaf8a');
+  for(const x of [-.63,.63])panel(.12,1.22,.14,x,.65,0,'#715040');
+  panel(1.46,.31,.17,0,1.19,0,'#9f5749');panel(1.57,.08,.34,0,1.39,0,'#d8ad79');
+ }
+ host.dataset.wanluanEntrance=String(Boolean(wanluanGate));
+
+
+ // Stage the venue within town; this is a game marker, not a surveyed address.
+ const hengchunEntry=$('#hengchun-entry');
+ const ids={T01:'pingtung',T02:'chaozhou',T03:'donggang',T04:'hengchun',T08:'jiuru',T10:'yanpu',T13:'neipu',T14:'zhutian',T16:'fangliao'};
+ const centers=Object.fromEntries(VENUE_PINS.map(([town,lon,lat])=>[ids[town],[town,...geo(lon,lat)]]));
+ centers.xiaoliuqiu=['T22',...geo(120.374,22.339)];
+ const reserved=[wanluanGate&&{point:wanluanGate,radius:2.5},villagePos&&{point:villagePos,radius:3.8},gatePos&&{point:gatePos,radius:3},towerPos&&{point:towerPos,radius:2.4},bay&&{point:bay,radius:3.0}].filter(Boolean);
+ const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:townAt,heightAt,reserved});
+ host.dataset.originalVenueCount=String(originalArt.landmarks.length);host.dataset.originalVenueIds=originalArt.landmarks.map(x=>x.id).join(',');
+ host.dataset.originalTownCount=String(originalArt.siteSpots.length);
+ const kitchen=originalArt.landmarks.find(v=>v.id==='hengchun_hall')?.point??null;
+ host.dataset.hengchunVenue=String(Boolean(kitchen));
+ const openOriginalInterior=mountInterior(), venueRay=new T.Raycaster();
+ const bayEntry=$('#bay-entry');
+ // Explicit development-only start on the mainland, never a shortcut to the bridge or an island.
+ const playtestStart=null;
+ const nearBayStart=playtestStart==='bay';
+ const civicStart=originalArt.siteSpots.find(v=>v.region==='pingtung')?.point;
+ const home=civicStart?closestLand([civicStart[0],civicStart[1]+4.2],'main','T01'):null;
+ if(playtestStart==='trail-eluanbi')host.dataset.capeTrailTest=JSON.stringify(parkPath);
+ let pos=playtestStart==='wanluan-street'&&wanluanGate?[...wanluanGate]:playtestStart==='taiwu-walk'&&taiwuGate?[...taiwuGate]:playtestStart==='bike-road'&&bikeRoads.length?[...bikeRoads[0].points[1]]:playtestStart==='hengchun-kitchen'&&kitchen?[kitchen[0],kitchen[1]+2.3]:playtestStart==='victory-village'&&villagePos?[villagePos[0],villagePos[1]+2.2]:playtestStart==='relief-taiwu'&&terrain.maximal>0?[...terrain.peak]:playtestStart==='donggang-gate'&&gatePos?closestLand([gatePos[0],gatePos[1]+2.4],'main'):playtestStart==='trail-eluanbi'&&parkPath.length?[...parkPath[0]]:playtestStart==='landmark-eluanbi'&&modelOnGround?[towerPos[0],towerPos[1]-3]:nearBayStart&&bay?[...bay]:playtestStart==='ferry'&&mainDock?[...mainDock]:playtestStart==='ferry-yanpu'&&subDock?[...subDock]:(home??closestLand(countyTowns[0].center,'main')),ride=null,overview=false,look=null,last=0,clock=0,siteOpen=false,bikeRide=null;
+ const atWanluan=()=>!ride&&!bikeRide&&wanluanGate&&townAt(...pos)==='T12'&&Math.hypot(pos[0]-wanluanGate[0],pos[1]-wanluanGate[1])<2.9;
+ wanluanEntry.onclick=async()=>{
+  if(!atWanluan()||siteOpen)return;
+  const view=saveCountyReturn({pos,look,overview});siteOpen=true;keys.clear();
+  const restore=()=>{({pos,look,overview}=view);last=performance.now();siteOpen=false;wanluanEntry.focus({preventScroll:true});};
+  try{const {mountWanluanStreet}=await import('./wanluan-street-walk.js');mountWanluanStreet(restore,{buildWalker:group=>buildAvatarModel(group,player)});}
+  catch(err){restore();txt('目前無法進入萬巒豬腳街；仍可逛縣圖。');console.error(err);}
+ };
+ const atTaiwu=()=>!ride&&!bikeRide&&taiwuGate&&townAt(...pos)==='T29'&&Math.hypot(pos[0]-taiwuGate[0],pos[1]-taiwuGate[1])<3.1;
+ taiwuEntry.onclick=async()=>{
+  if(!atTaiwu()||siteOpen)return;
+  const view=saveCountyReturn({pos,look,overview});siteOpen=true;keys.clear();
+  const restore=()=>{({pos,look,overview}=view);last=performance.now();siteOpen=false;taiwuEntry.focus({preventScroll:true});};
+  try{const {mountTaiwuWalk}=await import('./taiwu-walk.js');mountTaiwuWalk(restore,{buildWalker:group=>buildAvatarModel(group,player),wheelchair:player.mobility==='輪椅'});}
+  catch(err){restore();txt('目前無法進入泰武步道；仍可逛縣圖。');console.error(err);}
+ };
+ const atBay=()=>!ride&&!bikeRide&&bay&&Math.hypot(pos[0]-bay[0],pos[1]-bay[1])<4.2;
+ bayEntry.onclick=async()=>{
+  if(!atBay()||siteOpen)return;
+  const view=saveCountyReturn({pos,look,overview});siteOpen=true;keys.clear();
+  try{const {mountBayCrossing}=await import('./bay-crossing.js');mountBayCrossing(()=>{({pos,look,overview}=view);siteOpen=false;bayEntry.focus();},{buildWalker:group=>buildAvatarModel(group,player),appearance:player.top,wheelchair:player.mobility==='輪椅'});}
+  catch(err){siteOpen=false;txt('現在無法開啟此景區，可繼續逛縣圖。');console.error(err);}
+ };
+
+ let venueReturn=null;
+ const nearVenue=()=>{
+  if(ride||bikeRide)return null;
+  let best=null,gap=5.2;
+  for(const v of originalArt.landmarks){
+   const d=Math.hypot(pos[0]-v.point[0],pos[1]-v.point[1]);if(d<gap&&townAt(...pos)===v.town){gap=d;best=v;}
+  }
+  return best;
+ };
+ function enterOriginalVenue(v){
+  if(!v||siteOpen||ride||bikeRide)return;
+  venueReturn=saveCountyReturn({pos,look,overview});siteOpen=true;keys.clear();
+  openOriginalInterior(v.name,v.id);
+ }
+ hengchunEntry.onclick=()=>enterOriginalVenue(nearVenue());
+ addEventListener('happiness-interior-close',()=>{
+  if(!venueReturn)return;
+  ({pos,look,overview}=venueReturn);venueReturn=null;siteOpen=false;last=performance.now();
+  hengchunEntry.focus({preventScroll:true});
+ });
+ r.domElement.addEventListener('click',e=>{
+  if(siteOpen||ride||bikeRide)return;
+  const box=r.domElement.getBoundingClientRect();
+  venueRay.setFromCamera({x:(e.clientX-box.x)/box.width*2-1,y:1-(e.clientY-box.y)/box.height*2},cam);
+  const hit=venueRay.intersectObjects(originalArt.landmarks.map(x=>x.target),true)[0];
+  if(!hit)return;
+  const entry=originalArt.landmarks.find(v=>{let p=hit.object;while(p){if(p===v.target)return true;p=p.parent;}return false;});
+  if(entry&&nearVenue()===entry)enterOriginalVenue(entry);
+ });
+ const keys=new Set();
+ const txt=s=>{if(live.textContent!==s)live.textContent=s;};
+ const showTown=()=>{$('#place').textContent=countyTowns.find(t=>t.id===townAt(...pos))?.name??(ride?ride.crossing.ports.join('－')+'航道':'海上');};
+ let lastSight=null;
+ function showSight(){
+  let item=null;
+  if(!ride){
+   let distance=6;
+   for(const candidate of modelSights){
+    const d=Math.hypot(candidate.point[0]-pos[0],candidate.point[1]-pos[1]);
+    if(d<distance){item=candidate;distance=d;}
+   }
+  }
+  if(item===lastSight)return;
+  lastSight=item;$('#nearby').hidden=!item;
+  if(item){$('#sightTitle').textContent=item.name;$('#sightDetails').textContent=item.description;$('#sightSource').href=item.source;}
+  $('#cape-bird-link').hidden=!item||item.model!=='eluanbi'||!capeBird;
+  if(item?.model==='eluanbi'&&capeBird){$('#cape-bird-link').href=CAPE_BIRD_INFO.url;$('#cape-bird-link').title=CAPE_BIRD_INFO.note;}
+ }
+ const directionSet=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+ addEventListener('keydown',e=>{if(!siteOpen&&directionSet.has(e.key)&&!['SELECT','BUTTON'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(e.key);look=null;overview=false;}});
+ addEventListener('keyup',e=>keys.delete(e.key));addEventListener('blur',()=>keys.clear());
+ for(const b of document.querySelectorAll('[data-key]')){
+  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);look=null;overview=false;keys.add(b.dataset.key);};
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,()=>keys.delete(b.dataset.key));
+ }
+ choice.onchange=()=>{look=countyTowns.find(t=>t.id===choice.value)?.center??null;overview=false;};
+ $('#overview').onclick=()=>{overview=!overview;look=null;};
+ $('#return-camera').onclick=()=>{look=null;overview=false;};
+ const cycle=$('#county-bike'),scooter=$('#county-scooter');
+ const onClearGround=(from,q)=>clearVillage(...q)&&canStepAcrossLand(from,q,landAt)&&originalArt.footprints.every(f=>{
+  const before=(from[0]-f.x)**2+(from[1]-f.z)**2,after=(q[0]-f.x)**2+(q[1]-f.z)**2;
+  return after>(f.radius+.12)**2||after>=before;
+ });
+ const directions=Object.fromEntries([...document.querySelectorAll('[data-key]')].map(b=>[b.dataset.key,b]));
+ function syncBikeKeys(active){
+  directions.ArrowUp.setAttribute('aria-label',active?'沿道路前進':'北');
+  directions.ArrowDown.setAttribute('aria-label',active?'沿道路返回':'南');
+  directions.ArrowLeft.disabled=active;directions.ArrowRight.disabled=active;
+ }
+ function rideOnRoad(mode){
+  if(ride||siteOpen)return;
+  if(bikeRide){if(bikeRide.mode!==mode)return;bikeRide=null;keys.clear();syncBikeKeys(false);host.focus({preventScroll:true});return;}
+  const top=nearestBicyclePoint(pos,bikeRoads);
+  if(!top||landAt(...pos)!=='main'||!onClearGround(pos,top.point))return;
+  const pt=sampleRoute(top.road,top.at);
+  bikeRide={...top,mode,point:[...pos],heading:pt.heading};keys.clear();syncBikeKeys(true);look=null;overview=false;host.focus({preventScroll:true});
+ }
+ cycle.onclick=()=>rideOnRoad('bicycle');scooter.onclick=()=>rideOnRoad('scooter');
+ $('#ferry').onclick=()=>{if(ride||bikeRide||siteOpen)return;const dock=nearestDock(pos);if(dock){ride={...dock,start:clock};keys.clear();look=null;overview=false;}};
+ function size(){const {width,height}=host.getBoundingClientRect();r.setSize(width,height,false);cam.aspect=width/height;cam.updateProjectionMatrix();}
+ new ResizeObserver(size).observe(host);size();
+ requestAnimationFrame(function tick(ms){
+  const dt=Math.min(.065,(ms-last)/1000);last=ms;
+  if(siteOpen){requestAnimationFrame(tick);return;}
+  const startPos=pos;
+  clock+=dt;bayEntry.hidden=!atBay();taiwuEntry.hidden=!atTaiwu();wanluanEntry.hidden=!atWanluan();
+  const venue=nearVenue();hengchunEntry.hidden=!venue;
+  if(venue){const label='進入'+venue.name;if(hengchunEntry.textContent!==label)hengchunEntry.textContent=label;}
+  const publicRoadNear=!ride&&!bikeRide&&landAt(...pos)==='main'&&Boolean(nearestBicyclePoint(pos,bikeRoads));
+  for(const [button,kind,name] of [[cycle,'bicycle','騎腳踏車'],[scooter,'scooter','騎機車']]){
+   const active=bikeRide?.mode===kind, text=active?'下車步行':name;
+   button.hidden=bikeRide?!active:!publicRoadNear;
+   if(button.textContent!==text)button.textContent=text;
+   if(button.getAttribute('aria-pressed')!==String(active))button.setAttribute('aria-pressed',String(active));
+  }
+  if(!ride){
+   const dx=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),dz=Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')),l=Math.hypot(dx,dz)||1;
+   if(bikeRide){
+    bikeRide=advanceCountyBike(bikeRide,-Math.sign(dz),dt,onClearGround);pos=bikeRide.point;
+   }else{
+    const q=[pos[0]+dx*dt*14/l,pos[1]+dz*dt*14/l];if(onClearGround(pos,q))pos=q;
+   }
+   const dock=nearestDock(pos);
+   $('#ferry').disabled=Boolean(bikeRide)||!dock;$('#ferry').textContent=dock?'搭船去'+dock.crossing.ports[1-dock.from]:'搭船';
+   txt(bikeRide?(bikeRide.mode==='scooter'?'機車':'腳踏車')+'騎乘中：↑ 沿一般道路前進，↓ 原路返回；下車可自由走。':dock?'已到'+dock.crossing.ports[dock.from]+'，可以搭船。':'方向鍵步行；小琉球只能搭船。');
+  }else{
+   const f=Math.min(1,(clock-ride.start)/11),to=1-ride.from,crossing=ride.crossing.route;
+   const pt=sampleRoute(crossing,crossing.length*(to?f:1-f));pos=[pt.x,pt.z];ship.position.set(pt.x,reduceMotion.matches?0:Math.sin(clock*3.8)*.07,pt.z);ship.rotation.y=pt.heading+(to?0:Math.PI);$('#ferry').disabled=true;txt('渡輪航行中…');
+   if(f===1){pos=[...ride.crossing.anchors[to]];ride=null;}
+  }
+  showTown();showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:heightAt(...pos);pawn.position.set(pos[0],ride?0:(bikeRide?.mode==='scooter'?.47:bikeRide?.mode==='bicycle'?.64:.12)+capeHeight,pos[1]);
+  const dx=pos[0]-startPos[0],dz=pos[1]-startPos[1],moving=Math.hypot(dx,dz)>.002&&!bikeRide;
+  if(bikeRide)pawn.rotation.y=bikeRide.heading;else if(moving)pawn.rotation.y=Math.atan2(dx,dz);
+  for(const [i,leg] of limbs.legs.entries())leg.rotation.x=moving&&player.mobility!=='輪椅'?Math.sin(clock*11+i*Math.PI)*.42:0;
+  for(const [i,arm] of limbs.arms.entries())arm.rotation.x=moving?Math.sin(clock*11+(i+1)*Math.PI)*.25:bikeRide?-.35:0;
+bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode==='scooter';if(bikeRide){const v=bikeRide.mode==='scooter'?scooterMesh:bikeMeshes;v.position.set(pos[0],capeHeight+.13,pos[1]);v.rotation.y=bikeRide.heading;}host.dataset.travelMode=bikeRide?.mode??'walk';host.dataset.walkHeight=String(capeHeight.toFixed(3));
+  driveOriginalTrain(clock);
+  const cameraMode=overview?'overview':look?'town':'follow';
+  if(host.dataset.cameraMode!==cameraMode){host.dataset.cameraMode=cameraMode;$('#overview').setAttribute('aria-pressed',String(overview));}
+  const p=overview?[0,0]:look??pos,h=overview?555:look?62:21,back=overview?272:look?38:16;
+  const focusHeight=overview?0:heightAt(...p);cam.position.lerp(new T.Vector3(p[0]+(overview?38:look?27:12),h+focusHeight,p[1]+back),.2);cam.lookAt(p[0],focusHeight,p[1]);
+  if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
+  r.render(sc,cam);
+  if(host.dataset.previewStatus!=='ready'){host.dataset.previewStatus='ready';host.dispatchEvent(new Event('county-preview-status'));}
+  requestAnimationFrame(tick);
+ });
+}catch(e){live.textContent='此裝置暫時無法啟動新版 3D。';host.dataset.previewStatus='unavailable';host.dispatchEvent(new Event('county-preview-status'));console.error(e);}

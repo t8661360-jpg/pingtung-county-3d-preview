@@ -1,0 +1,23 @@
+# 全縣地圖資料
+- 鄉鎮市界：內政部國土測繪中心「鄉鎮市區界線（TWD97 經緯度）」資料，經 [Taiwan Atlas 2021.9.20](https://github.com/dkaoster/taiwan-atlas) 轉為拓樸與簡化後，本專案擷取屏東縣 33 區、轉為 SVG 平面路徑並自訂代表點。非即時測繪資料，不供定界或導航。衍生程式包授權可見 county-atlas-license.txt。
+- 完整鄉鎮名單及簡介：[屏東旅遊網](https://www.i-pingtung.com/townshipintroduction)。
+- 屏東鐵路站序：[台鐵車站查詢](https://www.railway.gov.tw/tra-tip-web/tip/tip001/tip126/query)；標記位置和線形為遊戲示意，不代表營運、停靠或班表。道路旅遊線：[大鵬灣風景區交通資訊](https://www.dbnsa.gov.tw/zh-TW/PlanTrip/articles?a=163)；場景不供轉向導航。
+- 東港至白沙港：[大鵬灣風景區船運](https://www.dbnsa.gov.tw/zh-TW/PlanTrip/articles?a=162)；實際班次以營運者資料為準。琉球的海龜、滿州候鳥和北大武山林相各有主管機關來源，見地圖資料卡。既有遊戲縮景不是實地遊程或開放公告。
+- 地圖社福設施僅作原遊戲入口，使用現有區域場館，而非推定各鄉鎮均設實體社福館。範圍及遊戲與實務有別，實際資訊請確認[屏東縣社會處](https://www.pthg.gov.tw/planjdp/)或主管機關通訊錄。
+
+- 佳冬蕭宅：[國家文化資產網](https://nchdb.boch.gov.tw/assets/advanceSearch/monument/19851127000088)。本版增加地圖標記和資訊卡，不聲稱新增 3D 模型。
+
+- 鵝鑾鼻步道：墾管處「鵝鑾鼻步道」，公園入口、燈塔、滄海亭為真實景點。縣圖的短步道是縮景、非真實線形或開放資料。https://www.ktnp.gov.tw/cp.aspx?n=18450FF238529BE3
+- 烏頭翁：臺灣國家公園主題網，臺灣特有留鳥，恆春半島有分布。樣貌依黑冠、白頰、橙色嘴角與橄欖綠背製作；縮景不作賞鳥出現保證。https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21310
+
+### 泰武／北大武山地表縮景（開發候選）
+- [Copernicus DEM Public 30 m](https://registry.opendata.aws/copernicus-dem/) is a **surface** elevation product including vegetation, not Taiwan's surveyed bare-earth model. WGS84 tile N22/E120, cropped to 120.700–120.790E / 22.585–22.661N, averaged into 51 × 45 samples, smoothed at the margins, vertically scaled and excluded from existing road/rail/ferry clearance corridors. It is not for navigation.
+- produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- 景觀參照：[林業保育署北大武山步道](https://recreation.forest.gov.tw/Trail/RT?tr_id=119&typ=0)；高度差、道路與可進入範圍屬遊戲呈現，實地請以主管機關資訊為準。
+- 縣外連續地景：高雄及臺東的主要陸地輪廓來自同版 Taiwan Atlas counties-10t，顯示為只讀背景，不加入角色走訪範圍。邊界與海岸皆為簡化縮景。
+- 縣境背景修訂：改用同套 Taiwan Atlas 的全臺主島單一輪廓，不以相鄰縣市各自簡化的邊界拼接。背景僅渲染，不改角色可達範圍。
+- 勝利星村：位置與園區資料依交通部觀光署 https://www.tad.gov.tw/m1.aspx?id=A12-00501&sNo=0001016 （120.48449, 22.678632）。黑瓦、磚造和前後院特徵參照文化部國家文化記憶庫 https://tcmb.culture.tw/zh-tw/detail?id=683171&indexCode=Culture_Object 。模型採縮景留道路淨空，不是所示座標的逐棟重建或園區步行路線。
+
+- 萬巒豬腳街： [國家文化記憶庫，屏東縣政府文化處建檔](https://tcmb.culture.tw/zh-tw/detail?id=558532&indexCode=Culture_Place)，確認民和路和褒忠路及客庄飲食文化；[客委會客庄小旅行](https://romantichakka.hakka.gov.tw/zh-TW/attraction/Spot?a=928&id=731)；街景入口是遊戲近似地點，沿線店屋皆創作。
+
+負責營運 Copernicus 計畫的法定機關或受委託機構，概不對 Copernicus WorldDEM-30 的任何使用負責。原始資料授權及下游散布義務見 [Copernicus GLO-30 Public 許可](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf)。
