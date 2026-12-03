@@ -6,8 +6,8 @@ const off=0.55;
 export function countyBicycleRoads(roads){
  return roads.map(x=>({...measureRoute(x.points),name:x.name})).filter(x=>x.length>0);
 }
-export function nearestBicyclePoint(point,paths){
- let best=null,gap=off;
+export function nearestBicyclePoint(point,paths,reach=off){
+ let best=null,gap=reach;
  for(const road of paths)for(let i=1;i<road.points.length;i++){
   const a=road.points[i-1],b=road.points[i],dx=b[0]-a[0],dz=b[1]-a[1],span=pointDistance(a,b);
   if(span===0)continue;

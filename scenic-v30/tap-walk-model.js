@@ -1,5 +1,5 @@
 // Short nearby walking, never a teleport. Both planning and each movement step use the game's clearance check.
-export const TAP_WALK_RANGE=18;
+export const TAP_WALK_RANGE=42;
 const point=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite);
 export function tapWalkPlan(from,to,clear){
  if(!point(from)||!point(to))return null;
@@ -35,6 +35,19 @@ export function tapGroundPoint(ray,heightAt){
   const one=sample(d);
   if(!Number.isFinite(one.dy))return null;
   if(one.dy<=0){let lo=d-.45,hi=d;for(let i=0;i<12;i++){const mid=(lo+hi)/2;if(sample(mid).dy>0)lo=mid;else hi=mid;}return sample((lo+hi)/2).p;}
+ }
+ return null;
+}
+
+// Prefer the direct path; try modest offsets around a single obstruction when possible.
+export function tapWalkRoute(from,to,clear){
+ const direct=tapWalkPlan(from,to,clear);if(direct)return [direct];
+ if(!point(from)||!point(to))return null;
+ const dx=to[0]-from[0],dz=to[1]-from[1],d=Math.hypot(dx,dz);
+ if(d<.7||d>TAP_WALK_RANGE)return null;
+ for(const amount of [1.5,-1.5,3,-3,5,-5,8,-8]){
+  const mid=[(from[0]+to[0])/2-dz*amount/d,(from[1]+to[1])/2+dx*amount/d];
+  if(tapWalkPlan(from,mid,clear)&&tapWalkPlan(mid,to,clear))return [mid,[...to]];
  }
  return null;
 }
