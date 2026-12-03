@@ -26,6 +26,6 @@ export function atBayLookout(x,z=0){
 // Model camera places, not navigable positions or exact real-world view bearings.
 export function bayCrestCamera(x,z,direction='lagoon'){
  const deck=deckHeight(x);
- if(direction==='sea')return {position:[x-1,deck+4.7,z+6.8],look:[-18,.14,-13]};
+ if(direction==='sea')return {position:[x-2,deck+5.0,z-1.9],look:[-19,.12,-15.3]};
  return {position:[x-5,deck+4.4,z-8],look:[4,.85,10]};
 }

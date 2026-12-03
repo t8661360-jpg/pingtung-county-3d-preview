@@ -34,3 +34,21 @@ export function bayBankPoint(x,corner,step,inset,y){
  const r=1.65-inset*.52;
  return [x+sx*(6.5-1.65-inset*.48)+Math.cos(angle)*r,y,2+sz*(13-1.65-inset*.48)+Math.sin(angle)*r];
 }
+
+// Keep foam on the actual rendered slope instead of a separate approximate elevation.
+export function beachHeightAt(depth){
+ if(!Number.isFinite(depth))return beachRows[0].y;
+ const index=beachRows.findIndex(row=>row.depth>=depth);
+ if(index<=0)return (index<0?beachRows.at(-1):beachRows[0]).y;
+ const a=beachRows[index-1],b=beachRows[index];
+ return a.y+(b.y-a.y)*(depth-a.depth)/(b.depth-a.depth);
+}
+export function foamRibbon(u,time,band){
+ const last=tideStripe(time,band);
+ // Fade irregular breaks at the ends and vary both width and brightness along the break.
+ const taper=Math.sin(Math.PI*Math.min(1,Math.max(0,u)))**.62;
+ const phase=u*31+time*1.37+band*.88;
+ const broken=.38+.36*Math.sin(phase)+.19*Math.cos(u*61-time*.56-band);
+ const depth=last.depth+.09*Math.sin(u*18+time*1.55+band);
+ return {depth,width:.072+.23*taper*(.55+.45*Math.cos(phase)),alpha:Math.min(.78,last.opacity*1.48)*taper*Math.min(1,Math.max(.06,broken+.19))};
+}

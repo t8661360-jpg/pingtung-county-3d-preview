@@ -1,10 +1,10 @@
 import {mountDuneGrass} from './bay-shore-grass.js';
 import {bayWaterLevel,bayWaterBounds,bayWaterRings,waterTone} from './bay-water-profile.js';
-import {mountOuterSurf,mountRoundedBank} from "./bay-outer-surf.js";
-import {BANK_APPROACHES} from './bay-crossing-model.js';
+import {mountOuterSurf,mountRoundedBank} from "./bay-outer-surf.js?v=swash-1537";
+import {BANK_APPROACHES} from './bay-crossing-model.js?v=swash-1537';
 import {mountBayShore} from './bay-shore.js';
 import * as T from 'three';
-import {BAY_BRIDGE,deckHeight,allowedBridgeStep,mayOpenDeck,atBayLookout,bayCrestCamera} from './bay-crossing-model.js';
+import {BAY_BRIDGE,deckHeight,allowedBridgeStep,mayOpenDeck,atBayLookout,bayCrestCamera} from './bay-crossing-model.js?v=swash-1537';
 import {BAY_BIKE,BAY_BIKE_MARKERS,BAY_BIKE_SOURCE,BIKE_SPEED,advanceBayBike,sampleBayBike} from './bay-bike-model.js';
 import {WETLAND,mountBayWetland} from './bay-wetland.js';
 export function mountBayCrossing(onClose,{buildWalker,appearance,wheelchair=false}={}){
@@ -54,7 +54,7 @@ export function mountBayCrossing(onClose,{buildWalker,appearance,wheelchair=fals
    const bankMaterial=mountRoundedBank(sc,x);mats.set("rounded-bank-"+x,bankMaterial);
    box(12,.1,4.5,'#acac93',x,.69,0);
   }
-  const surf=mountOuterSurf(sc);pane.dataset.bayOuterSurf='qingzhou';
+  const surf=mountOuterSurf(sc);pane.dataset.bayOuterSurf='qingzhou';pane.dataset.bayFoamProfile='shore-height-tapered';
   mats.set('dune-grass',mountDuneGrass(sc));pane.dataset.bayDuneGrass='yes';
   // Short approach ramps connect the rendered deck to the shore on both sides.
   for(const {from,to,yFrom,yTo} of BANK_APPROACHES){

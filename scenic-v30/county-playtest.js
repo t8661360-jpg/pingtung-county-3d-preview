@@ -15,7 +15,7 @@ import {TAIWU_MARKER} from './taiwu-walk-model.js';
 import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights} from './county-geography.js';
 import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,dryRoadSegments,groundedFootpath} from './county-world-model.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
-import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js';
+import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
 const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('#town');
 const colors=['#9bc88c','#76b99a','#b8d7a0','#a4c69d','#b8d7a0','#9bc88c'];
@@ -460,7 +460,7 @@ try{
  bayEntry.onclick=async()=>{
   if(!atBay()||siteOpen)return;
   const view=saveCountyReturn({pos,look,overview});siteOpen=true;tapStop();
-  try{const {mountBayCrossing}=await import('./bay-crossing.js');mountBayCrossing(()=>{({pos,look,overview}=view);siteOpen=false;bayEntry.focus();},{buildWalker:group=>buildAvatarModel(group,player),appearance:player.top,wheelchair:player.mobility==='輪椅'});}
+  try{const {mountBayCrossing}=await import('./bay-crossing.js?v=swash-1537');mountBayCrossing(()=>{({pos,look,overview}=view);siteOpen=false;bayEntry.focus();},{buildWalker:group=>buildAvatarModel(group,player),appearance:player.top,wheelchair:player.mobility==='輪椅'});}
   catch(err){siteOpen=false;txt('現在無法開啟此景區，可繼續逛縣圖。');console.error(err);}
  };
 

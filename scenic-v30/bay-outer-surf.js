@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {beachRows,coastPoint,tideStripe,bankRings,bayBankPoint} from './bay-outer-surf-model.js';
+import {beachRows,coastPoint,bankRings,bayBankPoint,beachHeightAt,foamRibbon} from './bay-outer-surf-model.js?v=swash-1537';
 
 export function mountOuterSurf(parent){
  const divisions=28, vertices=[],colors=[],indices=[];
@@ -16,25 +16,27 @@ export function mountOuterSurf(parent){
  const shore=new T.Mesh(g,m);parent.add(shore);
  const lines=[];
  for(let b=0;b<3;b++){
-  const spots=new Float32Array((divisions+1)*2*3), geo=new T.BufferGeometry(), faces=[];
-  for(let i=0;i<divisions;i++){const a=i*2;faces.push(a,a+1,a+2,a+2,a+1,a+3);}
-  const points=new T.BufferAttribute(spots,3).setUsage(T.DynamicDrawUsage);geo.setAttribute('position',points);geo.setIndex(faces);
-  const mat=new T.MeshBasicMaterial({color:'#f0f7db',transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});
-  const line=new T.Mesh(geo,mat);line.frustumCulled=false;parent.add(line);lines.push({points,mat});
+  const spots=new Float32Array((divisions+1)*3*3),rgba=new Float32Array((divisions+1)*3*4),geo=new T.BufferGeometry(),faces=[];
+  for(let i=0;i<divisions;i++){const a=i*3;faces.push(a,a+3,a+1,a+1,a+3,a+4,a+1,a+4,a+2,a+2,a+4,a+5);}
+  const points=new T.BufferAttribute(spots,3).setUsage(T.DynamicDrawUsage),color=new T.BufferAttribute(rgba,4).setUsage(T.DynamicDrawUsage);
+  geo.setAttribute('position',points);geo.setAttribute('color',color);geo.setIndex(faces);
+  const mat=new T.MeshBasicMaterial({transparent:true,opacity:.90,depthWrite:false,side:T.DoubleSide,vertexColors:true});
+  const line=new T.Mesh(geo,mat);line.frustumCulled=false;line.renderOrder=4;parent.add(line);lines.push({points,color,mat});
  }
+ const cream=new T.Color('#f6f8e8'),mist=new T.Color('#c8eee3');
  let last=-1;
  function frame(t,reduced=false){
-  const sample=reduced?0:Math.floor(t*24)/24;
+  const sample=reduced ? .72 : Math.floor(t*24)/24;
   if(sample===last)return;last=sample;
-  lines.forEach(({points,mat},b)=>{
-   const wave=tideStripe(sample,b);mat.opacity=wave.opacity;
+  lines.forEach(({points,color},b)=>{
    for(let i=0;i<=divisions;i++){
-    const u=.08+.84*i/divisions;
-    const depth=wave.depth+Math.sin(u*15+sample*1.8+b)*.08;
-    const y=depth>=3.8?-.089:Math.max(-.082,.105-(depth-2.45)*.16);
-    points.setXYZ(i*2,...coastPoint(u,depth,y));points.setXYZ(i*2+1,...coastPoint(u,depth+.16,y));
+    const u=i/divisions,w=foamRibbon(u,sample,b);
+    for(let j=0;j<3;j++){
+     const depth=w.depth+w.width*(j-1),index=i*3+j,y=Math.max(beachHeightAt(depth),-.104)+.022;
+     const shade=j===1?cream:mist;points.setXYZ(index,...coastPoint(u,depth,y));color.setXYZW(index,shade.r,shade.g,shade.b,j===1?w.alpha:0);
+    }
    }
-   points.needsUpdate=true;
+   points.needsUpdate=true;color.needsUpdate=true;
   });
  }
  frame(0);
