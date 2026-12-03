@@ -1,3 +1,4 @@
+import {advanceTapWalk,tapWalkPlan,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
 import {nearbyMainland} from './county-context-land.js';
 import {VENUE_PINS} from './county-content.js';
@@ -412,7 +413,13 @@ try{
  host.dataset.originalTownCount=String(originalArt.siteSpots.length);
  const kitchen=originalArt.landmarks.find(v=>v.id==='hengchun_hall')?.point??null;
  host.dataset.hengchunVenue=String(Boolean(kitchen));
- const openOriginalInterior=mountInterior(), venueRay=new T.Raycaster();
+ const openOriginalInterior=mountInterior(), venueRay=new T.Raycaster(), tapToggle=$('#tap-walk');
+ let tapMode=false,tapTarget=null,tapMessage='',tapUntil=0;
+ const tapRing=new T.Mesh(new T.RingGeometry(.25,.36,32),new T.MeshBasicMaterial({color:0xffeb9c,side:T.DoubleSide,depthWrite:false,transparent:true,opacity:.95}));
+ tapRing.rotation.x=-Math.PI/2;tapRing.visible=false;sc.add(tapRing);
+ const tapStop=()=>{tapTarget=null;tapRing.visible=false;tapUntil=0;};
+ const tapNotice=s=>{tapMessage=s;tapUntil=clock+2.7;};
+ tapToggle.onclick=()=>{tapMode=!tapMode;tapStop();look=null;overview=false;tapToggle.setAttribute('aria-pressed',String(tapMode));tapToggle.textContent='點地步行：'+(tapMode?'開':'關');$('#play-tools').open=false;host.focus({preventScroll:true});};
  const bayEntry=$('#bay-entry');
  // Explicit development-only start on the mainland, never a shortcut to the bridge or an island.
  const playtestStart=null;
@@ -470,9 +477,17 @@ try{
   const box=r.domElement.getBoundingClientRect();
   venueRay.setFromCamera({x:(e.clientX-box.x)/box.width*2-1,y:1-(e.clientY-box.y)/box.height*2},cam);
   const hit=venueRay.intersectObjects(originalArt.landmarks.map(x=>x.target),true)[0];
-  if(!hit)return;
-  const entry=originalArt.landmarks.find(v=>{let p=hit.object;while(p){if(p===v.target)return true;p=p.parent;}return false;});
-  if(entry&&nearVenue()===entry)enterOriginalVenue(entry);
+  if(hit){
+   const entry=originalArt.landmarks.find(v=>{let p=hit.object;while(p){if(p===v.target)return true;p=p.parent;}return false;});
+   if(entry&&nearVenue()===entry){tapStop();enterOriginalVenue(entry);return;}
+  }
+  if(!tapMode||look||overview||keys.size)return;
+  const ground=tapGroundPoint(venueRay.ray,heightAt);
+  const plan=ground&&tapWalkPlan(pos,ground,onClearGround);
+  tapStop();
+  if(!plan){tapNotice('這一點太遠或路被擋住，請點附近連得上的陸地。');return;}
+  tapTarget=plan;
+  tapRing.position.set(plan[0],heightAt(...plan)+.095,plan[1]);tapRing.visible=true;
  });
  const keys=new Set();
  const txt=s=>{if(live.textContent!==s)live.textContent=s;};
@@ -494,15 +509,15 @@ try{
   if(item?.model==='eluanbi'&&capeBird){$('#cape-bird-link').href=CAPE_BIRD_INFO.url;$('#cape-bird-link').title=CAPE_BIRD_INFO.note;}
  }
  const directionSet=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
- addEventListener('keydown',e=>{if(!siteOpen&&directionSet.has(e.key)&&!['SELECT','BUTTON'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(e.key);look=null;overview=false;}});
- addEventListener('keyup',e=>keys.delete(e.key));addEventListener('blur',()=>keys.clear());
+ addEventListener('keydown',e=>{if(!siteOpen&&directionSet.has(e.key)&&!['SELECT','BUTTON'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(e.key);tapStop();look=null;overview=false;}});
+ addEventListener('keyup',e=>keys.delete(e.key));addEventListener('blur',()=>{keys.clear();tapStop();});
  for(const b of document.querySelectorAll('[data-key]')){
-  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);look=null;overview=false;keys.add(b.dataset.key);};
+  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);look=null;overview=false;tapStop();keys.add(b.dataset.key);};
   for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,()=>keys.delete(b.dataset.key));
  }
- choice.onchange=()=>{look=countyTowns.find(t=>t.id===choice.value)?.center??null;overview=false;};
- $('#overview').onclick=()=>{overview=!overview;look=null;};
- $('#return-camera').onclick=()=>{look=null;overview=false;};
+ choice.onchange=()=>{tapStop();look=countyTowns.find(t=>t.id===choice.value)?.center??null;overview=false;};
+ $('#overview').onclick=()=>{tapStop();overview=!overview;look=null;};
+ $('#return-camera').onclick=()=>{tapStop();look=null;overview=false;};
  const cycle=$('#county-bike'),scooter=$('#county-scooter');
  const onClearGround=(from,q)=>clearVillage(...q)&&canStepAcrossLand(from,q,landAt)&&originalArt.footprints.every(f=>{
   const before=(from[0]-f.x)**2+(from[1]-f.z)**2,after=(q[0]-f.x)**2+(q[1]-f.z)**2;
@@ -520,15 +535,15 @@ try{
   const top=nearestBicyclePoint(pos,bikeRoads);
   if(!top||landAt(...pos)!=='main'||!onClearGround(pos,top.point))return;
   const pt=sampleRoute(top.road,top.at);
-  bikeRide={...top,mode,point:[...pos],heading:pt.heading};keys.clear();syncBikeKeys(true);look=null;overview=false;host.focus({preventScroll:true});
+  bikeRide={...top,mode,point:[...pos],heading:pt.heading};tapStop();keys.clear();syncBikeKeys(true);look=null;overview=false;host.focus({preventScroll:true});
  }
  cycle.onclick=()=>rideOnRoad('bicycle');scooter.onclick=()=>rideOnRoad('scooter');
- $('#ferry').onclick=()=>{if(ride||bikeRide||siteOpen)return;const dock=nearestDock(pos);if(dock){ride={...dock,start:clock};keys.clear();look=null;overview=false;}};
+ $('#ferry').onclick=()=>{if(ride||bikeRide||siteOpen)return;const dock=nearestDock(pos);if(dock){ride={...dock,start:clock};tapStop();keys.clear();look=null;overview=false;}};
  function size(){const {width,height}=host.getBoundingClientRect();r.setSize(width,height,false);cam.aspect=width/height;cam.updateProjectionMatrix();}
  new ResizeObserver(size).observe(host);size();
  requestAnimationFrame(function tick(ms){
   const dt=Math.min(.065,(ms-last)/1000);last=ms;
-  if(siteOpen){requestAnimationFrame(tick);return;}
+  if(siteOpen){tapStop();requestAnimationFrame(tick);return;}
   const startPos=pos;
   clock+=dt;bayEntry.hidden=!atBay();taiwuEntry.hidden=!atTaiwu();wanluanEntry.hidden=!atWanluan();
   const venue=nearVenue();hengchunEntry.hidden=!venue;
@@ -544,18 +559,21 @@ try{
    const dx=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),dz=Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')),l=Math.hypot(dx,dz)||1;
    if(bikeRide){
     bikeRide=advanceCountyBike(bikeRide,-Math.sign(dz),dt,onClearGround);pos=bikeRide.point;
+   }else if(tapTarget&&!keys.size){
+    const next=advanceTapWalk(pos,tapTarget,dt*14,onClearGround);pos=next.point;
+    if(next.done){tapStop();if(next.blocked)tapNotice('前面走不過去，可以再點附近的陸地。');}
    }else{
     const q=[pos[0]+dx*dt*14/l,pos[1]+dz*dt*14/l];if(onClearGround(pos,q))pos=q;
    }
    const dock=nearestDock(pos);
    $('#ferry').disabled=Boolean(bikeRide)||!dock;$('#ferry').textContent=dock?'搭船去'+dock.crossing.ports[1-dock.from]:'搭船';
-   txt(bikeRide?(bikeRide.mode==='scooter'?'機車':'腳踏車')+'騎乘中：↑ 沿一般道路前進，↓ 原路返回；下車可自由走。':dock?'已到'+dock.crossing.ports[dock.from]+'，可以搭船。':'方向鍵步行；小琉球只能搭船。');
+   txt(bikeRide?(bikeRide.mode==='scooter'?'機車':'腳踏車')+'騎乘中：↑ 沿一般道路前進，↓ 原路返回；下車可自由走。':clock<tapUntil?tapMessage:tapTarget?'正走向標記；按方向鍵可停止。':dock?'已到'+dock.crossing.ports[dock.from]+'，可以搭船。':tapMode?'點附近陸地步行；小琉球只能搭船。':'方向鍵步行；小琉球只能搭船。');
   }else{
    const f=Math.min(1,(clock-ride.start)/11),to=1-ride.from,crossing=ride.crossing.route;
    const pt=sampleRoute(crossing,crossing.length*(to?f:1-f));pos=[pt.x,pt.z];ship.position.set(pt.x,reduceMotion.matches?0:Math.sin(clock*3.8)*.07,pt.z);ship.rotation.y=pt.heading+(to?0:Math.PI);$('#ferry').disabled=true;txt('渡輪航行中…');
    if(f===1){pos=[...ride.crossing.anchors[to]];ride=null;}
   }
-  showTown();showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:heightAt(...pos);pawn.position.set(pos[0],ride?0:(bikeRide?.mode==='scooter'?.47:bikeRide?.mode==='bicycle'?.64:.12)+capeHeight,pos[1]);
+  host.dataset.tapWalk=tapTarget?'moving':tapMode?'ready':'off';showTown();showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:heightAt(...pos);pawn.position.set(pos[0],ride?0:(bikeRide?.mode==='scooter'?.47:bikeRide?.mode==='bicycle'?.64:.12)+capeHeight,pos[1]);
   const dx=pos[0]-startPos[0],dz=pos[1]-startPos[1],moving=Math.hypot(dx,dz)>.002&&!bikeRide;
   if(bikeRide)pawn.rotation.y=bikeRide.heading;else if(moving)pawn.rotation.y=Math.atan2(dx,dz);
   for(const [i,leg] of limbs.legs.entries())leg.rotation.x=moving&&player.mobility!=='輪椅'?Math.sin(clock*11+i*Math.PI)*.42:0;
