@@ -21,3 +21,6 @@
 - 萬巒豬腳街： [國家文化記憶庫，屏東縣政府文化處建檔](https://tcmb.culture.tw/zh-tw/detail?id=558532&indexCode=Culture_Place)，確認民和路和褒忠路及客庄飲食文化；[客委會客庄小旅行](https://romantichakka.hakka.gov.tw/zh-TW/attraction/Spot?a=928&id=731)；街景入口是遊戲近似地點，沿線店屋皆創作。
 
 負責營運 Copernicus 計畫的法定機關或受委託機構，概不對 Copernicus WorldDEM-30 的任何使用負責。原始資料授權及下游散布義務見 [Copernicus GLO-30 Public 許可](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf)。
+
+### 勝利星村眷舍庭院
+- 細節參照[國家文化資產網](https://nchdb.boch.gov.tw/assets/overview/historicalBuilding/20070508000001)的眷舍與材料紀錄，以及[交通部觀光署](https://www.tad.gov.tw/m1.aspx?id=A12-00501&sNo=0001016)的園區介紹。黑瓦、灰色基座及庭院樹蔭都是原創模型；六棟配置、解說點和步行動線是遊戲縮景，不是特定院落的重建、實際營業資訊或地圖導覽。
