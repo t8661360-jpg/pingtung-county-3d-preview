@@ -40,10 +40,24 @@ export function mountTaiwuWalk(onReturn,{buildWalker,wheelchair=false}={}){
   const points=terrain.getAttribute('position'),tones=new Float32Array(points.count*3),c=new T.Color(),dark=new T.Color('#496657'),pale=new T.Color('#96a981');
   for(let i=0;i<points.count;i++){const x=points.getX(i),z=points.getZ(i);points.setY(i,height(x,z));c.copy(dark).lerp(pale,.32+.22*Math.sin(x*.23-z*.31)+.15*Math.sin(x*1.1+z*.7)).toArray(tones,3*i);}
   terrain.setAttribute('color',new T.BufferAttribute(tones,3));terrain.computeVertexNormals();sc.add(new T.Mesh(terrain,new T.MeshStandardMaterial({vertexColors:true,roughness:.95})));
-  const p=[],idx=[];for(let i=0;i<=124;i++){const a=TAIWU_WALK_END*i/124,s=sampleTaiwuWalk(a),prev=sampleTaiwuWalk(a-.1),next=sampleTaiwuWalk(a+.1),dx=next.x-prev.x,dz=next.z-prev.z,d=Math.hypot(dx,dz)||1;
-   for(const side of [-1,1])p.push(s.x+side*dz/d*.77,s.y+.045,s.z-side*dx/d*.77);if(i){const k=i*2;idx.push(k-2,k-1,k,k,k-1,k+1);}
+  // Color the existing path surface, not the collision model. Edges fade into the forest floor.
+  const p=[],rgb=[],idx=[],lanes=[-.77,-.56,-.21,.21,.56,.77];
+  const worn=new T.Color('#c0a487'),amber=new T.Color('#b29c79'),forest=new T.Color('#708264'),trackColor=new T.Color();
+  for(let i=0;i<=124;i++){
+   const at=TAIWU_WALK_END*i/124,s=sampleTaiwuWalk(at),prev=sampleTaiwuWalk(at-.1),next=sampleTaiwuWalk(at+.1),
+     dx=next.x-prev.x,dz=next.z-prev.z,d=Math.hypot(dx,dz)||1,variation=.08+.10*wave(i*.34);
+   for(let j=0;j<lanes.length;j++){
+    const side=lanes[j],edge=Math.abs(side)/.77;
+    p.push(s.x+side*dz/d,s.y+.048,s.z-side*dx/d);
+    trackColor.copy(worn).lerp(amber,variation+.14*Math.abs(Math.sin(i*.33+j*.71))).lerp(forest,.68*edge**3).toArray(rgb,j*3+i*lanes.length*3);
+    if(i&&j){const k=i*lanes.length+j,o=k-lanes.length;idx.push(o-1,o,k-1,k-1,o,k);}
+   }
   }
-  const trail=new T.BufferGeometry();trail.setAttribute('position',new T.Float32BufferAttribute(p,3));trail.setIndex(idx);trail.computeVertexNormals();sc.add(new T.Mesh(trail,new T.MeshStandardMaterial({color:'#ccb597',roughness:.96,side:T.DoubleSide})));
+  const trail=new T.BufferGeometry();
+  trail.setAttribute('position',new T.Float32BufferAttribute(p,3));trail.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+  trail.setIndex(idx);trail.computeVertexNormals();
+  const mesh=new T.Mesh(trail,new T.MeshStandardMaterial({vertexColors:true,roughness:.96,side:T.DoubleSide}));
+  sc.add(mesh);dlg.dataset.taiwuTrailMaterial='color-graded-forest-edge';
   // Stylized foothill silhouettes, beyond the playable plateau; not a topographic claim.
   for(const [j,palette] of ['#587f72','#759990','#9bb6b4'].entries()){
    const verts=[],ix=[],z=-41-j*10;

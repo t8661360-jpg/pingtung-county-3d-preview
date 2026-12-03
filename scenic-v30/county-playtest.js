@@ -453,7 +453,7 @@ try{
   if(!atTaiwu()||siteOpen)return;
   const view=saveCountyReturn({pos,look,overview});siteOpen=true;tapStop();
   const restore=()=>{({pos,look,overview}=view);last=performance.now();siteOpen=false;taiwuEntry.focus({preventScroll:true});};
-  try{const {mountTaiwuWalk}=await import('./taiwu-walk.js');mountTaiwuWalk(restore,{buildWalker:group=>buildAvatarModel(group,player),wheelchair:player.mobility==='輪椅'});}
+  try{const {mountTaiwuWalk}=await import('./taiwu-walk.js?v=trail-material-1646');mountTaiwuWalk(restore,{buildWalker:group=>buildAvatarModel(group,player),wheelchair:player.mobility==='輪椅'});}
   catch(err){restore();txt('目前無法進入泰武步道；仍可逛縣圖。');console.error(err);}
  };
  const atBay=()=>!ride&&!bikeRide&&bay&&Math.hypot(pos[0]-bay[0],pos[1]-bay[1])<4.2;
