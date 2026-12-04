@@ -1,5 +1,5 @@
-import {makeNorthRailProfile} from './pingtung-north-rail-profile.js';
-import {addPingtungNorthStations} from './pingtung-north-stations.js';
+import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=20261204-chaozhou-grade';
+import {addPingtungNorthStations} from './pingtung-north-stations.js?v=20261204-chaozhou-station';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,addLinbianStation,addBridgeWaterStudy,addLinbianRoadBridge} from './linbian-rail-art.js?v=20261204-combined-viaduct';
@@ -19,7 +19,7 @@ import {mountInterior} from './v48-art/interior.js';
 
 import {makeTaiwuSurface} from './taiwu-relief-model.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
-import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK} from './county-geography.js?v=20261204-north-rail-survey';
+import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK} from './county-geography.js?v=20261204-chaozhou-rail-survey';
 import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,dryRoadSegments,groundedFootpath} from './county-world-model.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
 import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';
@@ -123,7 +123,7 @@ try{
  const north=makeNorthRailProfile(rail,NORTH_RAIL_TRACK),heightOnTrack=d=>Math.max(linbian.height(d),north.height(d));
  const combined={...linbian,otherAnchors:north.anchors,otherPierIntervals:[[north.riseStart,north.releaseEnd]],section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
  const northStation=addPingtungNorthStations(sc,north);
- host.dataset.pingtungStationHeight=northStation.rise.toFixed(3);
+ host.dataset.pingtungStationHeight=northStation.rise.toFixed(3);host.dataset.chaozhouStationHeight=northStation.chao.rise.toFixed(3);
  const built=plantRailSection(sc,rail,combined,(x,z,r)=>landAt(x,z)==='main'&&hasClearFootprint([x,z],r+.08,footingClear));
  host.dataset.railSleepers=String(built.ties);host.dataset.linbianPiers=String(built.linbianPiers);host.dataset.pingtungPiers=String(built.otherPiers);
  host.dataset.linbianTrackHeight=linbian.height(linbian.station).toFixed(3);
@@ -131,7 +131,7 @@ try{
  const linbianRiver=addBridgeWaterStudy(sc,linbian,(x,z)=>landAt(x,z)==='main',(x,z,r)=>hasClearFootprint([x,z],r+.15,routes),LINBIAN_ROAD_BRIDGE);
  host.dataset.linbianBankDetails=String(linbianRiver.stems+linbianRiver.stones);
  for(const d of railwayStations){
-  if(['林邊','屏東','歸來','麟洛','六塊厝'].includes(d.name))continue;
+  if(['林邊','屏東','歸來','麟洛','六塊厝','西勢','竹田','潮州'].includes(d.name))continue;
   const pl=new T.Mesh(new T.BoxGeometry(1.15,.18,1.6),mat('#fff0ca'));pl.position.set(d.point[0]+.8,.2,d.point[1]);sc.add(pl);
  }
  for(const {points} of modelBeaches)for(let i=1;i<points.length;i++){
@@ -425,7 +425,7 @@ try{
  const ids={T01:'pingtung',T02:'chaozhou',T03:'donggang',T04:'hengchun',T08:'jiuru',T10:'yanpu',T13:'neipu',T14:'zhutian',T16:'fangliao'};
  const centers=Object.fromEntries(VENUE_PINS.map(([town,lon,lat])=>[ids[town],[town,...geo(lon,lat)]]));
  centers.xiaoliuqiu=['T22',...geo(120.374,22.339)];
- const reserved=[{point:[northStation.x,northStation.z],radius:3.7},wanluanGate&&{point:wanluanGate,radius:2.5},villagePos&&{point:villagePos,radius:3.8},gatePos&&{point:gatePos,radius:3},towerPos&&{point:towerPos,radius:2.4},bay&&{point:bay,radius:3.0}].filter(Boolean);
+ const reserved=[{point:[northStation.x,northStation.z],radius:3.7},{point:[northStation.chao.x,northStation.chao.z],radius:3.9},wanluanGate&&{point:wanluanGate,radius:2.5},villagePos&&{point:villagePos,radius:3.8},gatePos&&{point:gatePos,radius:3},towerPos&&{point:towerPos,radius:2.4},bay&&{point:bay,radius:3.0}].filter(Boolean);
  const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:townAt,heightAt,reserved});
  host.dataset.originalVenueCount=String(originalArt.landmarks.length);host.dataset.originalVenueIds=originalArt.landmarks.map(x=>x.id).join(',');
  host.dataset.originalTownCount=String(originalArt.siteSpots.length);
@@ -572,6 +572,7 @@ try{
  $('#overview').onclick=()=>{overview=!overview;look=null;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
  $('#return-camera').onclick=()=>{look=null;overview=false;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
  $('#pingtung-rail-view').onclick=()=>{look=[northStation.x-.55,northStation.z+.20];overview=false;cameraZoom=.72;cameraJumpUntil=performance.now()+550;};
+ $('#chaozhou-rail-view').onclick=()=>{look=[northStation.chao.x-.65,northStation.chao.z+.12];overview=false;cameraZoom=.72;cameraJumpUntil=performance.now()+550;};
  $('#linbian-rail-view').onclick=()=>{look=[linbianScene.x+1.5,linbianScene.z+1.2];overview=false;cameraZoom=.83;cameraJumpUntil=performance.now()+550;};
  $('#linbian-river-view').onclick=()=>{look=[linbianRiver.x+.15,linbianRiver.z-.14];overview=false;cameraZoom=.66;cameraJumpUntil=performance.now()+550;};
  $('#civic-street-view').onclick=()=>{look=null;overview=false;cameraZoom=.68;cameraJumpUntil=performance.now()+550;};
