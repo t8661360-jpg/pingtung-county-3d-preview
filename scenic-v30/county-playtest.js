@@ -1,3 +1,5 @@
+import {ZHUTIAN_HERITAGE,placeZhutianHeritage} from './zhutian-heritage-layout.js?v=20261204-zhutian-historic';
+import {addZhutianHeritage} from './zhutian-heritage.js?v=20261204-zhutian-historic';
 import {makeDonggangMidRiver,mountDonggangMidRiver} from './donggang-mid-river.js?v=20261204-donggang-gravel-reflections';
 import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=20261204-chaozhou-grade';
 import {addPingtungNorthStations} from './pingtung-north-stations.js?v=20261204-chaozhou-station';
@@ -130,6 +132,15 @@ try{
  host.dataset.railSleepers=String(built.ties);host.dataset.linbianPiers=String(built.linbianPiers);host.dataset.pingtungPiers=String(built.otherPiers);
  host.dataset.linbianTrackHeight=linbian.height(linbian.station).toFixed(3);
  const linbianScene=addLinbianStation(sc,linbian);
+ const zhSection=north.section(north.zhutian);
+ const zhOld=placeZhutianHeritage(geo(...ZHUTIAN_HERITAGE.at),[zhSection.x,zhSection.z],zhSection.heading,points=>
+  points.every(p=>landAt(...p)==='main'&&hasClearFootprint(p,0,routes)));
+ if(zhOld){
+  host.dataset.zhutianHistoricCenter=[zhOld.x,zhOld.z].map(v=>v.toFixed(2)).join(',');
+  host.dataset.zhutianModernHeight=zhSection.rise.toFixed(2);
+  modelSights.push({point:[zhOld.x,zhOld.z],name:ZHUTIAN_HERITAGE.name,description:'保留日式四柱木構、寄棟式屋頂與水井；旁邊高架是現今營運的竹田站。場景是遊戲縮尺。',source:ZHUTIAN_HERITAGE.source,model:'zhutian-old-station'});
+ }
+
  const donggangMesh=mountDonggangMidRiver(sc,donggangMid);
  host.dataset.donggangRiverGravel=String(donggangMesh.getObjectByName('東港溪彎內礫灘').userData.barCount);
  host.dataset.donggangRiverReflections=String(donggangMesh.getObjectByName('東港溪流向細紋').userData.strokeCount);
@@ -279,6 +290,7 @@ try{
  const clearVillage=(x,z)=>!villagePos||villageHouses.every(([u,v])=>Math.abs(x-villagePos[0]-u)>villageHouseHalf.x+.12||Math.abs(z-villagePos[1]-v)>villageHouseHalf.z+.12);
  const protection=[...routes,{points:modelFerry,halfWidth:1.8,buffer:1}];
  const terrain=makeTaiwuSurface(geo,landAt,protection),heightAt=(x,z)=>Math.max(terrain.heightAt(x,z),bridgeRise(x,z));
+ if(zhOld){const y=heightAt(zhOld.x,zhOld.z);addZhutianHeritage(sc,zhOld,y,zhSection.heading);host.dataset.zhutianHistoricBase=y.toFixed(2);}
  if(terrain.faces.length){
   const geoRelief=new T.BufferGeometry();geoRelief.setAttribute('position',new T.BufferAttribute(terrain.positions,3));geoRelief.setIndex(new T.BufferAttribute(terrain.faces,1));
   const valley=new T.Color('#92ac77'),ridge=new T.Color('#53785f'),sunlit=new T.Color('#a1b487');
@@ -297,7 +309,7 @@ try{
  host.dataset.taiwuTriangles=String(terrain.faces.length/3);
  // Other monuments are lightweight markers, not claimed to reproduce actual buildings.
  for(const d of modelSights){
-  if((d.model==='eluanbi'&&modelOnGround)||(d.model==='donggang-gate'&&gateGround)||(d.model==='victory-village'&&villagePos))continue;
+  if(d.model==='zhutian-old-station'||(d.model==='eluanbi'&&modelOnGround)||(d.model==='donggang-gate'&&gateGround)||(d.model==='victory-village'&&villagePos))continue;
   const [x,z]=d.point;
   if(!landAt(x,z))continue;
   const pole=new T.Mesh(new T.CylinderGeometry(.09,.12,1.65,5),mat('#694e38'));
@@ -431,7 +443,7 @@ try{
  const ids={T01:'pingtung',T02:'chaozhou',T03:'donggang',T04:'hengchun',T08:'jiuru',T10:'yanpu',T13:'neipu',T14:'zhutian',T16:'fangliao'};
  const centers=Object.fromEntries(VENUE_PINS.map(([town,lon,lat])=>[ids[town],[town,...geo(lon,lat)]]));
  centers.xiaoliuqiu=['T22',...geo(120.374,22.339)];
- const reserved=[{point:[northStation.x,northStation.z],radius:3.7},{point:[northStation.chao.x,northStation.chao.z],radius:3.9},wanluanGate&&{point:wanluanGate,radius:2.5},villagePos&&{point:villagePos,radius:3.8},gatePos&&{point:gatePos,radius:3},towerPos&&{point:towerPos,radius:2.4},bay&&{point:bay,radius:3.0}].filter(Boolean);
+ const reserved=[zhOld&&{point:[zhOld.x,zhOld.z],radius:zhOld.radius},{point:[northStation.x,northStation.z],radius:3.7},{point:[northStation.chao.x,northStation.chao.z],radius:3.9},wanluanGate&&{point:wanluanGate,radius:2.5},villagePos&&{point:villagePos,radius:3.8},gatePos&&{point:gatePos,radius:3},towerPos&&{point:towerPos,radius:2.4},bay&&{point:bay,radius:3.0}].filter(Boolean);
  const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:townAt,heightAt,reserved});
  host.dataset.originalVenueCount=String(originalArt.landmarks.length);host.dataset.originalVenueIds=originalArt.landmarks.map(x=>x.id).join(',');
  host.dataset.originalTownCount=String(originalArt.siteSpots.length);
@@ -455,6 +467,7 @@ try{
   originalArt.footprints.every(a=>Math.hypot(x-a.x,z-a.z)>r+a.radius+.65)&&
   Math.hypot(x-civicStart[0],z-civicStart[1]-4.2)>r+1.45);
  originalArt.footprints.push(...streetscape.footprints);
+ if(zhOld)originalArt.footprints.push({x:zhOld.x,z:zhOld.z,radius:1.08});
  host.dataset.civicStreetscape=streetscape.plots.map(d=>d.kind).join(',');
  const greenery=addCivicGreens(sc,civicStart,(x,z,r)=>hasClearFootprint([x,z],r+.23,routes)&&
   streetscape.plots.every(p=>Math.hypot(x-p.x,z-p.z)>r+p.r+.25)&&
@@ -591,6 +604,9 @@ try{
  peekBack.onclick=()=>{returnToPawn();host.focus({preventScroll:true});};
  bindPeek('#pingtung-rail-view',[northStation.x-.55,northStation.z+.20],'屏東車站',.72);
  bindPeek('#chaozhou-rail-view',[northStation.chao.x-.65,northStation.chao.z+.12],'潮州高架站',.72);
+ if(zhOld)bindPeek('#zhutian-heritage-view',[zhOld.x,zhOld.z],ZHUTIAN_HERITAGE.name,.67);
+ else $('#zhutian-heritage-view').hidden=true;
+
  bindPeek('#linbian-rail-view',[linbianScene.x+1.5,linbianScene.z+1.2],'林邊車站',.83);
  bindPeek('#donggang-mid-river-view',[donggangMid.center[0],donggangMid.center[1]-.23],'東港溪跨溪橋',.78);
  bindPeek('#linbian-river-view',[linbianRiver.x+.15,linbianRiver.z-.14],'林邊溪出海口',.66);
