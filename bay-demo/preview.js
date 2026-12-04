@@ -1,10 +1,11 @@
 import {mooredSailboats} from './bay-boats.js';
-import {sailingMarina,marinaWalkProfile,marinaRails,marinaEndRail,marinaApproach} from './bay-marina.js';
+import {sailingMarina,marinaRails,marinaEndRail,marinaApproach} from './bay-marina.js';
 import {surfExposure} from './bay-surf.js';
 import * as T from '../scenic-v30/vendor/three/build/three.module.min.js';
 import {buildAvatarModel} from './avatar-model.js';
 import {readShoreAvatar} from './shore-avatar.js';
 import {shoreCamera} from './shore-camera.js';
+import {dockWings,marinaWalkGraph} from './marina-walk-graph.js';
 import {ANCHORS as A,terrain,waterDistance} from './lagoon-terrain.js';
 import {sampleTrail,trailMovement} from './bay-trail.js';
 import {bridgeBlockout,sailFrame,bridgeApproaches,dryApproachStrips,bridgeWalkProfile,canEnterAtCrest} from './bay-bridge.js';
@@ -148,7 +149,7 @@ function dockBlock(e,n,we,wn,bottom,top,material){
  const [x,z]=X(e,n);m.position.set(x,(bottom+top)*elevation*.5,z);scene.add(m);return m;
 }
 quayWalkMeshes.push(dockBlock(marina.e,(marina.rampEnd+marina.end)/2,marina.width,marina.end-marina.rampEnd,marina.deck-.32,marina.deck,planks));
-dockBlock(marina.e,marina.cantilever,73,7,marina.deck-.32,marina.deck,planks);
+quayWalkMeshes.push(dockBlock(marina.e,marina.cantilever,dockWings.halfWidth*2,dockWings.halfDepth*2,marina.deck-.32,marina.deck,planks));
 for(const p of marina.posts)dockBlock(p.e,p.n,1.5,1.5,p.bottom,p.top-.1,pylons);
 const plazaVertices=[],plazaIndices=[],entry=marinaApproach(marina);
 for(let i=0;i<entry.length;i++){
@@ -169,6 +170,18 @@ const safetyRailMat=new T.MeshStandardMaterial({color:'#e9e0ce',roughness:.83});
 for(const rail of marinaRails(marina)){
  for(const pn of rail.posts)dockBlock(rail.e,pn,.25,.25,rail.base,rail.y,safetyRailMat);
  dockBlock(rail.e,(rail.start+rail.end)*.5,.22,rail.end-rail.start,rail.y-.16,rail.y,safetyRailMat);
+}
+// Leave the trunk clear at the junction; the wings have guardrails along
+// their edges and at the tips, with no copy of the former center spine rail.
+for(const side of [-1,1]){
+ const base=marina.deck, top=base+1.02,xa=marina.e+side*(marina.width*.5+.10),xb=marina.e+side*(dockWings.halfWidth-.22);
+ const depth=dockWings.halfDepth-.19;
+ for(const nz of [marina.cantilever-depth,marina.cantilever+depth]){
+  for(let i=0;i<=6;i++)dockBlock(xa+(xb-xa)*i/6,nz,.24,.24,base,top,safetyRailMat);
+  for(const y of [top,top-.48])dockBlock((xa+xb)*.5,nz,Math.abs(xb-xa),.21,y-.13,y,safetyRailMat);
+ }
+ dockBlock(xb,marina.cantilever,.21,depth*2,top-.13,top,safetyRailMat);
+ dockBlock(xb,marina.cantilever,.21,depth*2,top-.61,top-.48,safetyRailMat);
 }
 const endRail=marinaEndRail(marina);
 for(const ep of endRail.posts)dockBlock(ep,endRail.n,.25,.25,endRail.base,endRail.y,safetyRailMat);
@@ -228,10 +241,10 @@ function draw(key){const p=poses[key];cam.position.set(...p.slice(0,3));cam.look
 let key='wide',at=0,goal=0,mode='walk',last=performance.now(),crestOrigin=null;
 const shoreView=shoreCamera();
 const trailMover=trailMovement(trail),bridgeMover=trailMovement(bridgeWalkProfile(),{useProfile:true,pickRadius:6}),hint=document.querySelector('#hint'), ray=new T.Raycaster();
-const quayMover=trailMovement(marinaWalkProfile(marina),{useProfile:true,pickRadius:marina.width*.5});
+const quayMover=marinaWalkGraph(marina);
 const walkingView=k=>['trail','bridgewalk','quaywalk'].includes(k);
 const moverFor=k=>k==='bridgewalk'?bridgeMover:k==='quaywalk'?quayMover:trailMover;
-const clickLabel=k=>k==='bridgewalk'?'點橋面及引道':k==='quaywalk'?'點碼頭步道前進':'點步道移動';
+const clickLabel=k=>k==='bridgewalk'?'點橋面及引道':k==='quaywalk'?'點碼頭步道或兩側木棧道前進':'點步道移動';
 const avatar=new T.Group(),rider=new T.Group(),bicycle=new T.Group();
 const shoreAvatar=readShoreAvatar(()=>window.localStorage);
 const usesWheelchair=shoreAvatar.mobility==='輪椅',motionLabel=mode=>mode==='bike'?'單車':usesWheelchair?'輪椅':'走路';
@@ -280,7 +293,7 @@ function tick(now){
   at=mover.step(at,limits?.destination??goal,secs,mode);
   const contact=cycling?bikeContact(at,goal,mover,scale,elevation):null;
   document.querySelector('#enterCrest').hidden=!(key==='bridgewalk'&&canEnterAtCrest(at,bridgeMover.length));document.body.dataset.trailDistance=at.toFixed(3);document.body.dataset.trailMode=mode;
-  const pt=mover.point(at),next=mover.point(Math.min(mover.length,at+12));
+  const pt=mover.point(at),next=mover.point(key==='quaywalk'?quayMover.peek(at,goal,12):Math.min(mover.length,at+12));
   const [x,z]=X(pt.e,pt.n),[nx,nz]=X(next.e,next.n),y=(contact?.altitude??pt.y*elevation)+(key==='bridgewalk'?.039:key==='quaywalk'?.004:0);
   bicycle.visible=cycling;rider.position.y=cycling?.12:0;rider.position.z=cycling?-.045:0;
   riderJoints.legs.forEach((leg,i)=>{leg.rotation.x=cycling?(.35*Math.sin(at*1.5+i*Math.PI)):(!usesWheelchair&&Math.abs(goal-at)>.15?.18*Math.sin(at*3+i*Math.PI):0);});
