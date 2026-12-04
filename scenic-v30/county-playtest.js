@@ -1,3 +1,4 @@
+import {applyMapOrbit,wrapBearing} from './county-camera-orbit.js?v=20261205-camera-orbit';
 import {addFangshanRailEntry} from './fangshan-portal-art.js?v=20261205-fangshan-portal';
 import {addGangkouRiver} from './gangkou-river-art.js?v=20261205-gangkou-course';
 import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-ledges';
@@ -23,7 +24,7 @@ import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,addLinbianStation,addBridgeWaterStudy,addLinbianRoadBridge} from './linbian-rail-art.js?v=20261205-fangshan-portal';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=20261205-south-road-scale';
-import {mountMapGestures} from './map-gestures.js';
+import {mountMapGestures} from './map-gestures.js?v=20261205-camera-orbit';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
 import {nearbyMainland} from './county-context-land.js';
@@ -779,8 +780,28 @@ try{
  });
  const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
  const adjustZoom=ratio=>{if(Number.isFinite(ratio)&&ratio>0)cameraZoom=clamp(cameraZoom*ratio,.43,2.45);};
+ let viewYaw=0,viewTilt=0,orbitMode=false;
+ const orbitToggle=$('#camera-rotate'),orbitReset=$('#camera-reset-angle');
+ function syncOrbit(){
+  orbitToggle.setAttribute('aria-pressed',String(orbitMode));
+  orbitToggle.textContent=orbitMode?'拖曳：旋轉視角':'旋轉視角';
+  host.dataset.cameraOrbitMode=orbitMode?'rotate':'pan';
+  host.dataset.cameraBearing=viewYaw.toFixed(3);host.dataset.cameraTilt=viewTilt.toFixed(3);
+ }
+ function orbitBy(dx,dy){
+  if(siteOpen||!Number.isFinite(dx+dy))return;
+  const id=look&&previewPointNames.get(look);
+  if(id===detailName){neishiDetail?.rotate(dx,dy);return;}
+  if(id===nanwanName){nanwanDetail?.rotate(dx,dy);return;}
+  viewYaw=wrapBearing(viewYaw+dx*.0095);
+  viewTilt=clamp(viewTilt+dy*.006,-.89,.88);syncOrbit();
+ }
+ orbitToggle.onclick=()=>{orbitMode=!orbitMode;syncOrbit();$('#play-tools').open=false;};
+ orbitReset.onclick=()=>{viewYaw=0;viewTilt=0;syncOrbit();$('#play-tools').open=false;};
+ syncOrbit();
  function dragView(dx,dy){
   if(siteOpen||!Number.isFinite(dx+dy))return;
+  if(orbitMode){orbitBy(dx,dy);return;}
   if(look&&previewPointNames.get(look)===detailName){neishiDetail?.rotate(dx,dy);return;}
   if(look&&previewPointNames.get(look)===nanwanName){nanwanDetail?.rotate(dx,dy);return;}
   const origin=look??(overview?[0,0]:pos),alt=(overview?555:21)*cameraZoom;
@@ -812,7 +833,7 @@ try{
   routePoints=path;tapTarget=routePoints[0];
   const goal=path.at(-1);tapRing.position.set(goal[0],heightAt(...goal)+.095,goal[1]);tapRing.visible=true;
  }
- mountMapGestures(r.domElement,{tap:tapView,pan:dragView,zoom:ratio=>{if(!siteOpen)adjustZoom(ratio);}});
+ mountMapGestures(r.domElement,{tap:tapView,pan:dragView,orbit:orbitBy,twist:angle=>orbitBy(angle/.0095,0),zoom:ratio=>{if(!siteOpen)adjustZoom(ratio);}});
  $('#zoom-in').onclick=()=>adjustZoom(.76);$('#zoom-out').onclick=()=>adjustZoom(1.31);
  addEventListener('blur',tapStop);
  const txt=s=>{if(live.textContent!==s)live.textContent=s;};
@@ -842,9 +863,9 @@ try{
  }
  const previewPointNames=new WeakMap();
  const peekBack=$('#peek-back'),place=$('#place');
- function returnToPawn(){look=null;overview=false;cameraZoom=1;cameraJumpUntil=performance.now()+550;}
+ function returnToPawn(){look=null;overview=false;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;}
  function modelPeek(point,name,zoom){
-  look=[...point];previewPointNames.set(look,name);overview=false;cameraZoom=zoom;cameraJumpUntil=performance.now()+550;
+  look=[...point];previewPointNames.set(look,name);overview=false;cameraZoom=zoom;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;
  }
  function bindPeek(id,point,name,zoom){
   $(id).onclick=()=>modelPeek(point,name,zoom);
@@ -933,7 +954,7 @@ try{
    }
    const dock=nearestDock(pos);
    $('#ferry').disabled=Boolean(bikeRide)||!dock;$('#ferry').textContent=dock?'搭船去'+dock.crossing.ports[1-dock.from]:'搭船';
-   if(!peekName)txt(clock<tapUntil?tapMessage:bikeRide?(bikeTarget!==null?'沿路騎往標記。':'點所在道路騎向該處；要離開道路請先下車。'):tapTarget?'正走向標記。':dock?'已到'+dock.crossing.ports[dock.from]+'。這是遊戲渡輪；實際班次請查航運公告。':'點地步行、拖曳看地圖、雙指或滾輪縮放。');
+   if(!peekName)txt(clock<tapUntil?tapMessage:bikeRide?(bikeTarget!==null?'沿路騎往標記。':'點所在道路騎向該處；要離開道路請先下車。'):tapTarget?'正走向標記。':dock?'已到'+dock.crossing.ports[dock.from]+'。這是遊戲渡輪；實際班次請查航運公告。':orbitMode?'拖曳旋轉視角，點地仍可步行。':'點地步行、拖曳看地圖、雙指或滾輪縮放。');
   }else{
    const f=Math.min(1,(clock-ride.start)/11),to=1-ride.from,crossing=ride.crossing.route;
    ride.approaching=f>=.82;
@@ -978,7 +999,10 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   const framedZoom=cameraZoom*(1+framing*(smallView?.82:.08));
   const p=look??(overview?[0,0]:arrivalFocus),slopeView=peekName==='加祿至內獅山坡',westView=peekName==='枋寮以南礫岸',coastView=peekName===QINGZHOU_MAIN.name||westView,portalView=peekName==='枋山站以東｜南迴線入山'&&fangshanPortal,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
   const h=(overview?555:slopeView?8.8:coastView?5.7:portalView?4.65:stationView?1.7:21)*framedZoom,back=(overview?272:slopeView?11:coastView?6.8:portalView?fangshanPortal.approach[1]:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
-  const focusHeight=overview?0:heightAt(...p);cam.position.lerp(new T.Vector3(p[0]+(overview?38:slopeView?-19:coastView?-9.2:portalView?fangshanPortal.approach[0]:stationView?fangliao.n[0]*6.8:12)*framedZoom,h+focusHeight,p[1]+back),(coastView||stationView||portalView)?.63:.2);cam.lookAt(p[0],focusHeight+(stationView?.28:0),p[1]);
+  const focusHeight=overview?0:heightAt(...p);
+  const xOffset=(overview?38:slopeView?-19:coastView?-9.2:portalView?fangshanPortal.approach[0]:stationView?fangliao.n[0]*6.8:12)*framedZoom;
+  const orientation=applyMapOrbit(xOffset,back,h,viewYaw,viewTilt);
+  cam.position.lerp(new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z),(coastView||stationView||portalView)?.63:.2);cam.lookAt(p[0],focusHeight+(stationView?.28:0),p[1]);
   if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
   sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.0016,.09);
   finish.setSeconds(reduceMotion.matches?0:clock);
