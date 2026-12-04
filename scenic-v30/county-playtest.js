@@ -1,3 +1,4 @@
+import {landscapeMaterials,addRailSleepers,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=20261204-county-landscape-finish';
 import {mountMapGestures} from './map-gestures.js';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
@@ -22,24 +23,24 @@ const colors=['#9bc88c','#76b99a','#b8d7a0','#a4c69d','#b8d7a0','#9bc88c'];
 const townAt=rasterCounty(document.createElement('canvas')),landAt=(x,z)=>{const q=townAt(x,z);return q==='T22'?'isle':q?'main':null;};
 for(const d of countyTowns){const o=document.createElement('option');o.value=d.id;o.textContent=d.name;choice.append(o);}
 try{
- const sc=new T.Scene();sc.background=new T.Color('#83d6ec');sc.fog=new T.FogExp2('#a8dfe7',.0028);
+ const sc=new T.Scene();sc.background=new T.Color('#afd9d8');sc.fog=new T.FogExp2('#b5dcd7',.0016);
  const r=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});
  const mobileArt=matchMedia('(max-width:720px)').matches;
  r.setPixelRatio(Math.min(devicePixelRatio||1,mobileArt?1.2:1.62));r.outputColorSpace=T.SRGBColorSpace;
- r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;
+ r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.04;
  // The original lighting palette is kept. Cap the shadow map on mobile.
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
  r.domElement.setAttribute('aria-label','沿用幸福島原版美術的屏東縣立體場景');
  host.prepend(r.domElement);
  const cam=new T.PerspectiveCamera(40,1,.2,1000);
- sc.add(new T.HemisphereLight('#fff7df','#599b91',3));
+ sc.add(new T.HemisphereLight('#fff3d5','#89a293',2.45));
  const sun=new T.DirectionalLight('#fff1d6',3.4);sun.position.set(-9,18,10);
  sun.castShadow=true;sun.shadow.mapSize.set(mobileArt?1024:1536,mobileArt?1024:1536);
  Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:100});
  sun.shadow.normalBias=.03;sc.add(sun,sun.target);
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.86});
- const ocean=mat('#76c7c7');ocean.metalness=.12;ocean.roughness=.38;
- const ground=new T.Mesh(new T.PlaneGeometry(2300,2300),ocean);ground.rotation.x=-Math.PI/2;ground.position.y=-.73;sc.add(ground);
+ const finish=landscapeMaterials();
+ const ground=new T.Mesh(new T.PlaneGeometry(2300,2300),finish.water);ground.rotation.x=-Math.PI/2;ground.position.y=-.73;sc.add(ground);
  // The original sandy beveled miniature base now follows the county's dissolved exterior.
  // Only Pingtung mainland and Xiaoliuqiu are outlined, never its inland boundaries.
  for(const ring of COUNTY_SHORES){
@@ -64,7 +65,7 @@ try{
    for(let k=0;k<nums.length;k+=2){const [x,z]=mapToWorld(nums[k],nums[k+1]);pts.push(new T.Vector2(x,-z));}
    return new T.Shape(pts);
   }).filter(s=>s.getPoints().length>=3);
-  const g=new T.ShapeGeometry(shapes);g.rotateX(-Math.PI/2);const mesh=new T.Mesh(g,mat(colors[i%colors.length]));mesh.receiveShadow=true;sc.add(mesh);
+  const g=new T.ShapeGeometry(shapes);g.rotateX(-Math.PI/2);const mesh=new T.Mesh(g,finish.plain);mesh.receiveShadow=true;sc.add(mesh);
  }
  function bar(a,b,y,width,color){
   const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
@@ -105,13 +106,14 @@ try{
  scooterBox(.47,.15,.62,0,.65,-.27,'#423a30');scooterBox(.65,.07,.11,0,.91,.4,'#756958');
  scooterBox(.28,.14,.05,0,.76,.64,'#f8dca3');
  const routes=[{points:railwayPoints,halfWidth:.48,buffer:.55},...roads.map(x=>({points:x.points,halfWidth:.69,buffer:.55})),...dryEnd.map(points=>({points,halfWidth:.69,buffer:.55}))];
- for(const {points} of roads)for(let i=1;i<points.length;i++)bar(points[i-1],points[i],.14,1.16,'#d6bd91');
- for(const [a,b] of dryEnd)bar(a,b,.14,1.16,'#d6bd91');
+ const paintRoads=roads.flatMap(({points})=>points.slice(1).map((p,i)=>[points[i],p]));
+ addGroundedRoadFinish(sc,[...paintRoads,...dryEnd]);
  host.dataset.dryCapeRoad=String(dryEnd.length);
  for(let i=1;i<railwayPoints.length;i++){
   const a=railwayPoints[i-1],b=railwayPoints[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),off=[dz/l,-dx/l];
   bar(a,b,.185,.91,'#75655b');for(const s of [-.19,.19])bar([a[0]+s*off[0],a[1]+s*off[1]],[b[0]+s*off[0],b[1]+s*off[1]],.25,.075,'#eee1c7');
  }
+ host.dataset.railSleepers=String(addRailSleepers(sc,railwayPoints));
  for(const d of railwayStations){
   const pl=new T.Mesh(new T.BoxGeometry(1.15,.18,1.6),mat('#fff0ca'));pl.position.set(d.point[0]+.8,.2,d.point[1]);sc.add(pl);
  }
@@ -260,15 +262,14 @@ try{
   const pigment=new T.Color(),rgb=new Float32Array(terrain.positions.length);
   for(let i=0;i<rgb.length;i+=3){
    const x=terrain.positions[i],y=terrain.positions[i+1],z=terrain.positions[i+2];
-   const d=countyTowns.findIndex(t=>t.id===townAt(x,z));
    const softFold=.5+.5*Math.sin(x*.37+z*.24+.9*Math.sin(z*.34));
    const rise=T.MathUtils.smoothstep(y,.18,2.4),upper=T.MathUtils.smoothstep(y,1.2,4.8);
    // Warm foothills, layered evergreen slopes: shading only, not a habitat or trail claim.
-   pigment.set(colors[(d+colors.length)%colors.length]).lerp(valley,rise*.73)
+   pigment.set('#a1bc86').lerp(valley,rise*.73)
     .lerp(ridge,upper*(.55+.26*softFold)).lerp(sunlit,.13*rise*(1-softFold)).toArray(rgb,i);
   }
   geoRelief.setAttribute('color',new T.BufferAttribute(rgb,3));geoRelief.computeVertexNormals();
-  const relief=new T.Mesh(geoRelief,new T.MeshStandardMaterial({vertexColors:true,roughness:.91,polygonOffset:true,polygonOffsetFactor:-1}));sc.add(relief);
+  const relief=new T.Mesh(geoRelief,finish.relief);sc.add(relief);
  }
  host.dataset.taiwuTriangles=String(terrain.faces.length/3);
  // Other monuments are lightweight markers, not claimed to reproduce actual buildings.
@@ -426,6 +427,11 @@ try{
  const playtestStart=null;
  const nearBayStart=playtestStart==='bay';
  const civicStart=originalArt.siteSpots.find(v=>v.region==='pingtung')?.point;
+ const greenery=addCivicGreens(sc,civicStart,(x,z,r)=>hasClearFootprint([x,z],r+.23,routes)&&
+  [[0,0],[-r,0],[r,0],[0,-r],[0,r]].every(([u,v])=>townAt(x+u,z+v)==='T01'&&heightAt(x+u,z+v)<.23)&&
+  reserved.every(a=>Math.hypot(x-a.point[0],z-a.point[1])>r+a.radius+.25)&&
+  originalArt.footprints.every(a=>Math.hypot(x-a.x,z-a.z)>r+a.radius+.65),heightAt);
+ originalArt.footprints.push(...greenery);host.dataset.civicGreens=String(greenery.length);
  const home=civicStart?closestLand([civicStart[0],civicStart[1]+4.2],'main','T01'):null;
  if(playtestStart==='trail-eluanbi')host.dataset.capeTrailTest=JSON.stringify(parkPath);
  let pos=playtestStart==='wanluan-street'&&wanluanGate?[...wanluanGate]:playtestStart==='taiwu-walk'&&taiwuGate?[...taiwuGate]:playtestStart==='bike-road'&&bikeRoads.length?[...bikeRoads[0].points[1]]:playtestStart==='hengchun-kitchen'&&kitchen?[kitchen[0],kitchen[1]+2.3]:playtestStart==='victory-village'&&villagePos?[villagePos[0],villagePos[1]+2.2]:playtestStart==='relief-taiwu'&&terrain.maximal>0?[...terrain.peak]:playtestStart==='donggang-gate'&&gatePos?closestLand([gatePos[0],gatePos[1]+2.4],'main'):playtestStart==='trail-eluanbi'&&parkPath.length?[...parkPath[0]]:playtestStart==='landmark-eluanbi'&&modelOnGround?[towerPos[0],towerPos[1]-3]:nearBayStart&&bay?[...bay]:playtestStart==='ferry'&&mainDock?[...mainDock]:playtestStart==='ferry-yanpu'&&subDock?[...subDock]:(home??closestLand(countyTowns[0].center,'main')),ride=null,overview=false,look=null,last=0,clock=0,siteOpen=false,bikeRide=null;
@@ -437,7 +443,7 @@ try{
   const view=saveCountyReturn({pos,look,overview}),savedZoom=cameraZoom;siteOpen=true;tapStop();
   const restore=()=>{({pos,look,overview}=view);cameraZoom=savedZoom;last=performance.now();siteOpen=false;victoryEntry.focus({preventScroll:true});};
   try{
-   const {mountVictoryCourtyard}=await import('./victory-courtyard-view.js');
+   const {mountVictoryCourtyard}=await import('./victory-courtyard-view.js?v=20261204-courtyard-facing-woodwork');
    mountVictoryCourtyard(restore,{buildWalker:group=>buildAvatarModel(group,player)});
   }catch(err){restore();tapNotice('這個瀏覽器暫時無法開啟庭院，已回到縣圖。');console.error(err);}
  };
@@ -608,6 +614,8 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   const p=look??(overview?[0,0]:pos),h=(overview?555:21)*cameraZoom,back=(overview?272:16)*cameraZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
   const focusHeight=overview?0:heightAt(...p);cam.position.lerp(new T.Vector3(p[0]+(overview?38:12)*cameraZoom,h+focusHeight,p[1]+back),.2);cam.lookAt(p[0],focusHeight,p[1]);
   if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
+  sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.0016,.09);
+  finish.setSeconds(reduceMotion.matches?0:clock);
   r.render(sc,cam);
   if(host.dataset.previewStatus!=='ready'){host.dataset.previewStatus='ready';host.dispatchEvent(new Event('county-preview-status'));}
   requestAnimationFrame(tick);

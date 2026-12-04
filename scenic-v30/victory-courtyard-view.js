@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {mountMapGestures} from './map-gestures.js';
 import {VICTORY_COURTYARD_SOURCES,VICTORY_WALK,VICTORY_STOPS,victoryCourtyardAt} from './victory-courtyard-model.js';
-import {buildVictoryCourtyard} from './victory-courtyard-art.js';
+import {buildVictoryCourtyard} from './victory-courtyard-art.js?v=20261204-courtyard-facing-woodwork';
 export function mountVictoryCourtyard(onReturn,{buildWalker}={}){
  const dlg=document.createElement('dialog');dlg.className='taiwu-walk';dlg.setAttribute('aria-labelledby','victory-courtyard-title');
  dlg.innerHTML='<header><div><small>屏東市・可走進的遊戲縮景</small><h2 id="victory-courtyard-title">勝利星村・眷舍庭院</h2></div><button type="button" data-return>返回縣圖</button></header><div class="taiwu-stage"></div><p data-here role="status"></p><div class="victory-stops" aria-label="庭院解說點"></div><p>點步道就走；拖曳移鏡頭、雙指或滾輪縮放。這是眷舍與庭院的縮景，不是實際店家或開放位置。</p>';
