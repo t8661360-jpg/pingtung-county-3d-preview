@@ -430,6 +430,46 @@ try{
   return best;
  };
  // Four grounded, low-poly port markers. Match major colors and each dock's route, not exact buildings.
+ // Miniature Vase Rock. Coordinates: Dapeng Bay National Scenic Area, attraction 222.
+ // Keep the entire small rock offshore and clear of both operational ferry paths.
+ const vaseRef=geo(120.38076,22.35566);
+ let vase=null;
+ const vaseOffshore=p=>Array.from({length:12},(_,i)=>[p[0]+.83*Math.cos(i*Math.PI/6),p[1]+.83*Math.sin(i*Math.PI/6)]).every(q=>!landAt(...q));
+ for(let d=0;d<=2.40&&!vase;d+=.15){
+  for(let i=0;i<(d?24:1);i++){
+   const p=[vaseRef[0]+d*Math.cos(i*Math.PI/12),vaseRef[1]+d*Math.sin(i*Math.PI/12)];
+   if(!landAt(...p)&&vaseOffshore(p)&&crossings.every(c=>distanceToRoute(p,c.points)>1.6&&c.anchors.every(a=>Math.hypot(p[0]-a[0],p[1]-a[1])>1.8))){vase=p;break;}
+  }
+ }
+ if(vase){
+  const rock=new T.Group();rock.position.set(vase[0],-.76,vase[1]);rock.rotation.y=.23;sc.add(rock);
+  const profile=[[.43,0],[.45,.17],[.34,.29],[.28,.45],[.34,.66],[.46,.81],[.63,1.02],[.69,1.19],[.58,1.38],[.47,1.44]];
+  const strata=['#8f8468','#a39474','#a19378','#a89879','#b2a180','#b3a383','#b1a07e','#c0b090','#ada286'];
+  for(let j=1;j<profile.length;j++){
+   const [a,y]=profile[j-1],[b,h]=profile[j];
+   const shell=new T.Mesh(new T.CylinderGeometry(b,a,h-y,9,1,false),mat(strata[j-1]));
+   const height=(h+y)/2,shape=shell.geometry.attributes.position;
+   for(let m=0;m<shape.count;m++){
+    const px=shape.getX(m),pz=shape.getZ(m),py=shape.getY(m)+height,angle=Math.atan2(pz,px);
+    const crag=1+.11*Math.cos(angle*3+.65)+.065*Math.sin(angle*5-.7);
+    shape.setXYZ(m,px*crag+.13*py*py,shape.getY(m),pz*crag*.78-.07*py);
+   }
+   shell.geometry.computeVertexNormals();
+   shell.position.set(0,height,0);shell.castShadow=true;rock.add(shell);
+  }
+  for(const [x,y,z,r,col] of [[-.24,1.45,-.17,.22,'#587445'],[.06,1.50,.07,.27,'#748054'],[.26,1.44,-.13,.19,'#5d7b50'],[-.02,1.51,-.20,.18,'#78935b']]){
+   const leaf=new T.Mesh(new T.IcosahedronGeometry(r,1),mat(col));leaf.position.set(x,y,z);leaf.scale.y=.55;rock.add(leaf);
+  }
+  // Broken foam arcs at the real game water line visually attach the reef to the sea.
+  for(const [start,arc,opacity] of [[.42,1.20,.62],[2.60,.87,.49],[4.55,.82,.39]]){
+   const foam=new T.Mesh(new T.RingGeometry(.52,.56,23,1,start,arc),
+    new T.MeshBasicMaterial({color:'#dcedd9',transparent:true,opacity,depthWrite:false,side:T.DoubleSide}));
+   foam.rotation.x=-Math.PI/2;foam.position.set(vase[0],-.717,vase[1]);foam.scale.y=.72;sc.add(foam);
+  }
+  modelSights.push({point:vase,name:'花瓶岩',description:'長期受海水侵蝕的珊瑚礁岩，上方寬、腰身窄，頂部留有海岸植物。遊戲中在岸邊欣賞，不把礁岩當作可踏步的陸地。',source:'https://www.dbnsa.gov.tw/zh-tw/attraction/AttractionPage?a=222',model:'vase-rock'});
+  host.dataset.liuVaseRock=vase.map(v=>v.toFixed(2)).join(',');
+  host.dataset.liuVaseOffset=Math.hypot(vase[0]-vaseRef[0],vase[1]-vaseRef[1]).toFixed(2);
+ }
  const harborNames={'donggang':['東港','白沙'],'yanpu':['新園鹽埔','大福']};
  let markerCount=0;
  for(const crossing of crossings)for(const [idx,a] of crossing.anchors.entries()){
