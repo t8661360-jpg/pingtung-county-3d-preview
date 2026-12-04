@@ -103,3 +103,7 @@
 ### 枋山站以東南迴線銜接
 - [國土測繪中心臺灣通用電子地圖 WMS](https://maps.nlsc.gov.tw/S09SOA/pro/Wms_ajax_main.jsp) 2026-11，WGS84 120.648–120.747 E、22.234–22.295 N：核對枋山站原有錨點及往東側山區的軌跡，入口的造型為遊戲縮景。
 - [臺鐵枋山至枋野的路段公告](https://www.railway.gov.tw/tra-tip-web/tip/tip009/tip911/newsDtl?newsNo=8ae4cac3a0300f3201a036db6cb73a24) 和 [臺鐵風險清冊](https://www.railway.gov.tw/tra-tip-web/tip/file/3275aba9-0239-495b-a90a-b23c623eb67d#page=15) 用於確認枋山站以東仍有路線；舊公告並非現況服務通知。遊戲把往東續駛及縮尺折返放在看不見的入山段，不代表列車在現實中的折返站或公開搭乘資訊。
+
+## 大鵬灣主地圖
+- [交通部觀光署大鵬灣國家風景區：單口潟湖](https://www.dbnsa.gov.tw/attraction/AttractionPage?a=215) 與 [鵬灣跨海大橋](https://www.dbnsa.gov.tw/zh-tw/attraction/AttractionPage?a=198)：唯一出口在橋下。主地圖的橋做成可辨識的彎曲隆起縮景；開合和走逛仍屬原橋區分場景。
+- [內政部國土測繪中心公開通用電子地圖 WMS](https://maps.nlsc.gov.tw/S09SOA/pro/Wms_ajax_main.jsp)，EPSG:4326 120.433–120.517 E／22.414–22.474 N。只依岸線位置概化潟湖本體、出入口和橋；底圖、官方照片與原始影像不散布。沒有將外圍魚塭標成潟湖，也不將此交通縮景當正式導航、現場開放或橋面尺度資訊。
