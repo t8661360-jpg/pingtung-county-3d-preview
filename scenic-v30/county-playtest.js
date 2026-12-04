@@ -1,4 +1,4 @@
-import {makeDonggangMidRiver,mountDonggangMidRiver} from './donggang-mid-river.js?v=20261204-donggang-crossing';
+import {makeDonggangMidRiver,mountDonggangMidRiver} from './donggang-mid-river.js?v=20261204-donggang-gravel-reflections';
 import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=20261204-chaozhou-grade';
 import {addPingtungNorthStations} from './pingtung-north-stations.js?v=20261204-chaozhou-station';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
@@ -130,7 +130,9 @@ try{
  host.dataset.railSleepers=String(built.ties);host.dataset.linbianPiers=String(built.linbianPiers);host.dataset.pingtungPiers=String(built.otherPiers);
  host.dataset.linbianTrackHeight=linbian.height(linbian.station).toFixed(3);
  const linbianScene=addLinbianStation(sc,linbian);
- mountDonggangMidRiver(sc,donggangMid);
+ const donggangMesh=mountDonggangMidRiver(sc,donggangMid);
+ host.dataset.donggangRiverGravel=String(donggangMesh.getObjectByName('東港溪彎內礫灘').userData.barCount);
+ host.dataset.donggangRiverReflections=String(donggangMesh.getObjectByName('東港溪流向細紋').userData.strokeCount);
  host.dataset.donggangRiverCrossing=donggangMid.center.map(x=>x.toFixed(3)).join(',');
  const linbianRiver=addBridgeWaterStudy(sc,linbian,(x,z)=>landAt(x,z)==='main',(x,z,r)=>hasClearFootprint([x,z],r+.15,routes),LINBIAN_ROAD_BRIDGE);
  host.dataset.linbianBankDetails=String(linbianRiver.stems+linbianRiver.stones);
