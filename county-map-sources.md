@@ -78,3 +78,8 @@
 - [內政部國土測繪中心公開 WMS](https://maps.nlsc.gov.tw/S09SOA/pro/Wms_ajax_main.jsp)：同一 WGS84 範圍（120.746、21.950 至 120.782、21.968），以 EMAP 基圖核對岸線與台26，以 PHOTO2 正射影像辨認沙灘及相鄰礁岸地表。只以坐標參考重建原創幾何，並未把圖資影像包入遊戲。
 - [國土管理署一級海岸保護計畫圖說](https://www.nlma.gov.tw/uploads/files/f5ec8ba010a18da2b7ab99e0bd49c524.pdf#page=20)與[墾丁國家公園南灣地區](https://www.ktnp.gov.tw/News_Content4.aspx?n=3D7C9BFC4F86BF4A&s=10F02242371D1431&sms=CBE2AF4E776CBCD5)作南灣位置、海灣與沙灘屬性的交叉參考。
 - 獨立鏡頭近景，不是水域開放、道路導引、地籍或精密高程圖。這個近景不更改主地圖的道路、人物動線或存檔；拖曳是旋轉鏡頭。
+
+### 屏東本島連續山區地表縮景
+- [Copernicus GLO-30 公開資料](https://registry.opendata.aws/copernicus-dem/) E120/N21 與 E120/N22 兩瓦片，重取樣為 131 × 256 的屏東本島風格化地表。不使用裸地地形，不供定界、路線、海拔量測或登山。坡面在遊戲交通和河谷淨空區收低，保持原道路、鐵路、航線和水系。
+- 霧臺林緣樹木是沿坡與動線自製的美術配置，沿用幸福島樹形比例，不表示特定物種、樹位或可通行的實際區域。
+- produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 使用須遵守上方 Copernicus 連結的條款。

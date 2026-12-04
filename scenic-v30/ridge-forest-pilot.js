@@ -1,0 +1,38 @@
+// Art-only woods for the Wutai shoulder pilot: not a claim about land cover or species.
+import * as T from 'three';
+export function mountRidgeForest(parent,center,heightAt,clear){
+ const trees=[];
+ const x0=center[0],z0=center[1],hash=(x,z)=>{const n=Math.sin(x*127.1+z*311.7)*43758.5453;return n-Math.floor(n);};
+ for(let i=-19;i<=21;i++)for(let j=-17;j<=15;j++){
+  const x=x0+i*1.12+(hash(i,j)-.5)*.62,z=z0+j*1.07+(hash(j,i)-.5)*.58;
+  const dx=x-x0,dz=z-z0;
+  if(Math.hypot(dx,dz)<2.35||Math.hypot(dx-1.8,dz+1.0)<1.4)continue;
+  const shoreFade=Math.max(0,Math.min(1,(1.04-Math.max(Math.abs(dx*.79+dz*.66)/27,Math.abs(dz*.79-dx*.66)/16))/.40));
+  const clump=.48+.24*Math.sin(i*.48+j*.32+Math.cos(j*.73))+.20*Math.cos(j*.50-i*.71);
+  if(hash(i+22,j-34)>(.08+.38*clump)*shoreFade)continue;
+  const h=heightAt(x,z),size=.84+hash(i-11,j+6)*.81, r=.46*size;
+  if(h<.68||!clear(x,z,r))continue;
+  // Keep trunk upright and buried slightly in the rendered slope. Verify the
+  // footprint is continuous terrain, not above a mesh edge or another surface.
+  if(![[r,0],[-r,0],[0,r],[0,-r]].every(([a,b])=>{const y=heightAt(x+a,z+b);return y>.55&&Math.abs(y-h)<.65;}))continue;
+  trees.push({x,z,y:h,size,radius:.12*size,kind:'ridge-tree',tone:hash(i,j+1)});
+ }
+ const specs=[
+  [new T.CylinderGeometry(.035,.055,.44,7),'#936c53',0,.19,0],
+  [new T.IcosahedronGeometry(.29,1),'#4d9878',0,.52,0],
+  [new T.IcosahedronGeometry(.20,1),'#77b98b',.15,.63,-.06]
+ ];
+ const t=new T.Object3D(),color=new T.Color();
+ for(const [geo,base,x,y,z] of specs){
+  if(!trees.length)break;
+  const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({color:'#ffffff',roughness:.88}),trees.length);
+  mesh.name='霧臺山坡｜幸福島比例樹冠';mesh.receiveShadow=true;
+  trees.forEach((d,i)=>{
+   t.position.set(d.x+x*d.size,d.y+y*d.size,d.z+z*d.size);
+   t.scale.setScalar(d.size);t.rotation.y=d.tone*5.9;t.updateMatrix();
+   mesh.setMatrixAt(i,t.matrix);color.set(base).multiplyScalar(.83+.24*d.tone);mesh.setColorAt(i,color);
+  });
+  mesh.computeBoundingSphere();parent.add(mesh);
+ }
+ return trees;
+}
