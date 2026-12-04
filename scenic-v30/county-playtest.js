@@ -486,15 +486,28 @@ try{
   if(!spot)continue;
   const port=new T.Group();port.position.set(spot[0],0,spot[1]);sc.add(port);
   const add=(x,y,z,w,h,l,col)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,l),mat(col));m.position.set(x,y,z);port.add(m);return m;};
-  const color=crossing.key==='yanpu'?'#2d7972':'#a15135';
+  const isBaisha=crossing.key==='donggang'&&idx===1;
+  const color=isBaisha?'#3e7778':crossing.key==='yanpu'?'#2d7972':'#a15135';
   add(0,.11,0,2.4,.22,1.18,'#c8b991');
   for(const x of [-.95,.95])for(const z of [-.40,.40])add(x,.80,z,.12,1.54,.12,'#635b45');
   add(0,1.61,0,2.44,.19,1.22,color);
+  if(isBaisha){
+   // Original miniature boarding shelter, not a surveyed reconstruction.
+   add(0,.255,0,2.38,.07,1.15,'#ddd0ad');
+   add(0,1.45,.57,2.18,.095,.045,'#f0dfb9');
+   for(const x of [-.52,.52]){
+    add(x,.48,-.30,.7,.095,.28,'#a27a58');
+    add(x,.64,-.425,.7,.24,.06,'#b48661');
+    for(const dx of [-.24,.24])add(x+dx,.36,-.30,.068,.15,.20,'#587170');
+   }
+   for(const x of [-.96,.96])add(x,1.04,.57,.14,.23,.055,'#f5df9f');
+   host.dataset.baishaShelter='timber-teal';
+  }
   const label=document.createElement('canvas');label.width=256;label.height=96;
   const g=label.getContext('2d');g.fillStyle='#fff1d3';g.fillRect(0,0,256,96);g.strokeStyle=color;g.lineWidth=9;g.strokeRect(4,4,248,88);
-  g.fillStyle='#243e35';g.font='bold 44px system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(harborNames[crossing.key][idx],128,51,229);
+  g.fillStyle='#243e35';g.font='bold 44px system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(isBaisha?'白沙觀光港':harborNames[crossing.key][idx],128,51,229);
   const tex=new T.CanvasTexture(label);tex.colorSpace=T.SRGBColorSpace;
-  const sign=new T.Sprite(new T.SpriteMaterial({map:tex}));sign.position.set(0,2.5,0);sign.scale.set(3.4,1.275,1);port.add(sign);
+  const sign=new T.Sprite(new T.SpriteMaterial({map:tex}));sign.position.set(0,isBaisha?2.16:2.5,0);sign.scale.set(isBaisha?2.56:3.4,isBaisha?.96:1.275,1);port.add(sign);
   markerCount++;
  }
  host.dataset.harborMarkers=String(markerCount);
