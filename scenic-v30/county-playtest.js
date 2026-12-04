@@ -6,7 +6,7 @@ import {addSouthwestShore} from './southwest-shore-art.js?t=20261205-coast-edge-
 import {mountRidgeForest} from './ridge-forest-pilot.js';
 import {pilotSurface} from './mainland-ridge-pilot.js';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
-import {mountFangliaoOverpass} from './fangliao-overpass-art.js';
+import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=20261205-hillside-rail-r3';
 import {FANG_LIAO_STATION,fangliaoFrontage} from './fangliao-station-layout.js';
 import {addFangliaoStation} from './fangliao-station-art.js';
 import {QINGZHOU_MAIN,qingzhouShore} from './qingzhou-main-beach-layout.js';
@@ -21,9 +21,9 @@ import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=20261204-
 import {addPingtungNorthStations} from './pingtung-north-stations.js?v=20261204-chaozhou-station';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
-import {plantRailSection,addLinbianStation,addBridgeWaterStudy,addLinbianRoadBridge} from './linbian-rail-art.js?v=20261205-south-clearance';
+import {plantRailSection,addLinbianStation,addBridgeWaterStudy,addLinbianRoadBridge} from './linbian-rail-art.js?v=20261205-hillside-rail-r3';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
-import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=20261205-south-road-scale';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=20261205-hillside-rail-r3';
 import {mountMapGestures} from './map-gestures.js?v=20261205-camera-orbit';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
@@ -44,12 +44,13 @@ import {makeNanwanRelief} from './nanwan-relief-model.js';
 import {makeNanwanReliefArt} from './nanwan-relief-art.js';
 import {mountNeishiCreek} from './neishi-creek-art.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
-import {FANGSHAN_PORTAL_WORLD,countyTowns,rasterCounty,mapToWorld,worldToMap,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=20261205-fangliao-edge';
+import {FANGSHAN_PORTAL_WORLD,countyTowns,rasterCounty,mapToWorld,worldToMap,geo,railwayPoints as surveyedRailwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=20261205-fangliao-edge';
 import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,distanceToRoute,dryRoadSegments,groundedFootpath} from './county-world-model.js';
 import {roundRoute} from './route-rounded-corners.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
 import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';
 import {southCorridorWidths} from './south-corridor-widths.js';
+import {insideSurveyShore,hillsideRail} from './south-hillside-rail.js?v=20261205-hillside-rail-r3';
 import {makeGaopingCrossing,bridgeGrade} from './gaoping-crossing-model.js';
 import {addGaopingCrossing} from './gaoping-crossing-art.js';
 import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-model.js';
@@ -154,9 +155,14 @@ try{
  scooterBox(.50,.23,1.42,0,.42,-.03,'#b2704d');scooterBox(.46,.47,.33,0,.66,.46,'#d48b56');
  scooterBox(.47,.15,.62,0,.65,-.27,'#423a30');scooterBox(.65,.07,.11,0,.91,.4,'#756958');
  scooterBox(.28,.14,.05,0,.76,.64,'#f8dca3');
+ const arterial=roads.findIndex(r=>r.name.startsWith('台1線'));
+ const coastOriginal=roads[arterial].points,creekModel=makeNeishiCreek(geo);
+ const drySurvey=mainlandShore.map(p=>mapToWorld(...p));
+ const hillside=hillsideRail(geo,surveyedRailwayPoints,(x,z)=>insideSurveyShore([x,z],drySurvey)?'main':null);
+ const railwayPoints=hillside.points;
+ host.dataset.hillsideRail='active';
  const routes=[{points:railwayPoints,halfWidth:.48,buffer:.55},...roads.map(x=>({points:x.points,halfWidth:.69,buffer:.55})),...dryEnd.map(points=>({points,halfWidth:.69,buffer:.55}))];
  const dryTail=dryEnd.length?[dryEnd[0][0],...dryEnd.map(a=>a[1])]:[];
- const arterial=roads.findIndex(r=>r.name.startsWith('台1線'));
  const fangliaoOverpass=makeFangliaoOverpass(FANG_LIAO_OVERPASS_W,roads[arterial].points);
  const bridgeRise=(x,z)=>Math.max(fangliaoOverpass.height([x,z]),projectedBridgeElevation([x,z],LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.57));
  const finishedRoads=roads.map(r=>/^(台1線|台17線)/.test(r.name)?densifyRoute(r.points):r.points);
@@ -164,10 +170,10 @@ try{
  // on the much tighter real-world turns from the south rail corridor onwards.
  const fullWidthEnd=geo(120.633,22.344)[1],southWidthStart=geo(120.633,22.324)[1];
  const coastRailWidths=southCorridorWidths(geo,railwayPoints,finishedRoads[arterial]);
- const narrowed=(_,p)=>Math.min(1-.44*T.MathUtils.smoothstep(p[1],fullWidthEnd,southWidthStart),coastRailWidths.road(p));
+ const narrowed=(_,p)=>Math.min(1-.29*T.MathUtils.smoothstep(p[1],fullWidthEnd,southWidthStart),coastRailWidths.road(p));
  const coastalScale=(_,p)=>1-.37*T.MathUtils.smoothstep(p[1],fullWidthEnd,southWidthStart);
  const widthForRoad=(line,p,i)=>line[0][1]>=geo(120.65,22.235)[1]?coastalScale(line,p,i):1;
- addGroundedRoadFinish(sc,[finishedRoads[arterial]],(_,p)=>bridgeRise(...p),narrowed);
+ addGroundedRoadFinish(sc,[finishedRoads[arterial]],(_,p)=>bridgeRise(...p),narrowed,{arterial:true});
  addGroundedRoadFinish(sc,[...finishedRoads.filter((_,i)=>i!==arterial),dryTail],(_,p)=>Math.max(projectedBridgeElevation(p,LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation(p,DONGGANG_PROVINCE1_BRIDGE,.57)),widthForRoad);
  const overpassArt=mountFangliaoOverpass(sc,fangliaoOverpass,(p,r)=>hasClearFootprint(p,r,routes.slice(0,1)));
  host.dataset.fangliaoOverpassPosts=String(overpassArt.posts);
@@ -180,8 +186,8 @@ try{
  const fangshanPortal=portalIndex>=0?addFangshanRailEntry(sc,rail,portalAt):null;
  host.dataset.fangshanRailExtension=String(Boolean(fangshanPortal));
  const footingClear=routes.slice(1).map(p=>({...p,halfWidth:.58,buffer:.10}));
- const north=makeNorthRailProfile(rail,NORTH_RAIL_TRACK),gaopingGrade=bridgeGrade(geo,rail),heightOnTrack=d=>Math.max(linbian.height(d),north.height(d),gaopingGrade.height(d));
- const combined={...linbian,surfaceEnd:Math.min(rail.length,portalAt+1.30),otherAnchors:[...north.anchors,...gaopingGrade.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end]],scaledTrack:d=>{if(d<=gaopingGrade.end)return .75+.25*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end);const p=sampleRoute(rail,d);return p?coastRailWidths.rail([p.x,p.z]):1;},section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
+ const north=makeNorthRailProfile(rail,NORTH_RAIL_TRACK),gaopingGrade=bridgeGrade(geo,rail),hillGrade=d=>{const p=sampleRoute(rail,d);return p?hillside.grade(p.x,p.z):0;},heightOnTrack=d=>Math.max(linbian.height(d),north.height(d),gaopingGrade.height(d),hillGrade(d));
+ const combined={...linbian,surfaceEnd:Math.min(rail.length,portalAt+1.30),otherAnchors:[...north.anchors,...gaopingGrade.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end]],scaledTrack:d=>{if(d<=gaopingGrade.end)return .75+.25*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end);return 1;},groundedAt:d=>{const p=sampleRoute(rail,d);return p&&hillGrade(d)>.012&&creekModel.distanceTo([p.x,p.z])>.18;},section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
  const northStation=addPingtungNorthStations(sc,north);
  host.dataset.pingtungStationHeight=northStation.rise.toFixed(3);host.dataset.chaozhouStationHeight=northStation.chao.rise.toFixed(3);
  const built=plantRailSection(sc,rail,combined,(x,z,r)=>(landAt(x,z)==='main'||gaoping.inWater(x,z))&&!donggangMid.sample(x,z,r+.08)&&hasClearFootprint([x,z],r+.08,footingClear));
@@ -211,7 +217,8 @@ try{
  for(const d of railwayStations){
   if(!LEGACY_PLATFORM_NAMES.includes(d.name))continue;
   const dimensions=d.name==='枋寮'?{length:2.15,width:.64}:{length:1.72,width:.53};
-  const fit=stationPlatformLayout(d.point,railwayPoints,routes.slice(1),p=>landAt(...p)==='main',dimensions);
+  const displayPin=d.name==='內獅'?(hillside.pointAt(d.point[1])??d.point):d.point;
+  const fit=stationPlatformLayout(displayPin,railwayPoints,routes.slice(1),p=>landAt(...p)==='main',dimensions);
   if(fit)clearPlatforms.push({name:d.name,...fit});
  }
  host.dataset.clearStationPlatforms=clearPlatforms.map(d=>d.name).join(',');
@@ -359,7 +366,6 @@ try{
  const clearVillage=(x,z)=>!villagePos||villageHouses.every(([u,v])=>Math.abs(x-villagePos[0]-u)>villageHouseHalf.x+.12||Math.abs(z-villagePos[1]-v)>villageHouseHalf.z+.12);
  const yanpuFerryPoints=[[120.43733,22.47047],[120.419,22.459],[120.400,22.420],[120.398,22.368],[120.396,22.350],[120.395,22.335],[120.37396,22.33444]].map(a=>geo(...a));
  const protection=[...routes,{points:modelFerry,halfWidth:1.8,buffer:1},{points:yanpuFerryPoints,halfWidth:1.8,buffer:1}];
- const creekModel=makeNeishiCreek(geo);
  let candidate=null;
  // Mainland surface follows the same accepted triangles for rendering and walking.
  {
@@ -384,8 +390,10 @@ try{
   host.dataset.mainlandRidgeTriangles=String(candidate.faces.length/3);
  }
 
+ const coastRoadDist=(x,z)=>distanceToRoute([x,z],coastOriginal);
+ const fillBed=(x,z)=>hillside.terrainUnder(x,z,coastRoadDist)*T.MathUtils.smoothstep(creekModel.distanceTo([x,z]),.16,.44);
  const southLand=southFoothillSurface(geo,landAt,protection);
- const terrain=makeTaiwuSurface(geo,landAt,protection),heightAt=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),bridgeRise(x,z),bayLand.deckY(x,z),candidate?candidate.heightAt(x,z):0);
+ const terrain=makeTaiwuSurface(geo,landAt,protection),heightAt=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),fillBed(x,z),bridgeRise(x,z),bayLand.deckY(x,z),candidate?candidate.heightAt(x,z):0);
  if(southLand.faces.length){
   const geoSouth=new T.BufferGeometry();
   geoSouth.setAttribute('position',new T.BufferAttribute(southLand.vertices,3));
@@ -398,10 +406,36 @@ try{
   geoSouth.setAttribute('color',new T.BufferAttribute(rgb,3));
   const hills=new T.Mesh(geoSouth,finish.relief);hills.name='加祿與內獅山坡';hills.receiveShadow=true;sc.add(hills);
  }
+ // Fine cut-and-fill strip joins the checked hillside without interpolating
+ // elevation across the coastal road. Terrain and walking share the same rule.
+ {
+  const vertices=[],colors=[],faces=[],tint=new T.Color(),low=new T.Color('#acb77e'),green=new T.Color('#849f67');
+  const cols=43,rows=Math.ceil((hillside.south-hillside.north)/.17)+1;
+  for(let i=0;i<rows;i++){
+   const z=T.MathUtils.lerp(hillside.north,hillside.south,i/(rows-1));
+   const c=hillside.pointAt(z);
+   for(let j=0;j<cols;j++){
+    const x=(c?.[0]??0)+T.MathUtils.lerp(-2.28,7.37,j/(cols-1));
+    const h=fillBed(x,z);
+    vertices.push(x,h,z);
+    tint.copy(low).lerp(green,T.MathUtils.smoothstep(h,.025,.43)*(.76+.17*Math.sin(.61*z+.25*x)));
+    colors.push(tint.r,tint.g,tint.b);
+    if(i&&j){
+     const a=i*cols+j,b=a-cols;
+     if(vertices[a*3+1]+vertices[(a-1)*3+1]+vertices[b*3+1]+vertices[(b-1)*3+1]>.009)faces.push(b-1,a-1,b,b,a-1,a);
+    }
+   }
+  }
+  const geoBed=new T.BufferGeometry();
+  geoBed.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geoBed.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geoBed.setIndex(faces);geoBed.computeVertexNormals();
+  const bed=new T.Mesh(geoBed,finish.relief);bed.name='加祿至內獅山腰連續路基';bed.receiveShadow=true;sc.add(bed);
+  host.dataset.hillsideBedTriangles=String(faces.length/3);
+ }
  host.dataset.southFoothillMax=southLand.max.toFixed(2);
  host.dataset.southFoothillTriangles=String(southLand.faces.length/3);
  let neishiDetail=null,nanwanDetail=null;const detailName='南勢湖溪河口',nanwanName='南灣沙灘與海灣';
- const creekView=mountNeishiCreek(sc,creekModel,(x,z)=>townAt(x,z)!==null,(x,z)=>Math.max(southLand.heightAt(x,z),terrain.heightAt(x,z)));
+ const creekView=mountNeishiCreek(sc,creekModel,(x,z)=>townAt(x,z)!==null,(x,z)=>Math.max(southLand.heightAt(x,z),terrain.heightAt(x,z),fillBed(x,z)));
  host.dataset.neishiCreekBranches=String(creekView.branches);
  host.dataset.neishiCreekSamples=String(creekView.points);
 
@@ -426,7 +460,7 @@ try{
 
 
  const fangliao=fangliaoFrontage(clearPlatforms.find(d=>d.name==='枋寮'),routes,p=>townAt(...p)==='T16'&&landAt(...p)==='main',heightAt);
- for(const d of clearPlatforms)if(d.name!=='枋寮'||!fangliao?.onPlatform)addClearStation(sc,d.name,d,heightAt(...d.position));
+ for(const d of clearPlatforms)if(d.name!=='枋寮'||!fangliao?.onPlatform)addClearStation(sc,d.name,d,Math.max(heightAt(...d.position),hillside.grade(...d.anchor)));
  host.dataset.fangliaoFrontage=String(Boolean(fangliao));
  if(fangliao){
   addFangliaoStation(sc,fangliao);
@@ -518,7 +552,7 @@ try{
  piece(.12,.075,.09,'#68a184', .95,.97,.76);
  host.dataset.countyFerryArt='rail-and-bridge-lights';
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
- const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+1.28),widthAt:d=>.80+.20*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end),sizeAt:d=>{const p=sampleRoute(rail,d);return p?coastRailWidths.rail([p.x,p.z]):1;}});host.dataset.trainArt='v48-steam-5';
+ const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+1.28),widthAt:d=>.80+.20*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end),sizeAt:()=>1});host.dataset.trainArt='v48-steam-5';
  const closestLand=(p,id,requireTown=null)=>{
   for(let rad=0;rad<34;rad+=.35)for(let k=0;k<24;k++){const q=[p[0]+Math.cos(k*Math.PI/12)*rad,p[1]+Math.sin(k*Math.PI/12)*rad];if(landAt(...q)===id&&(!requireTown||townAt(...q)===requireTown))return q;}
   return null;
@@ -899,7 +933,7 @@ try{
 
  if(fangliao)$('#fangliao-station-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(fangliao.pos,FANG_LIAO_STATION.name,mobileArt?.92:.72); };
  bindPeek('#linbian-rail-view',[linbianScene.x+1.5,linbianScene.z+1.2],'林邊車站',.83);
- $('#south-corridor-view').onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.6285,22.319),'屏南台1線與南迴鐵道',mobileArt?.52:.48);};
+ $('#south-corridor-view').onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.647,22.289),'屏南台1線與南迴鐵道',mobileArt?.57:.54);};
  $('#gaoping-bridges-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gaoping.focus,'高屏溪｜新舊鐵路橋',mobileArt?.67:.61);};
  $('#fangliao-harbor-view').onclick=()=>{$('#play-tools').open=false;modelPeek(harbor.center,'枋寮漁港',mobileArt?.67:.58);};
  $('#dapeng-lagoon-view').onclick=()=>{$('#play-tools').open=false;modelPeek(bayLand.center,'大鵬灣潟湖與跨海大橋',mobileArt?1.1:.86);};
@@ -918,7 +952,7 @@ try{
  else $('#inner-lion-foothills-view').hidden=true;
  $('#neishi-mouth-view').onclick=()=>{
   if(ride||siteOpen)return;
-  neishiDetail??=makeNeishiDetail(detailModel(geo,(x,z)=>townAt(x,z)!==null,(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z)),roads[arterial].points,railwayPoints,creekModel));
+  neishiDetail??=makeNeishiDetail(detailModel(geo,(x,z)=>townAt(x,z)!==null,(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z)),roads[arterial].points,surveyedRailwayPoints,creekModel));
   tapStop();$('#play-tools').open=false;modelPeek(geo(120.6430,22.3091),detailName,.78);
  };
  $('#nanwan-swash-view').onclick=()=>{

@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {OVERPASS_DECK_RISE,OVERPASS_RAMP} from './fangliao-overpass-profile.js';
 export function mountFangliaoOverpass(scene,span,clearRail) {
- const concrete=new T.MeshStandardMaterial({color:'#b7a995',roughness:.91});
- const rail=new T.MeshStandardMaterial({color:'#eee0c6',roughness:.8});
- const edge=new T.MeshStandardMaterial({color:'#b69264',roughness:.92});
+ const concrete=new T.MeshStandardMaterial({color:'#a49f8f',roughness:.91});
+ const rail=new T.MeshStandardMaterial({color:'#d6d2be',roughness:.8});
+ const edge=new T.MeshStandardMaterial({color:'#b7ad95',roughness:.92});
  const bar=(s,t,offset,width,thick,dY,material)=>{
   const [x,z]=span.point(s,offset),[u,v]=span.point(t,offset);
   const a=new T.Vector3(x,span.at(s)+dY,z),b=new T.Vector3(u,span.at(t)+dY,v);
@@ -19,7 +19,7 @@ export function mountFangliaoOverpass(scene,span,clearRail) {
    const s=a+(b-a)*j/n,t=a+(b-a)*(j+1)/n;
    if(span.at((s+t)/2)<.08)continue;
    bar(s,t,0,1.12,.18,.034,concrete);
-   for(const sign of [-1,1]){bar(s,t,sign*.53,.075,.16,.238,rail);bar(s,t,sign*.52,.10,.045,.33,edge);}
+   for(const sign of [-1,1]){bar(s,t,sign*.51,.068,.13,.205,rail);bar(s,t,sign*.51,.084,.036,.28,edge);}
   }
  }
  let posts=0;
