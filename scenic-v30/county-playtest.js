@@ -33,6 +33,8 @@ import {makeTaiwuSurface} from './taiwu-relief-model.js';
 import {makeNeishiCreek} from './neishi-creek-model.js';
 import {detailModel} from './neishi-detail-model.js';
 import {makeNeishiDetail} from './neishi-detail-art.js';
+import {makeNanwanRelief} from './nanwan-relief-model.js';
+import {makeNanwanReliefArt} from './nanwan-relief-art.js';
 import {mountNeishiCreek} from './neishi-creek-art.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
 import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=20261205-fenggang-continuous-road';
@@ -344,7 +346,7 @@ try{
  host.dataset.southFoothillMax=southLand.max.toFixed(2);
  host.dataset.southFoothillTriangles=String(southLand.faces.length/3);
  const creekModel=makeNeishiCreek(geo);
- let neishiDetail=null;const detailName='南勢湖溪河口';
+ let neishiDetail=null,nanwanDetail=null;const detailName='南勢湖溪河口',nanwanName='南灣沙灘與海灣';
  const creekView=mountNeishiCreek(sc,creekModel,(x,z)=>townAt(x,z)!==null,(x,z)=>Math.max(southLand.heightAt(x,z),terrain.heightAt(x,z)));
  host.dataset.neishiCreekBranches=String(creekView.branches);
  host.dataset.neishiCreekSamples=String(creekView.points);
@@ -717,6 +719,7 @@ try{
  function dragView(dx,dy){
   if(siteOpen||!Number.isFinite(dx+dy))return;
   if(look&&previewPointNames.get(look)===detailName){neishiDetail?.rotate(dx,dy);return;}
+  if(look&&previewPointNames.get(look)===nanwanName){nanwanDetail?.rotate(dx,dy);return;}
   const origin=look??(overview?[0,0]:pos),alt=(overview?555:21)*cameraZoom;
   const dist=Math.max(1,Math.hypot(cam.position.x-origin[0],cam.position.z-origin[1]));
   const ux=(cam.position.z-origin[1])/dist,uz=-(cam.position.x-origin[0])/dist;
@@ -724,7 +727,7 @@ try{
   look=[clamp(origin[0]+(-dx*ux+dy*uz*1.20)*my,-510,510),clamp(origin[1]+(-dx*uz-dy*ux*1.20)*my,-630,630)];
  }
  function tapView(clientX,clientY){
-  if(siteOpen||ride||performance.now()<cameraJumpUntil||(look&&previewPointNames.get(look)===detailName))return;
+  if(siteOpen||ride||performance.now()<cameraJumpUntil||(look&&[detailName,nanwanName].includes(previewPointNames.get(look))))return;
   const box=r.domElement.getBoundingClientRect();
   if(!box.width||!box.height)return;
   venueRay.setFromCamera({x:(clientX-box.x)/box.width*2-1,y:1-(clientY-box.y)/box.height*2},cam);
@@ -802,6 +805,11 @@ try{
   neishiDetail??=makeNeishiDetail(detailModel(geo,(x,z)=>townAt(x,z)!==null,(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z)),roads[arterial].points,railwayPoints,creekModel));
   tapStop();$('#play-tools').open=false;modelPeek(geo(120.6430,22.3091),detailName,.78);
  };
+ $('#nanwan-swash-view').onclick=()=>{
+  if(ride||siteOpen)return;
+  const m=makeNanwanRelief();nanwanDetail??=makeNanwanReliefArt(m);
+  tapStop();$('#play-tools').open=false;modelPeek(geo(...m.origin),nanwanName,.78);
+ };
  const cycle=$('#county-bike'),scooter=$('#county-scooter');
  const onClearGround=(from,q)=>clearVillage(...q)&&canStepAcrossLand(from,q,landAt)&&originalArt.footprints.every(f=>{
   const before=(from[0]-f.x)**2+(from[1]-f.z)**2,after=(q[0]-f.x)**2+(q[1]-f.z)**2;
@@ -872,7 +880,7 @@ try{
   }
   const previewMode=peekName?'named':'';
   if(host.dataset.cameraPreview!==previewMode){host.dataset.cameraPreview=previewMode;peekBack.hidden=!peekName;}
-  if(peekName)txt(peekName===detailName?'台1線靠海，南迴鐵路靠山；兩座跨溪橋分開。拖曳旋轉，人物仍在原處。':'鏡頭預覽，人物仍在原處。');
+  if(peekName)txt(peekName===detailName?'台1線靠海，南迴鐵路靠山；兩座跨溪橋分開。拖曳旋轉，人物仍在原處。':peekName===nanwanName?'沿真實岸線縮景，台26在沙灘後方。拖曳可看不同角度，人物仍在原處。':'鏡頭預覽，人物仍在原處。');
   host.dataset.tapWalk=tapTarget?'moving':'ready';host.dataset.cameraZoom=cameraZoom.toFixed(3);showTown(peekName);showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:heightAt(...pos);pawn.position.set(pos[0],ride?0:(bikeRide?.mode==='scooter'?.47:bikeRide?.mode==='bicycle'?.64:.12)+capeHeight,pos[1]);
   const dx=pos[0]-startPos[0],dz=pos[1]-startPos[1],moving=Math.hypot(dx,dz)>.002&&!bikeRide;
   if(bikeRide)pawn.rotation.y=bikeRide.heading;else if(moving)pawn.rotation.y=Math.atan2(dx,dz);
@@ -902,7 +910,11 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   finish.setSeconds(reduceMotion.matches?0:clock);
   const creekPreview=peekName===detailName&&neishiDetail;
   host.dataset.neishiDetail=creekPreview?'active':'off';
-  if(creekPreview)neishiDetail.render(r,cam.aspect,cameraZoom,mobileArt);else r.render(sc,cam);
+  const nanwanPreview=peekName===nanwanName&&nanwanDetail;
+  host.dataset.nanwanDetail=nanwanPreview?'active':'off';
+  if(creekPreview)neishiDetail.render(r,cam.aspect,cameraZoom,mobileArt);
+  else if(nanwanPreview)nanwanDetail.render(r,cam.aspect,cameraZoom,mobileArt,reduceMotion.matches?1.8:clock);
+  else r.render(sc,cam);
   if(host.dataset.previewStatus!=='ready'){host.dataset.previewStatus='ready';host.dispatchEvent(new Event('county-preview-status'));}
   requestAnimationFrame(tick);
  });
