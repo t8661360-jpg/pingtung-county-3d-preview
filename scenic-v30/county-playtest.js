@@ -1,3 +1,6 @@
+import {southFoothillSurface} from './south-foothill-surface.js';
+import {LEGACY_PLATFORM_NAMES,stationPlatformLayout} from './county-station-clearance.js';
+import {addClearStation} from './county-station-clearance-art.js';
 import {ZHUTIAN_HERITAGE,placeZhutianHeritage} from './zhutian-heritage-layout.js?v=20261204-zhutian-historic';
 import {addZhutianHeritage} from './zhutian-heritage.js?v=20261204-zhutian-historic';
 import {makeDonggangMidRiver,mountDonggangMidRiver} from './donggang-mid-river.js?v=20261204-donggang-gravel-reflections';
@@ -147,10 +150,14 @@ try{
  host.dataset.donggangRiverCrossing=donggangMid.center.map(x=>x.toFixed(3)).join(',');
  const linbianRiver=addBridgeWaterStudy(sc,linbian,(x,z)=>landAt(x,z)==='main',(x,z,r)=>hasClearFootprint([x,z],r+.15,routes),LINBIAN_ROAD_BRIDGE);
  host.dataset.linbianBankDetails=String(linbianRiver.stems+linbianRiver.stones);
+ const clearPlatforms=[];
  for(const d of railwayStations){
-  if(['林邊','屏東','歸來','麟洛','六塊厝','西勢','竹田','潮州'].includes(d.name))continue;
-  const pl=new T.Mesh(new T.BoxGeometry(1.15,.18,1.6),mat('#fff0ca'));pl.position.set(d.point[0]+.8,.2,d.point[1]);sc.add(pl);
+  if(!LEGACY_PLATFORM_NAMES.includes(d.name))continue;
+  const dimensions=d.name==='枋寮'?{length:2.15,width:.64}:{length:1.72,width:.53};
+  const fit=stationPlatformLayout(d.point,railwayPoints,routes.slice(1),p=>landAt(...p)==='main',dimensions);
+  if(fit)clearPlatforms.push({name:d.name,...fit});
  }
+ host.dataset.clearStationPlatforms=clearPlatforms.map(d=>d.name).join(',');
  for(const {points} of modelBeaches)for(let i=1;i<points.length;i++){
   bar(points[i-1],points[i],.04,2.0,'#eed5a2');const a=points[i-1],b=points[i];bar([a[0]-.8,a[1]+.8],[b[0]-.8,b[1]+.8],.02,.23,'#f2f5ea');
  }
@@ -294,7 +301,24 @@ try{
  host.dataset.victoryVillage=String(Boolean(villagePos));
  const clearVillage=(x,z)=>!villagePos||villageHouses.every(([u,v])=>Math.abs(x-villagePos[0]-u)>villageHouseHalf.x+.12||Math.abs(z-villagePos[1]-v)>villageHouseHalf.z+.12);
  const protection=[...routes,{points:modelFerry,halfWidth:1.8,buffer:1}];
- const terrain=makeTaiwuSurface(geo,landAt,protection),heightAt=(x,z)=>Math.max(terrain.heightAt(x,z),bridgeRise(x,z));
+ const southLand=southFoothillSurface(geo,landAt,protection);
+ const terrain=makeTaiwuSurface(geo,landAt,protection),heightAt=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),bridgeRise(x,z));
+ if(southLand.faces.length){
+  const geoSouth=new T.BufferGeometry();
+  geoSouth.setAttribute('position',new T.BufferAttribute(southLand.vertices,3));
+  geoSouth.setIndex(new T.BufferAttribute(southLand.faces,1));geoSouth.computeVertexNormals();
+  const rgb=new Float32Array(southLand.vertices.length),tint=new T.Color(),foot=new T.Color('#9db87d'),mid=new T.Color('#739865'),ridge=new T.Color('#567963');
+  for(let i=0;i<rgb.length;i+=3){
+   const [x,y,z]=southLand.vertices.subarray(i,i+3),patch=.5+.5*Math.sin(.71*x+.24*z+Math.cos(z*.93));
+   tint.copy(foot).lerp(mid,T.MathUtils.smoothstep(y,.10,1.4)*(.67+.26*patch)).lerp(ridge,T.MathUtils.smoothstep(y,.9,3.0)*.56).toArray(rgb,i);
+  }
+  geoSouth.setAttribute('color',new T.BufferAttribute(rgb,3));
+  const hills=new T.Mesh(geoSouth,finish.relief);hills.name='加祿與內獅山坡';hills.receiveShadow=true;sc.add(hills);
+ }
+ host.dataset.southFoothillMax=southLand.max.toFixed(2);
+ host.dataset.southFoothillTriangles=String(southLand.faces.length/3);
+
+ for(const d of clearPlatforms)addClearStation(sc,d.name,d,heightAt(...d.position));
  if(zhOld){const y=heightAt(zhOld.x,zhOld.z);addZhutianHeritage(sc,zhOld,y,zhSection.heading);host.dataset.zhutianHistoricBase=y.toFixed(2);}
  if(terrain.faces.length){
   const geoRelief=new T.BufferGeometry();geoRelief.setAttribute('position',new T.BufferAttribute(terrain.positions,3));geoRelief.setIndex(new T.BufferAttribute(terrain.faces,1));
@@ -449,6 +473,7 @@ try{
  const centers=Object.fromEntries(VENUE_PINS.map(([town,lon,lat])=>[ids[town],[town,...geo(lon,lat)]]));
  centers.xiaoliuqiu=['T22',...geo(120.374,22.339)];
  const reserved=[zhOld&&{point:[zhOld.x,zhOld.z],radius:zhOld.radius},{point:[northStation.x,northStation.z],radius:3.7},{point:[northStation.chao.x,northStation.chao.z],radius:3.9},wanluanGate&&{point:wanluanGate,radius:2.5},villagePos&&{point:villagePos,radius:3.8},gatePos&&{point:gatePos,radius:3},towerPos&&{point:towerPos,radius:2.4*towerScale},bay&&{point:bay,radius:3.0}].filter(Boolean);
+ for(const p of clearPlatforms)reserved.push({point:p.position,radius:Math.hypot(p.length,p.width)*.5});
  const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:townAt,heightAt,reserved});
  host.dataset.originalVenueCount=String(originalArt.landmarks.length);host.dataset.originalVenueIds=originalArt.landmarks.map(x=>x.id).join(',');
  host.dataset.originalTownCount=String(originalArt.siteSpots.length);
@@ -617,6 +642,8 @@ try{
  bindPeek('#linbian-river-view',[linbianRiver.x+.15,linbianRiver.z-.14],'林邊溪出海口',.66);
  $('#civic-street-view').onclick=()=>{look=null;overview=false;cameraZoom=.68;cameraJumpUntil=performance.now()+550;};
  bindPeek('#fenggang-road-view',FENGGANG_MAIN_JUNCTION,'楓港道路',1.06);
+ if(southLand.faces.length)bindPeek('#inner-lion-foothills-view',geo(120.670,22.3125),'加祿至內獅山坡',.93);
+ else $('#inner-lion-foothills-view').hidden=true;
  const cycle=$('#county-bike'),scooter=$('#county-scooter');
  const onClearGround=(from,q)=>clearVillage(...q)&&canStepAcrossLand(from,q,landAt)&&originalArt.footprints.every(f=>{
   const before=(from[0]-f.x)**2+(from[1]-f.z)**2,after=(q[0]-f.x)**2+(q[1]-f.z)**2;
@@ -691,8 +718,9 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   }
   const cameraMode=overview?'overview':look?'town':'follow';
   if(host.dataset.cameraMode!==cameraMode){host.dataset.cameraMode=cameraMode;$('#overview').setAttribute('aria-pressed',String(overview));}
-  const p=look??(overview?[0,0]:pos),h=(overview?555:21)*cameraZoom,back=(overview?272:16)*cameraZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
-  const focusHeight=overview?0:heightAt(...p);cam.position.lerp(new T.Vector3(p[0]+(overview?38:12)*cameraZoom,h+focusHeight,p[1]+back),.2);cam.lookAt(p[0],focusHeight,p[1]);
+  const p=look??(overview?[0,0]:pos),slopeView=peekName==='加祿至內獅山坡';
+  const h=(overview?555:slopeView?8.8:21)*cameraZoom,back=(overview?272:slopeView?11:16)*cameraZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
+  const focusHeight=overview?0:heightAt(...p);cam.position.lerp(new T.Vector3(p[0]+(overview?38:slopeView?-19:12)*cameraZoom,h+focusHeight,p[1]+back),.2);cam.lookAt(p[0],focusHeight,p[1]);
   if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
   sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.0016,.09);
   finish.setSeconds(reduceMotion.matches?0:clock);
