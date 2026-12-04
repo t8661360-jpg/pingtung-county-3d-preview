@@ -1,3 +1,4 @@
+import {DONGGANG_PROVINCE1} from './donggang-province1-centerline.js?v=20261204-donggang-highway';
 import {CHAOZHOU_RAIL} from './chaozhou-rail-centerline.js';
 import {PINGTUNG_NORTH_RAIL} from './pingtung-north-rail-centerline.js';
 import {roundRoute} from './route-rounded-corners.js';
@@ -31,12 +32,13 @@ export const railwayPoints=[
  ...PINGTUNG_NORTH_RAIL.westApproach.map(p=>geo(...p)),...northRail,...southOfNorth.slice(1),...railwayStations.slice(northEnd+1,railStart).map(s=>s.point),...localRail,...railwayStations.slice(railEnd+1).map(s=>s.point)
 ];
 export const LINBIAN_ROAD_BRIDGE=LINBIAN_ROAD.bridge.map(p=>geo(...p));
+export const DONGGANG_PROVINCE1_BRIDGE=DONGGANG_PROVINCE1.bridge.map(p=>geo(...p));
 export const modelRoads=[...ROAD_SKETCH.map(({name,points})=>{
- const line=name.startsWith('台1線')?[...points.slice(0,-3),...FENGGANG_ROADS.one]:
+ const line=name.startsWith('台1線')?[...points.slice(0,2),...DONGGANG_PROVINCE1.road,...points.slice(6,-3),...FENGGANG_ROADS.one]:
    name.startsWith('台26線')?[...FENGGANG_ROADS.twentySix,...points.slice(1)]:
    name.startsWith('台17線')?[...points.slice(0,3),...LINBIAN_ROAD.road,...points.slice(-1)]:points;
  const list=line.map(p=>geo(...p));
- return {name,points:name.startsWith('台17線')?roundRoute(list,{radius:.73,keep:[LINBIAN_ROAD_BRIDGE[0],LINBIAN_ROAD_BRIDGE.at(-1)]}):list};
+ return {name,points:name.startsWith('台1線')?roundRoute(list,{radius:.68,keep:[...DONGGANG_PROVINCE1_BRIDGE,...FENGGANG_ROADS.one.map(p=>geo(...p))]}):name.startsWith('台17線')?roundRoute(list,{radius:.73,keep:[LINBIAN_ROAD_BRIDGE[0],LINBIAN_ROAD_BRIDGE.at(-1)]}):list};
  }),{name:'台9線｜楓港往南迴（已校對西段）',points:FENGGANG_ROADS.nine.map(p=>geo(...p))}];
 export const FENGGANG_MAIN_JUNCTION=geo(...FENGGANG_ROADS.nine[0]);
 export const modelFerry=FERRY.map(p=>geo(...p));
