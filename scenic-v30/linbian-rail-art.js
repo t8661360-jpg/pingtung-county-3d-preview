@@ -13,7 +13,7 @@ function batched(scene,items,material){
 }
 export function plantRailSection(scene,route,profile,mayPlacePier){
  const ball=[],rails=[],ties=[],piers=[],deck=[],sides=[];
- const cut=Array.from(new Set([0,route.length,...route.prefix,profile.rampStart,profile.rampTop,profile.rampDown,profile.rampEnd,profile.riverStart,profile.riverEnd]));
+ const cut=Array.from(new Set([0,route.length,...route.prefix,profile.rampStart,profile.rampTop,profile.rampDown,profile.rampEnd,profile.riverStart,profile.riverEnd,...(profile.otherAnchors??[])]));
  const stops=cut.sort((a,b)=>a-b);
  for(let i=1;i<stops.length;i++){
   const s=stops[i-1],t=stops[i],count=Math.max(1,Math.ceil((t-s)/1.35));
@@ -35,7 +35,8 @@ export function plantRailSection(scene,route,profile,mayPlacePier){
   const q=profile.section(d);if(q)ties.push({at:[q.x,q.rise+.226,q.z],scale:[.80,.053,.153],yaw:q.heading});
  }
  const supportAt=[];
- for(let d=profile.rampStart+.47;d<profile.rampEnd;d+=1.58){
+ const pierIntervals=[[profile.rampStart,profile.rampEnd],...(profile.otherPierIntervals??[])];
+ for(const [from,to] of pierIntervals)for(let d=from+.47;d<to;d+=1.58){
   const riverMid=(profile.riverStart+profile.riverEnd)/2;
   for(const delta of [0,-.24,.24,-.51,.51,-.72,.72]){
    const at=d+delta,a=profile.section(at);
@@ -49,7 +50,7 @@ export function plantRailSection(scene,route,profile,mayPlacePier){
  batched(scene,ball,std('#756458'));batched(scene,rails,std('#d7d4c2',.48));
  batched(scene,ties,std('#896b4e'));batched(scene,deck,std('#bbb4a2'));
  batched(scene,sides,std('#c9c2ab'));batched(scene,piers,std('#aaa692'));
- return {ties:ties.length,piers:Math.floor(piers.length/2),deck:deck.length};
+ return {ties:ties.length,piers:Math.floor(piers.length/2),linbianPiers:supportAt.filter(d=>d>=profile.rampStart&&d<=profile.rampEnd).length,otherPiers:supportAt.filter(d=>d<profile.rampStart||d>profile.rampEnd).length,deck:deck.length};
 }
 export function addLinbianStation(scene,profile){
  const g=new T.Group(),a=profile.section(profile.station);

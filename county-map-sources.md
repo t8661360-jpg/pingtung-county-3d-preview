@@ -38,3 +38,9 @@
 - [國土測繪中心資料集](https://data.gov.tw/dataset/73232)
 - [公路局台17路線](https://www.thb.gov.tw/News.aspx?PageSize=10&n=455&page=6&sms=13741)
 - [鐵道局林邊站高架及雙島式月台](https://www.rb.gov.tw/public/files/artsinfo/1578022991-m0.pdf#page=92)
+
+六塊厝至麟洛試作｜臺鐵現有六塊厝維持地面；屏東、歸來、麟洛表現高架。臺鐵站點與國土測繪中心線位為水平來源，月台和高程以模型比例表現。新六塊厝雙鐵站仍屬建設，不畫成已通車。
+- [鐵道局：六塊厝改建工程](https://www.rb.gov.tw/zh-TW/main/main_188/news/main_347/20261110_155352/)
+- [監察院：屏東站體剖面與紀錄](https://cybsbox.cy.gov.tw/CYBSBoxSSL/edoc/download/42328#page=3)
+
+北端西側引道依相同 NLSC 線位補至六塊厝以西的既有鐵道，讓原版五節列車完整進入屏東站再繼續南行。這是遊戲路線邊界設定，不是新客運站或跨縣遊玩範圍。
