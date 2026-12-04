@@ -1,3 +1,5 @@
+import {roundRoute} from './route-rounded-corners.js';
+import {LINBIAN_ROAD} from './linbian-road17-centerline.js';
 import {LINBIAN_RAIL_DATA} from './linbian-rail-centerline.js';
 import {TOWNS,project} from './county-geometry.js';
 import {FENGGANG_ROADS} from './fenggang-official-roads.js';
@@ -15,13 +17,17 @@ export const LINBIAN_TRACK=Object.freeze({
  station:geo(...LINBIAN_RAIL_DATA.trackAnchors['林邊']),
  river:LINBIAN_RAIL_DATA.riverLimits.map(a=>geo(...a)),
 });
+const localRail=roundRoute(LINBIAN_TRACK.centerline,{radius:.43,keep:[LINBIAN_TRACK.station,...LINBIAN_TRACK.river]});
 export const railwayPoints=[
- ...railwayStations.slice(0,railStart).map(s=>s.point),...LINBIAN_TRACK.centerline,...railwayStations.slice(railEnd+1).map(s=>s.point)
+ ...railwayStations.slice(0,railStart).map(s=>s.point),...localRail,...railwayStations.slice(railEnd+1).map(s=>s.point)
 ];
+export const LINBIAN_ROAD_BRIDGE=LINBIAN_ROAD.bridge.map(p=>geo(...p));
 export const modelRoads=[...ROAD_SKETCH.map(({name,points})=>{
  const line=name.startsWith('台1線')?[...points.slice(0,-3),...FENGGANG_ROADS.one]:
-   name.startsWith('台26線')?[...FENGGANG_ROADS.twentySix,...points.slice(1)]:points;
- return {name,points:line.map(p=>geo(...p))};
+   name.startsWith('台26線')?[...FENGGANG_ROADS.twentySix,...points.slice(1)]:
+   name.startsWith('台17線')?[...points.slice(0,3),...LINBIAN_ROAD.road,...points.slice(-1)]:points;
+ const list=line.map(p=>geo(...p));
+ return {name,points:name.startsWith('台17線')?roundRoute(list,{radius:.73,keep:[LINBIAN_ROAD_BRIDGE[0],LINBIAN_ROAD_BRIDGE.at(-1)]}):list};
  }),{name:'台9線｜楓港往南迴（已校對西段）',points:FENGGANG_ROADS.nine.map(p=>geo(...p))}];
 export const FENGGANG_MAIN_JUNCTION=geo(...FENGGANG_ROADS.nine[0]);
 export const modelFerry=FERRY.map(p=>geo(...p));
