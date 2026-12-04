@@ -1,3 +1,4 @@
+import {PINGTUNG_NORTH_RAIL} from './pingtung-north-rail-centerline.js';
 import {roundRoute} from './route-rounded-corners.js';
 import {LINBIAN_ROAD} from './linbian-road17-centerline.js';
 import {LINBIAN_RAIL_DATA} from './linbian-rail-centerline.js';
@@ -10,7 +11,7 @@ export const mapToWorld=(x,y)=>[(x-312)*SCALE,(y-532)*SCALE];
 export const worldToMap=(x,z)=>[x/SCALE+312,z/SCALE+532];
 export const geo=(lon,lat)=>mapToWorld(...project(lon,lat));
 export const countyTowns=TOWNS.map(([id,name,shape,center])=>({id,name,shape,center:mapToWorld(...center)}));
-export const railwayStations=STATIONS.map(([name,lon,lat,town])=>({name,town,point:geo(...(LINBIAN_RAIL_DATA.stations[name]??[lon,lat]))}));
+export const railwayStations=STATIONS.map(([name,lon,lat,town])=>({name,town,point:geo(...(LINBIAN_RAIL_DATA.stations[name]??PINGTUNG_NORTH_RAIL.stations[name]??[lon,lat]))}));
 const railStart=railwayStations.findIndex(s=>s.name==='鎮安'),railEnd=railwayStations.findIndex(s=>s.name==='佳冬');
 export const LINBIAN_TRACK=Object.freeze({
  centerline:LINBIAN_RAIL_DATA.centerline.map(a=>geo(...a)),
@@ -18,8 +19,14 @@ export const LINBIAN_TRACK=Object.freeze({
  river:LINBIAN_RAIL_DATA.riverLimits.map(a=>geo(...a)),
 });
 const localRail=roundRoute(LINBIAN_TRACK.centerline,{radius:.43,keep:[LINBIAN_TRACK.station,...LINBIAN_TRACK.river]});
+export const NORTH_RAIL_TRACK=Object.freeze({
+ centerline:PINGTUNG_NORTH_RAIL.centerline.map(a=>geo(...a)),
+ anchors:Object.fromEntries(Object.entries(PINGTUNG_NORTH_RAIL.trackAnchors).map(([name,p])=>[name,geo(...p)]))
+});
+const northRail=roundRoute(NORTH_RAIL_TRACK.centerline,{radius:.45,keep:Object.values(NORTH_RAIL_TRACK.anchors)});
+const northEnd=railwayStations.findIndex(s=>s.name==='麟洛');
 export const railwayPoints=[
- ...railwayStations.slice(0,railStart).map(s=>s.point),...localRail,...railwayStations.slice(railEnd+1).map(s=>s.point)
+ ...PINGTUNG_NORTH_RAIL.westApproach.map(p=>geo(...p)),...northRail,...railwayStations.slice(northEnd+1,railStart).map(s=>s.point),...localRail,...railwayStations.slice(railEnd+1).map(s=>s.point)
 ];
 export const LINBIAN_ROAD_BRIDGE=LINBIAN_ROAD.bridge.map(p=>geo(...p));
 export const modelRoads=[...ROAD_SKETCH.map(({name,points})=>{
