@@ -37,7 +37,7 @@ export function mountInterior(){
  overlay.append(dpad);
  document.body.append(overlay);
  let renderer=null,scene=null,camera=null,controls=null,frame=0,world=null,raycaster=null,activeId='',activeTitle='',completeFlag=false;
- let dragging=null,downPoint=null,downToken=null,guideHidden=false;
+ let dragging=null,downPoint=null,downToken=null,guideHidden=false,kitchenActive=false;
  const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.38),hitPoint=new THREE.Vector3();
  const addText=(parent,tag,value)=>{const el=document.createElement(tag);el.textContent=value;parent.append(el);return el};
  function renderGuide(){
@@ -45,6 +45,21 @@ export function mountInterior(){
   guide.replaceChildren();
   addText(guide,'h3','🏛️ '+activeTitle).style.margin='0 0 5px';
   addText(guide,'p',data.intro).style.margin='5px 0';
+  if(activeId==='hengchun_hall'){
+   const launch=makeButton('🧅 進入 1F 好食間',async()=>{
+    if(kitchenActive||overlay.hidden||activeId!=='hengchun_hall')return;
+    kitchenActive=true;launch.disabled=true;
+    const done=()=>{kitchenActive=false;launch.disabled=false;if(!overlay.hidden&&activeId==='hengchun_hall')launch.focus({preventScroll:true});};
+    try{
+     const {mountHengchunKitchen}=await import('../hengchun-kitchen.js?v=20261205-hengchun-food-stage');
+     if(overlay.hidden||activeId!=='hengchun_hall'){done();return;}
+     mountHengchunKitchen(done,{returnLabel:'回恆春社福館'});
+    }catch(err){done();status.textContent='好食間暫時無法開啟，可以繼續玩館內原本的遊戲。';}
+   },guide);
+   launch.style.cssText+='display:block;margin:8px 0;min-height:44px;width:100%;';
+   addText(guide,'small','原館內古城遊戲可保留進度。2026 年公開活動資料曾使用 1 樓好食間，遊戲不是現行課表。');
+  }
+
   const list=(heading,items)=>{
    addText(guide,'strong',heading);const ul=document.createElement('ul');ul.style.cssText='padding-left:17px;margin:5px 0 11px';
    for(const item of items)addText(ul,'li',item);guide.append(ul);
@@ -158,7 +173,7 @@ export function mountInterior(){
   const loop=t=>{
    if(!renderer||overlay.hidden)return;
    frame=requestAnimationFrame(loop);
-   world?.tick(t);controls?.update();renderer.render(scene,camera);
+   if(!kitchenActive){world?.tick(t);controls?.update();renderer.render(scene,camera);}
   };frame=requestAnimationFrame(loop);
  }
  function disposeSession(){
@@ -191,7 +206,7 @@ export function mountInterior(){
  makeButton('↻ 重玩',restart);
  makeButton('✕ 離開',closeInterior);
  document.addEventListener('keydown',event=>{
-  if(overlay.hidden)return;
+  if(overlay.hidden||kitchenActive)return;
   if(event.key==='Escape'){event.preventDefault();closeInterior();return}
   if(world?.spec.type!=='robot')return;
   const moves={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
