@@ -1,4 +1,5 @@
-import {landscapeMaterials,addRailSleepers,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=20261204-county-landscape-finish';
+import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
+import {landscapeMaterials,addRailSleepers,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=20261204-civic-fenggang-road-ribbons';
 import {mountMapGestures} from './map-gestures.js';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
@@ -13,7 +14,7 @@ import {mountInterior} from './v48-art/interior.js';
 
 import {makeTaiwuSurface} from './taiwu-relief-model.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
-import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights} from './county-geography.js';
+import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION} from './county-geography.js?v=20261204-fenggang-road-centerlines';
 import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,dryRoadSegments,groundedFootpath} from './county-world-model.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
 import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';
@@ -106,8 +107,8 @@ try{
  scooterBox(.47,.15,.62,0,.65,-.27,'#423a30');scooterBox(.65,.07,.11,0,.91,.4,'#756958');
  scooterBox(.28,.14,.05,0,.76,.64,'#f8dca3');
  const routes=[{points:railwayPoints,halfWidth:.48,buffer:.55},...roads.map(x=>({points:x.points,halfWidth:.69,buffer:.55})),...dryEnd.map(points=>({points,halfWidth:.69,buffer:.55}))];
- const paintRoads=roads.flatMap(({points})=>points.slice(1).map((p,i)=>[points[i],p]));
- addGroundedRoadFinish(sc,[...paintRoads,...dryEnd]);
+ const dryTail=dryEnd.length?[dryEnd[0][0],...dryEnd.map(a=>a[1])]:[];
+ addGroundedRoadFinish(sc,[...roads.map(x=>x.points),dryTail]);
  host.dataset.dryCapeRoad=String(dryEnd.length);
  for(let i=1;i<railwayPoints.length;i++){
   const a=railwayPoints[i-1],b=railwayPoints[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),off=[dz/l,-dx/l];
@@ -284,7 +285,7 @@ try{
   if(hasClearFootprint([x,z],.46,routes))sc.add(pole,sign);
  }
  const pointSeed=(k)=>{const a=Math.sin(k*12.9898)*43758.5453;return a-Math.floor(a)};
- const pawn=new T.Group(),human=new T.Group();sc.add(pawn);pawn.add(human);
+ const pawn=new T.Group(),human=new T.Group();sc.add(pawn);pawn.add(human);human.scale.setScalar(1.17);
  const playerKey='pingtung-county-avatar-v48';let player=normalizeAvatar(AVATAR_DEFAULTS),limbs=null;
  try{player=normalizeAvatar(JSON.parse(localStorage.getItem(playerKey)||'null')||AVATAR_DEFAULTS);}catch{}
  function drawAvatar(){limbs=buildAvatarModel(human,player);human.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});}
@@ -427,7 +428,15 @@ try{
  const playtestStart=null;
  const nearBayStart=playtestStart==='bay';
  const civicStart=originalArt.siteSpots.find(v=>v.region==='pingtung')?.point;
+ const streetscape=buildCivicStreetscape(sc,civicStart,heightAt,(x,z,r)=>
+  hasClearFootprint([x,z],r+.30,routes)&&[...Array.from({length:14},(_,i)=>[Math.cos(i*Math.PI/7)*r,Math.sin(i*Math.PI/7)*r]),[0,0]].every(([u,v])=>landAt(x+u,z+v)==='main'&&heightAt(x+u,z+v)<.14)&&
+  reserved.every(a=>Math.hypot(x-a.point[0],z-a.point[1])>r+a.radius+.40)&&
+  originalArt.footprints.every(a=>Math.hypot(x-a.x,z-a.z)>r+a.radius+.65)&&
+  Math.hypot(x-civicStart[0],z-civicStart[1]-4.2)>r+1.45);
+ originalArt.footprints.push(...streetscape.footprints);
+ host.dataset.civicStreetscape=streetscape.plots.map(d=>d.kind).join(',');
  const greenery=addCivicGreens(sc,civicStart,(x,z,r)=>hasClearFootprint([x,z],r+.23,routes)&&
+  streetscape.plots.every(p=>Math.hypot(x-p.x,z-p.z)>r+p.r+.25)&&
   [[0,0],[-r,0],[r,0],[0,-r],[0,r]].every(([u,v])=>townAt(x+u,z+v)==='T01'&&heightAt(x+u,z+v)<.23)&&
   reserved.every(a=>Math.hypot(x-a.point[0],z-a.point[1])>r+a.radius+.25)&&
   originalArt.footprints.every(a=>Math.hypot(x-a.x,z-a.z)>r+a.radius+.65),heightAt);
@@ -547,6 +556,8 @@ try{
  choice.onchange=()=>{look=countyTowns.find(t=>t.id===choice.value)?.center??null;overview=false;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
  $('#overview').onclick=()=>{overview=!overview;look=null;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
  $('#return-camera').onclick=()=>{look=null;overview=false;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
+ $('#civic-street-view').onclick=()=>{look=null;overview=false;cameraZoom=.68;cameraJumpUntil=performance.now()+550;};
+ $('#fenggang-road-view').onclick=()=>{look=FENGGANG_MAIN_JUNCTION;overview=false;cameraZoom=1.06;cameraJumpUntil=performance.now()+550;};
  const cycle=$('#county-bike'),scooter=$('#county-scooter');
  const onClearGround=(from,q)=>clearVillage(...q)&&canStepAcrossLand(from,q,landAt)&&originalArt.footprints.every(f=>{
   const before=(from[0]-f.x)**2+(from[1]-f.z)**2,after=(q[0]-f.x)**2+(q[1]-f.z)**2;
@@ -608,6 +619,7 @@ try{
   for(const [i,leg] of limbs.legs.entries())leg.rotation.x=moving&&player.mobility!=='輪椅'?Math.sin(clock*11+i*Math.PI)*.42:0;
   for(const [i,arm] of limbs.arms.entries())arm.rotation.x=moving?Math.sin(clock*11+(i+1)*Math.PI)*.25:bikeRide?-.35:0;
 bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode==='scooter';if(bikeRide){const v=bikeRide.mode==='scooter'?scooterMesh:bikeMeshes;v.position.set(pos[0],capeHeight+.13,pos[1]);v.rotation.y=bikeRide.heading;}host.dataset.travelMode=bikeRide?.mode??'walk';host.dataset.walkHeight=String(capeHeight.toFixed(3));
+  human.scale.setScalar(bikeRide?1:1.17);host.dataset.avatarScale=String(human.scale.x);
   driveOriginalTrain(clock);
   const cameraMode=overview?'overview':look?'town':'follow';
   if(host.dataset.cameraMode!==cameraMode){host.dataset.cameraMode=cameraMode;$('#overview').setAttribute('aria-pressed',String(overview));}

@@ -57,22 +57,27 @@ export function addRailSleepers(scene,points){
  scene.add(mesh);
  return entries.length;
 }
-export function addGroundedRoadFinish(scene,segments){
- const box=new T.BoxGeometry(1,1,1);
- const filtered=segments.map(([a,b])=>[a,b,Math.hypot(b[0]-a[0],b[1]-a[1])]).filter(x=>x[2]>.008);
- let calls=0;
- for(const [width,y,h,color] of [[1.16,.096,.085,'#bfaa89'],[.91,.145,.070,'#e5d0ac']]){
-  const mesh=new T.InstancedMesh(box,new T.MeshStandardMaterial({color,roughness:.93}),filtered.length);
-  const stamp=new T.Object3D();
-  filtered.forEach(([a,b,len],i)=>{
-   stamp.position.set((a[0]+b[0])*.5,y,(a[1]+b[1])*.5);
-   stamp.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);
-   stamp.scale.set(width,h,len+.05);stamp.updateMatrix();mesh.setMatrixAt(i,stamp.matrix);
-  });
-  mesh.instanceMatrix.needsUpdate=true;mesh.receiveShadow=true;
-  scene.add(mesh);calls++;
+export function addGroundedRoadFinish(scene,paths){
+ const usable=paths.map(line=>line.filter((p,i)=>!i||Math.hypot(p[0]-line[i-1][0],p[1]-line[i-1][1])>.008)).filter(x=>x.length>1);
+ function draw(width,y,color){
+  let pos=[],tri=[];
+  const n=(a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],m=Math.hypot(dx,dz)||1;return [-dz/m,dx/m];};
+  for(const line of usable){
+   for(const [i,p] of line.entries()){
+    const before=n(line[Math.max(0,i-1)],line[i||1]),after=n(line[Math.min(i,line.length-2)],line[Math.min(i+1,line.length-1)]);
+    const x=before[0]+after[0],z=before[1]+after[1],m=Math.hypot(x,z);
+    const mx=m>.13?x/m:after[0],mz=m>.13?z/m:after[1];
+    const delta=width*.5/Math.max(.57,mx*after[0]+mz*after[1]);
+    const at=pos.length/3;pos.push(p[0]+mx*delta,y,p[1]+mz*delta,p[0]-mx*delta,y,p[1]-mz*delta);
+    if(i>0)tri.push(at-2,at,at-1,at-1,at,at+1);
+   }
+  }
+  const meshGeometry=new T.BufferGeometry();meshGeometry.setAttribute('position',new T.Float32BufferAttribute(pos,3));meshGeometry.setIndex(tri);meshGeometry.computeVertexNormals();
+  const mesh=new T.Mesh(meshGeometry,new T.MeshStandardMaterial({color,roughness:.94,side:T.DoubleSide}));mesh.receiveShadow=true;scene.add(mesh);
  }
- return calls;
+ draw(1.16,.141,'#bfaa89');
+ draw(.91,.179,'#e5d0ac');
+ return 2;
 }
 
 // Small pockets of landscaping, not a tree inventory. Test crown radius and
