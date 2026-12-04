@@ -1,0 +1,60 @@
+import {FANGSHAN_RELIEF as dem} from './fangshan-relief-data.js';
+import {distanceToRoute} from './county-world-model.js';
+const ease=(v)=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
+export function makeFangshanRelief(project,isLand,base,portal,protectedRoutes){
+ const {west,north,step,cols,rows,meters}=dem;
+ const [x0,z0]=project(west,north),[x1,z1]=project(west+step*(cols-1),north-step*(rows-1));
+ const dx=(x1-x0)/(cols-1),dz=(z1-z0)/(rows-1);
+ const verts=new Float32Array(rows*cols*3),raised=new Uint8Array(rows*cols),faces=[];
+ const dir=[Math.sin(portal.direction),Math.cos(portal.direction)],center=portal.point;
+ const local=(x,z)=>{const X=x-center[0],Z=z-center[1];return [X*dir[0]+Z*dir[1],X*dir[1]-Z*dir[0]];};
+ const pad=Math.hypot(dx,dz);
+ for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+  const k=i*cols+j,x=x0+j*dx,z=z0+i*dz,background=base(x,z),[along,side]=local(x,z);
+  let sampled=0;
+  if(isLand(x,z)){
+   const border=ease(Math.min(i,j,rows-1-i,cols-1-j)/12);
+   const road=protectedRoutes.reduce((v,r)=>r.exposedApproach&&along>.14?v:Math.min(v,distanceToRoute([x,z],r.points)-r.halfWidth-r.buffer),12);
+   const openCut=1-ease((along-.12)/1.35)*(1-ease((Math.abs(side)-1.3)/1.15));
+   const approaches=along<1.5?1-ease((1.9-Math.abs(side))/1.17)*(1-ease((along-.18)/1.1))*ease((along+7)/4):1;
+   const natural=Math.max(0,meters[k]-30)/175;
+   sampled=natural*border*ease((road-pad)/1.15)*approaches;
+   // Preserve a visible open approach in front and avoid relief rising through the mouth.
+   if(along<.75&&along>-5.7&&Math.abs(side)<1.6)sampled*=ease((Math.abs(side)-1.05)/.56);
+   // At the bore back wall, top terrain is uninterrupted. Lower terrain remains the cut.
+   if(along>.12&&along<1.5&&Math.abs(side)<2.5)sampled*=1-.2*openCut;
+   // The preserved overscale train needs a local crown exaggerated above the DSM.
+   // A single asymmetric collar connects into the sampled shoulders, not a second hill object.
+   if(along>.12&&along<5&&Math.abs(side)<4.7&&road>.45){
+    const join=ease((along-.12)/.56)*(1-ease((along-1.55)/3.45));
+    const cross=1-ease((Math.abs(side+.08)-1.1)/3.6);
+    const crown=(2.98-.17*ease((side-1)/2))*cross;
+    sampled=Math.max(sampled,sampled+(crown-sampled)*join);
+   }
+  }
+  const y=Math.max(background,sampled);
+  verts.set([x,y,z],k*3);raised[k]=y>background+.012?1:0;
+ }
+ for(let i=0;i<rows-1;i++)for(let j=0;j<cols-1;j++){
+  const a=i*cols+j,b=a+1,c=a+cols,d=c+1;
+  const ok=(k)=>isLand(verts[k*3],verts[k*3+2]);
+  // Leave a genuine opening below the visible crown; the mesh and liner are separate.
+  const mouth=(u,v,w)=>{
+   for(const index of [u,v,w]){
+    const off=index*3,[forward,lateral]=local(verts[off],verts[off+2]);
+    if(forward>-.14&&forward<1.53&&Math.abs(lateral)<1.23&&verts[off+1]<2.71)return true;
+   }
+   return false;
+  };
+  if((raised[a]||raised[b]||raised[c])&&ok(a)&&ok(b)&&ok(c)&&!mouth(a,b,c))faces.push(a,c,b);
+  if((raised[b]||raised[c]||raised[d])&&ok(b)&&ok(c)&&ok(d)&&!mouth(b,c,d))faces.push(b,c,d);
+ }
+ function heightAt(x,z){
+  if(x<x0||x>=x1||z<z0||z>=z1||!isLand(x,z))return 0;
+  const xx=(x-x0)/dx,zz=(z-z0)/dz,j=Math.floor(xx),i=Math.floor(zz),f=xx-j,g=zz-i;
+  const a=i*cols+j,b=a+1,c=a+cols,d=c+1,at=k=>verts[k*3+1];
+  const relative=f+g<1?at(a)*(1-f-g)+at(b)*f+at(c)*g:at(d)*(f+g-1)+at(c)*(1-f)+at(b)*(1-g);
+  return relative;
+ }
+ return {verts,faces:Uint32Array.from(faces),heightAt,local};
+}

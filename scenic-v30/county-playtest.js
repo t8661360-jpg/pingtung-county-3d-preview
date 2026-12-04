@@ -1,8 +1,9 @@
 import {applyMapOrbit,wrapBearing} from './county-camera-orbit.js?v=20261205-camera-orbit';
-import {addFangshanRailEntry} from './fangshan-portal-art.js?v=20261205-fangshan-portal';
+import {addFangshanRailEntry} from './fangshan-portal-art.js?v=20261205-fangshan-fitted';
 import {addGangkouRiver} from './gangkou-river-art.js?v=20261205-gangkou-course';
 import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-ledges';
 import {addSouthwestShore} from './southwest-shore-art.js?t=20261205-coast-edge-r2';
+import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-fitted';
 import {mountRidgeForest} from './ridge-forest-pilot.js';
 import {pilotSurface} from './mainland-ridge-pilot.js';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
@@ -393,7 +394,30 @@ try{
  const coastRoadDist=(x,z)=>distanceToRoute([x,z],coastOriginal);
  const fillBed=(x,z)=>hillside.terrainUnder(x,z,coastRoadDist)*T.MathUtils.smoothstep(creekModel.distanceTo([x,z]),.16,.44);
  const southLand=southFoothillSurface(geo,landAt,protection);
- const terrain=makeTaiwuSurface(geo,landAt,protection),heightAt=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),fillBed(x,z),bridgeRise(x,z),bayLand.deckY(x,z),candidate?candidate.heightAt(x,z):0);
+ const terrain=makeTaiwuSurface(geo,landAt,protection);
+ const preRelief=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),fillBed(x,z),bridgeRise(x,z),bayLand.deckY(x,z),candidate?candidate.heightAt(x,z):0);
+ const landPilot=fangshanPortal?makeFangshanRelief(geo,(x,z)=>landAt(x,z)==='main',preRelief,fangshanPortal,[
+  ...protection.slice(1),{points:rail.points.slice(0,portalIndex+1),exposedApproach:true,halfWidth:.82,buffer:.45} 
+ ]):null;
+ let apronHeight=()=>0;
+ const heightAt=(x,z)=>Math.max(preRelief(x,z),landPilot?.heightAt(x,z)??0,apronHeight(x,z));
+ if(landPilot?.faces.length){
+  const meshGeo=new T.BufferGeometry(), colors=new Float32Array(landPilot.verts.length);
+  meshGeo.setAttribute('position',new T.BufferAttribute(landPilot.verts,3));
+  meshGeo.setIndex(new T.BufferAttribute(landPilot.faces,1));meshGeo.computeVertexNormals();
+  const normal=meshGeo.getAttribute('normal').array,camphor=new T.Color('#69854d'),lower=new T.Color('#a0b87c'),ridge=new T.Color('#627b58'),stone=new T.Color('#8a8068'),c=new T.Color();
+  for(let k=0;k<colors.length;k+=3){
+   const [x,y,z]=landPilot.verts.subarray(k,k+3),[a,b]=landPilot.local(x,z),steep=1-normal[k+1];
+   const shade=.5+.17*Math.sin(x*.87+z*.52)+.15*Math.sin(x*1.6-z*1.17);
+   c.copy(lower).lerp(camphor,T.MathUtils.smoothstep(y,.07,1.2)*(.62+.31*shade))
+    .lerp(ridge,T.MathUtils.smoothstep(y,1.9,4.4)*.53)
+    .lerp(stone,T.MathUtils.smoothstep(steep,.21,.48)*T.MathUtils.smoothstep(4.1-Math.abs(b),0,2.7)*(a>-3&&a<3?.76:.19)).toArray(colors,k);
+  }
+  meshGeo.setAttribute('color',new T.BufferAttribute(colors,3));
+  const mesh=new T.Mesh(meshGeo,finish.relief);mesh.name='枋山入山口前後地表縮景';mesh.receiveShadow=true;sc.add(mesh);
+  apronHeight=fangshanPortal.fittedShoulders(preRelief,landPilot.heightAt,finish.relief);
+  host.dataset.fangshanLandTriangles=String(landPilot.faces.length/3);
+ }
  if(southLand.faces.length){
   const geoSouth=new T.BufferGeometry();
   geoSouth.setAttribute('position',new T.BufferAttribute(southLand.vertices,3));
@@ -731,8 +755,10 @@ try{
  const reserved=[zhOld&&{point:[zhOld.x,zhOld.z],radius:zhOld.radius},{point:[northStation.x,northStation.z],radius:3.7},{point:[northStation.chao.x,northStation.chao.z],radius:3.9},wanluanGate&&{point:wanluanGate,radius:2.5},villagePos&&{point:villagePos,radius:3.8},gatePos&&{point:gatePos,radius:3},towerPos&&{point:towerPos,radius:2.4*towerScale},bay&&{point:bay,radius:3.0}].filter(Boolean);
  for(const p of clearPlatforms)reserved.push({point:p.position,radius:Math.hypot(p.length,p.width)*.5});
  if(fangliao)reserved.push(fangliao.reserved);
+ if(landPilot)reserved.push({point:fangshanPortal.point,radius:4.55});
  const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>bayLand.water(x,z)||harbor.water(x,z)?null:townAt(x,z),heightAt,reserved});
  if(fangliao)originalArt.footprints.push(fangliao.footprint);
+ if(landPilot)for(const n of [0,1.18,2.35])originalArt.footprints.push({x:fangshanPortal.point[0]+Math.sin(fangshanPortal.direction)*n,z:fangshanPortal.point[1]+Math.cos(fangshanPortal.direction)*n,radius:1.64});
  host.dataset.originalVenueCount=String(originalArt.landmarks.length);host.dataset.originalVenueIds=originalArt.landmarks.map(x=>x.id).join(',');
  host.dataset.originalTownCount=String(originalArt.siteSpots.length);
  const kitchen=originalArt.landmarks.find(v=>v.id==='hengchun_hall')?.point??null;
@@ -1055,7 +1081,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   const framedZoom=cameraZoom*(1+framing*(smallView?.82:.08));
   const p=look??(overview?[0,0]:arrivalFocus),harborView=peekName==='枋寮漁港',slopeView=peekName==='加祿至內獅山坡',westView=peekName==='枋寮以南礫岸',coastView=peekName===QINGZHOU_MAIN.name||westView,portalView=peekName==='枋山站以東｜南迴線入山'&&fangshanPortal,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
   const h=(overview?555:harborView?6.8:slopeView?8.8:coastView?5.7:portalView?4.65:stationView?1.7:21)*framedZoom,back=(overview?272:harborView?1.28:slopeView?11:coastView?6.8:portalView?fangshanPortal.approach[1]:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
-  const focusHeight=overview?0:heightAt(...p);
+  const focusHeight=overview||portalView?0:heightAt(...p);
   const xOffset=(overview?38:harborView?-1.8:slopeView?-19:coastView?-9.2:portalView?fangshanPortal.approach[0]:stationView?fangliao.n[0]*6.8:12)*framedZoom;
   const orientation=applyMapOrbit(xOffset,back,h,viewYaw,viewTilt);
   cam.position.lerp(new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z),(coastView||stationView||portalView||harborView)?.63:.2);cam.lookAt(p[0],focusHeight+(stationView?.28:harborView?-.32:0),p[1]);
