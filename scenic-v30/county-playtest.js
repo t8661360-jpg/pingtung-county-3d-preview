@@ -33,6 +33,7 @@ import {makeTaiwuSurface} from './taiwu-relief-model.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
 import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=20261204-fangliao-overpass';
 import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,distanceToRoute,dryRoadSegments,groundedFootpath} from './county-world-model.js';
+import {roundRoute} from './route-rounded-corners.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
 import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
@@ -408,6 +409,23 @@ try{
  piece(2.08,.13,2.85,'#ca7c4b',0,.89,-.33);
  piece(1.78,.29,.035,'#568691',0,.58,1.063);
  for(const x of [-.98,.98])for(const z of [-1.16,-.60,-.04,.52])piece(.035,.24,.35,'#568691',x,.57,z);
+ // Keep the deck silhouette within the same collision-free game boat footprint.
+ for(const x of [-1.105,1.105]){
+  piece(.055,.055,3.93,'#f4ecdb',x,.46,-.26);
+  piece(.048,.045,3.93,'#e5d7b5',x,.285,-.26);
+  for(const z of [-2.13,-1.68,-1.13,-.56,.02,.62,1.15,1.63])piece(.055,.405,.055,'#f4ecdb',x,.262,z);
+  piece(.040,.13,3.75,'#4b8a88',x,-.17,-.24);
+  piece(.09,.35,.12,'#cc785a',x,.30,-1.83);
+ }
+ piece(1.55,.058,.065,'#e9e2ca',0,.46,-2.10);
+ for(const x of [-.67,.67])piece(.35,.17,.045,'#c96e52',x,.27,-2.07);
+ // Small radar mast and bridge identification lights, intentionally unbranded.
+ piece(.08,.31,.08,'#e5d7b5',0,1.09,.78);
+ piece(.42,.055,.07,'#efeadc',0,1.26,.78);
+ piece(.085,.075,.085,'#f2d4a0',0,1.33,.78);
+ piece(.12,.075,.09,'#c85f50',-.95,.97,.76);
+ piece(.12,.075,.09,'#68a184', .95,.97,.76);
+ host.dataset.countyFerryArt='rail-and-bridge-lights';
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
  const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack);host.dataset.trainArt='v48-steam-5';
  const closestLand=(p,id,requireTown=null)=>{
@@ -415,11 +433,31 @@ try{
   return null;
  };
  // Ports follow the official place references; waypoints only stage the game ride.
+ // Dafu is on the east coast (DBNSA attraction 251 and Gazette map 11303006082).
+ // Approach its existing marker from the east in this scaled scene; not real navigation.
  const portSpecs=[
   {key:'donggang',ports:['東港','白沙觀光港'],points:modelFerry,town:'東港鎮'},
-  {key:'yanpu',ports:['新園鹽埔漁港','大福漁港'],points:[[120.43733,22.47047],[120.419,22.459],[120.400,22.420],[120.390,22.368],[120.383,22.344],[120.37396,22.33444]].map(p=>geo(...p)),town:'新園鄉'}
+  {key:'yanpu',ports:['新園鹽埔漁港','大福漁港'],points:[[120.43733,22.47047],[120.419,22.459],[120.400,22.420],[120.396,22.368],[120.398,22.350],[120.395,22.335],[120.37396,22.33444]].map(p=>geo(...p)),town:'新園鄉'}
  ];
- const crossings=portSpecs.map(x=>({...x,route:measureRoute(x.points),anchors:[closestLand(x.points[0],'main',countyTowns.find(t=>t.name===x.town)?.id),closestLand(x.points.at(-1),'isle')]})).filter(r=>r.anchors.every(Boolean));
+ const crossings=portSpecs.map(x=>({...x,route:measureRoute(roundRoute(x.points,{radius:1.6})),anchors:[closestLand(x.points[0],'main',countyTowns.find(t=>t.name===x.town)?.id),closestLand(x.points.at(-1),'isle')]})).filter(r=>r.anchors.every(Boolean));
+ // Keep the model on the water without moving either pier or the player's arrival points.
+ // The hull tapers at the bow; test both travel directions against the land mask.
+ const waterClearAt=(route,d)=>{
+  const p=sampleRoute(route,d);if(!p)return false;
+  const ux=Math.sin(p.heading),uz=Math.cos(p.heading),vx=uz,vz=-ux;
+  const footprint=[[0,0],[-1.32,0],[1.32,0],[-1.32,1.7],[1.32,1.7],[-1.28,2.43],[1.28,2.43],[-.82,2.82],[.82,2.82],[0,3.43]];
+  return footprint.every(([x,z])=>[-1,1].every(k=>!landAt(p.x+k*(vx*x+ux*z),p.z+k*(vz*x+uz*z))));
+ };
+ for(const crossing of crossings){
+  const route=crossing.route,edge=Math.min(14,route.length*.20);let start=null,end=null;
+  for(let step=0;step<=edge;step+=.35){
+   if(start===null&&waterClearAt(route,step))start=step;
+   if(end===null&&waterClearAt(route,route.length-step))end=route.length-step;
+   if(start!==null&&end!==null)break;
+  }
+  if(start!==null&&end!==null&&end>start&&Array.from({length:Math.ceil((end-start)/.45)+1},(_,i)=>Math.min(end,start+i*.45)).every(d=>waterClearAt(route,d)))crossing.waterView={start,end};
+ }
+ host.dataset.ferryWaterClearance=String(crossings.filter(x=>x.waterView).length);
  const mainDock=crossings.find(r=>r.key==='donggang')?.anchors[0],subDock=crossings.find(r=>r.key==='yanpu')?.anchors[0];
  const direction=(p)=>landAt(...p)==='isle'?1:0;
  const nearestDock=(p)=>{
@@ -471,6 +509,7 @@ try{
   host.dataset.liuVaseOffset=Math.hypot(vase[0]-vaseRef[0],vase[1]-vaseRef[1]).toFixed(2);
  }
  const harborNames={'donggang':['東港','白沙'],'yanpu':['新園鹽埔','大福']};
+ const harborSigns=[];
  let markerCount=0;
  for(const crossing of crossings)for(const [idx,a] of crossing.anchors.entries()){
   const side=idx===0?'main':'isle',town=townAt(...a);
@@ -524,6 +563,7 @@ try{
   g.fillStyle='#243e35';g.font='bold 44px system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(isBaisha?'白沙觀光港':isDafu?'大福漁港':harborNames[crossing.key][idx],128,51,229);
   const tex=new T.CanvasTexture(label);tex.colorSpace=T.SRGBColorSpace;
   const sign=new T.Sprite(new T.SpriteMaterial({map:tex}));sign.position.set(0,isBaisha?2.16:isDafu?2.21:2.5,0);sign.scale.set(isBaisha||isDafu?2.56:3.4,isBaisha||isDafu?.96:1.275,1);port.add(sign);
+  harborSigns.push({key:crossing.key,idx,sign,spot,baseX:sign.scale.x,baseY:sign.scale.y});
   markerCount++;
  }
  host.dataset.harborMarkers=String(markerCount);
@@ -790,11 +830,23 @@ try{
    }
    const dock=nearestDock(pos);
    $('#ferry').disabled=Boolean(bikeRide)||!dock;$('#ferry').textContent=dock?'搭船去'+dock.crossing.ports[1-dock.from]:'搭船';
-   if(!peekName)txt(clock<tapUntil?tapMessage:bikeRide?(bikeTarget!==null?'沿路騎往標記。':'點所在道路騎向該處；要離開道路請先下車。'):tapTarget?'正走向標記。':dock?'已到'+dock.crossing.ports[dock.from]+'，可以搭船。':'點地步行、拖曳看地圖、雙指或滾輪縮放。');
+   if(!peekName)txt(clock<tapUntil?tapMessage:bikeRide?(bikeTarget!==null?'沿路騎往標記。':'點所在道路騎向該處；要離開道路請先下車。'):tapTarget?'正走向標記。':dock?'已到'+dock.crossing.ports[dock.from]+'。這是遊戲渡輪；實際班次請查航運公告。':'點地步行、拖曳看地圖、雙指或滾輪縮放。');
   }else{
    const f=Math.min(1,(clock-ride.start)/11),to=1-ride.from,crossing=ride.crossing.route;
-   const pt=sampleRoute(crossing,crossing.length*(to?f:1-f));pos=[pt.x,pt.z];ship.position.set(pt.x,reduceMotion.matches?0:Math.sin(clock*3.8)*.07,pt.z);ship.rotation.y=pt.heading+(to?0:Math.PI);$('#ferry').disabled=true;txt('渡輪航行中…');
+   ride.approaching=f>=.82;
+   ride.frac=f;
+   const leg=to?f:1-f,pt=sampleRoute(crossing,crossing.length*leg);const view=ride.crossing.waterView,boat=view?sampleRoute(crossing,view.start+(view.end-view.start)*leg):pt;pos=[boat.x,boat.z];ship.position.set(boat.x,reduceMotion.matches?0:Math.sin(clock*3.8)*.07,boat.z);ship.rotation.y=boat.heading+(to?0:Math.PI);$('#ferry').disabled=true;txt(ride.approaching?'即將抵達 '+ride.crossing.ports[to]+'（遊戲渡輪）':'遊戲渡輪航行中…');
    if(f===1){pos=[...ride.crossing.anchors[to]];ride=null;}
+  }
+  const harborApproach=ride?.approaching?ride.crossing.key+':'+(1-ride.from):'';
+  if(host.dataset.harborApproach!==harborApproach){
+   for(const h of harborSigns){
+    const selected=harborApproach===h.key+':'+h.idx;
+    const scale=selected?1.28:1;
+    h.sign.scale.set(h.baseX*scale,h.baseY*scale,1);
+    h.sign.material.opacity=!harborApproach||selected?1:.55;
+   }
+   host.dataset.harborApproach=harborApproach;
   }
   const previewMode=peekName?'named':'';
   if(host.dataset.cameraPreview!==previewMode){host.dataset.cameraPreview=previewMode;peekBack.hidden=!peekName;}
@@ -814,9 +866,15 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   }
   const cameraMode=overview?'overview':look?'town':'follow';
   if(host.dataset.cameraMode!==cameraMode){host.dataset.cameraMode=cameraMode;$('#overview').setAttribute('aria-pressed',String(overview));}
-  const p=look??(overview?[0,0]:pos),slopeView=peekName==='加祿至內獅山坡',coastView=peekName===QINGZHOU_MAIN.name,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
-  const h=(overview?555:slopeView?8.8:coastView?5.7:stationView?1.7:21)*cameraZoom,back=(overview?272:slopeView?11:coastView?6.8:stationView?fangliao.n[1]*6.8:16)*cameraZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
-  const focusHeight=overview?0:heightAt(...p);cam.position.lerp(new T.Vector3(p[0]+(overview?38:slopeView?-19:coastView?-9.2:stationView?fangliao.n[0]*6.8:12)*cameraZoom,h+focusHeight,p[1]+back),(coastView||stationView)?.63:.2);cam.lookAt(p[0],focusHeight+(stationView?.28:0),p[1]);
+  const arrivalSign=ride&&ride.frac>.62&&!look&&!overview?harborSigns.find(x=>x.key===ride.crossing.key&&x.idx===1-ride.from):null;
+  const framing=arrivalSign?T.MathUtils.smoothstep(ride.frac,.62,.82):0;
+  const smallView=r.domElement.clientWidth<540;
+  const nudge=framing*(smallView?.50:.32);
+  const arrivalFocus=arrivalSign?pos.map((x,i)=>T.MathUtils.lerp(x,arrivalSign.spot[i],nudge)):pos;
+  const framedZoom=cameraZoom*(1+framing*(smallView?.82:.08));
+  const p=look??(overview?[0,0]:arrivalFocus),slopeView=peekName==='加祿至內獅山坡',coastView=peekName===QINGZHOU_MAIN.name,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
+  const h=(overview?555:slopeView?8.8:coastView?5.7:stationView?1.7:21)*framedZoom,back=(overview?272:slopeView?11:coastView?6.8:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
+  const focusHeight=overview?0:heightAt(...p);cam.position.lerp(new T.Vector3(p[0]+(overview?38:slopeView?-19:coastView?-9.2:stationView?fangliao.n[0]*6.8:12)*framedZoom,h+focusHeight,p[1]+back),(coastView||stationView)?.63:.2);cam.lookAt(p[0],focusHeight+(stationView?.28:0),p[1]);
   if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
   sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.0016,.09);
   finish.setSeconds(reduceMotion.matches?0:clock);
