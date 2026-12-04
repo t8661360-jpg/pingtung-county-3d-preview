@@ -1,3 +1,4 @@
+import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-ledges';
 import {addSouthwestShore} from './southwest-shore-art.js?t=20261205-coast-edge-r2';
 import {mountRidgeForest} from './ridge-forest-pilot.js';
 import {pilotSurface} from './mainland-ridge-pilot.js';
@@ -392,6 +393,9 @@ try{
  host.dataset.westShoreTriangles=String(westShore.triangles);
  host.dataset.westShoreSurf=String(westShore.fronts);
  host.dataset.westShorePebbles=String(westShore.stones);
+ const eastShore=addJialeshuiShore(sc,COUNTY_SHORES[0],mapToWorld,geo(120.846075,21.987575),(x,z)=>landAt(x,z)==='main',mobileArt);
+ host.dataset.jialeshuiLedgeTriangles=String(eastShore.triangles);
+ host.dataset.jialeshuiLedgeSurf=String(eastShore.fronts);
 
 
  const fangliao=fangliaoFrontage(clearPlatforms.find(d=>d.name==='枋寮'),routes,p=>townAt(...p)==='T16'&&landAt(...p)==='main',heightAt);
@@ -846,6 +850,7 @@ try{
  if(qingzhou)$('#qingzhou-swash-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(qingzhou.center,QINGZHOU_MAIN.name,.78); };
  bindPeek('#donggang-mid-river-view',[donggangMid.center[0],donggangMid.center[1]-.23],'東港溪跨溪橋',.78);
  if(westShore.center)$('#southwest-shore-view').onclick=()=>{$('#play-tools').open=false;modelPeek(westShore.center,'枋寮以南礫岸',mobileArt?.82:.75);};
+ if(eastShore.center)$('#jialeshui-shore-view').onclick=()=>{$('#play-tools').open=false;modelPeek(eastShore.center,'佳樂水砂岩海岸',mobileArt?.85:.75);};
  bindPeek('#linbian-river-view',[linbianRiver.x+.15,linbianRiver.z-.14],'林邊溪出海口',.66);
  $('#civic-street-view').onclick=()=>{look=null;overview=false;cameraZoom=.68;cameraJumpUntil=performance.now()+550;};
  $('#fangliao-overpass-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(geo(120.60808,22.36),'枋寮陸橋',.89); };
@@ -962,6 +967,8 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   finish.setSeconds(reduceMotion.matches?0:clock);
   const westNear=westShore.center&&Math.hypot(p[0]-westShore.center[0],p[1]-westShore.center[1])<56;
   westShore.update(reduceMotion.matches?1.65:clock,Boolean(overview||westNear),Boolean(westNear&&!overview));
+  const eastNear=eastShore.center&&Math.hypot(p[0]-eastShore.center[0],p[1]-eastShore.center[1])<36;
+  eastShore.update(reduceMotion.matches?1.25:clock,Boolean(overview||eastNear),Boolean(eastNear&&!overview));
   const creekPreview=peekName===detailName&&neishiDetail;
   host.dataset.neishiDetail=creekPreview?'active':'off';
   const nanwanPreview=peekName===nanwanName&&nanwanDetail;
