@@ -460,7 +460,7 @@ try{
  bayEntry.onclick=async()=>{
   if(!atBay()||siteOpen)return;
   const view=saveCountyReturn({pos,look,overview});siteOpen=true;tapStop();
-  try{const {mountBayCrossing}=await import('./bay-crossing.js?v=swash-1537');mountBayCrossing(()=>{({pos,look,overview}=view);siteOpen=false;bayEntry.focus();},{buildWalker:group=>buildAvatarModel(group,player),appearance:player.top,wheelchair:player.mobility==='輪椅'});}
+  try{const {mountBayCrossing}=await import('./bay-crossing.js?v=20261204-bay-walk-in');mountBayCrossing(()=>{({pos,look,overview}=view);siteOpen=false;bayEntry.focus();},{buildWalker:group=>buildAvatarModel(group,player),appearance:player.top,wheelchair:player.mobility==='輪椅'});}
   catch(err){siteOpen=false;txt('現在無法開啟此景區，可繼續逛縣圖。');console.error(err);}
  };
 

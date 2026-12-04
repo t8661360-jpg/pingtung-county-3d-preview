@@ -14,13 +14,15 @@ export function mountBayCrossing(onClose,{buildWalker,appearance,wheelchair=fals
  pane.innerHTML='<div class="bay-title"><div><small>東港 · 立體景區原型</small><h2 id="bay-bridge-title">鵬灣跨海大橋</h2></div><button type="button" data-bay-exit>返回縣圖</button></div><div class="bay-stage" aria-label="步行跨橋模型"></div><div class="bay-controls"><button type="button" data-bay-step="-1">← 往西岸</button><button type="button" data-bay-step="1">往東岸 →</button><button type="button" data-bay-lift>看橋面開啟示意</button><button type="button" data-bay-bike>從西岸騎單車</button><button type="button" data-crest-view hidden>從橋頂望大鵬灣</button><button type="button" data-crest-direction hidden>看出海口與青洲灣</button></div><aside data-wetland-card hidden><strong>崎峰濕地</strong><p>模型裡可看到白身黑翅、長粉腳的高蹺鴴。這是參照當地調查紀錄做的縮景；實地不一定遇得到。</p></aside><p data-bay-status role="status">從岸邊上橋。可以按方向鍵或下方按鈕移動。</p><p>這座橋跨過大鵬灣單口潟湖的出海口。模型呈現弧形橋面、帆形斜張橋塔及可開橋段；不是實際道路、步道路線或開橋時間。</p>';
  const source=document.createElement('a');source.href=BAY_BRIDGE.source;source.textContent='大鵬灣國家風景區｜官方介紹';source.target='_blank';source.rel='noopener noreferrer';pane.append(source);const trail=document.createElement('a');trail.href=BAY_BIKE_SOURCE;trail.textContent='｜環灣路線';trail.target='_blank';trail.rel='noopener noreferrer';pane.append(trail);const wetLink=document.createElement('a');wetLink.href=WETLAND.source;wetLink.textContent='崎峰濕地官方介紹';wetLink.target='_blank';wetLink.rel='noopener noreferrer';const wetCard=pane.querySelector('[data-wetland-card]');wetCard.append(wetLink);document.body.append(pane);
  const crest=pane.querySelector('[data-crest-view]');
+ const enterShore=document.createElement('button');enterShore.type='button';enterShore.hidden=true;enterShore.dataset.bayExplore='';enterShore.textContent='走進大鵬灣岸線';pane.querySelector('.bay-controls').append(enterShore);
+ let shoreDialog=null;
  const turnCrest=pane.querySelector('[data-crest-direction]');
  let overlooking=false,crestDirection='lagoon';
  const stage=pane.querySelector('.bay-stage'),report=pane.querySelector('[data-bay-status]'),lift=pane.querySelector('[data-bay-lift]'),bikeBtn=pane.querySelector('[data-bay-bike]'),arrows=[...pane.querySelectorAll('[data-bay-step]')];
  const msg=t=>{if(report.textContent!==t)report.textContent=t;};
  pane.querySelector('[data-bay-exit]').onclick=()=>pane.close();
  let cleanup=()=>{};
- pane.addEventListener('close',()=>{cleanup();pane.remove();onClose();},{once:true});
+ pane.addEventListener('close',()=>{shoreDialog?.close();cleanup();pane.remove();onClose();},{once:true});
  pane.showModal();
  try{
   const sc=new T.Scene();sc.background=new T.Color('#aad6dc');sc.fog=new T.Fog('#c7dcdd',68,146);
@@ -148,11 +150,22 @@ export function mountBayCrossing(onClose,{buildWalker,appearance,wheelchair=fals
    overlooking=!overlooking;buttonHeld=0;if(cycling)bikeTarget=bikeDistance;else target=x;
    crest.textContent=overlooking?'回到橋面視角':'從橋頂望大鵬灣';
    pane.dataset.bayCrestView=overlooking?'on':'off';
-   crestDirection='lagoon';turnCrest.hidden=!overlooking;turnCrest.textContent='看出海口與青洲灣';
+   crestDirection='lagoon';enterShore.hidden=!overlooking;turnCrest.hidden=!overlooking;turnCrest.textContent='看出海口與青洲灣';
    pane.dataset.bayCrestDirection=overlooking?'lagoon':'off';
    if(!overlooking)crest.focus();
    for(const item of [...arrows,lift,bikeBtn]) item.disabled=overlooking;
    msg(overlooking?'橋頂展望：橋內是潟湖，出海口外側可往青洲灣。這是遊戲景觀示意。':'已回到原位置及行進方式。');
+  };
+  enterShore.onclick=()=>{
+   if(!overlooking||shoreDialog)return;
+   const w=document.createElement('dialog');shoreDialog=w;w.className='bay-explore-dialog';w.setAttribute('aria-label','大鵬灣岸線可步行原型');
+   Object.assign(w.style,{width:'min(96vw,1080px)',height:'min(94dvh,760px)',padding:'0',overflow:'hidden',background:'#f5f1df',border:'1px solid #749687',borderRadius:'12px'});
+   const shell=document.createElement('div');Object.assign(shell.style,{height:'100%',display:'flex',flexDirection:'column'});
+   const top=document.createElement('header');Object.assign(top.style,{padding:'3px 8px',color:'#244b3d',background:'#f5f1df',border:'0',textAlign:'left'});
+   const back=document.createElement('button');back.type='button';back.textContent='返回鵬灣跨海大橋';top.append(back);
+   const view=document.createElement('iframe');view.title='大鵬灣岸線步行試玩';view.style.cssText='width:100%;flex:1;min-height:0;border:0';view.src=new URL('../bay-demo/index.html?arrival=crest',import.meta.url);
+   shell.append(top,view);w.append(shell);document.body.append(w);
+   back.onclick=()=>w.close();w.addEventListener('close',()=>{w.remove();shoreDialog=null;if(pane.open)enterShore.focus();},{once:true});w.showModal();back.focus();
   };
   turnCrest.onclick=()=>{
    if(!overlooking)return;
@@ -179,6 +192,7 @@ export function mountBayCrossing(onClose,{buildWalker,appearance,wheelchair=fals
   function size(){const {width,height}=stage.getBoundingClientRect();if(!height||!width)return;r.setSize(width,height,false);cam.aspect=width/height;cam.updateProjectionMatrix();}
   const observer=new ResizeObserver(size);observer.observe(stage);size();
   function tick(t){
+   if(shoreDialog?.open){frame=requestAnimationFrame(tick);return;}
    surf.frame(t/1000,reduced.matches);
    const dt=Math.min(.055,(t-(t0||t))/1000);t0=t;
    const goal=opening?Math.PI*75/180:0;
