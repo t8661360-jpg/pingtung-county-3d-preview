@@ -13,8 +13,9 @@ function batched(scene,items,material){
 }
 export function plantRailSection(scene,route,profile,mayPlacePier){
  const ball=[],rails=[],ties=[],piers=[],deck=[],sides=[];
- const cut=Array.from(new Set([0,route.length,...route.prefix,profile.rampStart,profile.rampTop,profile.rampDown,profile.rampEnd,profile.riverStart,profile.riverEnd,...(profile.otherAnchors??[])]));
- const stops=cut.sort((a,b)=>a-b);
+ const surfaceEnd=Math.min(route.length,profile.surfaceEnd??route.length);
+ const cut=Array.from(new Set([0,surfaceEnd,...route.prefix,profile.rampStart,profile.rampTop,profile.rampDown,profile.rampEnd,profile.riverStart,profile.riverEnd,...(profile.otherAnchors??[])]));
+ const stops=cut.filter(d=>d<=surfaceEnd).sort((a,b)=>a-b);
  for(let i=1;i<stops.length;i++){
   const s=stops[i-1],t=stops[i],count=Math.max(1,Math.ceil((t-s)/1.35));
   for(let j=0;j<count;j++){
@@ -31,7 +32,7 @@ export function plantRailSection(scene,route,profile,mayPlacePier){
    }
   }
  }
- for(let d=.42;d<route.length;d+=.96){
+ for(let d=.42;d<surfaceEnd;d+=.96){
   const q=profile.section(d);if(q)ties.push({at:[q.x,q.rise+.226,q.z],scale:[.80,.053,.153],yaw:q.heading});
  }
  const supportAt=[];

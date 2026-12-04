@@ -1,3 +1,4 @@
+import {FANGSHAN_GAME_APPROACH,FANGSHAN_MAPPED_EAST,FANGSHAN_PORTAL} from './fangshan-rail-continuation.js?v=20261205-fangshan-continuation';
 import {NANZHOU_LINK} from './nanzhou-rail-link.js?v=20261205-nanzhou-centerline';
 import {FANG_LIAO_PROVINCE1,FANG_LIAO_OVERPASS} from './fangliao-province1-centerline.js';
 import {SOUTH_RAIL,HIGHWAY26} from './southern-transport-centerlines.js?v=20261204-south-corridors';
@@ -30,8 +31,10 @@ export const NORTH_RAIL_TRACK=Object.freeze({
 const northRail=roundRoute(NORTH_RAIL_TRACK.centerline,{radius:.45,keep:Object.values(NORTH_RAIL_TRACK.anchors)});
 const nanzhou=roundRoute(NANZHOU_LINK.line.map(p=>geo(...p)),{radius:.60,keep:[geo(...NANZHOU_LINK.trackAnchor)]});
 const southOfNorth=roundRoute(CHAOZHOU_RAIL.centerline.map(p=>geo(...p)),{radius:.51,keep:Object.values(NORTH_RAIL_TRACK.anchors)});
+const fangshanEast=roundRoute([...FANGSHAN_GAME_APPROACH,...FANGSHAN_MAPPED_EAST.slice(1)].map(p=>geo(...p)),{radius:.31,keep:[geo(...FANGSHAN_PORTAL)]});
+export const FANGSHAN_PORTAL_WORLD=geo(...FANGSHAN_PORTAL);
 export const railwayPoints=[
- ...PINGTUNG_NORTH_RAIL.westApproach.map(p=>geo(...p)),...northRail,...southOfNorth.slice(1),...nanzhou.slice(1),...localRail.slice(1),...roundRoute(SOUTH_RAIL.centerline.map(p=>geo(...p)),{radius:.28,keep:Object.values(SOUTH_RAIL.anchors).map(p=>geo(...p))}).slice(1)
+ ...PINGTUNG_NORTH_RAIL.westApproach.map(p=>geo(...p)),...northRail,...southOfNorth.slice(1),...nanzhou.slice(1),...localRail.slice(1),...roundRoute(SOUTH_RAIL.centerline.map(p=>geo(...p)),{radius:.28,keep:Object.values(SOUTH_RAIL.anchors).map(p=>geo(...p))}).slice(1),...fangshanEast.slice(1)
 ];
 export const LINBIAN_ROAD_BRIDGE=LINBIAN_ROAD.bridge.map(p=>geo(...p));
 export const DONGGANG_PROVINCE1_BRIDGE=DONGGANG_PROVINCE1.bridge.map(p=>geo(...p));
