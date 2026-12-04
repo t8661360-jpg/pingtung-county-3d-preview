@@ -487,7 +487,8 @@ try{
   const port=new T.Group();port.position.set(spot[0],0,spot[1]);sc.add(port);
   const add=(x,y,z,w,h,l,col)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,l),mat(col));m.position.set(x,y,z);port.add(m);return m;};
   const isBaisha=crossing.key==='donggang'&&idx===1;
-  const color=isBaisha?'#3e7778':crossing.key==='yanpu'?'#2d7972':'#a15135';
+  const isDafu=crossing.key==='yanpu'&&idx===1;
+  const color=isBaisha?'#3e7778':isDafu?'#a25742':crossing.key==='yanpu'?'#2d7972':'#a15135';
   add(0,.11,0,2.4,.22,1.18,'#c8b991');
   for(const x of [-.95,.95])for(const z of [-.40,.40])add(x,.80,z,.12,1.54,.12,'#635b45');
   add(0,1.61,0,2.44,.19,1.22,color);
@@ -503,11 +504,26 @@ try{
    for(const x of [-.96,.96])add(x,1.04,.57,.14,.23,.055,'#f5df9f');
    host.dataset.baishaShelter='timber-teal';
   }
+  if(isDafu){
+   // Original fishing-harbor waiting deck, not a reconstruction of actual port buildings.
+   add(0,.235,0,2.36,.055,1.14,'#d5c7a5');
+   add(0,.46,-.51,2.11,.46,.13,'#e5d7b5');
+   for(const x of [-.78,-.51,-.24,.03,.30,.57,.84])add(x,.83,-.54,.085,.48,.095,'#7c8b7d');
+   add(0,1.09,-.54,2.04,.095,.14,'#8d7660');
+   for(const x of [-.96,.96]){
+    add(x,.31,.41,.16,.21,.16,'#8d7660');
+    add(x,1.31,.55,.13,.18,.12,'#f2d7a1');
+   }
+   add(0,1.53,.42,2.40,.10,.16,'#844b40');
+   add(0,1.73,0,2.42,.055,1.10,'#bd7455');
+   for(const x of [-.81,-.39,.03,.45,.87])add(x,1.77,0,.044,.026,1.11,'#954e42');
+   host.dataset.dafuHarborArt='red-roof-deck';
+  }
   const label=document.createElement('canvas');label.width=256;label.height=96;
   const g=label.getContext('2d');g.fillStyle='#fff1d3';g.fillRect(0,0,256,96);g.strokeStyle=color;g.lineWidth=9;g.strokeRect(4,4,248,88);
-  g.fillStyle='#243e35';g.font='bold 44px system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(isBaisha?'白沙觀光港':harborNames[crossing.key][idx],128,51,229);
+  g.fillStyle='#243e35';g.font='bold 44px system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(isBaisha?'白沙觀光港':isDafu?'大福漁港':harborNames[crossing.key][idx],128,51,229);
   const tex=new T.CanvasTexture(label);tex.colorSpace=T.SRGBColorSpace;
-  const sign=new T.Sprite(new T.SpriteMaterial({map:tex}));sign.position.set(0,isBaisha?2.16:2.5,0);sign.scale.set(isBaisha?2.56:3.4,isBaisha?.96:1.275,1);port.add(sign);
+  const sign=new T.Sprite(new T.SpriteMaterial({map:tex}));sign.position.set(0,isBaisha?2.16:isDafu?2.21:2.5,0);sign.scale.set(isBaisha||isDafu?2.56:3.4,isBaisha||isDafu?.96:1.275,1);port.add(sign);
   markerCount++;
  }
  host.dataset.harborMarkers=String(markerCount);
