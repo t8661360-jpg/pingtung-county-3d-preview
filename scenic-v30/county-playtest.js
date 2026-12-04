@@ -1,5 +1,5 @@
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
-import {plantRailSection,addLinbianStation,addBridgeWaterStudy} from './linbian-rail-art.js';
+import {plantRailSection,addLinbianStation,addBridgeWaterStudy} from './linbian-rail-art.js?v=20261204-linbian-riverbank';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=20261204-civic-fenggang-road-ribbons';
 import {mountMapGestures} from './map-gestures.js';
@@ -116,7 +116,9 @@ try{
  const built=plantRailSection(sc,rail,linbian,(x,z,r)=>landAt(x,z)==='main'&&hasClearFootprint([x,z],r+.08,routes.slice(1)));
  host.dataset.railSleepers=String(built.ties);host.dataset.linbianPiers=String(built.piers);
  host.dataset.linbianTrackHeight=linbian.height(linbian.station).toFixed(3);
- const linbianScene=addLinbianStation(sc,linbian);addBridgeWaterStudy(sc,linbian);
+ const linbianScene=addLinbianStation(sc,linbian);
+ const linbianRiver=addBridgeWaterStudy(sc,linbian,(x,z)=>landAt(x,z)==='main',(x,z,r)=>hasClearFootprint([x,z],r+.15,routes));
+ host.dataset.linbianBankDetails=String(linbianRiver.stems+linbianRiver.stones);
  for(const d of railwayStations){
   if(d.name==='林邊')continue;
   const pl=new T.Mesh(new T.BoxGeometry(1.15,.18,1.6),mat('#fff0ca'));pl.position.set(d.point[0]+.8,.2,d.point[1]);sc.add(pl);
@@ -559,6 +561,7 @@ try{
  $('#overview').onclick=()=>{overview=!overview;look=null;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
  $('#return-camera').onclick=()=>{look=null;overview=false;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
  $('#linbian-rail-view').onclick=()=>{look=[linbianScene.x+1.5,linbianScene.z+1.2];overview=false;cameraZoom=.83;cameraJumpUntil=performance.now()+550;};
+ $('#linbian-river-view').onclick=()=>{look=[linbianRiver.x-.30,linbianRiver.z+.56];overview=false;cameraZoom=.66;cameraJumpUntil=performance.now()+550;};
  $('#civic-street-view').onclick=()=>{look=null;overview=false;cameraZoom=.68;cameraJumpUntil=performance.now()+550;};
  $('#fenggang-road-view').onclick=()=>{look=FENGGANG_MAIN_JUNCTION;overview=false;cameraZoom=1.06;cameraJumpUntil=performance.now()+550;};
  const cycle=$('#county-bike'),scooter=$('#county-scooter');
@@ -623,7 +626,12 @@ try{
   for(const [i,arm] of limbs.arms.entries())arm.rotation.x=moving?Math.sin(clock*11+(i+1)*Math.PI)*.25:bikeRide?-.35:0;
 bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode==='scooter';if(bikeRide){const v=bikeRide.mode==='scooter'?scooterMesh:bikeMeshes;v.position.set(pos[0],capeHeight+.13,pos[1]);v.rotation.y=bikeRide.heading;}host.dataset.travelMode=bikeRide?.mode??'walk';host.dataset.walkHeight=String(capeHeight.toFixed(3));
   human.scale.setScalar(bikeRide?1:1.17);host.dataset.avatarScale=String(human.scale.x);
-  driveOriginalTrain(clock);
+  const trainFrame=driveOriginalTrain(clock);
+  if(trainFrame){
+   const here=trainFrame.front>=linbian.riverStart&&trainFrame.front<=linbian.riverEnd;
+   host.dataset.linbianTrainCrossing=String(here);
+   if(here){host.dataset.linbianObservedTrainHeight=trainFrame.frontY.toFixed(3);}
+  }
   const cameraMode=overview?'overview':look?'town':'follow';
   if(host.dataset.cameraMode!==cameraMode){host.dataset.cameraMode=cameraMode;$('#overview').setAttribute('aria-pressed',String(overview));}
   const p=look??(overview?[0,0]:pos),h=(overview?555:21)*cameraZoom,back=(overview?272:16)*cameraZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
