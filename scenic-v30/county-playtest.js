@@ -1,3 +1,4 @@
+import {addGangkouRiver} from './gangkou-river-art.js?v=20261205-gangkou-course';
 import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-ledges';
 import {addSouthwestShore} from './southwest-shore-art.js?t=20261205-coast-edge-r2';
 import {mountRidgeForest} from './ridge-forest-pilot.js';
@@ -41,7 +42,7 @@ import {makeNanwanRelief} from './nanwan-relief-model.js';
 import {makeNanwanReliefArt} from './nanwan-relief-art.js';
 import {mountNeishiCreek} from './neishi-creek-art.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
-import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=20261205-fenggang-continuous-road';
+import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=20261205-nanzhou-centerline';
 import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,distanceToRoute,dryRoadSegments,groundedFootpath} from './county-world-model.js';
 import {roundRoute} from './route-rounded-corners.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
@@ -396,6 +397,8 @@ try{
  const eastShore=addJialeshuiShore(sc,COUNTY_SHORES[0],mapToWorld,geo(120.846075,21.987575),(x,z)=>landAt(x,z)==='main',mobileArt);
  host.dataset.jialeshuiLedgeTriangles=String(eastShore.triangles);
  host.dataset.jialeshuiLedgeSurf=String(eastShore.fronts);
+ const gangkou=addGangkouRiver(sc,geo,landAt,(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),candidate?candidate.heightAt(x,z):0),{mobile:mobileArt});
+ host.dataset.gangkouRiverSamples=String(gangkou.samples);
 
 
  const fangliao=fangliaoFrontage(clearPlatforms.find(d=>d.name==='枋寮'),routes,p=>townAt(...p)==='T16'&&landAt(...p)==='main',heightAt);
@@ -808,13 +811,18 @@ try{
  $('#zoom-in').onclick=()=>adjustZoom(.76);$('#zoom-out').onclick=()=>adjustZoom(1.31);
  addEventListener('blur',tapStop);
  const txt=s=>{if(live.textContent!==s)live.textContent=s;};
- const showTown=name=>{const current=countyTowns.find(t=>t.id===townAt(...pos))?.name??(ride?ride.crossing.ports.join('－')+'航道':'海上');
-  const title=name||current;if(place.textContent!==title)place.textContent=title;
+ const townLabel=point=>countyTowns.find(t=>t.id===townAt(...point))?.name||'';
+ const browsing=()=>overview||Boolean(look&&Math.hypot(look[0]-pos[0],look[1]-pos[1])>5.2);
+ const showTown=name=>{
+  const marker=townLabel(pos)|| (ride?ride.crossing.ports.join('－')+'航道':'海上');
+  const view=look&&(townLabel(look)||(landAt(...look)?'陸地':'海面'));
+  const title=name||(overview?'屏東縣全覽':browsing()?'查看 '+view:marker);
+  if(place.textContent!==title)place.textContent=title;
  };
  let lastSight=null;
  function showSight(){
   let item=null;
-  if(!ride){
+  if(!ride&&!browsing()){
    let distance=6;
    for(const candidate of modelSights){
     const d=Math.hypot(candidate.point[0]-pos[0],candidate.point[1]-pos[1]);
@@ -851,6 +859,8 @@ try{
  bindPeek('#donggang-mid-river-view',[donggangMid.center[0],donggangMid.center[1]-.23],'東港溪跨溪橋',.78);
  if(westShore.center)$('#southwest-shore-view').onclick=()=>{$('#play-tools').open=false;modelPeek(westShore.center,'枋寮以南礫岸',mobileArt?.82:.75);};
  if(eastShore.center)$('#jialeshui-shore-view').onclick=()=>{$('#play-tools').open=false;modelPeek(eastShore.center,'佳樂水砂岩海岸',mobileArt?.85:.75);};
+ if(gangkou.riverMouth)$('#gangkou-river-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gangkou.riverMouth,'港口溪河口',mobileArt?.90:.83);};
+ if(gangkou.riverBend)$('#gangkou-bend-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gangkou.riverBend,'港口溪滿州河灣',mobileArt?.95:.87);};
  bindPeek('#linbian-river-view',[linbianRiver.x+.15,linbianRiver.z-.14],'林邊溪出海口',.66);
  $('#civic-street-view').onclick=()=>{look=null;overview=false;cameraZoom=.68;cameraJumpUntil=performance.now()+550;};
  $('#fangliao-overpass-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(geo(120.60808,22.36),'枋寮陸橋',.89); };
@@ -888,8 +898,8 @@ try{
   const dt=Math.min(.065,(ms-last)/1000);last=ms;
   if(siteOpen){tapStop();requestAnimationFrame(tick);return;}
   const startPos=pos;
-  clock+=dt;if(!reduceMotion.matches)animateQing?.(clock);bayEntry.hidden=!atBay();taiwuEntry.hidden=!atTaiwu();wanluanEntry.hidden=!atWanluan();victoryEntry.hidden=!atVictory();
-  const venue=nearVenue();hengchunEntry.hidden=!venue;
+  clock+=dt;if(!reduceMotion.matches)animateQing?.(clock);const away=browsing();bayEntry.hidden=away||!atBay();taiwuEntry.hidden=away||!atTaiwu();wanluanEntry.hidden=away||!atWanluan();victoryEntry.hidden=away||!atVictory();
+  const venue=away?null:nearVenue();hengchunEntry.hidden=!venue;
   if(venue){const label='進入'+venue.name;if(hengchunEntry.textContent!==label)hengchunEntry.textContent=label;}
   const publicRoadNear=!ride&&!bikeRide&&landAt(...pos)==='main'&&Boolean(nearestBicyclePoint(pos,bikeRoads));
   for(const [button,kind,name] of [[cycle,'bicycle','騎腳踏車'],[scooter,'scooter','騎機車']]){
@@ -935,9 +945,10 @@ try{
    }
    host.dataset.harborApproach=harborApproach;
   }
-  const previewMode=peekName?'named':'';
-  if(host.dataset.cameraPreview!==previewMode){host.dataset.cameraPreview=previewMode;peekBack.hidden=!peekName;}
+  const previewMode=peekName?'named':away?'browse':'';
+  if(host.dataset.cameraPreview!==previewMode){host.dataset.cameraPreview=previewMode;peekBack.hidden=!previewMode;}
   if(peekName)txt(peekName===detailName?'台1線靠海，南迴鐵路靠山；兩座跨溪橋分開。拖曳旋轉，人物仍在原處。':peekName===nanwanName?'沿真實岸線縮景，台26在沙灘後方。拖曳可看不同角度，人物仍在原處。':'鏡頭預覽，人物仍在原處。');
+  else if(away&&!ride&&clock>=tapUntil)txt('正在查看地圖；人物仍在'+(townLabel(pos)||'原處')+'。可按「回到人物」。');
   host.dataset.tapWalk=tapTarget?'moving':'ready';host.dataset.cameraZoom=cameraZoom.toFixed(3);showTown(peekName);showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:heightAt(...pos);pawn.position.set(pos[0],ride?0:(bikeRide?.mode==='scooter'?.47:bikeRide?.mode==='bicycle'?.64:.12)+capeHeight,pos[1]);
   const dx=pos[0]-startPos[0],dz=pos[1]-startPos[1],moving=Math.hypot(dx,dz)>.002&&!bikeRide;
   if(bikeRide)pawn.rotation.y=bikeRide.heading;else if(moving)pawn.rotation.y=Math.atan2(dx,dz);
