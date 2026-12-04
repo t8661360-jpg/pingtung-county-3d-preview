@@ -4,6 +4,7 @@ import {surfExposure} from './bay-surf.js';
 import * as T from '../scenic-v30/vendor/three/build/three.module.min.js';
 import {buildAvatarModel} from './avatar-model.js';
 import {readShoreAvatar} from './shore-avatar.js';
+import {shoreCamera} from './shore-camera.js';
 import {ANCHORS as A,terrain,waterDistance} from './lagoon-terrain.js';
 import {sampleTrail,trailMovement} from './bay-trail.js';
 import {bridgeBlockout,sailFrame,bridgeApproaches,dryApproachStrips,bridgeWalkProfile,canEnterAtCrest} from './bay-bridge.js';
@@ -224,7 +225,8 @@ for(const p of [...makeVerge(),...marinaVerge(marina)]){
 }
 const poses={wide:[48,120,139,26,0,21],bridge:[10,7.8,16,-.45,0.15,1.2],quay:[63,4.8,36.4,54.4,.10,31.1]};
 function draw(key){const p=poses[key];cam.position.set(...p.slice(0,3));cam.lookAt(...p.slice(3));cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.render(scene,cam);document.body.dataset.view=key;document.body.dataset.drawn=String(renderer.info.render.calls>0);}
-let key='wide',at=0,goal=0,mode='walk',last=performance.now(),down=null,crestOrigin=null;
+let key='wide',at=0,goal=0,mode='walk',last=performance.now(),crestOrigin=null;
+const shoreView=shoreCamera();
 const trailMover=trailMovement(trail),bridgeMover=trailMovement(bridgeWalkProfile(),{useProfile:true,pickRadius:6}),hint=document.querySelector('#hint'), ray=new T.Raycaster();
 const quayMover=trailMovement(marinaWalkProfile(marina),{useProfile:true,pickRadius:marina.width*.5});
 const walkingView=k=>['trail','bridgewalk','quaywalk'].includes(k);
@@ -257,13 +259,14 @@ avatar.traverse(o=>{if(o.isMesh)o.castShadow=true;});
 scene.traverse(o=>{if(o.isMesh){o.receiveShadow=true;if(o.geometry===trunk||o.geometry===canopy)o.castShadow=true;}});
 deckMesh.receiveShadow=true;scene.add(avatar);avatar.visible=false;
 function show(k){
+ if(key!==k)shoreView.reset();
  if(walkingView(k)&&key!==k){at=0;goal=0;mode='walk';}
  key=k;document.querySelector('#returnCrest').hidden=!(key==='trail'&&crestOrigin!==null);
  if(key!=='bridgewalk')document.querySelector('#enterCrest').hidden=true;
  const moving=walkingView(k);avatar.visible=moving;
- for(const id of ['walk','bike','hint'])document.getElementById(id).hidden=!moving||(id==='bike'&&(k==='quaywalk'||usesWheelchair));
+ for(const id of ['walk','bike','hint','resetShoreCamera'])document.getElementById(id).hidden=!moving||(id==='bike'&&(k==='quaywalk'||usesWheelchair));
  if(!moving){draw(k);return;}
- hint.textContent=clickLabel(k)+'｜'+motionLabel(mode);
+ hint.textContent=clickLabel(k)+'｜'+motionLabel(mode)+'；拖曳轉視角，雙指／滾輪縮放。';
  document.body.dataset.view=k;document.body.dataset.drawn='true';
 }
 function tick(now){
@@ -288,7 +291,9 @@ function tick(now){
   if(contact){
    avatar.rotation.set(0,Math.atan2(contact.front.e-contact.rear.e,-(contact.front.n-contact.rear.n)),0);
    avatar.rotateX(-contact.pitch);
-  }else if(Math.hypot(nx-x,nz-z)>.0001)avatar.rotation.set(0,Math.atan2(nx-x,nz-z),0);if(key==='quaywalk')cam.position.set(x-.95,y+1.22,z+2.65);else cam.position.set(x-2.5,y+2.5,z+3.8);
+  }else if(Math.hypot(nx-x,nz-z)>.0001)avatar.rotation.set(0,Math.atan2(nx-x,nz-z),0);
+  const [cx,cy,cz]=shoreView.offset(...(key==='quaywalk'?[-.95,1.22,2.65]:[-2.5,2.5,3.8]));
+  cam.position.set(x+cx,y+cy,z+cz);
   cam.lookAt((x+nx)/2,y+.22,(z+nz)/2);
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
   if(renderer.domElement.style.width!==innerWidth+'px'||renderer.domElement.style.height!==innerHeight+'px')renderer.setSize(innerWidth,innerHeight);
@@ -328,11 +333,22 @@ if(location.hostname==='bayqa.test'&&new URLSearchParams(location.search).get('f
  document.querySelector('#bridgewalk').onclick=()=>{show('bridgewalk');at=goal=bridgeMover.length*.51;};
 }
 
-for(const k of ['walk','bike'])document.getElementById(k).onclick=()=>{if(k==='bike'&&(key==='quaywalk'||usesWheelchair))return;mode=k;hint.textContent=clickLabel(key)+'｜'+motionLabel(mode);};
-renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+for(const k of ['walk','bike'])document.getElementById(k).onclick=()=>{if(k==='bike'&&(key==='quaywalk'||usesWheelchair))return;mode=k;hint.textContent=clickLabel(key)+'｜'+motionLabel(mode)+'；拖曳轉視角，雙指／滾輪縮放。';};
+document.querySelector('#resetShoreCamera').onclick=()=>shoreView.reset();
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(!walkingView(key)||e.button!==0)return;
+ shoreView.start(e.pointerId,e.clientX,e.clientY);
+ renderer.domElement.setPointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener('pointermove',e=>shoreView.move(e.pointerId,e.clientX,e.clientY));
+for(const type of ['pointercancel','lostpointercapture'])renderer.domElement.addEventListener(type,e=>shoreView.cancel(e.pointerId));
+renderer.domElement.addEventListener('wheel',e=>{
+ if(!walkingView(key))return;
+ e.preventDefault();shoreView.wheel(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1));
+},{passive:false});
 renderer.domElement.addEventListener('pointerup',e=>{
- if(!walkingView(key)||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8){down=null;return;}
- down=null;ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),cam);
+ if(!walkingView(key)||!shoreView.end(e.pointerId,e.clientX,e.clientY))return;
+ ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),cam);
  const mover=moverFor(key);
  const hit=(key==='bridgewalk'?ray.intersectObjects(bridgeWalkMeshes):key==='quaywalk'?ray.intersectObjects(quayWalkMeshes):ray.intersectObject(scene.children.find(o=>o.geometry===ground)))[0];
  if(!hit)return;
