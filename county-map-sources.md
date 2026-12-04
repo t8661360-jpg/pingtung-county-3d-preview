@@ -83,3 +83,8 @@
 - [Copernicus GLO-30 公開資料](https://registry.opendata.aws/copernicus-dem/) E120/N21 與 E120/N22 兩瓦片，重取樣為 131 × 256 的屏東本島風格化地表。不使用裸地地形，不供定界、路線、海拔量測或登山。坡面在遊戲交通和河谷淨空區收低，保持原道路、鐵路、航線和水系。
 - 霧臺林緣樹木是沿坡與動線自製的美術配置，沿用幸福島樹形比例，不表示特定物種、樹位或可通行的實際區域。
 - produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 使用須遵守上方 Copernicus 連結的條款。
+
+
+## 屏南西岸砂礫坡（預覽）
+- [國土管理署沿岸自然資源盤點](https://www.nlma.gov.tw/uploads/files/a390222a0b62d20b69188afe04a261fb.pdf#page=45) 將枋寮漁港至楓港描述為砂礫或卵石海岸。此段沿既有縣圖的枋寮以南岸線製作，並非把沿海一律改成沙灘。
+- [海岸防護計畫的防護設施圖](https://www.nlma.gov.tw/uploads/files/baf91f491431e7732c1cd5152ddf33eb.pdf#page=99) 與[水利署流域說明](https://www.wra.gov.tw/cp.aspx?n=3337)用於辨認沿岸河口區。河口及港區保守留白，坡度、礫灘色彩、淺水與浪花為遊戲縮景，沒有添加可行走地面、不提供實測陸地或水深資訊，不代表可實際下水。

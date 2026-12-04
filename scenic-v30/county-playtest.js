@@ -1,3 +1,4 @@
+import {addSouthwestShore} from './southwest-shore-art.js?t=20261205-coast-edge-r2';
 import {mountRidgeForest} from './ridge-forest-pilot.js';
 import {pilotSurface} from './mainland-ridge-pilot.js';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
@@ -377,6 +378,20 @@ try{
  const creekView=mountNeishiCreek(sc,creekModel,(x,z)=>townAt(x,z)!==null,(x,z)=>Math.max(southLand.heightAt(x,z),terrain.heightAt(x,z)));
  host.dataset.neishiCreekBranches=String(creekView.branches);
  host.dataset.neishiCreekSamples=String(creekView.points);
+
+ // Leave conservative relief gaps along the published bridge cross-sections at
+ // the named river systems. Bridge latitudes bound an artistic reserve, not
+ // coordinates or widths of river mouths; the existing river models stay intact.
+ const westMouths=[
+  {at:geo(120.6085,22.34313),radius:3.15},
+  {at:geo(120.63785,22.30895),radius:2.20},
+  {at:geo(120.654,22.25550),radius:3.25},
+ ];
+ const westShore=addSouthwestShore(sc,COUNTY_SHORES[0],mapToWorld,{mouths:westMouths,mobile:mobileArt});
+ host.dataset.westShoreSections=String(westShore.sections);
+ host.dataset.westShoreTriangles=String(westShore.triangles);
+ host.dataset.westShoreSurf=String(westShore.fronts);
+ host.dataset.westShorePebbles=String(westShore.stones);
 
 
  const fangliao=fangliaoFrontage(clearPlatforms.find(d=>d.name==='枋寮'),routes,p=>townAt(...p)==='T16'&&landAt(...p)==='main',heightAt);
@@ -830,6 +845,7 @@ try{
  bindPeek('#linbian-rail-view',[linbianScene.x+1.5,linbianScene.z+1.2],'林邊車站',.83);
  if(qingzhou)$('#qingzhou-swash-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(qingzhou.center,QINGZHOU_MAIN.name,.78); };
  bindPeek('#donggang-mid-river-view',[donggangMid.center[0],donggangMid.center[1]-.23],'東港溪跨溪橋',.78);
+ if(westShore.center)$('#southwest-shore-view').onclick=()=>{$('#play-tools').open=false;modelPeek(westShore.center,'枋寮以南礫岸',mobileArt?.82:.75);};
  bindPeek('#linbian-river-view',[linbianRiver.x+.15,linbianRiver.z-.14],'林邊溪出海口',.66);
  $('#civic-street-view').onclick=()=>{look=null;overview=false;cameraZoom=.68;cameraJumpUntil=performance.now()+550;};
  $('#fangliao-overpass-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(geo(120.60808,22.36),'枋寮陸橋',.89); };
@@ -938,12 +954,14 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   const nudge=framing*(smallView?.50:.32);
   const arrivalFocus=arrivalSign?pos.map((x,i)=>T.MathUtils.lerp(x,arrivalSign.spot[i],nudge)):pos;
   const framedZoom=cameraZoom*(1+framing*(smallView?.82:.08));
-  const p=look??(overview?[0,0]:arrivalFocus),slopeView=peekName==='加祿至內獅山坡',coastView=peekName===QINGZHOU_MAIN.name,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
+  const p=look??(overview?[0,0]:arrivalFocus),slopeView=peekName==='加祿至內獅山坡',westView=peekName==='枋寮以南礫岸',coastView=peekName===QINGZHOU_MAIN.name||westView,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
   const h=(overview?555:slopeView?8.8:coastView?5.7:stationView?1.7:21)*framedZoom,back=(overview?272:slopeView?11:coastView?6.8:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
   const focusHeight=overview?0:heightAt(...p);cam.position.lerp(new T.Vector3(p[0]+(overview?38:slopeView?-19:coastView?-9.2:stationView?fangliao.n[0]*6.8:12)*framedZoom,h+focusHeight,p[1]+back),(coastView||stationView)?.63:.2);cam.lookAt(p[0],focusHeight+(stationView?.28:0),p[1]);
   if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
   sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.0016,.09);
   finish.setSeconds(reduceMotion.matches?0:clock);
+  const westNear=westShore.center&&Math.hypot(p[0]-westShore.center[0],p[1]-westShore.center[1])<56;
+  westShore.update(reduceMotion.matches?1.65:clock,Boolean(overview||westNear),Boolean(westNear&&!overview));
   const creekPreview=peekName===detailName&&neishiDetail;
   host.dataset.neishiDetail=creekPreview?'active':'off';
   const nanwanPreview=peekName===nanwanName&&nanwanDetail;
