@@ -1,3 +1,4 @@
+import {makeDonggangMidRiver,mountDonggangMidRiver} from './donggang-mid-river.js?v=20261204-donggang-crossing';
 import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=20261204-chaozhou-grade';
 import {addPingtungNorthStations} from './pingtung-north-stations.js?v=20261204-chaozhou-station';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
@@ -19,14 +20,14 @@ import {mountInterior} from './v48-art/interior.js';
 
 import {makeTaiwuSurface} from './taiwu-relief-model.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
-import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK} from './county-geography.js?v=20261204-chaozhou-rail-survey';
+import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE} from './county-geography.js?v=20261204-donggang-highway';
 import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,dryRoadSegments,groundedFootpath} from './county-world-model.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
 import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
 const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('#town');
 const colors=['#9bc88c','#76b99a','#b8d7a0','#a4c69d','#b8d7a0','#9bc88c'];
-const townAt=rasterCounty(document.createElement('canvas')),landAt=(x,z)=>{const q=townAt(x,z);return q==='T22'?'isle':q?'main':null;};
+const townAt=rasterCounty(document.createElement('canvas')),donggangMid=makeDonggangMidRiver(geo),landAt=(x,z)=>{const q=townAt(x,z);return q==='T22'?'isle':q&&(!donggangMid.sample(x,z)||projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.54)>.15)?'main':null;};
 for(const d of countyTowns){const o=document.createElement('option');o.value=d.id;o.textContent=d.name;choice.append(o);}
 try{
  const sc=new T.Scene();sc.background=new T.Color('#afd9d8');sc.fog=new T.FogExp2('#b5dcd7',.0016);
@@ -113,10 +114,11 @@ try{
  scooterBox(.28,.14,.05,0,.76,.64,'#f8dca3');
  const routes=[{points:railwayPoints,halfWidth:.48,buffer:.55},...roads.map(x=>({points:x.points,halfWidth:.69,buffer:.55})),...dryEnd.map(points=>({points,halfWidth:.69,buffer:.55}))];
  const dryTail=dryEnd.length?[dryEnd[0][0],...dryEnd.map(a=>a[1])]:[];
- const bridgeRise=(x,z)=>projectedBridgeElevation([x,z],LINBIAN_ROAD_BRIDGE,.57);
- const finishedRoads=roads.map(r=>r.name.startsWith('台17線')?densifyRoute(r.points):r.points);
+ const bridgeRise=(x,z)=>Math.max(projectedBridgeElevation([x,z],LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.57));
+ const finishedRoads=roads.map(r=>/^(台1線|台17線)/.test(r.name)?densifyRoute(r.points):r.points);
  addGroundedRoadFinish(sc,[...finishedRoads,dryTail],(_,p)=>bridgeRise(...p));
  host.dataset.linbianRoadBridge=String(addLinbianRoadBridge(sc,LINBIAN_ROAD_BRIDGE));
+ host.dataset.donggangRoadBridge=String(addLinbianRoadBridge(sc,DONGGANG_PROVINCE1_BRIDGE));
  host.dataset.dryCapeRoad=String(dryEnd.length);
  const rail=measureRoute(railwayPoints),linbian=buildLinbianRailProfile(rail,LINBIAN_TRACK);
  const footingClear=routes.slice(1).map(p=>({...p,halfWidth:.58,buffer:.10}));
@@ -124,10 +126,12 @@ try{
  const combined={...linbian,otherAnchors:north.anchors,otherPierIntervals:[[north.riseStart,north.releaseEnd]],section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
  const northStation=addPingtungNorthStations(sc,north);
  host.dataset.pingtungStationHeight=northStation.rise.toFixed(3);host.dataset.chaozhouStationHeight=northStation.chao.rise.toFixed(3);
- const built=plantRailSection(sc,rail,combined,(x,z,r)=>landAt(x,z)==='main'&&hasClearFootprint([x,z],r+.08,footingClear));
+ const built=plantRailSection(sc,rail,combined,(x,z,r)=>landAt(x,z)==='main'&&!donggangMid.sample(x,z,r+.08)&&hasClearFootprint([x,z],r+.08,footingClear));
  host.dataset.railSleepers=String(built.ties);host.dataset.linbianPiers=String(built.linbianPiers);host.dataset.pingtungPiers=String(built.otherPiers);
  host.dataset.linbianTrackHeight=linbian.height(linbian.station).toFixed(3);
  const linbianScene=addLinbianStation(sc,linbian);
+ mountDonggangMidRiver(sc,donggangMid);
+ host.dataset.donggangRiverCrossing=donggangMid.center.map(x=>x.toFixed(3)).join(',');
  const linbianRiver=addBridgeWaterStudy(sc,linbian,(x,z)=>landAt(x,z)==='main',(x,z,r)=>hasClearFootprint([x,z],r+.15,routes),LINBIAN_ROAD_BRIDGE);
  host.dataset.linbianBankDetails=String(linbianRiver.stems+linbianRiver.stones);
  for(const d of railwayStations){
@@ -574,6 +578,7 @@ try{
  $('#pingtung-rail-view').onclick=()=>{look=[northStation.x-.55,northStation.z+.20];overview=false;cameraZoom=.72;cameraJumpUntil=performance.now()+550;};
  $('#chaozhou-rail-view').onclick=()=>{look=[northStation.chao.x-.65,northStation.chao.z+.12];overview=false;cameraZoom=.72;cameraJumpUntil=performance.now()+550;};
  $('#linbian-rail-view').onclick=()=>{look=[linbianScene.x+1.5,linbianScene.z+1.2];overview=false;cameraZoom=.83;cameraJumpUntil=performance.now()+550;};
+ $('#donggang-mid-river-view').onclick=()=>{look=[donggangMid.center[0],donggangMid.center[1]-.23];overview=false;cameraZoom=.78;cameraJumpUntil=performance.now()+550;};
  $('#linbian-river-view').onclick=()=>{look=[linbianRiver.x+.15,linbianRiver.z-.14];overview=false;cameraZoom=.66;cameraJumpUntil=performance.now()+550;};
  $('#civic-street-view').onclick=()=>{look=null;overview=false;cameraZoom=.68;cameraJumpUntil=performance.now()+550;};
  $('#fenggang-road-view').onclick=()=>{look=FENGGANG_MAIN_JUNCTION;overview=false;cameraZoom=1.06;cameraJumpUntil=performance.now()+550;};
