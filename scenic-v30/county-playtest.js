@@ -22,7 +22,7 @@ import {mountInterior} from './v48-art/interior.js';
 
 import {makeTaiwuSurface} from './taiwu-relief-model.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
-import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE} from './county-geography.js?v=20261204-donggang-highway';
+import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE} from './county-geography.js?v=20261204-south-corridors';
 import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,dryRoadSegments,groundedFootpath} from './county-world-model.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
 import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';

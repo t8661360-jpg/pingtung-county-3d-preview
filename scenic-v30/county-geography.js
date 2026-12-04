@@ -1,3 +1,4 @@
+import {SOUTH_RAIL,HIGHWAY26} from './southern-transport-centerlines.js?v=20261204-south-corridors';
 import {DONGGANG_PROVINCE1} from './donggang-province1-centerline.js?v=20261204-donggang-highway';
 import {CHAOZHOU_RAIL} from './chaozhou-rail-centerline.js';
 import {PINGTUNG_NORTH_RAIL} from './pingtung-north-rail-centerline.js';
@@ -13,7 +14,7 @@ export const mapToWorld=(x,y)=>[(x-312)*SCALE,(y-532)*SCALE];
 export const worldToMap=(x,z)=>[x/SCALE+312,z/SCALE+532];
 export const geo=(lon,lat)=>mapToWorld(...project(lon,lat));
 export const countyTowns=TOWNS.map(([id,name,shape,center])=>({id,name,shape,center:mapToWorld(...center)}));
-export const railwayStations=STATIONS.map(([name,lon,lat,town])=>({name,town,point:geo(...(LINBIAN_RAIL_DATA.stations[name]??PINGTUNG_NORTH_RAIL.stations[name]??CHAOZHOU_RAIL.stations[name]??[lon,lat]))}));
+export const railwayStations=STATIONS.map(([name,lon,lat,town])=>({name,town:({'加祿':'T25','內獅':'T25','枋山':'T32'})[name]??town,point:geo(...(LINBIAN_RAIL_DATA.stations[name]??PINGTUNG_NORTH_RAIL.stations[name]??CHAOZHOU_RAIL.stations[name]??SOUTH_RAIL.stations[name]??[lon,lat]))}));
 const railStart=railwayStations.findIndex(s=>s.name==='鎮安'),railEnd=railwayStations.findIndex(s=>s.name==='佳冬');
 export const LINBIAN_TRACK=Object.freeze({
  centerline:LINBIAN_RAIL_DATA.centerline.map(a=>geo(...a)),
@@ -29,16 +30,16 @@ const northRail=roundRoute(NORTH_RAIL_TRACK.centerline,{radius:.45,keep:Object.v
 const northEnd=railwayStations.findIndex(s=>s.name==='崁頂');
 const southOfNorth=roundRoute(CHAOZHOU_RAIL.centerline.map(p=>geo(...p)),{radius:.51,keep:Object.values(NORTH_RAIL_TRACK.anchors)});
 export const railwayPoints=[
- ...PINGTUNG_NORTH_RAIL.westApproach.map(p=>geo(...p)),...northRail,...southOfNorth.slice(1),...railwayStations.slice(northEnd+1,railStart).map(s=>s.point),...localRail,...railwayStations.slice(railEnd+1).map(s=>s.point)
+ ...PINGTUNG_NORTH_RAIL.westApproach.map(p=>geo(...p)),...northRail,...southOfNorth.slice(1),...railwayStations.slice(northEnd+1,railStart).map(s=>s.point),...localRail,...roundRoute(SOUTH_RAIL.centerline.map(p=>geo(...p)),{radius:.28,keep:Object.values(SOUTH_RAIL.anchors).map(p=>geo(...p))}).slice(1)
 ];
 export const LINBIAN_ROAD_BRIDGE=LINBIAN_ROAD.bridge.map(p=>geo(...p));
 export const DONGGANG_PROVINCE1_BRIDGE=DONGGANG_PROVINCE1.bridge.map(p=>geo(...p));
 export const modelRoads=[...ROAD_SKETCH.map(({name,points})=>{
  const line=name.startsWith('台1線')?[...points.slice(0,2),...DONGGANG_PROVINCE1.road,...points.slice(6,-3),...FENGGANG_ROADS.one]:
-   name.startsWith('台26線')?[...FENGGANG_ROADS.twentySix,...points.slice(1)]:
+   name.startsWith('台26線')?HIGHWAY26:
    name.startsWith('台17線')?[...points.slice(0,3),...LINBIAN_ROAD.road,...points.slice(-1)]:points;
  const list=line.map(p=>geo(...p));
- return {name,points:name.startsWith('台1線')?roundRoute(list,{radius:.68,keep:[...DONGGANG_PROVINCE1_BRIDGE,...FENGGANG_ROADS.one.map(p=>geo(...p))]}):name.startsWith('台17線')?roundRoute(list,{radius:.73,keep:[LINBIAN_ROAD_BRIDGE[0],LINBIAN_ROAD_BRIDGE.at(-1)]}):list};
+ return {name,points:name.startsWith('台1線')?roundRoute(list,{radius:.68,keep:[...DONGGANG_PROVINCE1_BRIDGE,...FENGGANG_ROADS.one.map(p=>geo(...p))]}):name.startsWith('台17線')?roundRoute(list,{radius:.73,keep:[LINBIAN_ROAD_BRIDGE[0],LINBIAN_ROAD_BRIDGE.at(-1)]}):name.startsWith('台26線')?roundRoute(list,{radius:.3}):list};
  }),{name:'台9線｜楓港往南迴（已校對西段）',points:FENGGANG_ROADS.nine.map(p=>geo(...p))}];
 export const FENGGANG_MAIN_JUNCTION=geo(...FENGGANG_ROADS.nine[0]);
 export const modelFerry=FERRY.map(p=>geo(...p));
