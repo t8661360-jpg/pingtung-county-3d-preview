@@ -99,3 +99,7 @@
 - [水利署保力溪、港口溪水系](https://www.wra.gov.tw/cp.aspx?n=3338)、[墾管處自然與人文](https://www.ktnp.gov.tw/cp.aspx?n=C60222ACEB170E83) 與 [大鵬灣管理處港口吊橋](https://www.dbnsa.gov.tw/attraction/AttractionPage?a=213) 校核水系、出海口及地點。
 - 從出海口經滿州往上游可識別水道連續呈現；山區微地形、斷面、支流與橋梁仍未完整。線寬、坡降與配色為遊戲清晰度，不是防洪、航行、渡涉、安全或開放公告。此項只改顯示，不挪道路、船線或碰撞。
 - 崁頂—南州—鎮安鐵路：以前用兩段站點直線，改按國測 EMAP 2026-11（120.489–120.527 E、22.422–22.519 N）獨立描繪實際彎道與接點；站名順序、南州站所在地另對照 [臺鐵南州](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5070)、[臺鐵鎮安](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5080) 及 [臺鐵崁頂](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5060)。地圖遊戲縮尺，不作導航或工程。
+
+### 枋山站以東南迴線銜接
+- [國土測繪中心臺灣通用電子地圖 WMS](https://maps.nlsc.gov.tw/S09SOA/pro/Wms_ajax_main.jsp) 2026-11，WGS84 120.648–120.747 E、22.234–22.295 N：核對枋山站原有錨點及往東側山區的軌跡，入口的造型為遊戲縮景。
+- [臺鐵枋山至枋野的路段公告](https://www.railway.gov.tw/tra-tip-web/tip/tip009/tip911/newsDtl?newsNo=8ae4cac3a0300f3201a036db6cb73a24) 和 [臺鐵風險清冊](https://www.railway.gov.tw/tra-tip-web/tip/file/3275aba9-0239-495b-a90a-b23c623eb67d#page=15) 用於確認枋山站以東仍有路線；舊公告並非現況服務通知。遊戲把往東續駛及縮尺折返放在看不見的入山段，不代表列車在現實中的折返站或公開搭乘資訊。
