@@ -57,7 +57,7 @@ export function addRailSleepers(scene,points){
  scene.add(mesh);
  return entries.length;
 }
-export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1){
+export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{arterial=false}={}){
  const usable=paths.map(line=>line.filter((p,i)=>!i||Math.hypot(p[0]-line[i-1][0],p[1]-line[i-1][1])>.008)).filter(x=>x.length>1);
  function draw(width,y,color){
   let pos=[],tri=[];
@@ -76,8 +76,41 @@ export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1){
   const meshGeometry=new T.BufferGeometry();meshGeometry.setAttribute('position',new T.Float32BufferAttribute(pos,3));meshGeometry.setIndex(tri);meshGeometry.computeVertexNormals();
   const mesh=new T.Mesh(meshGeometry,new T.MeshStandardMaterial({color,roughness:.94,side:T.DoubleSide}));mesh.receiveShadow=true;scene.add(mesh);
  }
- draw(1.16,.141,'#bfaa89');
- draw(.91,.179,'#e5d0ac');
+ // Provincial pavement uses Happiness Island's neutral road palette, not the
+ // sand colour used for paths. The original crown and footprint are unchanged.
+ draw(1.16,.141,arterial?'#84847a':'#bfaa89');
+ draw(.91,.179,arterial?'#858985':'#e5d0ac');
+ if(arterial){
+  const verts=[];
+  for(const line of usable){
+   let travelled=0;
+   for(let i=1;i<line.length;i++){
+    const a=line[i-1],b=line[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+    if(l<.015)continue;
+    const fit=Math.min(widthAt(line,a,i-1),widthAt(line,b,i)),n=[-dz/l,dx/l];
+    const ey=[elevate(line,a,i-1),elevate(line,b,i)];
+    // Preserve a legible unmarked pavement on miniature sections that are
+    // too narrow to support a realistic visible lane stripe.
+    if(fit>.44){
+     const w=.026*fit,period=1.45;
+     const y=(u)=>.195+ey[0]+(ey[1]-ey[0])*u;
+     for(let k=Math.floor(travelled/period);k*period<travelled+l;k++){
+      const start=Math.max(travelled,k*period),end=Math.min(travelled+l,k*period+.53);
+      if(end-start<.008)continue;
+      const p=(u,side)=>[a[0]+dx*u+n[0]*w*side,y(u),a[1]+dz*u+n[1]*w*side];
+      const u=(start-travelled)/l,v=(end-travelled)/l;
+      verts.push(...p(u,-1),...p(v,-1),...p(u,1),...p(u,1),...p(v,-1),...p(v,1));
+     }
+    }
+    travelled+=l;
+   }
+  }
+  if(verts.length){
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.computeVertexNormals();
+   const m=new T.Mesh(g,new T.MeshStandardMaterial({color:'#e0c793',side:T.DoubleSide,roughness:.9}));
+   m.name='省道比例標線';m.receiveShadow=true;scene.add(m);
+  }
+ }
  return 2;
 }
 

@@ -27,7 +27,7 @@ export function plantRailSection(scene,route,profile,mayPlacePier){
    const dir=[dx,dy,dz],fit=profile.scaledTrack?.(s+(t-s)*(j+.5)/count)??1;
    ball.push({at:[x,y+.186,z],scale:[.91*fit,.09,l+.035],dir});
    for(const sign of [-1,1])rails.push({at:[x+sign*u*.19*fit,y+.255,z+sign*v*.19*fit],scale:[.057,.074,l+.04],dir});
-   if(y>.28){
+   if(y>.28&&!profile.groundedAt?.(s+(t-s)*(j+.5)/count)){
     deck.push({at:[x,y+.054,z],scale:[1.08*fit,.209,l+.043],dir});
     for(const sign of [-1,1])sides.push({at:[x+sign*u*.505*fit,y+.215,z+sign*v*.505*fit],scale:[.059,.172,l+.032],dir});
    }
