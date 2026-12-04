@@ -27,7 +27,7 @@ import {mountOriginalCountyTrain} from './county-v48-train.js?v=20261204-linbian
 import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js';
 import {buildAvatarModel} from './v48-art/avatar-model.js';
 import {AVATAR_DEFAULTS,AVATAR_OPTIONS,normalizeAvatar} from './v48-art/avatar-wardrobe.js';
-import {mountInterior} from './v48-art/interior.js';
+import {mountInterior} from './v48-art/interior.js?v=20261205-hengchun-food-stage';
 
 import {makeTaiwuSurface} from './taiwu-relief-model.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
