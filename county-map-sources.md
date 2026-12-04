@@ -93,3 +93,9 @@
 - [墾丁國家公園管理處：自然與人文](https://www.ktnp.gov.tw/cp.aspx?n=C60222ACEB170E83) 區分佳樂水砂岩岸與港口溪口地貌。
 - [墾丁國家公園公開資料（岸釣點表）](https://www.ktnp.gov.tw/OpenDataForm.aspx?s=7DEC7150E6BAD606) 用港口溪口及兩筆佳樂水經緯度核對相對方位，並非航道或可下水範圍。保留港口溪口空間；本段不重畫河道或改變陸地、道路、鐵路及碰撞。
 - 沿既有國測縣界的同一小段，以自行繪製的低矮階狀砂岩和碎浪呈現；層厚、海深與浪相為遊戲美術，不是實際地質斷面、潮汐、安全警告或開放資訊。
+
+### 港口溪河口與滿州河灣
+- [國土測繪中心「臺灣通用電子地圖」WMS 介接](https://maps.nlsc.gov.tw/S09SOA/pro/Wms_ajax_main.jsp)：核對兩張 2026 年電子地圖，分別為 WGS84 120.796–120.858 E、21.978–22.079 N，及 120.805–120.858 E、22.074–22.142 N；以交疊區接合原創簡化遊戲線形。不附底圖檔或線上圖台請求。
+- [水利署保力溪、港口溪水系](https://www.wra.gov.tw/cp.aspx?n=3338)、[墾管處自然與人文](https://www.ktnp.gov.tw/cp.aspx?n=C60222ACEB170E83) 與 [大鵬灣管理處港口吊橋](https://www.dbnsa.gov.tw/attraction/AttractionPage?a=213) 校核水系、出海口及地點。
+- 從出海口經滿州往上游可識別水道連續呈現；山區微地形、斷面、支流與橋梁仍未完整。線寬、坡降與配色為遊戲清晰度，不是防洪、航行、渡涉、安全或開放公告。此項只改顯示，不挪道路、船線或碰撞。
+- 崁頂—南州—鎮安鐵路：以前用兩段站點直線，改按國測 EMAP 2026-11（120.489–120.527 E、22.422–22.519 N）獨立描繪實際彎道與接點；站名順序、南州站所在地另對照 [臺鐵南州](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5070)、[臺鐵鎮安](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5080) 及 [臺鐵崁頂](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5060)。地圖遊戲縮尺，不作導航或工程。
