@@ -6,7 +6,8 @@ import {buildAvatarModel} from './avatar-model.js';
 import {readShoreAvatar} from './shore-avatar.js';
 import {shoreCamera} from './shore-camera.js';
 import {dockWings,marinaWalkGraph} from './marina-walk-graph.js';
-import {ANCHORS as A,terrain,waterDistance} from './lagoon-terrain.js';
+import {marinaSand} from './marina-sand.js';
+import {ANCHORS as A,terrain,waterDistance,signedSeaDist,signedInletDist} from './lagoon-terrain.js';
 import {sampleTrail,trailMovement} from './bay-trail.js';
 import {bridgeBlockout,sailFrame,bridgeApproaches,dryApproachStrips,bridgeWalkProfile,canEnterAtCrest} from './bay-bridge.js';
 import {makeVerge,marinaVerge} from './bay-verge.js';
@@ -23,11 +24,15 @@ const X=(e,n)=>[e*scale,-n*scale];
 const ground=new T.PlaneGeometry(5920*scale,3970*scale,196,132);
 ground.rotateX(-Math.PI/2);ground.translate(820*scale,0,800*scale);
 const attr=ground.attributes.position,cs=new Float32Array(attr.count*3), c=new T.Color();
+const marinaInlet=new Float32Array(attr.count),marinaSeaSeparation=new Float32Array(attr.count);
 const coastMix=new T.Color();
+const wetMarinaSand=new T.Color('#b7a587'), dryMarinaSand=new T.Color('#e9d9b2');
 const sand=new T.Color('#f0dda9'),green=new T.Color('#85bf80'),forest=new T.Color('#68a77b'),deep=new T.Color('#41989e'),sea=new T.Color('#438fa8'),shallow=new T.Color('#a9e0d9'),reed=new T.Color('#789669'),stone=new T.Color('#b0a18e'),tidal=new T.Color('#9a946c');
 for(let i=0;i<attr.count;i++){
  const e=attr.getX(i)/scale,n=-attr.getZ(i)/scale,d=waterDistance(e,n);
- attr.setY(i,terrain(e,n)*elevation);
+ const pocket=marinaSand(e,n),lagoon=signedInletDist(e,n);
+ marinaInlet[i]=lagoon;marinaSeaSeparation[i]=signedSeaDist(e,n)-lagoon;
+ attr.setY(i,(terrain(e,n)+pocket.berm)*elevation);
  const zone=bankStyle(e,n);
  // Resolve the underlying bank close to the waterline before water zoning.
  const bank=d<0&&d>-52?bankStyle(e,n,true):zone;
@@ -41,20 +46,53 @@ for(let i=0;i<attr.count;i++){
  cs[i*3]=c.r;cs[i*3+1]=c.g;cs[i*3+2]=c.b;
 }
 ground.setAttribute('color',new T.BufferAttribute(cs,3));ground.computeVertexNormals();
-scene.add(new T.Mesh(ground,new T.MeshStandardMaterial({vertexColors:true,roughness:1})));
+ground.setAttribute('marinaInlet',new T.BufferAttribute(marinaInlet,1));
+ground.setAttribute('marinaSeaSeparation',new T.BufferAttribute(marinaSeaSeparation,1));
+const landPalette=new T.MeshStandardMaterial({vertexColors:true,roughness:1});
+landPalette.onBeforeCompile=shader=>{
+ shader.uniforms.marinaWet={value:wetMarinaSand};shader.uniforms.marinaDry={value:dryMarinaSand};
+ shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
+ attribute float marinaInlet;
+ attribute float marinaSeaSeparation;
+ varying float marinaX;
+ varying float marinaY;
+ varying float marinaBank;
+ varying float marinaBasin;`).replace('#include <begin_vertex>',`#include <begin_vertex>
+ marinaX=position.x/${scale}-${A.sailingHarbor[0].toFixed(1)};
+ marinaY=-position.z/${scale};
+ marinaBank=marinaInlet;
+ marinaBasin=marinaSeaSeparation;`);
+ shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+ uniform vec3 marinaWet;
+ uniform vec3 marinaDry;
+ varying float marinaX;
+ varying float marinaY;
+ varying float marinaBank;
+ varying float marinaBasin;`).replace('#include <color_fragment>',`#include <color_fragment>
+ float beachT=clamp((marinaX+248.0)/217.0,0.0,1.0);
+ float sandSpan=pow(max(0.,sin(3.14159265*beachT)),.76);
+ float bankBack=21.0+(54.0+7.0*sin((marinaX+95.0)/26.0))*sandSpan;
+ float sandMix=sandSpan*smoothstep(55.0,155.0,marinaBasin)*
+  smoothstep(-25.0,-4.0,marinaBank)*(1.0-smoothstep(bankBack*.51,bankBack,marinaBank));
+ vec3 sandTone=mix(marinaWet,marinaDry,smoothstep(5.0,38.0,marinaBank));
+ sandTone*=.985+.025*sin(marinaX*.81+marinaY*.93)*sin(marinaY*1.03);
+ diffuseColor.rgb=mix(diffuseColor.rgb,sandTone,sandMix*.94);`);
+};
+scene.add(new T.Mesh(ground,landPalette));
 // Interpolate signed shoreline distance within each triangle instead of dropping
 // whole triangles at the waterline. Land-side fragments contribute zero color.
 const water=ground.clone(),wa=water.attributes.position;
-const boundary=new Float32Array(wa.count),exposure=new Float32Array(wa.count);
+const boundary=new Float32Array(wa.count),exposure=new Float32Array(wa.count),coveRipple=new Float32Array(wa.count);
 const surfTime={value:0};
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');let lastSurfDraw=0;
 for(let i=0;i<wa.count;i++){
  const e=wa.getX(i)/scale,n=-wa.getZ(i)/scale;
- boundary[i]=waterDistance(e,n);exposure[i]=surfExposure(e,n);
+ boundary[i]=waterDistance(e,n);exposure[i]=surfExposure(e,n);coveRipple[i]=marinaSand(e,n).ripple;
  wa.setY(i,0);
 }
 water.setAttribute('signedShore',new T.BufferAttribute(boundary,1));
 water.setAttribute('surfExposure',new T.BufferAttribute(exposure,1));
+water.setAttribute('coveRipple',new T.BufferAttribute(coveRipple,1));
 wa.needsUpdate=true;water.computeVertexNormals();
 const waterTint=new T.MeshStandardMaterial({color:'#80cdda',transparent:true,opacity:.32,depthWrite:false,roughness:.28});
 waterTint.onBeforeCompile=shader=>{
@@ -62,16 +100,20 @@ waterTint.onBeforeCompile=shader=>{
  shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
 attribute float signedShore;
 attribute float surfExposure;
+attribute float coveRipple;
 varying float shoreM;
 varying float surfMask;
+varying float shelteredMask;
 varying float coastalX;`).replace('#include <begin_vertex>',`#include <begin_vertex>
 shoreM=signedShore;
 surfMask=surfExposure;
+shelteredMask=coveRipple;
 coastalX=position.x;`);
  shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
 uniform float surfTime;
 varying float shoreM;
 varying float surfMask;
+varying float shelteredMask;
 varying float coastalX;`).replace('#include <alphatest_fragment>',`
 if (shoreM >= -2.0) discard;
 float d=-shoreM;
@@ -80,8 +122,9 @@ float phase=d*.34+surfTime*2.25+.27*sin(coastalX*1.3)+.13*sin(coastalX*5.1);
 float crest=smoothstep(.73,.99,cos(phase));
 float broken=.48+.52*smoothstep(-.45,.8,sin(coastalX*3.1+sin(coastalX*7.8)));
 float foam=clamp(surfRange*surfMask*crest*broken,0.,1.);
-diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.98,.95),foam*.87);
-diffuseColor.a=diffuseColor.a*smoothstep(2.0,21.0,d)+foam*.33;
+float ripple=shelteredMask*smoothstep(.70,.97,cos(d*.51+surfTime*.76+.19*sin(coastalX*3.1)));
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.98,.95),max(foam*.87,ripple*.26));
+diffuseColor.a=diffuseColor.a*smoothstep(2.0,21.0,d)+foam*.33+ripple*.085;
 #include <alphatest_fragment>`);
 };
 scene.add(new T.Mesh(water,waterTint));
