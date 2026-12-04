@@ -1,3 +1,5 @@
+import {QINGZHOU_MAIN,qingzhouShore} from './qingzhou-main-beach-layout.js';
+import {mountQingzhouMainBeach} from './qingzhou-main-beach.js';
 import {southFoothillSurface} from './south-foothill-surface.js';
 import {LEGACY_PLATFORM_NAMES,stationPlatformLayout} from './county-station-clearance.js';
 import {addClearStation} from './county-station-clearance-art.js';
@@ -26,7 +28,7 @@ import {mountInterior} from './v48-art/interior.js';
 import {makeTaiwuSurface} from './taiwu-relief-model.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
 import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE} from './county-geography.js?v=20261204-south-corridors';
-import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,dryRoadSegments,groundedFootpath} from './county-world-model.js';
+import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,distanceToRoute,dryRoadSegments,groundedFootpath} from './county-world-model.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
 import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
@@ -144,6 +146,10 @@ try{
   modelSights.push({point:[zhOld.x,zhOld.z],name:ZHUTIAN_HERITAGE.name,description:'保留日式四柱木構、寄棟式屋頂與水井；旁邊高架是現今營運的竹田站。場景是遊戲縮尺。',source:ZHUTIAN_HERITAGE.source,model:'zhutian-old-station'});
  }
 
+ const qingzhou=qingzhouShore(geo,landAt,p=>hasClearFootprint(p,.14,routes)&&distanceToRoute(p,modelFerry)>.9);
+ const animateQing=qingzhou?mountQingzhouMainBeach(sc,qingzhou,(x,z)=>landAt(x,z)==='main'&&hasClearFootprint([x,z],.19,routes)):null;
+ host.dataset.qingzhouShoreSamples=String(qingzhou?.chain.length??0);
+ if(!qingzhou)$('#qingzhou-swash-view').hidden=true;
  const donggangMesh=mountDonggangMidRiver(sc,donggangMid);
  host.dataset.donggangRiverGravel=String(donggangMesh.getObjectByName('東港溪彎內礫灘').userData.barCount);
  host.dataset.donggangRiverReflections=String(donggangMesh.getObjectByName('東港溪流向細紋').userData.strokeCount);
@@ -638,6 +644,7 @@ try{
  else $('#zhutian-heritage-view').hidden=true;
 
  bindPeek('#linbian-rail-view',[linbianScene.x+1.5,linbianScene.z+1.2],'林邊車站',.83);
+ if(qingzhou)$('#qingzhou-swash-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(qingzhou.center,QINGZHOU_MAIN.name,.78); };
  bindPeek('#donggang-mid-river-view',[donggangMid.center[0],donggangMid.center[1]-.23],'東港溪跨溪橋',.78);
  bindPeek('#linbian-river-view',[linbianRiver.x+.15,linbianRiver.z-.14],'林邊溪出海口',.66);
  $('#civic-street-view').onclick=()=>{look=null;overview=false;cameraZoom=.68;cameraJumpUntil=performance.now()+550;};
@@ -665,7 +672,7 @@ try{
   const dt=Math.min(.065,(ms-last)/1000);last=ms;
   if(siteOpen){tapStop();requestAnimationFrame(tick);return;}
   const startPos=pos;
-  clock+=dt;bayEntry.hidden=!atBay();taiwuEntry.hidden=!atTaiwu();wanluanEntry.hidden=!atWanluan();victoryEntry.hidden=!atVictory();
+  clock+=dt;if(!reduceMotion.matches)animateQing?.(clock);bayEntry.hidden=!atBay();taiwuEntry.hidden=!atTaiwu();wanluanEntry.hidden=!atWanluan();victoryEntry.hidden=!atVictory();
   const venue=nearVenue();hengchunEntry.hidden=!venue;
   if(venue){const label='進入'+venue.name;if(hengchunEntry.textContent!==label)hengchunEntry.textContent=label;}
   const publicRoadNear=!ride&&!bikeRide&&landAt(...pos)==='main'&&Boolean(nearestBicyclePoint(pos,bikeRoads));
@@ -718,9 +725,9 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   }
   const cameraMode=overview?'overview':look?'town':'follow';
   if(host.dataset.cameraMode!==cameraMode){host.dataset.cameraMode=cameraMode;$('#overview').setAttribute('aria-pressed',String(overview));}
-  const p=look??(overview?[0,0]:pos),slopeView=peekName==='加祿至內獅山坡';
-  const h=(overview?555:slopeView?8.8:21)*cameraZoom,back=(overview?272:slopeView?11:16)*cameraZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
-  const focusHeight=overview?0:heightAt(...p);cam.position.lerp(new T.Vector3(p[0]+(overview?38:slopeView?-19:12)*cameraZoom,h+focusHeight,p[1]+back),.2);cam.lookAt(p[0],focusHeight,p[1]);
+  const p=look??(overview?[0,0]:pos),slopeView=peekName==='加祿至內獅山坡',coastView=peekName===QINGZHOU_MAIN.name;
+  const h=(overview?555:slopeView?8.8:coastView?5.7:21)*cameraZoom,back=(overview?272:slopeView?11:coastView?6.8:16)*cameraZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
+  const focusHeight=overview?0:heightAt(...p);cam.position.lerp(new T.Vector3(p[0]+(overview?38:slopeView?-19:coastView?-9.2:12)*cameraZoom,h+focusHeight,p[1]+back),coastView?.63:.2);cam.lookAt(p[0],focusHeight,p[1]);
   if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
   sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.0016,.09);
   finish.setSeconds(reduceMotion.matches?0:clock);
