@@ -36,14 +36,25 @@ export const railwayPoints=[
 export const LINBIAN_ROAD_BRIDGE=LINBIAN_ROAD.bridge.map(p=>geo(...p));
 export const DONGGANG_PROVINCE1_BRIDGE=DONGGANG_PROVINCE1.bridge.map(p=>geo(...p));
 export const FANG_LIAO_OVERPASS_W=FANG_LIAO_OVERPASS.map(p=>geo(...p));
+// Surveyed endpoints are shared authoritatively, not duplicate short styling segments.
+const fenggangJunction=geo(...FENGGANG_ROADS.nine[0]);
+const capeJunction=geo(...HIGHWAY26[0]);
+function joinTai1(stations){
+ const north=stations.map(p=>geo(...p)),south=FENGGANG_ROADS.one.map(p=>geo(...p));
+ const shared=south[0];
+ if(north.length&&Math.hypot(north.at(-1)[0]-shared[0],north.at(-1)[1]-shared[1])<.085)north.pop();
+ // Trimming only redundant, near-coincident vertices prevents a tiny backward hitch.
+ while(north.length>1&&Math.hypot(north.at(-1)[0]-shared[0],north.at(-1)[1]-shared[1])<.045)north.pop();
+ return roundRoute([...north,...south],{radius:.68,keep:[...DONGGANG_PROVINCE1_BRIDGE,...FANG_LIAO_OVERPASS_W,fenggangJunction,capeJunction]});
+}
 export const modelRoads=[...ROAD_SKETCH.map(({name,points})=>{
- const line=name.startsWith('台1線')?[...points.slice(0,2),...DONGGANG_PROVINCE1.road,...FANG_LIAO_PROVINCE1,...FENGGANG_ROADS.one]:
+ const line=name.startsWith('台1線')?[...points.slice(0,2),...DONGGANG_PROVINCE1.road,...FANG_LIAO_PROVINCE1]:
    name.startsWith('台26線')?HIGHWAY26:
    name.startsWith('台17線')?[...points.slice(0,3),...LINBIAN_ROAD.road,...points.slice(-1)]:points;
  const list=line.map(p=>geo(...p));
- return {name,points:name.startsWith('台1線')?roundRoute(list,{radius:.68,keep:[...DONGGANG_PROVINCE1_BRIDGE,...FANG_LIAO_OVERPASS_W,...FENGGANG_ROADS.one.map(p=>geo(...p))]}):name.startsWith('台17線')?roundRoute(list,{radius:.73,keep:[LINBIAN_ROAD_BRIDGE[0],LINBIAN_ROAD_BRIDGE.at(-1)]}):name.startsWith('台26線')?roundRoute(list,{radius:.3}):list};
- }),{name:'台9線｜楓港往南迴（已校對西段）',points:FENGGANG_ROADS.nine.map(p=>geo(...p))}];
-export const FENGGANG_MAIN_JUNCTION=geo(...FENGGANG_ROADS.nine[0]);
+ return {name,points:name.startsWith('台1線')?joinTai1(line):name.startsWith('台17線')?roundRoute(list,{radius:.73,keep:[LINBIAN_ROAD_BRIDGE[0],LINBIAN_ROAD_BRIDGE.at(-1)]}):name.startsWith('台26線')?roundRoute(list,{radius:.3}):list};
+ }),{name:'台9線｜楓港往南迴（已校對西段）',points:roundRoute(FENGGANG_ROADS.nine.map(p=>geo(...p)),{radius:.43,keep:[fenggangJunction]})}];
+export const FENGGANG_MAIN_JUNCTION=fenggangJunction;
 export const modelFerry=FERRY.map(p=>geo(...p));
 export const modelSights=Object.values(LOCAL_SIGHTS).map(s=>({...s,point:geo(...s.at)}));
 export const modelBeaches=BEACHES.map(b=>({...b,points:b.points.map(p=>geo(...p))}));
