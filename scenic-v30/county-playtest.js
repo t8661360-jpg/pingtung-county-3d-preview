@@ -156,20 +156,24 @@ try{
  }
  // The hand-built miniature uses the southern cape's round white tower and lantern silhouette.
  const tower=modelSights.find(d=>d.model==='eluanbi');
- const radius=2.35,padSamples=[[-1,-1],[-1,1],[1,-1],[1,1],[0,0]];
- // The simplified cape boundary can cut through the real coordinates. In
- // that case move the game model only, by the smallest safe inland offset.
- let towerPos=null;
+ const padSamples=[[-1,-1],[-1,1],[1,-1],[1,1],[0,0]];
+ // Preserve the official road. Use the most compact pad only if necessary
+ // to keep the original recognizable landmark grounded and clear of traffic.
+ let towerPos=null,towerScale=1;
  if(tower){
-  outer:for(let step=0;step<=7;step+=.35)for(let k=0;k<24;k++){
-   const angle=k*Math.PI/12,p=[tower.point[0]+step*Math.cos(angle),tower.point[1]+step*Math.sin(angle)];
-   if(padSamples.every(([x,z])=>townAt(p[0]+x*1.56,p[1]+z*1.56)==='T04')&&hasClearFootprint(p,radius,routes)){towerPos=p;break outer;}
+  for(const scale of [1,.66,.60]){
+   const pad=1.56*scale,radius=2.35*scale;
+   outer:for(let step=0;step<=7;step+=.35)for(let k=0;k<24;k++){
+    const angle=k*Math.PI/12,p=[tower.point[0]+step*Math.cos(angle),tower.point[1]+step*Math.sin(angle)];
+    if(padSamples.every(([x,z])=>townAt(p[0]+x*pad,p[1]+z*pad)==='T04')&&hasClearFootprint(p,radius,routes)){towerPos=p;towerScale=scale;break outer;}
+   }
+   if(towerPos)break;
   }
  }
  let modelOnGround=false;
  if(towerPos){
   tower.point=towerPos;
-  const g=new T.Group();g.position.set(towerPos[0],0,towerPos[1]);sc.add(g);
+  const g=new T.Group();g.position.set(towerPos[0],0,towerPos[1]);g.scale.setScalar(towerScale);sc.add(g);
   const add=(geometry,y,col,z=0)=>{const m=new T.Mesh(geometry,mat(col));m.position.set(0,y,z);g.add(m);};
   add(new T.BoxGeometry(3.1,.22,3.1),.11,'#c8c2a6');
   add(new T.CylinderGeometry(.94,1.08,.43,32),.435,'#f5edda');
@@ -189,13 +193,13 @@ try{
  }
  // Park trail inspiration: enter from the inland road, then reach a
  // clearing before the tower plaza. The curve is a game walk, not a GPX route.
- const trailStart=dryEnd.at(-1)?.[1], trailRange=2.55;
+ const trailStart=dryEnd.at(-1)?.[1], trailRange=2.55*Math.sqrt(towerScale);
  let parkPath=[];
  if(trailStart&&modelOnGround){
   for(let i=0;i<20;i++){
    const a=i*Math.PI/10,end=[towerPos[0]+Math.cos(a)*trailRange,towerPos[1]+Math.sin(a)*trailRange];
    const path=groundedFootpath(trailStart,end,(x,z)=>{
-    if(Math.hypot(x-towerPos[0],z-towerPos[1])<2.08)return null;
+    if(Math.hypot(x-towerPos[0],z-towerPos[1])<2.08*towerScale)return null;
     return townAt(x,z)==='T04'?'main':null;
    });
    if(path.length&&(!parkPath.length||measureRoute(path).length<measureRoute(parkPath).length))parkPath=path;
@@ -209,6 +213,7 @@ try{
   }
  }
  host.dataset.capeFootpath=String(parkPath.length);
+ host.dataset.capeLandmarkScale=towerPos?towerScale.toFixed(2):'0';
  // Choose a dry shrub pocket clear of the lawn pad, trail and road.
  let birdPos=null,capeBird=null;
  if(modelOnGround&&parkPath.length){
@@ -443,7 +448,7 @@ try{
  const ids={T01:'pingtung',T02:'chaozhou',T03:'donggang',T04:'hengchun',T08:'jiuru',T10:'yanpu',T13:'neipu',T14:'zhutian',T16:'fangliao'};
  const centers=Object.fromEntries(VENUE_PINS.map(([town,lon,lat])=>[ids[town],[town,...geo(lon,lat)]]));
  centers.xiaoliuqiu=['T22',...geo(120.374,22.339)];
- const reserved=[zhOld&&{point:[zhOld.x,zhOld.z],radius:zhOld.radius},{point:[northStation.x,northStation.z],radius:3.7},{point:[northStation.chao.x,northStation.chao.z],radius:3.9},wanluanGate&&{point:wanluanGate,radius:2.5},villagePos&&{point:villagePos,radius:3.8},gatePos&&{point:gatePos,radius:3},towerPos&&{point:towerPos,radius:2.4},bay&&{point:bay,radius:3.0}].filter(Boolean);
+ const reserved=[zhOld&&{point:[zhOld.x,zhOld.z],radius:zhOld.radius},{point:[northStation.x,northStation.z],radius:3.7},{point:[northStation.chao.x,northStation.chao.z],radius:3.9},wanluanGate&&{point:wanluanGate,radius:2.5},villagePos&&{point:villagePos,radius:3.8},gatePos&&{point:gatePos,radius:3},towerPos&&{point:towerPos,radius:2.4*towerScale},bay&&{point:bay,radius:3.0}].filter(Boolean);
  const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:townAt,heightAt,reserved});
  host.dataset.originalVenueCount=String(originalArt.landmarks.length);host.dataset.originalVenueIds=originalArt.landmarks.map(x=>x.id).join(',');
  host.dataset.originalTownCount=String(originalArt.siteSpots.length);
