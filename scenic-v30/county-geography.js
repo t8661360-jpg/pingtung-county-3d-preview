@@ -1,3 +1,4 @@
+import {LINBIAN_RAIL_DATA} from './linbian-rail-centerline.js';
 import {TOWNS,project} from './county-geometry.js';
 import {FENGGANG_ROADS} from './fenggang-official-roads.js';
 import {ROAD_SKETCH,STATIONS,FERRY,BEACHES,LOCAL_SIGHTS} from './county-content.js';
@@ -7,9 +8,16 @@ export const mapToWorld=(x,y)=>[(x-312)*SCALE,(y-532)*SCALE];
 export const worldToMap=(x,z)=>[x/SCALE+312,z/SCALE+532];
 export const geo=(lon,lat)=>mapToWorld(...project(lon,lat));
 export const countyTowns=TOWNS.map(([id,name,shape,center])=>({id,name,shape,center:mapToWorld(...center)}));
-export const railwayStations=STATIONS.map(([name,lon,lat,town])=>({name,town,point:geo(lon,lat)}));
-// Station-to-station tracing, deliberately labeled indicative until centerline data is validated.
-export const railwayPoints=railwayStations.map(s=>s.point);
+export const railwayStations=STATIONS.map(([name,lon,lat,town])=>({name,town,point:geo(...(LINBIAN_RAIL_DATA.stations[name]??[lon,lat]))}));
+const railStart=railwayStations.findIndex(s=>s.name==='鎮安'),railEnd=railwayStations.findIndex(s=>s.name==='佳冬');
+export const LINBIAN_TRACK=Object.freeze({
+ centerline:LINBIAN_RAIL_DATA.centerline.map(a=>geo(...a)),
+ station:geo(...LINBIAN_RAIL_DATA.trackAnchors['林邊']),
+ river:LINBIAN_RAIL_DATA.riverLimits.map(a=>geo(...a)),
+});
+export const railwayPoints=[
+ ...railwayStations.slice(0,railStart).map(s=>s.point),...LINBIAN_TRACK.centerline,...railwayStations.slice(railEnd+1).map(s=>s.point)
+];
 export const modelRoads=[...ROAD_SKETCH.map(({name,points})=>{
  const line=name.startsWith('台1線')?[...points.slice(0,-3),...FENGGANG_ROADS.one]:
    name.startsWith('台26線')?[...FENGGANG_ROADS.twentySix,...points.slice(1)]:points;

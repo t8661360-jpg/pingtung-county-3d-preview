@@ -1,12 +1,14 @@
+import {buildLinbianRailProfile} from './linbian-rail-profile.js';
+import {plantRailSection,addLinbianStation,addBridgeWaterStudy} from './linbian-rail-art.js';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
-import {landscapeMaterials,addRailSleepers,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=20261204-civic-fenggang-road-ribbons';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=20261204-civic-fenggang-road-ribbons';
 import {mountMapGestures} from './map-gestures.js';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
 import {nearbyMainland} from './county-context-land.js';
 import {VENUE_PINS} from './county-content.js';
 import {COUNTY_SHORES} from './county-v48-shore.js';
-import {mountOriginalCountyTrain} from './county-v48-train.js';
+import {mountOriginalCountyTrain} from './county-v48-train.js?v=20261204-linbian-track-elevation';
 import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js';
 import {buildAvatarModel} from './v48-art/avatar-model.js';
 import {AVATAR_DEFAULTS,AVATAR_OPTIONS,normalizeAvatar} from './v48-art/avatar-wardrobe.js';
@@ -14,7 +16,7 @@ import {mountInterior} from './v48-art/interior.js';
 
 import {makeTaiwuSurface} from './taiwu-relief-model.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
-import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION} from './county-geography.js?v=20261204-fenggang-road-centerlines';
+import {countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK} from './county-geography.js?v=20261204-linbian-official-rail';
 import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,dryRoadSegments,groundedFootpath} from './county-world-model.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
 import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';
@@ -110,12 +112,13 @@ try{
  const dryTail=dryEnd.length?[dryEnd[0][0],...dryEnd.map(a=>a[1])]:[];
  addGroundedRoadFinish(sc,[...roads.map(x=>x.points),dryTail]);
  host.dataset.dryCapeRoad=String(dryEnd.length);
- for(let i=1;i<railwayPoints.length;i++){
-  const a=railwayPoints[i-1],b=railwayPoints[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),off=[dz/l,-dx/l];
-  bar(a,b,.185,.91,'#75655b');for(const s of [-.19,.19])bar([a[0]+s*off[0],a[1]+s*off[1]],[b[0]+s*off[0],b[1]+s*off[1]],.25,.075,'#eee1c7');
- }
- host.dataset.railSleepers=String(addRailSleepers(sc,railwayPoints));
+ const rail=measureRoute(railwayPoints),linbian=buildLinbianRailProfile(rail,LINBIAN_TRACK);
+ const built=plantRailSection(sc,rail,linbian,(x,z,r)=>landAt(x,z)==='main'&&hasClearFootprint([x,z],r+.08,routes.slice(1)));
+ host.dataset.railSleepers=String(built.ties);host.dataset.linbianPiers=String(built.piers);
+ host.dataset.linbianTrackHeight=linbian.height(linbian.station).toFixed(3);
+ const linbianScene=addLinbianStation(sc,linbian);addBridgeWaterStudy(sc,linbian);
  for(const d of railwayStations){
+  if(d.name==='林邊')continue;
   const pl=new T.Mesh(new T.BoxGeometry(1.15,.18,1.6),mat('#fff0ca'));pl.position.set(d.point[0]+.8,.2,d.point[1]);sc.add(pl);
  }
  for(const {points} of modelBeaches)for(let i=1;i<points.length;i++){
@@ -324,8 +327,7 @@ try{
  piece(1.78,.29,.035,'#568691',0,.58,1.063);
  for(const x of [-.98,.98])for(const z of [-1.16,-.60,-.04,.52])piece(.035,.24,.35,'#568691',x,.57,z);
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
- const rail=measureRoute(railwayPoints);
- const driveOriginalTrain=mountOriginalCountyTrain(sc,rail);host.dataset.trainArt='v48-steam-5';
+ const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,linbian.height);host.dataset.trainArt='v48-steam-5';
  const closestLand=(p,id,requireTown=null)=>{
   for(let rad=0;rad<34;rad+=.35)for(let k=0;k<24;k++){const q=[p[0]+Math.cos(k*Math.PI/12)*rad,p[1]+Math.sin(k*Math.PI/12)*rad];if(landAt(...q)===id&&(!requireTown||townAt(...q)===requireTown))return q;}
   return null;
@@ -556,6 +558,7 @@ try{
  choice.onchange=()=>{look=countyTowns.find(t=>t.id===choice.value)?.center??null;overview=false;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
  $('#overview').onclick=()=>{overview=!overview;look=null;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
  $('#return-camera').onclick=()=>{look=null;overview=false;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
+ $('#linbian-rail-view').onclick=()=>{look=[linbianScene.x+1.5,linbianScene.z+1.2];overview=false;cameraZoom=.83;cameraJumpUntil=performance.now()+550;};
  $('#civic-street-view').onclick=()=>{look=null;overview=false;cameraZoom=.68;cameraJumpUntil=performance.now()+550;};
  $('#fenggang-road-view').onclick=()=>{look=FENGGANG_MAIN_JUNCTION;overview=false;cameraZoom=1.06;cameraJumpUntil=performance.now()+550;};
  const cycle=$('#county-bike'),scooter=$('#county-scooter');
