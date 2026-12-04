@@ -140,7 +140,21 @@ export function createIndoorWorld(scene,venueId,onProgress){
  if(['robotics','playroom','music','community'].includes(spec.zone))craft();
  if(venueId==='donggang_hall')kitchen();
  if(venueId==='neipu_hall')textSprite('運動空間 · 4D PRO 靈感',-1,1.75,-3.35,2.7);
- if(venueId==='donggang_hall')textSprite('親子共學 · PLAY 基地',-1,1.75,-3.35,2.7);
+ if(venueId==='donggang_hall'){
+  // East-port ship-inspired play-wall. All trim hugs the existing wall;
+  // keep the robot grid, touch targets, camera and badge exactly as before.
+  const playWall=group(0,0,-3.54);playWall.name='東港 PLAY｜船窗遊戲牆';
+  cube(playWall,8.5,.11,.08,'#4a8888',0,1.12,.1);
+  cube(playWall,8.5,.045,.08,'#f5ce85',0,1.23,.1);
+  for(const x of [-3.1,3]){
+   const plate=cylinder(playWall,.42,.035,'#4c8d95',x,1.89,.14,20);plate.rotation.x=Math.PI/2;
+   const glass=cylinder(playWall,.34,.042,'#b4e1df',x,1.89,.18,20);glass.rotation.x=Math.PI/2;
+   torus(playWall,.37,.035,'#f5d797',x,1.89,.215);
+   cube(playWall,.56,.036,.04,'#eff9ec',x,1.91,.226);
+   for(const dx of [-.43,.43])ball(playWall,.035,'#f5d797',x+dx,1.89,.215);
+  }
+  textSprite('東港 PLAY 基地 · 機器人小工坊',0,1.77,-3.26,3.22);
+ }
  const hitRoots=[],dynamic=[];
  let state={done:[],step:0,completed:false};
  const mark=(g,index,kind)=>{g.userData.gameIndex=index;g.userData.gameKind=kind;hitRoots.push(g);return g};
