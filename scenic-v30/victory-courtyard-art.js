@@ -26,9 +26,12 @@ export function buildVictoryCourtyard(){
  }
  const gableShape=new T.Shape();gableShape.moveTo(-.5,0);gableShape.lineTo(.5,0);gableShape.lineTo(0,1);gableShape.closePath();
  const gableMesh=new T.ExtrudeGeometry(gableShape,{depth:.12,bevelEnabled:false});
+ // Low shadow strips and readably proportioned timber frames face the walking lane.
+ const facade=new T.InstancedMesh(box,new T.MeshStandardMaterial({color:0xffffff,roughness:.90}),VICTORY_HOUSES.length*20);
+ const shade=new T.MeshBasicMaterial({color:0x434738,transparent:true,opacity:.14,depthWrite:false});
  const tiles=new T.InstancedMesh(box,new T.MeshStandardMaterial({color:0xffffff,roughness:.87}),VICTORY_HOUSES.reduce((sum,h)=>sum+Math.ceil(h.sx/.13)*12,0));
  const stones=new T.InstancedMesh(rounded,new T.MeshStandardMaterial({color:0xffffff,roughness:1}),170);
- let ti=0,gi=0;const dummy=new T.Object3D();
+ let ti=0,gi=0,fi=0;const dummy=new T.Object3D();
  const stamp=(mesh,i,color,p,s,rx=0)=>{dummy.position.set(...p);dummy.scale.set(...s);dummy.rotation.set(rx,0,0);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,new T.Color(color));};
  for(const [i,h] of VICTORY_HOUSES.entries()){
   if(!clearVictoryCourtyard(h))continue;
@@ -36,6 +39,20 @@ export function buildVictoryCourtyard(){
   const body=0xcfc1a5,base=0x88867c,wood=0x635145,roof=0x4e5154;
   const g=new T.Group();g.name='眷舍 '+(i+1);houses.add(g);
   b(g,base,x,.14,z,w,.28,d);
+  const contact=new T.Mesh(box,shade);
+  contact.position.set(inner+facing*.12,-.003,z);
+  contact.scale.set(.44,.007,d+.07);g.add(contact);
+  // Fictional aged woodwork, kept within the existing eaves and porch envelope.
+  const side=(color,depth,y,zz,w,h,d)=>stamp(facade,fi++,color,[inner+facing*depth,y,zz],[w,h,d]);
+  for(const v of [-.25,.22]){
+   const zz=z+v*d;
+   side(0x63554a,.035,.98,zz,.055,.80,.79);
+   side(0x495855,.067,.98,zz,.021,.64,.63);
+   for(const j of [-.30,0,.30])side(0x89715a,.085,.98,zz+j,.031,.67,.040);
+   side(0x8f7963,.105,.617,zz,.16,.080,.81);
+   side(0x554a40,.086,1.380,zz,.12,.077,.84);
+  }
+  for(const [k,c] of [0x7b6d5a,0x92816a,0x9d8d76].entries())side(c,.024,.235+k*.016,z,.033,.012,d-.079);
   b(g,i%2?body:h.wall,x,.875,z,w,1.37,d);
   for(const sign of [-1,1]){
    const gable=put(g,gableMesh,i%2?body:h.wall,x+sign*w*.496,1.55,z,d,.561,.68);gable.rotation.y=Math.PI/2;
@@ -62,7 +79,7 @@ export function buildVictoryCourtyard(){
   b(g,0xa69d86,inner+facing*.20,.088,z,.36,.175,1.08);
   for(let v=0;v<18;v++){const xx=x-w*.49+w*v/18;stamp(stones,gi++,v%3===2?0xa59c86:0x68675d,[xx,.218,front],[.05,.03,.028]);}
  }
- tiles.count=ti;stones.count=gi;tiles.instanceMatrix.needsUpdate=true;stones.instanceMatrix.needsUpdate=true;root.add(tiles,stones);
+ tiles.count=ti;stones.count=gi;tiles.instanceMatrix.needsUpdate=true;stones.instanceMatrix.needsUpdate=true;facade.count=fi;facade.instanceMatrix.needsUpdate=true;root.add(tiles,stones,facade);
  const treeX=-2.73,treeZ=-7.16;
  for(let i=0;i<5;i++){
   const shadow=new T.Mesh(new T.CircleGeometry(1,32),new T.MeshBasicMaterial({color:0x293a28,transparent:true,opacity:.045,depthWrite:false}));
@@ -76,6 +93,6 @@ export function buildVictoryCourtyard(){
  }
  for(let i=0;i<7;i++)put(garden,rounded,[0x64754e,0x758760,0x839064][i%3],-6+2*i,.62,-23.75,1.38,1.04,.74);
  for(let i=0;i<15;i++){const side=i%2?1:-1,z=.1-i*1.61;put(garden,rounded,i%3?0x6f8159:0x849367,side*(2.36+i%3*.10),.13,z,.29,.19,.37);}
- root.userData.materialEvidence={houses:houses.children.length,tiles:ti,gravel:gi,tree:{x:treeX,z:treeZ}};
+ root.userData.materialEvidence={houses:houses.children.length,tiles:ti,gravel:gi,facade:fi,tree:{x:treeX,z:treeZ}};
  return root;
 }
