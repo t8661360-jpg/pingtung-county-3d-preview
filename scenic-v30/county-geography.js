@@ -62,10 +62,10 @@ export const FENGGANG_MAIN_JUNCTION=fenggangJunction;
 export const modelFerry=FERRY.map(p=>geo(...p));
 export const modelSights=Object.values(LOCAL_SIGHTS).map(s=>({...s,point:geo(...s.at)}));
 export const modelBeaches=BEACHES.map(b=>({...b,points:b.points.map(p=>geo(...p))}));
-export function rasterCounty(canvas){
+export function rasterCounty(canvas,outline=t=>t.shape){
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
  canvas.width=660;canvas.height=1040;
- for(const [i,t] of countyTowns.entries()){ctx.fillStyle='rgb('+(i+1)+',0,0)';ctx.fill(new Path2D(t.shape),'evenodd');}
+ for(const [i,t] of countyTowns.entries()){ctx.fillStyle='rgb('+(i+1)+',0,0)';ctx.fill(new Path2D(outline(t)),'evenodd');}
  const values=ctx.getImageData(0,0,canvas.width,canvas.height).data;
  return (x,z)=>{const [a,b]=worldToMap(x,z).map(Math.round);
   if(a<0||a>=canvas.width||b<0||b>=canvas.height)return null;
