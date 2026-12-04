@@ -57,7 +57,7 @@ export function addRailSleepers(scene,points){
  scene.add(mesh);
  return entries.length;
 }
-export function addGroundedRoadFinish(scene,paths,elevate=()=>0){
+export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1){
  const usable=paths.map(line=>line.filter((p,i)=>!i||Math.hypot(p[0]-line[i-1][0],p[1]-line[i-1][1])>.008)).filter(x=>x.length>1);
  function draw(width,y,color){
   let pos=[],tri=[];
@@ -67,7 +67,8 @@ export function addGroundedRoadFinish(scene,paths,elevate=()=>0){
     const before=n(line[Math.max(0,i-1)],line[i||1]),after=n(line[Math.min(i,line.length-2)],line[Math.min(i+1,line.length-1)]);
     const x=before[0]+after[0],z=before[1]+after[1],m=Math.hypot(x,z);
     const mx=m>.13?x/m:after[0],mz=m>.13?z/m:after[1];
-    const delta=width*.5/Math.max(.57,mx*after[0]+mz*after[1]);
+    const scale=widthAt(line,p,i);
+    const delta=width*scale*.5/Math.max(.57,mx*after[0]+mz*after[1]);
     const at=pos.length/3,base=y+elevate(line,p,i);pos.push(p[0]+mx*delta,base,p[1]+mz*delta,p[0]-mx*delta,base,p[1]-mz*delta);
     if(i>0)tri.push(at-2,at,at-1,at-1,at,at+1);
    }
