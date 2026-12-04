@@ -1,3 +1,5 @@
+import {mountRidgeForest} from './ridge-forest-pilot.js';
+import {pilotSurface} from './mainland-ridge-pilot.js';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
 import {mountFangliaoOverpass} from './fangliao-overpass-art.js';
 import {FANG_LIAO_STATION,fangliaoFrontage} from './fangliao-station-layout.js';
@@ -328,9 +330,35 @@ try{
  }
  host.dataset.victoryVillage=String(Boolean(villagePos));
  const clearVillage=(x,z)=>!villagePos||villageHouses.every(([u,v])=>Math.abs(x-villagePos[0]-u)>villageHouseHalf.x+.12||Math.abs(z-villagePos[1]-v)>villageHouseHalf.z+.12);
- const protection=[...routes,{points:modelFerry,halfWidth:1.8,buffer:1}];
+ const yanpuFerryPoints=[[120.43733,22.47047],[120.419,22.459],[120.400,22.420],[120.398,22.368],[120.396,22.350],[120.395,22.335],[120.37396,22.33444]].map(a=>geo(...a));
+ const protection=[...routes,{points:modelFerry,halfWidth:1.8,buffer:1},{points:yanpuFerryPoints,halfWidth:1.8,buffer:1}];
+ const creekModel=makeNeishiCreek(geo);
+ let candidate=null;
+ // Mainland surface follows the same accepted triangles for rendering and walking.
+ {
+  const ridgeProtection=[...protection,...creekModel.channels.map(c=>({points:c.route.points,halfWidth:c.id==='river'?.22:.11,buffer:.22}))];
+  candidate=pilotSurface(geo,landAt,ridgeProtection,(x,z)=>Boolean(donggangMid.sample(x,z)));
+  const geometry=new T.BufferGeometry(),rgb=new Float32Array(candidate.verts.length);
+  geometry.setAttribute('position',new T.BufferAttribute(candidate.verts,3));
+  geometry.setIndex(new T.BufferAttribute(candidate.faces,1));geometry.computeVertexNormals();
+  const low=new T.Color('#a6ba7a'),shoulder=new T.Color('#7f9e56'),canopy=new T.Color('#497449'),upper=new T.Color('#607b5a'),col=new T.Color();
+  const normals=geometry.getAttribute('normal').array;
+  for(let i=0;i<candidate.verts.length;i+=3){
+   const [x,y,z]=candidate.verts.subarray(i,i+3);
+   // Broad, feathered canopy patches (art, not land-cover data).
+   const patch=.50+.24*Math.sin(x*.17+z*.15+Math.cos(z*.14))+.19*Math.sin(z*.27-Math.cos(x*.21));
+   const slope=T.MathUtils.clamp((1-normals[i+1])*9,0,1);
+   col.copy(low).lerp(shoulder,T.MathUtils.smoothstep(y,.06,1.25)*(.61+.20*patch));
+   col.lerp(canopy,T.MathUtils.smoothstep(y,.26,2.15)*(.28+.50*patch+.13*slope));
+   col.lerp(upper,T.MathUtils.smoothstep(y,4.8,11.5)*.56).toArray(rgb,i);
+  }
+  geometry.setAttribute('color',new T.BufferAttribute(rgb,3));
+  const mesh=new T.Mesh(geometry,finish.relief);mesh.receiveShadow=true;sc.add(mesh);
+  host.dataset.mainlandRidgeTriangles=String(candidate.faces.length/3);
+ }
+
  const southLand=southFoothillSurface(geo,landAt,protection);
- const terrain=makeTaiwuSurface(geo,landAt,protection),heightAt=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),bridgeRise(x,z));
+ const terrain=makeTaiwuSurface(geo,landAt,protection),heightAt=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),bridgeRise(x,z),candidate?candidate.heightAt(x,z):0);
  if(southLand.faces.length){
   const geoSouth=new T.BufferGeometry();
   geoSouth.setAttribute('position',new T.BufferAttribute(southLand.vertices,3));
@@ -345,7 +373,6 @@ try{
  }
  host.dataset.southFoothillMax=southLand.max.toFixed(2);
  host.dataset.southFoothillTriangles=String(southLand.faces.length/3);
- const creekModel=makeNeishiCreek(geo);
  let neishiDetail=null,nanwanDetail=null;const detailName='南勢湖溪河口',nanwanName='南灣沙灘與海灣';
  const creekView=mountNeishiCreek(sc,creekModel,(x,z)=>townAt(x,z)!==null,(x,z)=>Math.max(southLand.heightAt(x,z),terrain.heightAt(x,z)));
  host.dataset.neishiCreekBranches=String(creekView.branches);
@@ -656,6 +683,15 @@ try{
   reserved.every(a=>Math.hypot(x-a.point[0],z-a.point[1])>r+a.radius+.25)&&
   originalArt.footprints.every(a=>Math.hypot(x-a.x,z-a.z)>r+a.radius+.65),heightAt);
  originalArt.footprints.push(...greenery);host.dataset.civicGreens=String(greenery.length);
+ if(candidate){
+  const trees=mountRidgeForest(sc,geo(120.760,22.72),heightAt,(x,z,r)=>
+   hasClearFootprint([x,z],r+.48,protection)&&landAt(x,z)==='main'&&!donggangMid.sample(x,z,r+.16)&&
+   creekModel.channels.every(c=>distanceToRoute([x,z],c.route.points)>r+.45)&&
+   originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.18)&&
+   reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.20));
+  originalArt.footprints.push(...trees);host.dataset.ridgeForest=String(trees.length);
+ }
+
  const home=civicStart?closestLand([civicStart[0],civicStart[1]+4.2],'main','T01'):null;
  if(playtestStart==='trail-eluanbi')host.dataset.capeTrailTest=JSON.stringify(parkPath);
  let pos=playtestStart==='wanluan-street'&&wanluanGate?[...wanluanGate]:playtestStart==='taiwu-walk'&&taiwuGate?[...taiwuGate]:playtestStart==='bike-road'&&bikeRoads.length?[...bikeRoads[0].points[1]]:playtestStart==='hengchun-kitchen'&&kitchen?[kitchen[0],kitchen[1]+2.3]:playtestStart==='victory-village'&&villagePos?[villagePos[0],villagePos[1]+2.2]:playtestStart==='relief-taiwu'&&terrain.maximal>0?[...terrain.peak]:playtestStart==='donggang-gate'&&gatePos?closestLand([gatePos[0],gatePos[1]+2.4],'main'):playtestStart==='trail-eluanbi'&&parkPath.length?[...parkPath[0]]:playtestStart==='landmark-eluanbi'&&modelOnGround?[towerPos[0],towerPos[1]-3]:nearBayStart&&bay?[...bay]:playtestStart==='ferry'&&mainDock?[...mainDock]:playtestStart==='ferry-yanpu'&&subDock?[...subDock]:(home??closestLand(countyTowns[0].center,'main')),ride=null,overview=false,look=null,last=0,clock=0,siteOpen=false,bikeRide=null;
