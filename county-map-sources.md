@@ -65,3 +65,6 @@
 
 ### 青洲灣主地圖岸線
 - [大鵬灣國家風景區｜青洲灣](https://www.dbnsa.gov.tw/attraction/AttractionPage?a=260) 是地點與海灘參考。以景點座標附近、潟湖口外海側的遊戲岸線為基礎做乾沙、濕沙與浪花；為原創遊戲縮景，不是岸線測量、可下水資訊或實地導覽，不使用官方照片。新網格只改美術，不改陸地遮罩、道路或渡輪。
+
+### 枋寮車站站房
+- [臺鐵枋寮站與站圖](https://tip.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5120)、[臺鐵《靚道》第38期](https://tip.railway.gov.tw/tra-tip-web/tip/file/f8afa555-1824-4fde-acc5-d381ffef36b6#page=6)。站房使用原創縮尺藍白直格柵、木色入口、棕櫚及站前廣場裝飾；不重製照片、標誌或精確站內平面。站側仍按國土測繪中心鐵道座標落位，不移動軌道、道路與月臺。
