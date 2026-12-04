@@ -555,7 +555,9 @@ try{
  $('#zoom-in').onclick=()=>adjustZoom(.76);$('#zoom-out').onclick=()=>adjustZoom(1.31);
  addEventListener('blur',tapStop);
  const txt=s=>{if(live.textContent!==s)live.textContent=s;};
- const showTown=()=>{$('#place').textContent=countyTowns.find(t=>t.id===townAt(...pos))?.name??(ride?ride.crossing.ports.join('－')+'航道':'海上');};
+ const showTown=name=>{const current=countyTowns.find(t=>t.id===townAt(...pos))?.name??(ride?ride.crossing.ports.join('－')+'航道':'海上');
+  const title=name||current;if(place.textContent!==title)place.textContent=title;
+ };
  let lastSight=null;
  function showSight(){
   let item=null;
@@ -572,16 +574,26 @@ try{
   $('#cape-bird-link').hidden=!item||item.model!=='eluanbi'||!capeBird;
   if(item?.model==='eluanbi'&&capeBird){$('#cape-bird-link').href=CAPE_BIRD_INFO.url;$('#cape-bird-link').title=CAPE_BIRD_INFO.note;}
  }
- choice.onchange=()=>{look=countyTowns.find(t=>t.id===choice.value)?.center??null;overview=false;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
+ const previewPointNames=new WeakMap();
+ const peekBack=$('#peek-back'),place=$('#place');
+ function returnToPawn(){look=null;overview=false;cameraZoom=1;cameraJumpUntil=performance.now()+550;}
+ function modelPeek(point,name,zoom){
+  look=[...point];previewPointNames.set(look,name);overview=false;cameraZoom=zoom;cameraJumpUntil=performance.now()+550;
+ }
+ function bindPeek(id,point,name,zoom){
+  $(id).onclick=()=>modelPeek(point,name,zoom);
+ }
+ choice.onchange=()=>{const town=countyTowns.find(t=>t.id===choice.value);if(town)modelPeek(town.center,town.name,1);else returnToPawn();};
  $('#overview').onclick=()=>{overview=!overview;look=null;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
- $('#return-camera').onclick=()=>{look=null;overview=false;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
- $('#pingtung-rail-view').onclick=()=>{look=[northStation.x-.55,northStation.z+.20];overview=false;cameraZoom=.72;cameraJumpUntil=performance.now()+550;};
- $('#chaozhou-rail-view').onclick=()=>{look=[northStation.chao.x-.65,northStation.chao.z+.12];overview=false;cameraZoom=.72;cameraJumpUntil=performance.now()+550;};
- $('#linbian-rail-view').onclick=()=>{look=[linbianScene.x+1.5,linbianScene.z+1.2];overview=false;cameraZoom=.83;cameraJumpUntil=performance.now()+550;};
- $('#donggang-mid-river-view').onclick=()=>{look=[donggangMid.center[0],donggangMid.center[1]-.23];overview=false;cameraZoom=.78;cameraJumpUntil=performance.now()+550;};
- $('#linbian-river-view').onclick=()=>{look=[linbianRiver.x+.15,linbianRiver.z-.14];overview=false;cameraZoom=.66;cameraJumpUntil=performance.now()+550;};
+ $('#return-camera').onclick=returnToPawn;
+ peekBack.onclick=()=>{returnToPawn();host.focus({preventScroll:true});};
+ bindPeek('#pingtung-rail-view',[northStation.x-.55,northStation.z+.20],'屏東車站',.72);
+ bindPeek('#chaozhou-rail-view',[northStation.chao.x-.65,northStation.chao.z+.12],'潮州高架站',.72);
+ bindPeek('#linbian-rail-view',[linbianScene.x+1.5,linbianScene.z+1.2],'林邊車站',.83);
+ bindPeek('#donggang-mid-river-view',[donggangMid.center[0],donggangMid.center[1]-.23],'東港溪跨溪橋',.78);
+ bindPeek('#linbian-river-view',[linbianRiver.x+.15,linbianRiver.z-.14],'林邊溪出海口',.66);
  $('#civic-street-view').onclick=()=>{look=null;overview=false;cameraZoom=.68;cameraJumpUntil=performance.now()+550;};
- $('#fenggang-road-view').onclick=()=>{look=FENGGANG_MAIN_JUNCTION;overview=false;cameraZoom=1.06;cameraJumpUntil=performance.now()+550;};
+ bindPeek('#fenggang-road-view',FENGGANG_MAIN_JUNCTION,'楓港道路',1.06);
  const cycle=$('#county-bike'),scooter=$('#county-scooter');
  const onClearGround=(from,q)=>clearVillage(...q)&&canStepAcrossLand(from,q,landAt)&&originalArt.footprints.every(f=>{
   const before=(from[0]-f.x)**2+(from[1]-f.z)**2,after=(q[0]-f.x)**2+(q[1]-f.z)**2;
@@ -613,6 +625,7 @@ try{
    if(button.textContent!==text)button.textContent=text;
    if(button.getAttribute('aria-pressed')!==String(active))button.setAttribute('aria-pressed',String(active));
   }
+  const peekName=look&&previewPointNames.get(look);
   if(!ride){
    if(bikeRide&&bikeTarget!==null){
     const before=bikeRide.at,diff=bikeTarget-before;
@@ -631,13 +644,16 @@ try{
    }
    const dock=nearestDock(pos);
    $('#ferry').disabled=Boolean(bikeRide)||!dock;$('#ferry').textContent=dock?'搭船去'+dock.crossing.ports[1-dock.from]:'搭船';
-   txt(clock<tapUntil?tapMessage:bikeRide?(bikeTarget!==null?'沿路騎往標記。':'點所在道路騎向該處；要離開道路請先下車。'):tapTarget?'正走向標記。':dock?'已到'+dock.crossing.ports[dock.from]+'，可以搭船。':'點地步行、拖曳看地圖、雙指或滾輪縮放。');
+   if(!peekName)txt(clock<tapUntil?tapMessage:bikeRide?(bikeTarget!==null?'沿路騎往標記。':'點所在道路騎向該處；要離開道路請先下車。'):tapTarget?'正走向標記。':dock?'已到'+dock.crossing.ports[dock.from]+'，可以搭船。':'點地步行、拖曳看地圖、雙指或滾輪縮放。');
   }else{
    const f=Math.min(1,(clock-ride.start)/11),to=1-ride.from,crossing=ride.crossing.route;
    const pt=sampleRoute(crossing,crossing.length*(to?f:1-f));pos=[pt.x,pt.z];ship.position.set(pt.x,reduceMotion.matches?0:Math.sin(clock*3.8)*.07,pt.z);ship.rotation.y=pt.heading+(to?0:Math.PI);$('#ferry').disabled=true;txt('渡輪航行中…');
    if(f===1){pos=[...ride.crossing.anchors[to]];ride=null;}
   }
-  host.dataset.tapWalk=tapTarget?'moving':'ready';host.dataset.cameraZoom=cameraZoom.toFixed(3);showTown();showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:heightAt(...pos);pawn.position.set(pos[0],ride?0:(bikeRide?.mode==='scooter'?.47:bikeRide?.mode==='bicycle'?.64:.12)+capeHeight,pos[1]);
+  const previewMode=peekName?'named':'';
+  if(host.dataset.cameraPreview!==previewMode){host.dataset.cameraPreview=previewMode;peekBack.hidden=!peekName;}
+  if(peekName)txt('鏡頭預覽，人物仍在原處。');
+  host.dataset.tapWalk=tapTarget?'moving':'ready';host.dataset.cameraZoom=cameraZoom.toFixed(3);showTown(peekName);showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:heightAt(...pos);pawn.position.set(pos[0],ride?0:(bikeRide?.mode==='scooter'?.47:bikeRide?.mode==='bicycle'?.64:.12)+capeHeight,pos[1]);
   const dx=pos[0]-startPos[0],dz=pos[1]-startPos[1],moving=Math.hypot(dx,dz)>.002&&!bikeRide;
   if(bikeRide)pawn.rotation.y=bikeRide.heading;else if(moving)pawn.rotation.y=Math.atan2(dx,dz);
   for(const [i,leg] of limbs.legs.entries())leg.rotation.x=moving&&player.mobility!=='輪椅'?Math.sin(clock*11+i*Math.PI)*.42:0;
