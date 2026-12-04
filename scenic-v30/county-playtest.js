@@ -21,7 +21,7 @@ import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=20261204-
 import {addPingtungNorthStations} from './pingtung-north-stations.js?v=20261204-chaozhou-station';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
-import {plantRailSection,addLinbianStation,addBridgeWaterStudy,addLinbianRoadBridge} from './linbian-rail-art.js?v=20261205-gaoping-dual-span';
+import {plantRailSection,addLinbianStation,addBridgeWaterStudy,addLinbianRoadBridge} from './linbian-rail-art.js?v=20261205-south-clearance';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=20261205-south-road-scale';
 import {mountMapGestures} from './map-gestures.js?v=20261205-camera-orbit';
@@ -30,7 +30,7 @@ import * as T from 'three';
 import {nearbyMainland} from './county-context-land.js';
 import {VENUE_PINS} from './county-content.js';
 import {COUNTY_SHORES} from './county-v48-shore.js';
-import {mountOriginalCountyTrain} from './county-v48-train.js?v=20261205-gaoping-dual-span';
+import {mountOriginalCountyTrain} from './county-v48-train.js?v=20261205-south-clearance';
 import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js';
 import {buildAvatarModel} from './v48-art/avatar-model.js';
 import {AVATAR_DEFAULTS,AVATAR_OPTIONS,normalizeAvatar} from './v48-art/avatar-wardrobe.js';
@@ -49,6 +49,7 @@ import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,d
 import {roundRoute} from './route-rounded-corners.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
 import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';
+import {southCorridorWidths} from './south-corridor-widths.js';
 import {makeGaopingCrossing,bridgeGrade} from './gaoping-crossing-model.js';
 import {addGaopingCrossing} from './gaoping-crossing-art.js';
 import {dapengLagoon} from './dapeng-lagoon-model.js';
@@ -154,7 +155,8 @@ try{
  // Keep the game's raised bridge geometry as-is, but draw less oversized shoulders 
  // on the much tighter real-world turns from the south rail corridor onwards.
  const fullWidthEnd=geo(120.633,22.344)[1],southWidthStart=geo(120.633,22.324)[1];
- const narrowed=(_,p)=>1-.44*T.MathUtils.smoothstep(p[1],fullWidthEnd,southWidthStart);
+ const coastRailWidths=southCorridorWidths(geo,railwayPoints,finishedRoads[arterial]);
+ const narrowed=(_,p)=>Math.min(1-.44*T.MathUtils.smoothstep(p[1],fullWidthEnd,southWidthStart),coastRailWidths.road(p));
  const coastalScale=(_,p)=>1-.37*T.MathUtils.smoothstep(p[1],fullWidthEnd,southWidthStart);
  const widthForRoad=(line,p,i)=>line[0][1]>=geo(120.65,22.235)[1]?coastalScale(line,p,i):1;
  addGroundedRoadFinish(sc,[finishedRoads[arterial]],(_,p)=>bridgeRise(...p),narrowed);
@@ -171,7 +173,7 @@ try{
  host.dataset.fangshanRailExtension=String(Boolean(fangshanPortal));
  const footingClear=routes.slice(1).map(p=>({...p,halfWidth:.58,buffer:.10}));
  const north=makeNorthRailProfile(rail,NORTH_RAIL_TRACK),gaopingGrade=bridgeGrade(geo,rail),heightOnTrack=d=>Math.max(linbian.height(d),north.height(d),gaopingGrade.height(d));
- const combined={...linbian,surfaceEnd:Math.min(rail.length,portalAt+1.30),otherAnchors:[...north.anchors,...gaopingGrade.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end]],scaledTrack:d=>d<=gaopingGrade.end?.75+.25*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end):1,section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
+ const combined={...linbian,surfaceEnd:Math.min(rail.length,portalAt+1.30),otherAnchors:[...north.anchors,...gaopingGrade.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end]],scaledTrack:d=>{if(d<=gaopingGrade.end)return .75+.25*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end);const p=sampleRoute(rail,d);return p?coastRailWidths.rail([p.x,p.z]):1;},section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
  const northStation=addPingtungNorthStations(sc,north);
  host.dataset.pingtungStationHeight=northStation.rise.toFixed(3);host.dataset.chaozhouStationHeight=northStation.chao.rise.toFixed(3);
  const built=plantRailSection(sc,rail,combined,(x,z,r)=>(landAt(x,z)==='main'||gaoping.inWater(x,z))&&!donggangMid.sample(x,z,r+.08)&&hasClearFootprint([x,z],r+.08,footingClear));
@@ -508,7 +510,7 @@ try{
  piece(.12,.075,.09,'#68a184', .95,.97,.76);
  host.dataset.countyFerryArt='rail-and-bridge-lights';
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
- const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+1.28),widthAt:d=>.80+.20*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end)});host.dataset.trainArt='v48-steam-5';
+ const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+1.28),widthAt:d=>.80+.20*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end),sizeAt:d=>{const p=sampleRoute(rail,d);return p?coastRailWidths.rail([p.x,p.z]):1;}});host.dataset.trainArt='v48-steam-5';
  const closestLand=(p,id,requireTown=null)=>{
   for(let rad=0;rad<34;rad+=.35)for(let k=0;k<24;k++){const q=[p[0]+Math.cos(k*Math.PI/12)*rad,p[1]+Math.sin(k*Math.PI/12)*rad];if(landAt(...q)===id&&(!requireTown||townAt(...q)===requireTown))return q;}
   return null;
@@ -889,6 +891,7 @@ try{
 
  if(fangliao)$('#fangliao-station-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(fangliao.pos,FANG_LIAO_STATION.name,mobileArt?.92:.72); };
  bindPeek('#linbian-rail-view',[linbianScene.x+1.5,linbianScene.z+1.2],'林邊車站',.83);
+ $('#south-corridor-view').onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.6285,22.319),'屏南台1線與南迴鐵道',mobileArt?.52:.48);};
  $('#gaoping-bridges-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gaoping.focus,'高屏溪｜新舊鐵路橋',mobileArt?.67:.61);};
  $('#dapeng-lagoon-view').onclick=()=>{$('#play-tools').open=false;modelPeek(bayLand.center,'大鵬灣潟湖與跨海大橋',mobileArt?1.1:.86);};
  if(qingzhou)$('#qingzhou-swash-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(qingzhou.center,QINGZHOU_MAIN.name,.78); };
