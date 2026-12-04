@@ -17,7 +17,8 @@ export function plantRailSection(scene,route,profile,mayPlacePier){
  const cut=Array.from(new Set([0,surfaceEnd,...route.prefix,profile.rampStart,profile.rampTop,profile.rampDown,profile.rampEnd,profile.riverStart,profile.riverEnd,...(profile.otherAnchors??[])]));
  const stops=cut.filter(d=>d<=surfaceEnd).sort((a,b)=>a-b);
  for(let i=1;i<stops.length;i++){
-  const s=stops[i-1],t=stops[i],count=Math.max(1,Math.ceil((t-s)/1.35));
+  const s=stops[i-1],t=stops[i],fine=Math.min(profile.scaledTrack?.(s)??1,profile.scaledTrack?.((s+t)/2)??1,profile.scaledTrack?.(t)??1)<.94;
+  const count=Math.max(1,Math.ceil((t-s)/(fine?.16:1.35)));
   for(let j=0;j<count;j++){
    const a=profile.section(s+(t-s)*j/count),b=profile.section(s+(t-s)*(j+1)/count);if(!a||!b)continue;
    const dx=b.x-a.x,dz=b.z-a.z,dy=b.rise-a.rise,l=Math.hypot(dx,dz,dy),flat=Math.hypot(dx,dz);
