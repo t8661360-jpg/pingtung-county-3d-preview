@@ -3,7 +3,7 @@ import {sailingMarina,marinaWalkProfile,marinaRails,marinaEndRail,marinaApproach
 import {surfExposure} from './bay-surf.js';
 import * as T from '../scenic-v30/vendor/three/build/three.module.min.js';
 import {buildAvatarModel} from './avatar-model.js';
-import {AVATAR_DEFAULTS} from './avatar-wardrobe.js';
+import {readShoreAvatar} from './shore-avatar.js';
 import {ANCHORS as A,terrain,waterDistance} from './lagoon-terrain.js';
 import {sampleTrail,trailMovement} from './bay-trail.js';
 import {bridgeBlockout,sailFrame,bridgeApproaches,dryApproachStrips,bridgeWalkProfile,canEnterAtCrest} from './bay-bridge.js';
@@ -231,7 +231,11 @@ const walkingView=k=>['trail','bridgewalk','quaywalk'].includes(k);
 const moverFor=k=>k==='bridgewalk'?bridgeMover:k==='quaywalk'?quayMover:trailMover;
 const clickLabel=k=>k==='bridgewalk'?'點橋面及引道':k==='quaywalk'?'點碼頭步道前進':'點步道移動';
 const avatar=new T.Group(),rider=new T.Group(),bicycle=new T.Group();
-const riderJoints=buildAvatarModel(rider,AVATAR_DEFAULTS);rider.scale.setScalar(.36);avatar.add(rider,bicycle);
+const shoreAvatar=readShoreAvatar(()=>window.localStorage);
+const usesWheelchair=shoreAvatar.mobility==='輪椅',motionLabel=mode=>mode==='bike'?'單車':usesWheelchair?'輪椅':'走路';
+const riderJoints=buildAvatarModel(rider,shoreAvatar);rider.scale.multiplyScalar(.36);avatar.add(rider,bicycle);
+document.body.dataset.avatarTop=shoreAvatar.top;document.body.dataset.avatarMobility=shoreAvatar.mobility;
+if(usesWheelchair)document.querySelector('#walk').textContent='輪椅移動';
 const frameMat=new T.MeshStandardMaterial({color:'#74a99a',roughness:.73}),rubberMat=new T.MeshStandardMaterial({color:'#4b514e',roughness:.98});
 const wheelGroups=[];
 for(const z of [-.235,.235]){
@@ -257,9 +261,9 @@ function show(k){
  key=k;document.querySelector('#returnCrest').hidden=!(key==='trail'&&crestOrigin!==null);
  if(key!=='bridgewalk')document.querySelector('#enterCrest').hidden=true;
  const moving=walkingView(k);avatar.visible=moving;
- for(const id of ['walk','bike','hint'])document.getElementById(id).hidden=!moving||(id==='bike'&&k==='quaywalk');
+ for(const id of ['walk','bike','hint'])document.getElementById(id).hidden=!moving||(id==='bike'&&(k==='quaywalk'||usesWheelchair));
  if(!moving){draw(k);return;}
- hint.textContent=clickLabel(k)+'｜'+(mode==='bike'?'單車':'走路');
+ hint.textContent=clickLabel(k)+'｜'+motionLabel(mode);
  document.body.dataset.view=k;document.body.dataset.drawn='true';
 }
 function tick(now){
@@ -267,7 +271,7 @@ function tick(now){
  surfTime.value=reducedMotion.matches?0:now*.001;
  if(walkingView(key)){
   const mover=moverFor(key);
-  const cycling=mode==='bike'&&key!=='quaywalk';
+  const cycling=mode==='bike'&&key!=='quaywalk'&&!usesWheelchair;
   const limits=cycling?bikeContact(at,goal,mover,scale,elevation):null;
   if(limits)at=limits.progress;
   at=mover.step(at,limits?.destination??goal,secs,mode);
@@ -276,8 +280,8 @@ function tick(now){
   const pt=mover.point(at),next=mover.point(Math.min(mover.length,at+12));
   const [x,z]=X(pt.e,pt.n),[nx,nz]=X(next.e,next.n),y=(contact?.altitude??pt.y*elevation)+(key==='bridgewalk'?.039:key==='quaywalk'?.004:0);
   bicycle.visible=cycling;rider.position.y=cycling?.12:0;rider.position.z=cycling?-.045:0;
-  riderJoints.legs.forEach((leg,i)=>{leg.rotation.x=cycling?(.35*Math.sin(at*1.5+i*Math.PI)):(Math.abs(goal-at)>.15?.18*Math.sin(at*3+i*Math.PI):0);});
-  riderJoints.arms.forEach((arm,i)=>{arm.rotation.x=cycling?-.48:(Math.abs(goal-at)>.15?.15*Math.sin(at*3+i*Math.PI):0);});
+  riderJoints.legs.forEach((leg,i)=>{leg.rotation.x=cycling?(.35*Math.sin(at*1.5+i*Math.PI)):(!usesWheelchair&&Math.abs(goal-at)>.15?.18*Math.sin(at*3+i*Math.PI):0);});
+  riderJoints.arms.forEach((arm,i)=>{arm.rotation.x=cycling?-.48:(!usesWheelchair&&Math.abs(goal-at)>.15?.15*Math.sin(at*3+i*Math.PI):0);});
   if(cycling)wheelGroups.forEach(w=>{w.rotation.x=-at*.027/.08;});
   document.body.dataset.bikeVisible=String(cycling);
   avatar.position.set(x,y,z);
@@ -324,7 +328,7 @@ if(location.hostname==='bayqa.test'&&new URLSearchParams(location.search).get('f
  document.querySelector('#bridgewalk').onclick=()=>{show('bridgewalk');at=goal=bridgeMover.length*.51;};
 }
 
-for(const k of ['walk','bike'])document.getElementById(k).onclick=()=>{if(k==='bike'&&key==='quaywalk')return;mode=k;hint.textContent=clickLabel(key)+'｜'+(k==='walk'?'走路':'單車');};
+for(const k of ['walk','bike'])document.getElementById(k).onclick=()=>{if(k==='bike'&&(key==='quaywalk'||usesWheelchair))return;mode=k;hint.textContent=clickLabel(key)+'｜'+motionLabel(mode);};
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
 renderer.domElement.addEventListener('pointerup',e=>{
  if(!walkingView(key)||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8){down=null;return;}
