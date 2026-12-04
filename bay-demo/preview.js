@@ -233,11 +233,22 @@ const hutE=e+16,hutN=n+17,hutBase=terrain(hutE,hutN),hutHeight=3.7;
 const whiteWall=new T.MeshStandardMaterial({color:'#f4efd9',roughness:.91});
 const greyBlueGlass=new T.MeshStandardMaterial({color:'#90bdba',roughness:.42});
 const awningMat=new T.MeshStandardMaterial({color:'#788f8b',roughness:.86});
-dockBlock(hutE,hutN,15,9,hutBase-.22,hutBase+hutHeight,whiteWall);
+const pierStone=new T.MeshStandardMaterial({color:'#9a927c',roughness:.98});
+const shadedTrim=new T.MeshStandardMaterial({color:'#526c68',roughness:.84});
+// Anchor within the existing footprint, below the lowest sampled ground.
+// Keep all facade trim under the already-rendered eaves; no navigation changes.
+const hutLand=[];
+for(const u of [-7.5,-3.75,0,3.75,7.5])for(const v of [-4.5,-2.25,0,2.25,4.5])hutLand.push(terrain(hutE+u,hutN+v));
+dockBlock(hutE,hutN,15,9,Math.min(hutBase-.25,...hutLand)-.18,hutBase+.28,pierStone);
+dockBlock(hutE,hutN,15,9,hutBase+.27,hutBase+hutHeight,whiteWall);
 dockBlock(hutE,hutN+.35,16.2,10.1,hutBase+hutHeight,hutBase+hutHeight+.25,awningMat);
 dockBlock(hutE-7.52,hutN-1.4,.20,3.5,hutBase+.95,hutBase+2.43,greyBlueGlass);
 dockBlock(hutE-7.53,hutN+2.55,.20,1.25,hutBase+.06,hutBase+2.5,greyBlueGlass);
 dockBlock(hutE-8.8,hutN+.4,2.5,7.8,hutBase+2.75,hutBase+2.90,awningMat);
+// Sink the window frames into the side and use shaded mullions for scale.
+for(const v of [-3.19,-1.40,.39])dockBlock(hutE-7.645,hutN+v,.17,.13,hutBase+.92,hutBase+2.47,shadedTrim);
+for(const y of [.94,2.43])dockBlock(hutE-7.64,hutN-1.4,.19,3.64,hutBase+y-.065,hutBase+y+.065,shadedTrim);
+dockBlock(hutE-7.68,hutN+.4,2.43,.18,hutBase+2.62,hutBase+2.76,pierStone);
 // Original wayfinding artwork on the harbor hut; no downloaded logos or fonts.
 const plaqueCanvas=document.createElement('canvas');plaqueCanvas.width=512;plaqueCanvas.height=192;
 const ink=plaqueCanvas.getContext('2d');ink.fillStyle='#244943';ink.fillRect(0,0,512,192);ink.strokeStyle='#efd9a4';ink.lineWidth=5;ink.strokeRect(14,14,484,164);
