@@ -4,6 +4,7 @@ import {FANG_LIAO_PROVINCE1,FANG_LIAO_OVERPASS} from './fangliao-province1-cente
 import {SOUTH_RAIL,HIGHWAY26} from './southern-transport-centerlines.js?v=20261204-south-corridors';
 import {DONGGANG_PROVINCE1} from './donggang-province1-centerline.js?v=20261204-donggang-highway';
 import {CHAOZHOU_RAIL} from './chaozhou-rail-centerline.js';
+import {GAOPING_MODERN_APPROACH} from './gaoping-crossing-model.js';
 import {PINGTUNG_NORTH_RAIL} from './pingtung-north-rail-centerline.js';
 import {roundRoute} from './route-rounded-corners.js';
 import {LINBIAN_ROAD} from './linbian-road17-centerline.js';
@@ -34,7 +35,7 @@ const southOfNorth=roundRoute(CHAOZHOU_RAIL.centerline.map(p=>geo(...p)),{radius
 const fangshanEast=roundRoute([...FANGSHAN_GAME_APPROACH,...FANGSHAN_MAPPED_EAST.slice(1)].map(p=>geo(...p)),{radius:.31,keep:[geo(...FANGSHAN_PORTAL)]});
 export const FANGSHAN_PORTAL_WORLD=geo(...FANGSHAN_PORTAL);
 export const railwayPoints=[
- ...PINGTUNG_NORTH_RAIL.westApproach.map(p=>geo(...p)),...northRail,...southOfNorth.slice(1),...nanzhou.slice(1),...localRail.slice(1),...roundRoute(SOUTH_RAIL.centerline.map(p=>geo(...p)),{radius:.28,keep:Object.values(SOUTH_RAIL.anchors).map(p=>geo(...p))}).slice(1),...fangshanEast.slice(1)
+ ...roundRoute([...GAOPING_MODERN_APPROACH,...PINGTUNG_NORTH_RAIL.westApproach].map(p=>geo(...p)),{radius:.37}),...northRail,...southOfNorth.slice(1),...nanzhou.slice(1),...localRail.slice(1),...roundRoute(SOUTH_RAIL.centerline.map(p=>geo(...p)),{radius:.28,keep:Object.values(SOUTH_RAIL.anchors).map(p=>geo(...p))}).slice(1),...fangshanEast.slice(1)
 ];
 export const LINBIAN_ROAD_BRIDGE=LINBIAN_ROAD.bridge.map(p=>geo(...p));
 export const DONGGANG_PROVINCE1_BRIDGE=DONGGANG_PROVINCE1.bridge.map(p=>geo(...p));

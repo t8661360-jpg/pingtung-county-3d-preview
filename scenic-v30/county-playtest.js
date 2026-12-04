@@ -21,7 +21,7 @@ import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=20261204-
 import {addPingtungNorthStations} from './pingtung-north-stations.js?v=20261204-chaozhou-station';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
-import {plantRailSection,addLinbianStation,addBridgeWaterStudy,addLinbianRoadBridge} from './linbian-rail-art.js?v=20261205-fangshan-portal';
+import {plantRailSection,addLinbianStation,addBridgeWaterStudy,addLinbianRoadBridge} from './linbian-rail-art.js?v=20261205-gaoping-dual-span';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=20261205-south-road-scale';
 import {mountMapGestures} from './map-gestures.js?v=20261205-camera-orbit';
@@ -30,7 +30,7 @@ import * as T from 'three';
 import {nearbyMainland} from './county-context-land.js';
 import {VENUE_PINS} from './county-content.js';
 import {COUNTY_SHORES} from './county-v48-shore.js';
-import {mountOriginalCountyTrain} from './county-v48-train.js?v=20261205-fangshan-shuttle';
+import {mountOriginalCountyTrain} from './county-v48-train.js?v=20261205-gaoping-dual-span';
 import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js';
 import {buildAvatarModel} from './v48-art/avatar-model.js';
 import {AVATAR_DEFAULTS,AVATAR_OPTIONS,normalizeAvatar} from './v48-art/avatar-wardrobe.js';
@@ -44,17 +44,19 @@ import {makeNanwanRelief} from './nanwan-relief-model.js';
 import {makeNanwanReliefArt} from './nanwan-relief-art.js';
 import {mountNeishiCreek} from './neishi-creek-art.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
-import {FANGSHAN_PORTAL_WORLD,countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=20261205-fangshan-continuation';
+import {FANGSHAN_PORTAL_WORLD,countyTowns,rasterCounty,mapToWorld,geo,railwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=20261205-gaoping-dual-span';
 import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,distanceToRoute,dryRoadSegments,groundedFootpath} from './county-world-model.js';
 import {roundRoute} from './route-rounded-corners.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
 import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';
+import {makeGaopingCrossing,bridgeGrade} from './gaoping-crossing-model.js';
+import {addGaopingCrossing} from './gaoping-crossing-art.js';
 import {dapengLagoon} from './dapeng-lagoon-model.js';
 import {addDapengLagoon} from './dapeng-lagoon-art.js';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
 const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('#town');
 const colors=['#9bc88c','#76b99a','#b8d7a0','#a4c69d','#b8d7a0','#9bc88c'];
-const townAt=rasterCounty(document.createElement('canvas')),donggangMid=makeDonggangMidRiver(geo),bayLand=dapengLagoon(geo),landAt=(x,z)=>{if(bayLand.water(x,z))return bayLand.withinDeck(x,z)?'main':null;const q=townAt(x,z);return q==='T22'?'isle':q&&(!donggangMid.sample(x,z)||projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.54)>.15)?'main':null;};
+const townAt=rasterCounty(document.createElement('canvas')),donggangMid=makeDonggangMidRiver(geo),bayLand=dapengLagoon(geo),gaoping=makeGaopingCrossing(geo),landAt=(x,z)=>{if(gaoping.inWater(x,z))return null;if(bayLand.water(x,z))return bayLand.withinDeck(x,z)?'main':null;const q=townAt(x,z);return q==='T22'?'isle':q&&(!donggangMid.sample(x,z)||projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.54)>.15)?'main':null;};
 for(const d of countyTowns){const o=document.createElement('option');o.value=d.id;o.textContent=d.name;choice.append(o);}
 try{
  const sc=new T.Scene();sc.background=new T.Color('#afd9d8');sc.fog=new T.FogExp2('#b5dcd7',.0016);
@@ -102,6 +104,8 @@ try{
   const g=new T.ShapeGeometry(shapes);g.rotateX(-Math.PI/2);const mesh=new T.Mesh(g,finish.plain);mesh.receiveShadow=true;sc.add(mesh);
  }
  const countyBay=addDapengLagoon(sc,bayLand);
+ const twinSpans=addGaopingCrossing(sc,gaoping);
+ host.dataset.gaopingHistoricSpans=String(twinSpans.oldSpans);
  host.dataset.dapengLagoonShore=String(countyBay.shoreVertices);
  function bar(a,b,y,width,color){
   const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
@@ -166,11 +170,11 @@ try{
  const fangshanPortal=portalIndex>=0?addFangshanRailEntry(sc,rail,portalAt):null;
  host.dataset.fangshanRailExtension=String(Boolean(fangshanPortal));
  const footingClear=routes.slice(1).map(p=>({...p,halfWidth:.58,buffer:.10}));
- const north=makeNorthRailProfile(rail,NORTH_RAIL_TRACK),heightOnTrack=d=>Math.max(linbian.height(d),north.height(d));
- const combined={...linbian,surfaceEnd:Math.min(rail.length,portalAt+1.30),otherAnchors:north.anchors,otherPierIntervals:[[north.riseStart,north.releaseEnd]],section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
+ const north=makeNorthRailProfile(rail,NORTH_RAIL_TRACK),gaopingGrade=bridgeGrade(geo,rail),heightOnTrack=d=>Math.max(linbian.height(d),north.height(d),gaopingGrade.height(d));
+ const combined={...linbian,surfaceEnd:Math.min(rail.length,portalAt+1.30),otherAnchors:[...north.anchors,...gaopingGrade.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end]],scaledTrack:d=>d<=gaopingGrade.end?.75+.25*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end):1,section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
  const northStation=addPingtungNorthStations(sc,north);
  host.dataset.pingtungStationHeight=northStation.rise.toFixed(3);host.dataset.chaozhouStationHeight=northStation.chao.rise.toFixed(3);
- const built=plantRailSection(sc,rail,combined,(x,z,r)=>landAt(x,z)==='main'&&!donggangMid.sample(x,z,r+.08)&&hasClearFootprint([x,z],r+.08,footingClear));
+ const built=plantRailSection(sc,rail,combined,(x,z,r)=>(landAt(x,z)==='main'||gaoping.inWater(x,z))&&!donggangMid.sample(x,z,r+.08)&&hasClearFootprint([x,z],r+.08,footingClear));
  host.dataset.railSleepers=String(built.ties);host.dataset.linbianPiers=String(built.linbianPiers);host.dataset.pingtungPiers=String(built.otherPiers);
  host.dataset.linbianTrackHeight=linbian.height(linbian.station).toFixed(3);
  const linbianScene=addLinbianStation(sc,linbian);
@@ -504,7 +508,7 @@ try{
  piece(.12,.075,.09,'#68a184', .95,.97,.76);
  host.dataset.countyFerryArt='rail-and-bridge-lights';
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
- const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+1.28)});host.dataset.trainArt='v48-steam-5';
+ const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+1.28),widthAt:d=>.80+.20*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end)});host.dataset.trainArt='v48-steam-5';
  const closestLand=(p,id,requireTown=null)=>{
   for(let rad=0;rad<34;rad+=.35)for(let k=0;k<24;k++){const q=[p[0]+Math.cos(k*Math.PI/12)*rad,p[1]+Math.sin(k*Math.PI/12)*rad];if(landAt(...q)===id&&(!requireTown||townAt(...q)===requireTown))return q;}
   return null;
@@ -885,6 +889,7 @@ try{
 
  if(fangliao)$('#fangliao-station-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(fangliao.pos,FANG_LIAO_STATION.name,mobileArt?.92:.72); };
  bindPeek('#linbian-rail-view',[linbianScene.x+1.5,linbianScene.z+1.2],'林邊車站',.83);
+ $('#gaoping-bridges-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gaoping.focus,'高屏溪｜新舊鐵路橋',mobileArt?.67:.61);};
  $('#dapeng-lagoon-view').onclick=()=>{$('#play-tools').open=false;modelPeek(bayLand.center,'大鵬灣潟湖與跨海大橋',mobileArt?1.1:.86);};
  if(qingzhou)$('#qingzhou-swash-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(qingzhou.center,QINGZHOU_MAIN.name,.78); };
  bindPeek('#donggang-mid-river-view',[donggangMid.center[0],donggangMid.center[1]-.23],'東港溪跨溪橋',.78);

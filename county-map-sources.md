@@ -107,3 +107,8 @@
 ## 大鵬灣主地圖
 - [交通部觀光署大鵬灣國家風景區：單口潟湖](https://www.dbnsa.gov.tw/attraction/AttractionPage?a=215) 與 [鵬灣跨海大橋](https://www.dbnsa.gov.tw/zh-tw/attraction/AttractionPage?a=198)：唯一出口在橋下。主地圖的橋做成可辨識的彎曲隆起縮景；開合和走逛仍屬原橋區分場景。
 - [內政部國土測繪中心公開通用電子地圖 WMS](https://maps.nlsc.gov.tw/S09SOA/pro/Wms_ajax_main.jsp)，EPSG:4326 120.433–120.517 E／22.414–22.474 N。只依岸線位置概化潟湖本體、出入口和橋；底圖、官方照片與原始影像不散布。沒有將外圍魚塭標成潟湖，也不將此交通縮景當正式導航、現場開放或橋面尺度資訊。
+
+## 高屏溪雙橋候選
+- [國土測繪中心通用電子地圖與正射影像](https://maps.nlsc.gov.tw/S09SOA/pro/Wms_ajax_main.jsp)：EMAP 120.418–120.476E／22.639–22.678N，PHOTO2 120.423–120.453E／22.657–22.670N，概化現役橋與兩岸位置；另用 120.366–120.506E、22.572–22.748N 的 EMAP 延續主河道。未散布底圖。
+- [國定古蹟下淡水溪鐵橋](https://tcmb.culture.tw/zh-tw/detail?id=19970402000003&indexCode=BOCH_CountryCulture_11)：保存鋼桁架 K1–7、K14–24；模型保留沖毀的缺口，不將古蹟接上營運軌道。現役橋位於上游側，見[高雄市政府報導](https://takao.kcg.gov.tw/article/1876)。
+- 真實平面位置保留在資料，文物模型與現役橋最小可視間距為遊戲縮尺向南稍作放大，非導航距離、施工尺寸或開放資訊。河景為橋區局部，非完整高屏溪水系。

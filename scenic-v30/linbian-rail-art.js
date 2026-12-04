@@ -23,17 +23,17 @@ export function plantRailSection(scene,route,profile,mayPlacePier){
    const dx=b.x-a.x,dz=b.z-a.z,dy=b.rise-a.rise,l=Math.hypot(dx,dz,dy),flat=Math.hypot(dx,dz);
    if(l<.018||flat<.018)continue;
    const u=-dz/flat,v=dx/flat,x=(a.x+b.x)/2,z=(a.z+b.z)/2,y=(a.rise+b.rise)/2;
-   const dir=[dx,dy,dz];
-   ball.push({at:[x,y+.186,z],scale:[.91,.09,l+.035],dir});
-   for(const sign of [-1,1])rails.push({at:[x+sign*u*.19,y+.255,z+sign*v*.19],scale:[.057,.074,l+.04],dir});
+   const dir=[dx,dy,dz],fit=profile.scaledTrack?.(s+(t-s)*(j+.5)/count)??1;
+   ball.push({at:[x,y+.186,z],scale:[.91*fit,.09,l+.035],dir});
+   for(const sign of [-1,1])rails.push({at:[x+sign*u*.19*fit,y+.255,z+sign*v*.19*fit],scale:[.057,.074,l+.04],dir});
    if(y>.28){
-    deck.push({at:[x,y+.054,z],scale:[1.08,.209,l+.043],dir});
-    for(const sign of [-1,1])sides.push({at:[x+sign*u*.505,y+.215,z+sign*v*.505],scale:[.059,.172,l+.032],dir});
+    deck.push({at:[x,y+.054,z],scale:[1.08*fit,.209,l+.043],dir});
+    for(const sign of [-1,1])sides.push({at:[x+sign*u*.505*fit,y+.215,z+sign*v*.505*fit],scale:[.059,.172,l+.032],dir});
    }
   }
  }
  for(let d=.42;d<surfaceEnd;d+=.96){
-  const q=profile.section(d);if(q)ties.push({at:[q.x,q.rise+.226,q.z],scale:[.80,.053,.153],yaw:q.heading});
+  const q=profile.section(d);if(q)ties.push({at:[q.x,q.rise+.226,q.z],scale:[.80*(profile.scaledTrack?.(d)??1),.053,.153],yaw:q.heading});
  }
  const supportAt=[];
  const pierIntervals=[[profile.rampStart,profile.rampEnd],...(profile.otherPierIntervals??[])];
