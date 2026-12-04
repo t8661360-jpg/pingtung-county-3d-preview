@@ -44,3 +44,7 @@
 - [監察院：屏東站體剖面與紀錄](https://cybsbox.cy.gov.tw/CYBSBoxSSL/edoc/download/42328#page=3)
 
 北端西側引道依相同 NLSC 線位補至六塊厝以西的既有鐵道，讓原版五節列車完整進入屏東站再繼續南行。這是遊戲路線邊界設定，不是新客運站或跨縣遊玩範圍。
+
+潮州段試作｜橋上路線沿 NLSC 臺鐵現有屏東線，補西勢、竹田至潮州高架。潮州站參考台鐵「新潮州車站」的地面開放站廳與樓上三座島式月台，遊戲高度與縮尺非工程測量。潮州以南逐步落地是模型銜接，不作現地尺寸或工程界線解說。
+- [臺鐵潮州站與設施](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5050)
+- [臺鐵新潮州站圖文](https://www.railway.gov.tw/tra-tip-web/tip/file/23f7c7bd-bffb-4aa0-a8c7-3dd2895b0bff#page=13)

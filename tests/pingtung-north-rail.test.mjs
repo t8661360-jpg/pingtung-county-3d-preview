@@ -27,3 +27,10 @@ test('existing station Six-Block is grounded while Pingtung, Guilai and Linluo a
  a.equal(p.height(p.releaseEnd),0);
  for(let d=p.start;d<p.releaseEnd-.04;d+=.04)a(Math.abs(p.height(d+.04)-p.height(d))<.04);
 });
+
+test('no artificial descent at Linluo; continuous higher platform through Chaozhou',()=>{
+ const line=measureRoute(railwayPoints),r=makeNorthRailProfile(line,NORTH_RAIL_TRACK);
+ for(const n of ['lin','xishi','zhutian','chao'])a(r.height(r[n])>1);
+ a(r.height((r.lin+r.chao)/2)>1);a.equal(r.height(r.kanding),0);
+ for(const n of ['麟洛','西勢','竹田','潮州','崁頂'])a(railwayPoints.some(p=>p.join(',')===NORTH_RAIL_TRACK.anchors[n].join(',')));
+});
