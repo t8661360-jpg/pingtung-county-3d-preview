@@ -1,3 +1,5 @@
+import {FANG_LIAO_STATION,fangliaoFrontage} from './fangliao-station-layout.js';
+import {addFangliaoStation} from './fangliao-station-art.js';
 import {QINGZHOU_MAIN,qingzhouShore} from './qingzhou-main-beach-layout.js';
 import {mountQingzhouMainBeach} from './qingzhou-main-beach.js';
 import {southFoothillSurface} from './south-foothill-surface.js';
@@ -324,7 +326,14 @@ try{
  host.dataset.southFoothillMax=southLand.max.toFixed(2);
  host.dataset.southFoothillTriangles=String(southLand.faces.length/3);
 
- for(const d of clearPlatforms)addClearStation(sc,d.name,d,heightAt(...d.position));
+ const fangliao=fangliaoFrontage(clearPlatforms.find(d=>d.name==='枋寮'),routes,p=>townAt(...p)==='T16'&&landAt(...p)==='main',heightAt);
+ for(const d of clearPlatforms)if(d.name!=='枋寮'||!fangliao?.onPlatform)addClearStation(sc,d.name,d,heightAt(...d.position));
+ host.dataset.fangliaoFrontage=String(Boolean(fangliao));
+ if(fangliao){
+  addFangliaoStation(sc,fangliao);
+  host.dataset.fangliaoModelGround=fangliao.top.toFixed(3);
+  modelSights.push({point:fangliao.pos,name:FANG_LIAO_STATION.name,model:'fangliao-station-house',description:'藍白直格柵、木色入口、前廣場與棕櫚。枋寮車站是屏東線與南迴線的交會點；畫面為原創縮景，非搭車導航、站內格局或設施現況。',source:FANG_LIAO_STATION.source});
+ }else $('#fangliao-station-view').hidden=true;
  if(zhOld){const y=heightAt(zhOld.x,zhOld.z);addZhutianHeritage(sc,zhOld,y,zhSection.heading);host.dataset.zhutianHistoricBase=y.toFixed(2);}
  if(terrain.faces.length){
   const geoRelief=new T.BufferGeometry();geoRelief.setAttribute('position',new T.BufferAttribute(terrain.positions,3));geoRelief.setIndex(new T.BufferAttribute(terrain.faces,1));
@@ -480,7 +489,9 @@ try{
  centers.xiaoliuqiu=['T22',...geo(120.374,22.339)];
  const reserved=[zhOld&&{point:[zhOld.x,zhOld.z],radius:zhOld.radius},{point:[northStation.x,northStation.z],radius:3.7},{point:[northStation.chao.x,northStation.chao.z],radius:3.9},wanluanGate&&{point:wanluanGate,radius:2.5},villagePos&&{point:villagePos,radius:3.8},gatePos&&{point:gatePos,radius:3},towerPos&&{point:towerPos,radius:2.4*towerScale},bay&&{point:bay,radius:3.0}].filter(Boolean);
  for(const p of clearPlatforms)reserved.push({point:p.position,radius:Math.hypot(p.length,p.width)*.5});
+ if(fangliao)reserved.push(fangliao.reserved);
  const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:townAt,heightAt,reserved});
+ if(fangliao)originalArt.footprints.push(fangliao.footprint);
  host.dataset.originalVenueCount=String(originalArt.landmarks.length);host.dataset.originalVenueIds=originalArt.landmarks.map(x=>x.id).join(',');
  host.dataset.originalTownCount=String(originalArt.siteSpots.length);
  const kitchen=originalArt.landmarks.find(v=>v.id==='hengchun_hall')?.point??null;
@@ -643,6 +654,7 @@ try{
  if(zhOld)bindPeek('#zhutian-heritage-view',[zhOld.x,zhOld.z],ZHUTIAN_HERITAGE.name,.67);
  else $('#zhutian-heritage-view').hidden=true;
 
+ if(fangliao)$('#fangliao-station-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(fangliao.pos,FANG_LIAO_STATION.name,mobileArt?.92:.72); };
  bindPeek('#linbian-rail-view',[linbianScene.x+1.5,linbianScene.z+1.2],'林邊車站',.83);
  if(qingzhou)$('#qingzhou-swash-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(qingzhou.center,QINGZHOU_MAIN.name,.78); };
  bindPeek('#donggang-mid-river-view',[donggangMid.center[0],donggangMid.center[1]-.23],'東港溪跨溪橋',.78);
@@ -725,9 +737,9 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   }
   const cameraMode=overview?'overview':look?'town':'follow';
   if(host.dataset.cameraMode!==cameraMode){host.dataset.cameraMode=cameraMode;$('#overview').setAttribute('aria-pressed',String(overview));}
-  const p=look??(overview?[0,0]:pos),slopeView=peekName==='加祿至內獅山坡',coastView=peekName===QINGZHOU_MAIN.name;
-  const h=(overview?555:slopeView?8.8:coastView?5.7:21)*cameraZoom,back=(overview?272:slopeView?11:coastView?6.8:16)*cameraZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
-  const focusHeight=overview?0:heightAt(...p);cam.position.lerp(new T.Vector3(p[0]+(overview?38:slopeView?-19:coastView?-9.2:12)*cameraZoom,h+focusHeight,p[1]+back),coastView?.63:.2);cam.lookAt(p[0],focusHeight,p[1]);
+  const p=look??(overview?[0,0]:pos),slopeView=peekName==='加祿至內獅山坡',coastView=peekName===QINGZHOU_MAIN.name,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
+  const h=(overview?555:slopeView?8.8:coastView?5.7:stationView?1.7:21)*cameraZoom,back=(overview?272:slopeView?11:coastView?6.8:stationView?fangliao.n[1]*6.8:16)*cameraZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
+  const focusHeight=overview?0:heightAt(...p);cam.position.lerp(new T.Vector3(p[0]+(overview?38:slopeView?-19:coastView?-9.2:stationView?fangliao.n[0]*6.8:12)*cameraZoom,h+focusHeight,p[1]+back),(coastView||stationView)?.63:.2);cam.lookAt(p[0],focusHeight+(stationView?.28:0),p[1]);
   if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
   sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.0016,.09);
   finish.setSeconds(reduceMotion.matches?0:clock);
