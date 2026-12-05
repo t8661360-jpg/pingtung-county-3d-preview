@@ -9,7 +9,7 @@ import {addSouthwestShore} from './southwest-shore-art.js?v=v5-shore-topology';
 import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-recessed-ridgeline';
 import {mountRidgeForest} from './ridge-forest-pilot.js?v=art-v4';
 import {mountLandscapeMosaic} from './county-landscape-mosaic.js?v=art-v4';
-import {pilotSurface} from './mainland-ridge-pilot.js?v=20261205-dawu-foothill-grid';
+import {pilotSurface} from './mainland-ridge-pilot.js?v=v5-catchup';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
 import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=20261205-hillside-rail-r3';
 import {FANG_LIAO_STATION,fangliaoFrontage} from './fangliao-station-layout.js';
@@ -29,7 +29,7 @@ import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js'
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=20261205-hillside-rail-r3';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
-import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=art-remaster-v4';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v5-catchup';
 import {mountMapGestures} from './map-gestures.js?v=20261205-camera-orbit';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
@@ -50,7 +50,7 @@ import {makeNanwanRelief} from './nanwan-relief-model.js';
 import {makeNanwanReliefArt} from './nanwan-relief-art.js';
 import {mountNeishiCreek} from './neishi-creek-art.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
-import {FANGSHAN_PORTAL_WORLD,countyTowns,rasterCounty,mapToWorld,worldToMap,geo,railwayPoints as surveyedRailwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=20261205-county-wider-stage';
+import {FANGSHAN_PORTAL_WORLD,countyTowns,rasterCounty,mapToWorld,worldToMap,geo,railwayPoints as surveyedRailwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=v5-catchup';
 import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,distanceToRoute,dryRoadSegments,groundedFootpath} from './county-world-model.js';
 import {roundRoute} from './route-rounded-corners.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
@@ -93,7 +93,9 @@ try{
  Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:100});
  sun.shadow.normalBias=.03;sc.add(sun,sun.target);
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.86});
- const finish=landscapeMaterials();
+ const illustrativeArt=new URLSearchParams(location.search).get('art')==='1';
+ const finish=landscapeMaterials({decorativeFields:illustrativeArt});
+ host.dataset.landscapeMode=illustrativeArt?'illustration':'geographic-review';
  const linbianWaterModel=makeLinbianRiver(geo),linbianMouthClip=makeLinbianMouthClip(linbianWaterModel,landAt);
  clipLinbianOutlet(finish.relief,linbianMouthClip);
  clipLinbianOutlet(finish.plain,linbianMouthClip);
@@ -853,12 +855,19 @@ try{
   originalArt.footprints.push(...trees);host.dataset.ridgeForest=String(trees.length);
  }
 
- const landscapeMosaic=mountLandscapeMosaic(sc,{geo,heightAt,landAt,mobile:mobileArt,clear:(x,z,r)=>
+ const landscapeMosaic=illustrativeArt?mountLandscapeMosaic(sc,{geo,heightAt,landAt,mobile:mobileArt,clear:(x,z,r)=>
   landAt(x,z)==='main'&&hasClearFootprint([x,z],r+.35,protection)&&!donggangMid.sample(x,z,r+.18)&&!linbianWaterModel.sample(x,z,r+.18)&&!laisheModel.sample(x,z,r+.18)&&
   creekModel.channels.every(c=>distanceToRoute([x,z],c.route.points)>r+.45)&&
-  originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.22)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.22)});
+  originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.22)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.22)}):{fields:0,trees:0,footprints:[],focus:geo(120.55,22.64)};
  originalArt.footprints.push(...landscapeMosaic.footprints);
  host.dataset.artFields=String(landscapeMosaic.fields);host.dataset.artForest=String(landscapeMosaic.trees);
+ // Audit lines expose the existing source-derived route and the displaced game route without moving the pawn or trains.
+ const auditLines=new T.Group();auditLines.name='地理校對參照線';auditLines.visible=false;sc.add(auditLines);
+ const auditSouth=p=>p[1]>=geo(120.62,22.34)[1]&&p[1]<=geo(120.67,22.26)[1];
+ function auditLine(points,color){const line=new T.Line(new T.BufferGeometry().setFromPoints(points.map(p=>new T.Vector3(p[0],heightAt(...p)+.72,p[1]))),new T.LineBasicMaterial({color,depthTest:false,depthWrite:false}));line.renderOrder=100;auditLines.add(line);}
+ const refSouth=surveyedRailwayPoints.filter(auditSouth),gameSouth=railwayPoints.filter(auditSouth);
+ if(refSouth.length>1&&gameSouth.length>1){auditLine(refSouth,0x00baff);auditLine(gameSouth,0xff6c30);const delta=Math.max(...gameSouth.map(p=>distanceToRoute(p,surveyedRailwayPoints)));host.dataset.railReferenceDeviation=delta.toFixed(3);const stat=$('#audit-offset');if(stat)stat.textContent='最大平面最近線距：'+delta.toFixed(3)+' 遊戲單位（非實測公尺）';}
+ const auditButton=$('#audit-reference');if(auditButton)auditButton.onclick=()=>{auditLines.visible=!auditLines.visible;auditButton.setAttribute('aria-pressed',String(auditLines.visible));};
  const home=civicStart?closestLand([civicStart[0],civicStart[1]+4.2],'main','T01'):null;
  if(playtestStart==='trail-eluanbi')host.dataset.capeTrailTest=JSON.stringify(parkPath);
  let pos=playtestStart==='wanluan-street'&&wanluanGate?[...wanluanGate]:playtestStart==='taiwu-walk'&&taiwuGate?[...taiwuGate]:playtestStart==='bike-road'&&bikeRoads.length?[...bikeRoads[0].points[1]]:playtestStart==='hengchun-kitchen'&&kitchen?[kitchen[0],kitchen[1]+2.3]:playtestStart==='victory-village'&&villagePos?[villagePos[0],villagePos[1]+2.2]:playtestStart==='relief-taiwu'&&terrain.maximal>0?[...terrain.peak]:playtestStart==='donggang-gate'&&gatePos?closestLand([gatePos[0],gatePos[1]+2.4],'main'):playtestStart==='trail-eluanbi'&&parkPath.length?[...parkPath[0]]:playtestStart==='landmark-eluanbi'&&modelOnGround?[towerPos[0],towerPos[1]-3]:nearBayStart&&bay?[...bay]:playtestStart==='ferry'&&mainDock?[...mainDock]:playtestStart==='ferry-yanpu'&&subDock?[...subDock]:(home??closestLand(countyTowns[0].center,'main')),ride=null,overview=false,look=null,last=0,clock=0,siteOpen=false,bikeRide=null;
@@ -1012,7 +1021,7 @@ try{
  choice.onchange=()=>{const town=countyTowns.find(t=>t.id===choice.value);if(town)modelPeek(town.center,town.name,1);else returnToPawn();};
  $('#overview').onclick=()=>{overview=!overview;look=null;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
  $('#return-camera').onclick=returnToPawn;
- const artField=()=>modelPeek(landscapeMosaic.focus,'屏東平原｜田園縮景（美術示意）',1.55);
+ const artField=()=>modelPeek(landscapeMosaic.focus,illustrativeArt?'屏東平原｜田園縮景（美術示意）':'屏東平原｜地理骨架（田區未校對）',1.55);
  if($('#art-field-view'))$('#art-field-view').onclick=artField;
  if($('#art-county-view'))$('#art-county-view').onclick=()=>{overview=true;look=null;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;};
  if($('#art-forest-view'))$('#art-forest-view').onclick=()=>modelPeek(geo(120.75,22.65),'北大武山區｜森林縮景（美術示意）',1.65);
@@ -1074,7 +1083,7 @@ try{
  function size(){const {width,height}=host.getBoundingClientRect();r.setSize(width,height,false);cam.aspect=width/height;cam.updateProjectionMatrix();}
  new ResizeObserver(size).observe(host);size();
  // The remaster starts in the changed landscape, not the unchanged home view.
- if($('#art-field-view'))artField();
+ if($('#art-field-view'))modelPeek(geo(120.647,22.289),'屏南台1線與南迴鐵道｜地理校對候選',mobileArt?1.03:.84);
  requestAnimationFrame(function tick(ms){
   const dt=Math.min(.065,(ms-last)/1000);last=ms;
   if(siteOpen){tapStop();requestAnimationFrame(tick);return;}

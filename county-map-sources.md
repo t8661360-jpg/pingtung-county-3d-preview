@@ -157,3 +157,7 @@
 
 ### V5 屏南岸坡拓撲（2026-12-05）
 - 依[水利署第七河川分署屏東海岸](https://www.wra.gov.tw/wra07/cp.aspx?n=12496)保留枋寮至楓港砂礫／卵石地貌分類。只修正既有岸坡網格局部反向面，不更動岸線座標或聲稱完成現行官方岸線套疊。數值驗收及限制見 [V5 地理校對紀錄](county-v5-audit.md)。
+
+### V5.1 來源與示意線位區分
+- 臺鐵加祿、內獅、枋山官方站址見 [5130](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5130)、[5140](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5140)、[5160](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5160)。站址行政區分別為枋山鄉、枋山鄉、獅子鄉。
+- V5 可比較原有來源衍生鐵道與誇飾遊戲線，近線距非實測。預設地理檢視關閉 V4 推測田區；[2026年版20m DTM](https://data.gov.tw/dataset/178729) 和現行 [鄉鎮市界線](https://data.gov.tw/dataset/7441) 已確認資料集，尚未取得原始檔或替換原 DSM/Atlas。參閱 county-v5-audit.md。

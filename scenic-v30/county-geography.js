@@ -11,14 +11,14 @@ import {LINBIAN_ROAD} from './linbian-road17-centerline.js';
 import {LINBIAN_RAIL_DATA} from './linbian-rail-centerline.js';
 import {TOWNS,project} from './county-geometry.js';
 import {FENGGANG_ROADS} from './fenggang-official-roads.js';
-import {ROAD_SKETCH,STATIONS,FERRY,BEACHES,LOCAL_SIGHTS} from './county-content.js';
+import {ROAD_SKETCH,STATIONS,FERRY,BEACHES,LOCAL_SIGHTS} from './county-content.js?v=v5-station-admin';
 export const SCALE=.42;
 // World scale larger than the legacy disconnected display; preserve orientation.
 export const mapToWorld=(x,y)=>[(x-312)*SCALE,(y-532)*SCALE];
 export const worldToMap=(x,z)=>[x/SCALE+312,z/SCALE+532];
 export const geo=(lon,lat)=>mapToWorld(...project(lon,lat));
 export const countyTowns=TOWNS.map(([id,name,shape,center])=>({id,name,shape,center:mapToWorld(...center)}));
-export const railwayStations=STATIONS.map(([name,lon,lat,town])=>({name,town:({'加祿':'T25','內獅':'T25','枋山':'T32'})[name]??town,point:geo(...((name==='南州'?NANZHOU_LINK.platform:null)??LINBIAN_RAIL_DATA.stations[name]??PINGTUNG_NORTH_RAIL.stations[name]??CHAOZHOU_RAIL.stations[name]??SOUTH_RAIL.stations[name]??[lon,lat]))}));
+export const railwayStations=STATIONS.map(([name,lon,lat,town])=>({name,town,point:geo(...((name==='南州'?NANZHOU_LINK.platform:null)??LINBIAN_RAIL_DATA.stations[name]??PINGTUNG_NORTH_RAIL.stations[name]??CHAOZHOU_RAIL.stations[name]??SOUTH_RAIL.stations[name]??[lon,lat]))}));
 export const LINBIAN_TRACK=Object.freeze({
  centerline:LINBIAN_RAIL_DATA.centerline.map(a=>geo(...a)),
  station:geo(...LINBIAN_RAIL_DATA.trackAnchors['林邊']),
