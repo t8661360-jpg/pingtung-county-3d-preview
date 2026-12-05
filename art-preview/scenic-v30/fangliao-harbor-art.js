@@ -1,35 +1,41 @@
 import * as T from 'three';
-// Cut the existing terrain and the beveled display base only in the measured
-// basin polygon. Water is the original continuous world sea, not a high slab.
-export function clipFangliaoBasin(material,model){
+// Apply the union of water masks. The CPU walking exclusion and exact basin
+// can now be shared by the visible top, relief and raised display base.
+// Additional masks retain the existing sea-side and revetment cuts.
+export function clipFangliaoBasin(material,model,...additional){
  const previous=material.onBeforeCompile,oldKey=material.customProgramCacheKey.bind(material);
- const rim=model.rim.map(([x,z])=>new T.Vector2(x,z));
- material.onBeforeCompile=function(shader,renderer){
-  previous.call(this,shader,renderer);
-  shader.uniforms.fangliaoRim={value:rim};
-  shader.uniforms.fangliaoBounds={value:new T.Vector4(...model.bounds)};
-  shader.vertexShader=shader.vertexShader
-    .replace('#include <common>','#include <common>\nvarying vec2 harborSite;')
-    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nharborSite=(modelMatrix*vec4(transformed,1.0)).xz;');
-  shader.fragmentShader=shader.fragmentShader
-    .replace('#include <common>',`#include <common>
-varying vec2 harborSite;
-uniform vec2 fangliaoRim[${rim.length}];
-uniform vec4 fangliaoBounds;`)
-    .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-if(all(greaterThanEqual(harborSite,fangliaoBounds.xy))&&all(lessThanEqual(harborSite,fangliaoBounds.zw))){
+ const masks=[model,...additional].map(({rim,bounds})=>{
+  if(!Array.isArray(rim)||rim.length<3||!rim.every(p=>p.length===2&&p.every(Number.isFinite))||bounds.length!==4||!bounds.every(Number.isFinite))throw new Error('Invalid Fangliao water mask');
+  return {rim:rim.map(([x,z])=>new T.Vector2(x,z)),bounds:new T.Vector4(...bounds)};
+ });
+ const declarations=masks.map(({rim},i)=>`uniform vec2 fangliaoRim${i}[${rim.length}];\nuniform vec4 fangliaoBounds${i};`).join('\n');
+ const cuts=masks.map(({rim},i)=>`
+if(all(greaterThanEqual(harborSite,fangliaoBounds${i}.xy))&&all(lessThanEqual(harborSite,fangliaoBounds${i}.zw))){
  bool cut=false;
- vec2 last=fangliaoRim[${rim.length-1}];
- for(int i=0;i<${rim.length};i++){
-  vec2 next=fangliaoRim[i];
+ vec2 last=fangliaoRim${i}[${rim.length-1}];
+ for(int j=0;j<${rim.length};j++){
+  vec2 next=fangliaoRim${i}[j];
   if((next.y>harborSite.y)!=(last.y>harborSite.y) &&
       harborSite.x<(last.x-next.x)*(harborSite.y-next.y)/(last.y-next.y)+next.x)cut=!cut;
   last=next;
  }
  if(cut)discard;
-}`);
+}`).join('\n');
+ material.onBeforeCompile=function(shader,renderer){
+  previous.call(this,shader,renderer);
+  masks.forEach(({rim,bounds},i)=>{
+   shader.uniforms['fangliaoRim'+i]={value:rim};
+   shader.uniforms['fangliaoBounds'+i]={value:bounds};
+  });
+  shader.vertexShader=shader.vertexShader
+    .replace('#include <common>','#include <common>\nvarying vec2 harborSite;')
+    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nharborSite=(modelMatrix*vec4(transformed,1.0)).xz;');
+  shader.fragmentShader=shader.fragmentShader
+    .replace('#include <common>',`#include <common>\nvarying vec2 harborSite;\n${declarations}`)
+    .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>\n${cuts}`);
  };
- material.customProgramCacheKey=()=>oldKey()+'-fangliao-cut-v2-'+rim.length;
+ material.customProgramCacheKey=()=>oldKey()+'-fangliao-union-v517-'+masks.map(m=>m.rim.length).join('-');
+ material.userData.fangliaoMaskCount=masks.length;
  return material;
 }
 

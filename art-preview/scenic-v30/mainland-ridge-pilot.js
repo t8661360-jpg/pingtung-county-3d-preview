@@ -7,6 +7,11 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
  const terrainLand=(x,z)=>landAt(x,z)==='main'||context(x,z)>0;
  const {size:[w,h],transform:[x0,dx,,y0,,dy],b}=DEM_GRID;
  const raw=atob(b);
+ const rawHeight=i=>raw.charCodeAt(2*i)|raw.charCodeAt(2*i+1)<<8;
+ function sourceHeight(col,row){const u=Math.max(0,Math.min(w-1,col)),v=Math.max(0,Math.min(h-1,row)),i=Math.min(w-2,Math.floor(u)),j=Math.min(h-2,Math.floor(v)),f=u-i,g=v-j,k=j*w+i;return (rawHeight(k)*(1-f)+rawHeight(k+1)*f)*(1-g)+(rawHeight(k+w)*(1-f)+rawHeight(k+w+1)*f)*g;}
+ const [coastX,coastNorth]=project(120.62,22.335),[coastEast,coastSouth]=project(120.72,22.245);
+ const coastalBlend=(x,z)=>sm(coastX-1,coastX+1,x)*(1-sm(coastEast-1,coastEast+1,x))*sm(coastNorth-2,coastNorth+2,z)*(1-sm(coastSouth-2,coastSouth+2,z));
+ const roadGrade=(x,z,near)=>{const f=coastalBlend(x,z);return sm(1.75-1.05*f,4.5-2.2*f,near);};
  const verts=new Float32Array(w*h*3), floor=new Uint8Array(w*h), opacity=new Float32Array(w*h), cells=new Uint8Array((w-1)*(h-1)), faces=[];
  const cell=4,bin=new Map(),maxDistance=4.5;
  for(const c of corridors)for(let j=1;j<c.points.length;j++){
@@ -45,7 +50,7 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
   const edge=sm(0,21,Math.min(col,w-1-col,row,h-1-row));
   const boundary=buffered?Math.min(edge,+context(x,z)):1;
   opacity[i]=boundary;
-  verts[3*i+1]=Math.max(0,m)*.00331*sm(24,145,m)*sm(.52,3.17,shore)*sm(1.75,maxDistance,gap(x,z))*boundary;
+  verts[3*i+1]=Math.max(0,m)*.00331*sm(24,145,m)*sm(.52,3.17,shore)*roadGrade(x,z,gap(x,z))*boundary;
  }
  function tri(a,b,c,k,bit){
   if(!floor[a]||!floor[b]||!floor[c]||verts[a*3+1]+verts[b*3+1]+verts[c*3+1]<.05)return;
@@ -70,7 +75,7 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
  // Replace only complete coarse cells. Both detailed meshes share the
  // county height scale and exact height/normal interpolation at the seams.
  const specs=[
-  {name:'fangshan',box:[120.650,22.306,120.719,22.247],field:fangshanElevation,sub:4},
+  {name:'fangshan',box:[120.620,22.335,120.719,22.247],field:fangshanElevation,sub:4},
   {name:'linbian',box:[120.633,22.618,120.747,22.504],field:linbianElevation,sub:4},
   {name:'dawu',box:[120.692,22.793,120.816,22.618],field:dawuHighlandElevation,sub:3}
  ];
@@ -108,10 +113,10 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
    let y=edge(i,j,fh,fw)>0&&ok?coarseY:0;
    if(ok&&near>=.65){
     valid[k]=1;
-    const e=sm(0,10,edge(i,j,fh,fw)),m=field(lon,lat,Math.max(0,coarseY/.00331));
-    const geographicEdge=name==='dawu'?localSurfaceEdge(x,z):1;
+    const e=sm(0,10,edge(i,j,fh,fw)),m=field(lon,lat,sourceHeight(lowC+j/sub,lowR+i/sub));
+    const geographicEdge=(name==='dawu'||name==='fangshan')?localSurfaceEdge(x,z):1;
     const boundary=boundaryAt(x,z,lowC+j/sub,lowR+i/sub);
-    const genuine=m*.00331*sm(24,145,m)*sm(1.75,maxDistance,near)*geographicEdge*boundary;
+    const genuine=m*.00331*sm(24,145,m)*roadGrade(x,z,near)*geographicEdge*boundary;
     y=coarseY+(genuine-coarseY)*e;
     const previous=coarseOpacity(x,z);fo[k]=previous+(boundary-previous)*e;
    }
