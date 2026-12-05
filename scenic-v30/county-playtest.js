@@ -1,9 +1,9 @@
 import {applyMapOrbit,wrapBearing} from './county-camera-orbit.js?v=20261205-camera-orbit';
-import {addFangshanRailEntry} from './fangshan-portal-art.js?v=20261205-fangshan-fitted';
+import {addFangshanRailEntry} from './fangshan-portal-art.js?v=20261205-fangshan-natural-portal';
 import {addGangkouRiver} from './gangkou-river-art.js?v=20261205-gangkou-course';
 import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-ledges';
 import {addSouthwestShore} from './southwest-shore-art.js?t=20261205-coast-edge-r2';
-import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-fitted';
+import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-natural-portal';
 import {mountRidgeForest} from './ridge-forest-pilot.js';
 import {pilotSurface} from './mainland-ridge-pilot.js';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
@@ -1080,7 +1080,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   const arrivalFocus=arrivalSign?pos.map((x,i)=>T.MathUtils.lerp(x,arrivalSign.spot[i],nudge)):pos;
   const framedZoom=cameraZoom*(1+framing*(smallView?.82:.08));
   const p=look??(overview?[0,0]:arrivalFocus),harborView=peekName==='枋寮漁港',slopeView=peekName==='加祿至內獅山坡',westView=peekName==='枋寮以南礫岸',coastView=peekName===QINGZHOU_MAIN.name||westView,portalView=peekName==='枋山站以東｜南迴線入山'&&fangshanPortal,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
-  const h=(overview?555:harborView?6.8:slopeView?8.8:coastView?5.7:portalView?4.65:stationView?1.7:21)*framedZoom,back=(overview?272:harborView?1.28:slopeView?11:coastView?6.8:portalView?fangshanPortal.approach[1]:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
+  const h=(overview?555:harborView?6.8:slopeView?8.8:coastView?5.7:portalView?5.25:stationView?1.7:21)*framedZoom,back=(overview?272:harborView?1.28:slopeView?11:coastView?6.8:portalView?fangshanPortal.approach[1]:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
   const focusHeight=overview||portalView?0:heightAt(...p);
   const xOffset=(overview?38:harborView?-1.8:slopeView?-19:coastView?-9.2:portalView?fangshanPortal.approach[0]:stationView?fangliao.n[0]*6.8:12)*framedZoom;
   const orientation=applyMapOrbit(xOffset,back,h,viewYaw,viewTilt);

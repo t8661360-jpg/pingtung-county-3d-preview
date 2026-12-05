@@ -23,14 +23,23 @@ export function makeFangshanRelief(project,isLand,base,portal,protectedRoutes){
    if(along<.75&&along>-5.7&&Math.abs(side)<1.6)sampled*=ease((Math.abs(side)-1.05)/.56);
    // At the bore back wall, top terrain is uninterrupted. Lower terrain remains the cut.
    if(along>.12&&along<1.5&&Math.abs(side)<2.5)sampled*=1-.2*openCut;
-   // The preserved overscale train needs a local crown exaggerated above the DSM.
-   // A single asymmetric collar connects into the sampled shoulders, not a second hill object.
-   if(along>.12&&along<5&&Math.abs(side)<4.7&&road>.45){
-    const join=ease((along-.12)/.56)*(1-ease((along-1.55)/3.45));
-    const cross=1-ease((Math.abs(side+.08)-1.1)/3.6);
-    const crown=(2.98-.17*ease((side-1)/2))*cross;
-    sampled=Math.max(sampled,sampled+(crown-sampled)*join);
+   // Broad asymmetric headland shoulders. Only the bore stays clear.
+   // Adjust contours into the sampled hills over several grid cells rather
+   // than leaving a portal-height slab at a single plane.
+   const abs=Math.abs(side),buttress=ease((abs-1.18)/1.05);
+   const blendAlong=ease((along+.10+2.7*buttress)/2.15)*(1-ease((along-3.9)/6.80));
+   const blendSide=1-ease((abs-1.2)/5.45);
+   const undulation=.10*Math.sin(side*.78+along*.17)+.09*Math.cos(side*.29-along*.32);
+   const lowValley=ease((-side-1.06)/2.26)*(.58+.34*(1-ease(along/5)));
+   const height=(3.03+undulation)*(1-lowValley)*blendSide;
+   if(road>-.09)sampled=Math.max(sampled,sampled+(height-sampled)*blendAlong);
+   // Just above the bore there is a short roof. The soft local collar
+   // bridges its edge into the coarser sampled DEM further into the hill.
+   if(along>.24&&along<2.1&&abs<1.52&&road>.34){
+    const roof=(2.70+.19*ease((along-.22)/1.2))*(1-.23*ease((abs-.75)/.80));
+    sampled=Math.max(sampled,roof);
    }
+
   }
   const y=Math.max(background,sampled);
   verts.set([x,y,z],k*3);raised[k]=y>background+.012?1:0;
@@ -42,12 +51,19 @@ export function makeFangshanRelief(project,isLand,base,portal,protectedRoutes){
   const mouth=(u,v,w)=>{
    for(const index of [u,v,w]){
     const off=index*3,[forward,lateral]=local(verts[off],verts[off+2]);
-    if(forward>-.14&&forward<1.53&&Math.abs(lateral)<1.23&&verts[off+1]<2.71)return true;
+    if(forward>-.14&&forward<1.53&&Math.abs(lateral)<1.23&&verts[off+1]<2.62)return true;
    }
    return false;
   };
-  if((raised[a]||raised[b]||raised[c])&&ok(a)&&ok(b)&&ok(c)&&!mouth(a,b,c))faces.push(a,c,b);
-  if((raised[b]||raised[c]||raised[d])&&ok(b)&&ok(c)&&ok(d)&&!mouth(b,c,d))faces.push(b,c,d);
+  // Let a denser approach mesh own the portal surface, not two overlaying
+  // meshes. It samples this exact 30 m source at its outer edge.
+  const underCollar=(u,v,w)=>{
+   const X=(verts[u*3]+verts[v*3]+verts[w*3])/3,Z=(verts[u*3+2]+verts[v*3+2]+verts[w*3+2])/3;
+   const [along,side]=local(X,Z);
+   return along>-2.60&&along<5.95&&side>-3.65&&side<3.94;
+  };
+  if((raised[a]||raised[b]||raised[c])&&ok(a)&&ok(b)&&ok(c)&&!mouth(a,b,c)&&!underCollar(a,b,c))faces.push(a,c,b);
+  if((raised[b]||raised[c]||raised[d])&&ok(b)&&ok(c)&&ok(d)&&!mouth(b,c,d)&&!underCollar(b,c,d))faces.push(b,c,d);
  }
  function heightAt(x,z){
   if(x<x0||x>=x1||z<z0||z>=z1||!isLand(x,z))return 0;

@@ -22,14 +22,6 @@ export function addFangshanRailEntry(scene,route,portalAt){
  }
  const linerGeo=new T.BufferGeometry();linerGeo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));linerGeo.setIndex(ix);linerGeo.computeVertexNormals();
  const liner=new T.Mesh(linerGeo,bore);liner.receiveShadow=true;group.add(liner);
- const cut=new T.MeshStandardMaterial({color:'#938d71',roughness:.98,side:T.DoubleSide});
- // Short splayed retaining cheeks carry the real modelled hillside towards the lining.
- for(const side of [-1,1]){
-  const points=[side*1.42,-.01,.30,side*1.42,1.51,.30,side*2.17,.47,-.27,side*2.51,.02,-.98,side*1.88,-.01,-.85];
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.setIndex([0,1,2,0,2,4,4,2,3]);g.computeVertexNormals();
-  const face=new T.Mesh(g,cut);face.receiveShadow=true;group.add(face);
- }
-
  // A shaped retaining wall covers the cut-to-liner joint; it is not a
  // freestanding rectangle or a second hill. The shoulders roll into DSM.
  function fittedShoulders(base,ground,reliefMaterial){
@@ -37,46 +29,54 @@ export function addFangshanRailEntry(scene,route,portalAt){
   const world=(x,z)=>[p.x+x*cos+z*sin,p.z-x*sin+z*cos];
   const yAt=(f,x,z)=>f(...world(x,z));
   const paint=new T.Color('#a0b87c'), grass=new T.Color('#69854d'), upper=new T.Color('#627b58'), c=new T.Color();
-  const wall=new T.Shape();
-  const contour=[[-3.65,.00],[-2.8,.31],[-2.17,1.15],[-1.69,2.13],[-1.02,2.88],[-.35,3.23],[.65,3.16],[1.38,2.78],[1.96,1.91],[2.56,.86],[3.38,.29],[4.10,.00]];
-  const frontCurve=new T.SplineCurve(contour.map(([x,y])=>new T.Vector2(x,y))).getPoints(150);
-  wall.moveTo(frontCurve[0].x,frontCurve[0].y);for(const pt of frontCurve.slice(1))wall.lineTo(pt.x,pt.y);
-  wall.lineTo(opening,-.005);wall.lineTo(opening,spring);wall.quadraticCurveTo(opening*.91,crown,0,crown);wall.quadraticCurveTo(-opening*.92,crown,-opening,spring);wall.lineTo(-opening,-.005);wall.closePath();
-  const faceGeo=new T.ShapeGeometry(wall,24),front=new T.Mesh(faceGeo,standard('#9da878'));
-  front.position.z=-.060;front.receiveShadow=true;group.add(front);
-  const samples=81,slices=[-.065,.19,.39,.65,.98,1.35,1.75,2.24,2.83,3.54,4.28,5.15,6.65,8.2];
-  const n=samples,t=Array.from({length:samples},(_,i)=>T.MathUtils.lerp(contour[0][0],contour.at(-1)[0],i/(samples-1)));
+  const arc=[[-3.75,0],[-2.80,.20],[-2.15,.78],[-1.68,1.52],[-1.39,2.12],[-1.02,2.62],[-.57,2.80],[0,2.94],[.48,2.87],[1.01,2.60],[1.34,2.16],[1.59,1.60],[2.01,.93],[2.48,.44],[3.29,.07],[4.06,0]];
+  const outline=new T.SplineCurve(arc.map(([x,y])=>new T.Vector2(x,y))).getPoints(174);
   const groundAt=x=>{
-   const j=frontCurve.findIndex(q=>q.x>=x);if(j<=0)return frontCurve[Math.max(j,0)].y;
-   const a=frontCurve[j-1],b=frontCurve[j];return T.MathUtils.lerp(a.y,b.y,(x-a.x)/(b.x-a.x));
+   const j=outline.findIndex(q=>q.x>=x);if(j<=0)return j<0?outline.at(-1).y:outline[0].y;
+   const a=outline[j-1],b=outline[j];return T.MathUtils.lerp(a.y,b.y,(x-a.x)/(b.x-a.x));
   };
+  const span=91,slices=[-3.10,-2.85,-2.60,-2.35,-2.10,-1.85,-1.60,-1.35,-1.10,-.85,-.60,-.36,-.14,-.065,.08,.25,.45,.68,.91,1.16,1.42,1.67,1.92,2.20,2.50,2.86,3.22,3.59,3.99,4.41,4.85,5.30,5.77,6.29,6.83,7.49,8.5];
+  const n=span,t=Array.from({length:n},(_,i)=>T.MathUtils.lerp(-4.20,4.42,i/(span-1)));
   const surface=(x0,z)=>{
-   const f=T.MathUtils.smoothstep(z,0,6.65),x=x0*(1+.46*f);
-   const edge=T.MathUtils.smoothstep(Math.abs(x0),2.09,3.56);
+   const f=T.MathUtils.smoothstep(z,0,7.5),x=x0*(1+.43*f);
+   const side=Math.abs(x0),edge=T.MathUtils.smoothstep(side,2.08,3.65);
    const ref=Math.max(yAt(ground,x,z),yAt(base,x,z)),front=groundAt(x0);
-   const close=1-T.MathUtils.smoothstep(z,.80,4.4);
-   const saddle=ref+Math.max(0,front-ref)*close*(1-edge*T.MathUtils.smoothstep(z,0,1.95));
-   const sealed=z<1.37&&Math.abs(x)<1.48?front-.008:0;
-   const y=Math.max(z<.01?front:0,saddle,sealed);
+   const sNear=1-T.MathUtils.smoothstep(z,1.10,6.14);
+   // Front shoulders shape a real approach cut. The central tracks are
+   // never buried; the opening has only its own narrow lintel.
+   const frontSide=T.MathUtils.smoothstep(side,1.03,2.11);
+   const gate=z<.11?T.MathUtils.smoothstep(z,-(.16+2.69*frontSide),.015):1;
+   const growth=front*gate*sNear*(1-.18*edge*T.MathUtils.smoothstep(z,0,1.95));
+   const roof=side<1.22&&z>=.08&&z<1.46?Math.max(front*.992,1.55+1.32*Math.sqrt(Math.max(0,1-Math.pow(side/1.24,2)))):0;
+   const clippedApproach=z<-.06&&side<1.58?ref*T.MathUtils.smoothstep(side,1.19,1.58):ref;
+   const y=Math.max(clippedApproach,growth,roof);
    return [x,y,y-ref];
   };
-  const xyz=[],rgb=[],tri=[],raise=[];
+  const xyz=[],rgb=[],tri=[];
   for(const [i,z] of slices.entries()) for(const [j,x0] of t.entries()){
-   const [x,y,h]=surface(x0,z);
-   xyz.push(x,y,z);raise.push(h);
+   const [x,y]=surface(x0,z);
+   xyz.push(x,y,z);
    const [wx,wz]=world(x,z),shade=.5+.17*Math.sin(wx*.87+wz*.52)+.15*Math.sin(wx*1.6-wz*1.17);
    c.copy(paint).lerp(grass,T.MathUtils.smoothstep(y,.07,1.2)*(.62+.31*shade))
     .lerp(upper,T.MathUtils.smoothstep(y,1.9,4.4)*.53);
    rgb.push(c.r,c.g,c.b);
-   if(i&&j){const a=i*n+j,b=a-n;if(Math.max(raise[b-1],raise[a-1],raise[b],raise[a])>.006)tri.push(b-1,a-1,b,b,a-1,a);}
+   if(i&&j){
+    const a=i*n+j,b=a-n;
+    const opensIntoBore=(k)=>{
+     const [X,Y,Z]=xyz.slice(k*3,k*3+3);
+     if(Math.abs(X)>=1.235||Z<-.16||Z>1.52)return false;
+     return Y<1.45+1.28*Math.sqrt(Math.max(0,1-Math.pow(X/1.245,2)));
+    };
+    for(const triad of [[b-1,a-1,b],[b,a-1,a]])if(!triad.some(opensIntoBore))tri.push(...triad);
+   }
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(tri);g.computeVertexNormals();
   const cover=new T.Mesh(g,reliefMaterial??new T.MeshStandardMaterial({vertexColors:true,roughness:.97,side:T.DoubleSide}));cover.name='無縫山坡接入隧道';cover.receiveShadow=true;group.add(cover);
   return (x,z)=>{
    const X=x-p.x,Z=z-p.z,u=X*cos-Z*sin,v=X*sin+Z*cos;
-   if(v<.02||v>8.2)return 0;
-   const scale=1+.46*T.MathUtils.smoothstep(v,0,6.65),t=u/scale;
-   return t<contour[0][0]||t>contour.at(-1)[0]?0:surface(t,v)[1];
+   if(v<-3.10||v>8.50||v<.12&&Math.abs(u)<1.30)return 0;
+   const scale=1+.43*T.MathUtils.smoothstep(v,0,7.5),t=u/scale,tLeft=-4.2,tRight=4.42;
+   return t<tLeft||t>tRight?0:surface(t,v)[1];
   };
  }
  return {fittedShoulders,point:[p.x,p.z],direction:p.heading,approach:[-10*Math.sin(p.heading)-5*Math.cos(p.heading),-10*Math.cos(p.heading)+5*Math.sin(p.heading)]};
