@@ -1,6 +1,7 @@
 import {DEM_GRID} from './mainland-ridge-data.js?v=20261205-county-relief-fit';
 import {fangshanElevation} from './fangshan-elevation-field.js';
 import {linbianElevation} from './linbian-elevation-field.js?v=20261205-linbian-valleys';
+import {dawuHighlandElevation} from './dawu-highland-elevation-field.js?v=20261205-dawu-ridge-trial';
 const sm=(lo,hi,n)=>{const f=Math.max(0,Math.min(1,(n-lo)/(hi-lo)));return f*f*(3-2*f);};
 export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=()=>false){
  const terrainLand=(x,z)=>landAt(x,z)==='main'||context(x,z)>0;
@@ -70,8 +71,18 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
  // county height scale and exact height/normal interpolation at the seams.
  const specs=[
   {name:'fangshan',box:[120.650,22.306,120.719,22.247],field:fangshanElevation,sub:4},
-  {name:'linbian',box:[120.633,22.618,120.747,22.504],field:linbianElevation,sub:4}
+  {name:'linbian',box:[120.633,22.618,120.747,22.504],field:linbianElevation,sub:4},
+  {name:'dawu',box:[120.692,22.793,120.816,22.618],field:dawuHighlandElevation,sub:3}
  ];
+ function localSurfaceEdge(x,z){
+  // Match the source surface at real edges, not at the playable county line.
+  let edge=0;
+  for(const radius of [.7,1.45,2.25,3.2]){
+   if(![[radius,0],[-radius,0],[0,radius],[0,-radius]].every(([dx,dz])=>terrainLand(x+dx,z+dz)&&!rivers(x+dx,z+dz)))break;
+   edge=radius;
+  }
+  return sm(.52,3.17,edge);
+ }
  const meshes=[];let offset=w*h;
  const edge=(i,j,rows,cols)=>Math.min(i,j,rows-1-i,cols-1-j);
  const normalSeam=[];
@@ -91,7 +102,8 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
    if(ok&&near>=.65){
     valid[k]=1;
     const e=sm(0,10,edge(i,j,fh,fw)),m=field(lon,lat,Math.max(0,coarseY/.00331));
-    const genuine=m*.00331*sm(24,145,m)*sm(1.75,maxDistance,near);
+    const geographicEdge=name==='dawu'?localSurfaceEdge(x,z):1;
+    const genuine=m*.00331*sm(24,145,m)*sm(1.75,maxDistance,near)*geographicEdge;
     y=coarseY+(genuine-coarseY)*e;
    }
    fv.set([x,y,z],k*3);
@@ -140,5 +152,5 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
  };
  const regionalOwns=(x,z)=>playable(x,z)?Math.max(0,...meshes.map(m=>m.owns(x,z))):0;
  const count=name=>(meshes.find(m=>m.name===name)?.fFaces.length??0)/3;
- return {verts:allV,opacity:allO,faces:Uint32Array.from(kept),heightAt:localHeight,regionalFaces:count('fangshan'),linbianFaces:count('linbian'),regionalOwns,normalSeam};
+ return {verts:allV,opacity:allO,faces:Uint32Array.from(kept),heightAt:localHeight,regionalFaces:count('fangshan'),linbianFaces:count('linbian'),dawuFaces:count('dawu'),regionalOwns,normalSeam};
 }
