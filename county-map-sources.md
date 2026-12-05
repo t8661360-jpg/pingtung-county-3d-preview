@@ -167,3 +167,6 @@
 
 ### V5.3 全縣官方資料取得與校對
 - [鄉鎮市界線](https://data.gov.tw/dataset/7441)、[縣市界線](https://data.gov.tw/dataset/7442)、[國省道](https://data.gov.tw/dataset/73232)、[臺灣鐵路](https://data.gov.tw/dataset/73220)、[河川河道](https://data.gov.tw/dataset/25781)、[2026 DTM](https://data.gov.tw/dataset/178729)、[國土利用查詢](https://data.gov.tw/dataset/168062)。均採公開資料來源，不使用受限制的1公尺DTM。取得腳本僅記錄下載及校驗資訊，未將官方檔案自動替換進遊戲。現有地理線形仍屬舊圖資衍生或人工描繪，水系修正為遊戲網格拓撲，非測量河道。
+
+### V5.16 枋寮漁港行政界線比對
+- [國土測繪中心鄉鎮市區界線](https://data.gov.tw/dataset/7441)，1120317版，[政府資料開放授權條款第1版](https://data.gov.tw/license)。比較用資料從 [V5.13官方圖資產出](https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/47576793762/artifacts/15956655994) 局部裁切，WGS84、EPSG:3826公尺距離，顯示座標七位小數。綠線為官方行政界線，紫線為當時模型輪廓，淺線為取樣最近點；此為診斷參照，非潮間帶或現況測量岸線。詳細範圍、版本及限制見 county-v5-audit.md。
