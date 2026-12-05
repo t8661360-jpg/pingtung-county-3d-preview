@@ -106,8 +106,22 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
   if(fw<5||fh<5||lowC<0||lowR<0||highC>=w||highR>=h)continue;
   const fv=new Float32Array(fh*fw*3),fo=new Float32Array(fh*fw),valid=new Uint8Array(fh*fw),fc=new Uint8Array((fw-1)*(fh-1)),fFaces=[];
   const fineX=originX+lowC*cellX,fineZ=originZ+lowR*cellZ,fx=cellX/sub,fz=cellZ/sub;
+  // Sample the retained coarse triangle on the outside of the refined patch,
+  // rather than whichever cell floor(x) selects at a grid-line tie.
+  function sharedEdge(i,j){
+   const c=Math.min(highC-1,lowC+Math.floor(j/sub)),r=Math.min(highR-1,lowR+Math.floor(i/sub));
+   const u=lowC+j/sub-c,v=lowR+i/sub-r;
+   const has=(rr,cc,bit)=>rr>=0&&rr<h-1&&cc>=0&&cc<w-1&&(cells[rr*(w-1)+cc]&bit);
+   if(i===0&&has(lowR-1,c,2))return [lowR*w+c,lowR*w+c+1,u];
+   if(i===fh-1&&has(highR,c,1))return [highR*w+c,highR*w+c+1,u];
+   if(j===0&&has(r,lowC-1,2))return [r*w+lowC,(r+1)*w+lowC,v];
+   if(j===fw-1&&has(r,highC,1))return [r*w+highC,(r+1)*w+highC,v];
+   return null;
+  }
+  const seamValue=(s,read)=>read(s[0])*(1-s[2])+read(s[1])*s[2];
   for(let i=0;i<fh;i++)for(let j=0;j<fw;j++){
-   const x=fineX+j*fx,z=fineZ+i*fz,k=i*fw+j,coarseY=coarseMeshHeight(x,z);
+   const x=fineX+j*fx,z=fineZ+i*fz,k=i*fw+j,seam=sharedEdge(i,j);
+   const coarseY=seam?seamValue(seam,a=>verts[a*3+1]):coarseMeshHeight(x,z);
    const lon=x0+dx*(lowC+j/sub+.5),lat=y0+dy*(lowR+i/sub+.5);
    const ok=terrainLand(x,z)&&!rivers(x,z),near=gap(x,z);
    let y=edge(i,j,fh,fw)>0&&ok?coarseY:0;
@@ -118,7 +132,7 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
     const boundary=boundaryAt(x,z,lowC+j/sub,lowR+i/sub);
     const genuine=m*.00331*sm(24,145,m)*roadGrade(x,z,near)*geographicEdge*boundary;
     y=coarseY+(genuine-coarseY)*e;
-    const previous=coarseOpacity(x,z);fo[k]=previous+(boundary-previous)*e;
+    const previous=seam?seamValue(seam,a=>opacity[a]):coarseOpacity(x,z);fo[k]=previous+(boundary-previous)*e;
    }
    fv.set([x,y,z],k*3);
   }

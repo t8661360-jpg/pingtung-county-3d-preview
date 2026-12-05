@@ -9,7 +9,7 @@ import {addSouthwestShore} from './southwest-shore-art.js?v=v5-shore-topology';
 import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-recessed-ridgeline';
 import {mountRidgeForest} from './ridge-forest-pilot.js?v=art-v4';
 import {mountLandscapeMosaic} from './county-landscape-mosaic.js?v=art-v4';
-import {pilotSurface} from './mainland-ridge-pilot.js?v=v510-portal';
+import {pilotSurface} from './mainland-ridge-pilot.js?v=v521-shared-edge';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
 import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=20261205-hillside-rail-r3';
 import {FANG_LIAO_STATION,fangliaoFrontage} from './fangliao-station-layout.js';
@@ -55,7 +55,7 @@ import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,d
 import {roundRoute} from './route-rounded-corners.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
 import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';
-import {southCorridorWidths} from './south-corridor-widths.js';
+import {southCorridorWidths} from './south-corridor-widths.js?v=v521-adjacent-segments';
 import {insideSurveyShore,hillsideRail} from './south-hillside-rail.js?v=20261205-hillside-rail-r3';
 import {makeGaopingCrossing,bridgeGrade} from './gaoping-crossing-model.js?v=20261205-gaoping-trunk';
 import {addGaopingCrossing,clipGaopingMouth} from './gaoping-crossing-art.js?v=20261205-gaoping-trunk';
@@ -192,6 +192,7 @@ try{
  const hillside=illustrativeArt?legacyHillside:hillsideRail(geo,surveyedRailwayPoints,surveyLand,{shift:0});
  const railwayPoints=illustrativeArt?hillside.points:surveyedRailwayPoints;
  host.dataset.hillsideRail=illustrativeArt?'illustrative-offset':'source-aligned';
+ host.dataset.transportWidthRevision='v521-adjacent-segments';
  const routes=[{points:railwayPoints,halfWidth:.48,buffer:.55},...roads.map(x=>({points:x.points,halfWidth:.69,buffer:.55})),...dryEnd.map(points=>({points,halfWidth:.69,buffer:.55}))];
  const dryTail=dryEnd.length?[dryEnd[0][0],...dryEnd.map(a=>a[1])]:[];
  const fangliaoOverpass=makeFangliaoOverpass(FANG_LIAO_OVERPASS_W,roads[arterial].points);
@@ -457,6 +458,7 @@ try{
   finish.relief.alphaHash=true;
   const mesh=new T.Mesh(geometry,finish.relief);mesh.receiveShadow=true;sc.add(mesh);
   host.dataset.mainlandRidgeTriangles=String(candidate.faces.length/3);
+  host.dataset.reliefSeamRevision='v521-retained-coarse-edge';
   host.dataset.southRegionalTriangles=String(candidate.regionalFaces??0);
  host.dataset.dawuRegionalTriangles=String(candidate.dawuFaces??0);
  host.dataset.linbianRegionalTriangles=String(candidate.linbianFaces??0);

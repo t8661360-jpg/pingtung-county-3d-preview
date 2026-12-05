@@ -11,11 +11,13 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v520',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v521',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
    assert.equal(status.hillsideRail,'source-aligned');
+   assert.equal(status.transportWidthRevision,'v521-adjacent-segments');
+   assert.equal(status.reliefSeamRevision,'v521-retained-coarse-edge');
    assert.equal(await page.locator('#town option').count(),33);
    assert.ok(Number(status.mainlandRidgeTriangles)>0);
    assert.ok(Number(status.railSleepers)>0);
@@ -67,7 +69,15 @@ try{
    await page.locator('#fangliao-harbor-view').click();
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-fangliao-clean.png',timeout:30000});
-   await page.locator('#play-tools summary').click();
+   // Repeat named review views with identical camera settings in later revisions.
+   // A screenshot is evidence, not automatic geographic or aesthetic approval.
+   for(const [id,name] of [['south-corridor-view','south-corridor'],['inner-lion-foothills-view','neishi-foothills'],['southwest-shore-view','west-coast'],['dapeng-lagoon-view','dapeng-lagoon'],['qingzhou-swash-view','qingzhou'],['dawu-ridge-view','dawu-ridge'],['donggang-mid-river-view','donggang-river'],['linbian-river-view','linbian-mouth'],['gangkou-river-view','gangkou-mouth']]){
+    if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools summary').click();
+    await page.locator('#'+id).click();
+    await page.waitForTimeout(800);
+    await page.screenshot({path:'audit-output/screens/'+label+'-'+name+'.png',timeout:30000});
+   }
+   if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools summary').click();
    await page.locator('#art-county-view').click();
    await page.locator('#play-tools summary').click();
    await page.waitForTimeout(1200);

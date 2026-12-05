@@ -87,3 +87,52 @@ for name,*args in jobs:
 (OUT/"road-candidates.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
 for name,r in result["segments"].items():
     print("ROAD_CANDIDATE "+name+" "+json.dumps(r,ensure_ascii=False,separators=(",",":")))
+
+
+# V5.21: source-only network candidates for county-wide review. Never bridge an
+# unknown gap, infer an at-grade junction from geometry, or modify game files.
+from shapely.geometry import mapping
+network_review={"source":"https://data.gov.tw/dataset/73232","metadata":metadata,"status":"candidate_only","crs":"EPSG:4326","metricCRS":"EPSG:3826","routes":{}}
+try:
+    town_rows,town_meta=m["load"]("towns")
+    county=unary_union([g for _,g in town_rows])
+    review_area=county.buffer(200)
+    features=[]
+    for number in (1,9,17,22,24,26,27,88):
+        route_lines=[p for g in select(number) for p in pieces(g.intersection(review_area)) if p.length>.05]
+        network_review["routes"][str(number)]={"segments":len(route_lines),"summedLaneLengthM":round(sum(p.length for p in route_lines),1),"status":"source_edges" if route_lines else "missing"}
+        for p in route_lines:
+            features.append({"type":"Feature","properties":{"route":number,"status":"official_source_edge_not_game_alignment"},"geometry":mapping(transform(back,p))})
+    (OUT/"county-road-source-candidates.geojson").write_text(json.dumps({"type":"FeatureCollection","features":features},ensure_ascii=False,separators=(",",":")),encoding="utf-8")
+    network_review["townMetadata"]=town_meta
+    network_review["coverageNote"]="200 m buffer of administrative polygons; source lanes may overlap; no continuity, access, coastline or route completeness claim"
+except Exception as e:
+    network_review["networkError"]=str(e)
+# The old target was a sketch point, not the actual Shui-diliao junction.
+# Use only degree-one source vertices near source Tai 1, away from clip edges.
+# Preserve alternatives for manual EMAP / road junction verification.
+try:
+    bounds=(120.55,22.37,120.64,22.45)
+    graph,_=network(17,bounds)
+    clip=metric(box(*bounds))
+    tai1=unary_union(select(1))
+    choices=[]
+    for node,degree in graph.degree:
+        point=Point(node)
+        if degree!=1 or clip.boundary.distance(point)<30 or tai1.distance(point)>25:
+            continue
+        ll=list(back(*node))
+        if not (120.57<=ll[0]<=120.62 and 22.38<=ll[1]<=22.43):
+            continue
+        try:
+            candidate=route(17,lin[-1],ll,bounds,25,2,True,False)
+            candidate["tai1ProximityM"]=round(tai1.distance(point),2)
+            candidate["terminalNodeWGS84"]=[round(v,7) for v in ll]
+            choices.append(candidate)
+        except ValueError:
+            continue
+    network_review["tai17Tai1Terminus"]={"status":"junction_candidates_not_verified" if choices else "unresolved","officialRouteList":"https://www.thb.gov.tw/News.aspx?PageSize=10&n=455&page=6&sms=13741","candidates":sorted(choices,key=lambda x:(x["tai1ProximityM"],-x["lengthM"]))[:12],"note":"Source-edge proximity alone cannot prove a connected at-grade junction; no automatic geometry change."}
+except Exception as e:
+    network_review["tai17Tai1Terminus"]={"status":"unresolved","error":str(e)}
+(OUT/"county-road-network-review.json").write_text(json.dumps(network_review,ensure_ascii=False,indent=2),encoding="utf-8")
+print("COUNTY_ROAD_NETWORK_REVIEW "+json.dumps(network_review,ensure_ascii=False,separators=(",",":")))
