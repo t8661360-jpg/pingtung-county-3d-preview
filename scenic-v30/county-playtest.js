@@ -111,7 +111,7 @@ try{
  for(const ring of [mainlandShore,...COUNTY_SHORES.slice(1)]){
   const points=ring.map(([x,y])=>{const [wx,wz]=mapToWorld(x,y);return new T.Vector2(wx,-wz);});
   const shore=new T.ExtrudeGeometry(new T.Shape(points),{depth:.58,steps:1,bevelEnabled:true,bevelThickness:.14,bevelSize:.14,bevelSegments:2});
-  shore.rotateX(-Math.PI/2);const baked=new T.Mesh(shore,ring===mainlandShore?clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip,harbor),gaoping.mouthClip),linbianMouthClip):mat('#f1ddab'));baked.position.y=-.755;baked.receiveShadow=true;sc.add(baked);
+  shore.rotateX(-Math.PI/2);const baked=new T.Mesh(shore,ring===mainlandShore?clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip,harbor,harbor.visibleSea),gaoping.mouthClip),linbianMouthClip):mat('#f1ddab'));baked.position.y=-.755;baked.receiveShadow=true;sc.add(baked);
   if(ring===mainlandShore)host.dataset.fangliaoBaseMasks=String(baked.material.userData.fangliaoMaskCount??0);
  }
  host.dataset.originalStyleRev=ORIGINAL_STYLE_REV;host.dataset.connectedLandmasses=String(COUNTY_SHORES.length);
@@ -136,7 +136,7 @@ try{
  const countyBay=addDapengLagoon(sc,bayLand);
  const fishingHarbor=addFangliaoHarbor(sc,harbor,finish.water);
  host.dataset.fangliaoFishingBoats=String(fishingHarbor.boats);
- host.dataset.fangliaoMaskRevision='v517-shared-basin';
+ host.dataset.fangliaoMaskRevision='v519-shared-basin-and-base-sea-cut';
  host.dataset.fangliaoPlainMasks=String(finish.plain.userData.fangliaoMaskCount??0);
  host.dataset.fangliaoReliefMasks=String(finish.relief.userData.fangliaoMaskCount??0);
  host.dataset.fangliaoContextMasks=String(hinterland.material.userData.fangliaoMaskCount??0);
