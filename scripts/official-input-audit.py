@@ -149,7 +149,7 @@ except Exception as e:dtm["error"]=str(e)
 # First retrieve only their metadata/index; never silently substitute an older tile.
 if dtm["status"]!="county_archive_received_not_resampled":
     dtm["fallbackIndexes"]=[]
-    for dataset,edition in ((176927,2025),(169807,2024)):
+    for dataset,edition in ((176927,2025),(169807,2024),(160361,2022)):
         entry={"source":f"https://data.gov.tw/dataset/{dataset}","edition":edition,"status":"not_verified"}
         try:
             meta=OUT/f"dtm-{edition}-metadata.json"
@@ -163,8 +163,36 @@ if dtm["status"]!="county_archive_received_not_resampled":
             rows=list(csv.DictReader(index.read_text(encoding="utf-8-sig").splitlines()))
             entry["pingtungRows"]=[row for row in rows if any("屏東" in str(v) for v in row.values())][:20]
             entry["status"]="index_received_not_tiles"
+            # 2025 is a partial update index, not a countywide replacement.
+            # Try at most one distinct published countywide DTM ZIP per edition.
+            # A forbidden URL is recorded, not retried through another host.
+            if not entry["title"] or "DTM" not in entry["title"]:raise ValueError("dataset title not confirmed DTM")
+            county_rows=[row for row in entry["pingtungRows"] if "屏東縣" in str(row.get("圖資名稱","")) and ("20MDEM" in str(row.get("圖資名稱","")).upper() or "20公尺" in str(row.get("圖資名稱",""))) and official(row.get("連結網址",""))]
+            if edition==2025:entry["coverageNote"]="partial update; index only"
+            elif len(county_rows)==1:
+                row=county_rows[0]
+                entry["countyArchiveUrl"]=row["連結網址"]
+                parsed=urllib.parse.urlsplit(entry["countyArchiveUrl"])
+                url=urllib.parse.urlunsplit((parsed.scheme,parsed.netloc,urllib.parse.quote(urllib.parse.unquote(parsed.path),safe="/()"),parsed.query,parsed.fragment))
+                earlier=[dtm.get("countyTileArchiveUrl")]+[r.get("countyArchiveUrl") for r in dtm["fallbackIndexes"]]
+                if entry["countyArchiveUrl"] in earlier:entry["archiveNote"]="already listed by earlier edition; no retry"
+                else:
+                    archive=OUT/f"dtm-pingtung-{edition}.zip"
+                    try:
+                        entry["countyArchive"]=fetch(url,archive,600*1024*1024)
+                        if not zipfile.is_zipfile(archive):raise ValueError("not ZIP")
+                        with zipfile.ZipFile(archive) as z:
+                            members=[m for m in z.infolist() if not m.is_dir()]
+                            if not members or sum(m.file_size for m in members)>3*1024*1024*1024:raise ValueError("empty or oversized archive")
+                            entry["members"]=[m.filename for m in members][:30]
+                        entry["status"]="county_archive_received_not_resampled"
+                        entry["warning"]="Older source; CRS, height datum, extent, NoData and elevation must be independently verified before use."
+                    except Exception as e:
+                        entry["countyArchiveError"]=str(e);archive.unlink(missing_ok=True)
+            else:entry["archiveNote"]="no unambiguous countywide DTM row; no download"
         except Exception as e:entry["error"]=str(e)
         dtm["fallbackIndexes"].append(entry)
+        if entry["status"]=="county_archive_received_not_resampled":break
 print("DTM_RECEIPT "+json.dumps(dtm,ensure_ascii=False))
 report["sources"].append(dtm)
 model=json.loads((OUT/"model.json").read_text(encoding="utf-8"))
