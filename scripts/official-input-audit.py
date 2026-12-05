@@ -1,5 +1,5 @@
 """Bounded official input acquisition. Never writes game data or invents a verified status."""
-import hashlib, json, pathlib, time, urllib.request, urllib.parse, zipfile, xml.etree.ElementTree as ET
+import csv, hashlib, json, pathlib, time, urllib.request, urllib.parse, zipfile, xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 OUT=pathlib.Path("audit-output"); OUT.mkdir(exist_ok=True)
 SOURCES=[
@@ -27,6 +27,44 @@ def fetch(url,path,limit):
                 if total>limit:raise ValueError("download limit")
                 f.write(block);digest.update(block)
     return {"bytes":total,"sha256":digest.hexdigest()}
+def vector_links(content):
+    """Extract documented SHP/ZIP links from CSV, nested JSON or XML records.
+    Do not treat a metadata index, arbitrary URL, or KML as an SHP archive."""
+    def flat_rows(obj):
+        if isinstance(obj,dict):
+            yield {str(k):v for k,v in obj.items() if isinstance(v,str)}
+            for v in obj.values():
+                if isinstance(v,(dict,list)):yield from flat_rows(v)
+        elif isinstance(obj,list):
+            for v in obj:yield from flat_rows(v)
+    body=content.lstrip()
+    if body.startswith(("[","{")):
+        rows=flat_rows(json.loads(body))
+    elif body.startswith("<"):
+        root=ET.fromstring(body)
+        rows=({e.tag.split("}")[-1]:e.text.strip() for e in node if e.text and e.text.strip() and not len(e)} for node in root.iter())
+    else:
+        rows=csv.DictReader(content.splitlines())
+    found=[]
+    for row in rows:
+        strings=[v.strip() for v in row.values() if isinstance(v,str)]
+        description=" ".join(strings).lower()
+        if not any(k in description for k in ("shp","shapefile",".zip")):continue
+        for v in strings:
+            if v.startswith("https://") and official(v):found.append(v)
+    return list(dict.fromkeys(found))
+
+def check_vector_links():
+    url="https://gic.wra.gov.tw/test.zip"
+    for body in (
+        'format,url\nSHP,'+url,
+        json.dumps({"success":True,"result":{"records":[{"format":"SHP","url":url}]}}),
+        '<root><record><format>SHP</format><url>'+url+'</url></record></root>'):
+        if vector_links(body)!=[url]:raise ValueError("vector index parser regression")
+    if vector_links('format,url\nKML,https://gic.wra.gov.tw/test.kml'):raise ValueError("incorrect KML promotion")
+    if vector_links('format,url\nSHP,https://example.com/test.zip'):raise ValueError("nonofficial download")
+check_vector_links()
+
 report={"checkedAt":datetime.now(timezone.utc).isoformat(),"license":"https://data.gov.tw/license","sources":[],"warning":"download and archive validation only; does not approve geometry or publish assets"}
 for name,source,url in SOURCES:
     path=OUT/(name+".zip")
@@ -62,16 +100,9 @@ for layer,dataset in (("rivers",25781),("tributaries",25780)):
                 if zipfile.is_zipfile(idx):
                     candidates.append(url);continue
                 content=idx.read_text(encoding="utf-8-sig")
-                if content.lstrip().startswith(("[","{")):
-                    obj=json.loads(content)
-                    rows=obj if isinstance(obj,list) else next((v for v in obj.values() if isinstance(v,list)),[])
-                else:rows=list(csv.DictReader(content.splitlines()))
-                for row in rows:
-                    if not isinstance(row,dict):continue
-                    description=" ".join(str(v) for v in row.values()).lower()
-                    if not any(k in description for k in ("shp","shapefile",".zip")):continue
-                    for v in row.values():
-                        if isinstance(v,str) and v.startswith("https://") and official(v):candidates.append(v)
+                links=vector_links(content)
+                current.setdefault("indexReceipts",[]).append({"url":url,"bytes":idx.stat().st_size,"sha256":hashlib.sha256(idx.read_bytes()).hexdigest(),"vectorLinks":links})
+                candidates.extend(links)
             except Exception as e:current.setdefault("indexErrors",[]).append(str(e))
         current["documentedVectorLinks"]=list(dict.fromkeys(candidates))
         for url in current["documentedVectorLinks"][:3]:
@@ -114,6 +145,26 @@ try:
     except Exception as e:dtm["countyArchiveError"]=str(e)
     print("DTM_INDEX_SAMPLE "+(OUT/"dtm-index.csv").read_bytes()[:5000].decode("utf-8-sig",errors="replace"))
 except Exception as e:dtm["error"]=str(e)
+# Earlier official editions are explicitly identified as fallback references.
+# First retrieve only their metadata/index; never silently substitute an older tile.
+if dtm["status"]!="county_archive_received_not_resampled":
+    dtm["fallbackIndexes"]=[]
+    for dataset,edition in ((176927,2025),(169807,2024)):
+        entry={"source":f"https://data.gov.tw/dataset/{dataset}","edition":edition,"status":"not_verified"}
+        try:
+            meta=OUT/f"dtm-{edition}-metadata.json"
+            fetch(f"https://data.gov.tw/api/v2/rest/dataset/{dataset}",meta,4*1024*1024)
+            info=json.loads(meta.read_text(encoding="utf-8"))["result"]
+            entry["title"]=info.get("title")
+            resources=[r["resourceDownloadUrl"] for r in info.get("distribution",[]) if r.get("resourceDownloadUrl") and official(r["resourceDownloadUrl"])]
+            if not resources:raise ValueError("no published index")
+            index=OUT/f"dtm-{edition}-index.csv"
+            entry.update(fetch(resources[0],index,8*1024*1024))
+            rows=list(csv.DictReader(index.read_text(encoding="utf-8-sig").splitlines()))
+            entry["pingtungRows"]=[row for row in rows if any("屏東" in str(v) for v in row.values())][:20]
+            entry["status"]="index_received_not_tiles"
+        except Exception as e:entry["error"]=str(e)
+        dtm["fallbackIndexes"].append(entry)
 print("DTM_RECEIPT "+json.dumps(dtm,ensure_ascii=False))
 report["sources"].append(dtm)
 model=json.loads((OUT/"model.json").read_text(encoding="utf-8"))
