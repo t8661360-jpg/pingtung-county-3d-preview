@@ -11,33 +11,56 @@ function finish(material,style,shaderCode,header=''){
    .replace('#include <common>','#include <common>\nvarying vec3 countyWorld;\n'+header)
    .replace('#include <color_fragment>','#include <color_fragment>\n'+shaderCode);
  };
- material.customProgramCacheKey=()=> 'county-landscape-'+style+'-v1';
+ material.customProgramCacheKey=()=> 'county-landscape-'+style+'-art-remaster-v1';
  return material;
 }
 export function landscapeMaterials(){
  const waterTime={value:0};
- const plain=finish(new T.MeshStandardMaterial({color:'#a1bc86',roughness:.96}),'plains',`
+ // Stable world-space value noise; all materials share one coordinate system.
+ const noiseGLSL=`
+ float artHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float artNoise(vec2 p){
+   vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+   return mix(mix(artHash(i),artHash(i+vec2(1.,0.)),f.x),mix(artHash(i+vec2(0.,1.)),artHash(i+vec2(1.,1.)),f.x),f.y);
+ }
+ float artFbm(vec2 p){return .57*artNoise(p)+.28*artNoise(p*2.03+13.7)+.15*artNoise(p*4.11-7.2);}
+ `;
+ const plain=finish(new T.MeshStandardMaterial({color:'#a6bd85',roughness:.96}),'plains',`
    vec2 p=countyWorld.xz;
-   float broad=0.5+0.5*sin(p.x*.082+p.y*.048+0.76*sin(p.y*.104));
-   float fieldPatch=smoothstep(.38,.68,broad)*smoothstep(.44,.68,.5+.5*sin(p.x*.147-p.y*.105));
-   float furrow=(.5+.5*sin(p.y*.82+.20*sin(p.x*.19)));
-   float fleck=(.5+.5*sin(p.x*1.52)*sin(p.y*1.41));
-   diffuseColor.rgb=mix(diffuseColor.rgb*.87,diffuseColor.rgb*1.15,broad);
-   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.22,1.04,.82),fieldPatch*(.39+.10*furrow));
-   diffuseColor.rgb*=.97+.06*fleck;`);
+   float broad=artFbm(p*.045);
+   diffuseColor.rgb*=mix(vec3(.80,.91,.87),vec3(1.16,1.08,.93),broad);
+   // Irregular field-like tonal patches, deliberately not cadastral data.
+   vec2 q=mat2(.94,-.342,.342,.94)*p;
+   vec2 cell=floor(q/vec2(6.8,4.2));
+   vec2 uv=fract(q/vec2(6.8,4.2));
+   float cover=smoothstep(.53,.70,artFbm(p*.075+19.));
+   float edge=1.-smoothstep(.018,.065,min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y)));
+   float tint=artHash(cell);
+   float rows=.5+.5*sin((tint>.5?q.x:q.y)*8.1);
+   float detail=1.-smoothstep(.08,.55,length(fwidth(q)));
+   vec3 crop=mix(vec3(.73,.91,.66),vec3(1.23,1.10,.72),tint);
+   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*crop,cover*.65);
+   diffuseColor.rgb*=1.-cover*detail*(.10*edge+.055*rows);
+   diffuseColor.rgb*=.95+.10*artNoise(p*1.8);`,noiseGLSL);
  const relief=finish(new T.MeshStandardMaterial({vertexColors:true,roughness:.94,polygonOffset:true,polygonOffsetFactor:-1}),'slopes',`
    vec2 p=countyWorld.xz;
-   float folded=0.5+0.5*sin(p.x*.46-p.y*.23+0.6*sin(p.y*.18));
-   diffuseColor.rgb*=.91+.14*folded;
-   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.94,1.02,1.06),smoothstep(.5,3.7,countyWorld.y)*.71);`);
- const water=finish(new T.MeshStandardMaterial({color:'#76c7c7',roughness:.53,metalness:.03}),'sea',`
+   float canopy=artFbm(p*.20+5.);
+   float elevation=smoothstep(.5,3.7,countyWorld.y);
+   diffuseColor.rgb*=mix(vec3(.72,.84,.75),vec3(1.16,1.10,.91),canopy);
+   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.88,1.01,1.07),elevation*.52);
+   float grain=artNoise(p*2.4);
+   diffuseColor.rgb*=1.+(grain-.5)*.12*(1.-smoothstep(.12,.7,length(fwidth(p))));
+ `,noiseGLSL);
+ const water=finish(new T.MeshStandardMaterial({color:'#68b9bf',roughness:.42,metalness:.02}),'sea',`
    vec2 p=countyWorld.xz;
-   float currents=.5+.5*sin(p.x*.027-p.y*.049+.55*sin(p.y*.072));
-   float wave=.5+.5*sin(p.x*.77+p.y*.39-countyWaterTime*.81+.60*sin(p.y*.24));
-   float broken=.5+.5*sin(p.x*.37-p.y*.44+countyWaterTime*.32);
-   float sparkle=smoothstep(.76,.985,wave)*smoothstep(.35,.91,broken);
-   diffuseColor.rgb*=vec3(.79, .93,1.04)+vec3(.15,.11,.07)*currents;
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.81,.92,.84),sparkle*.085);`,'uniform float countyWaterTime;');
+   float currents=artFbm(p*.025+vec2(countyWaterTime*.008,0.));
+   diffuseColor.rgb*=mix(vec3(.66,.88,1.04),vec3(1.22,1.12,.94),currents);
+   float phase=p.x*.48+p.y*.26-countyWaterTime*.65+artFbm(p*.16)*5.;
+   float crest=smoothstep(.86,.99,.5+.5*sin(phase));
+   float broken=smoothstep(.49,.82,artNoise(p*.42+vec2(countyWaterTime*.035,0.)));
+   float detail=1.-smoothstep(.5,2.,length(fwidth(p)));
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.88,.83),crest*broken*.14*detail);
+ `,noiseGLSL+'uniform float countyWaterTime;');
  const orig=water.onBeforeCompile;
  water.onBeforeCompile=shader=>{shader.uniforms.countyWaterTime=waterTime;orig(shader);};
  return {plain,relief,water,setSeconds:n=>{waterTime.value=Number.isFinite(n)?n:0;}};
