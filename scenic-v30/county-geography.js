@@ -12,7 +12,7 @@ import {LINBIAN_RAIL_DATA} from './linbian-rail-centerline.js';
 import {TOWNS,project} from './county-geometry.js';
 import {FENGGANG_ROADS} from './fenggang-official-roads.js';
 import {ROAD_SKETCH,STATIONS,FERRY,BEACHES,LOCAL_SIGHTS} from './county-content.js';
-export const SCALE=.39;
+export const SCALE=.42;
 // World scale larger than the legacy disconnected display; preserve orientation.
 export const mapToWorld=(x,y)=>[(x-312)*SCALE,(y-532)*SCALE];
 export const worldToMap=(x,z)=>[x/SCALE+312,z/SCALE+532];
