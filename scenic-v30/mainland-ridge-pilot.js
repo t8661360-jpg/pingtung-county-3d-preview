@@ -1,9 +1,10 @@
-import {DEM_GRID} from './mainland-ridge-data.js';
+import {DEM_GRID} from './mainland-ridge-data.js?v=20261205-county-relief-fit';
 const sm=(lo,hi,n)=>{const f=Math.max(0,Math.min(1,(n-lo)/(hi-lo)));return f*f*(3-2*f);};
-export function pilotSurface(project,landAt,corridors,rivers=()=>false){
+export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=()=>false){
+ const terrainLand=(x,z)=>landAt(x,z)==='main'||context(x,z)>0;
  const {size:[w,h],transform:[x0,dx,,y0,,dy],b}=DEM_GRID;
  const raw=atob(b);
- const verts=new Float32Array(w*h*3), floor=new Uint8Array(w*h), cells=new Uint8Array((w-1)*(h-1)), faces=[];
+ const verts=new Float32Array(w*h*3), floor=new Uint8Array(w*h), opacity=new Float32Array(w*h), cells=new Uint8Array((w-1)*(h-1)), faces=[];
  const cell=4,bin=new Map(),maxDistance=4.5;
  for(const c of corridors)for(let j=1;j<c.points.length;j++){
   const a=c.points[j-1],b=c.points[j],full=c.halfWidth+c.buffer,band=full+maxDistance;
@@ -27,21 +28,25 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false){
   const i=row*w+col;
   const [x,z]=project(x0+dx*(col+.5),y0+dy*(row+.5));
   verts.set([x,0,z],3*i);
-  if(landAt(x,z)!=='main'||rivers(x,z))continue;
+  if(!terrainLand(x,z)||rivers(x,z))continue;
   floor[i]=1;
   let shore=0;
   for(const radius of [.7,1.45,2.25,3.2]){
-   if(![[radius,0],[-radius,0],[0,radius],[0,-radius]].every(([u,v])=>landAt(x+u,z+v)==='main'&&!rivers(x+u,z+v)))break;
+   if(![[radius,0],[-radius,0],[0,radius],[0,-radius]].every(([u,v])=>terrainLand(x+u,z+v)&&!rivers(x+u,z+v)))break;
    shore=radius;
   }
   const m=raw.charCodeAt(2*i)|raw.charCodeAt(2*i+1)<<8;
   // Intermediate optical trial uses a bounded grade cut and leaves all mechanics untouched.
-  verts[3*i+1]=Math.max(0,m-100)*.0029*sm(.52,3.17,shore)*sm(1.75,maxDistance,gap(x,z));
+  const buffered=landAt(x,z)!=='main';
+  const edge=sm(0,21,Math.min(col,w-1-col,row,h-1-row));
+  const boundary=buffered?Math.min(edge,+context(x,z)):1;
+  opacity[i]=boundary;
+  verts[3*i+1]=Math.max(0,m)*.00331*sm(24,145,m)*sm(.52,3.17,shore)*sm(1.75,maxDistance,gap(x,z))*boundary;
  }
  function tri(a,b,c,k,bit){
   if(!floor[a]||!floor[b]||!floor[c]||verts[a*3+1]+verts[b*3+1]+verts[c*3+1]<.05)return;
   const x=(verts[a*3]+verts[b*3]+verts[c*3])/3,z=(verts[a*3+2]+verts[b*3+2]+verts[c*3+2])/3;
-  if(landAt(x,z)==='main'&&!rivers(x,z)&&gap(x,z)>=.65){faces.push(a,b,c);cells[k]|=bit;}
+  if(terrainLand(x,z)&&!rivers(x,z)&&gap(x,z)>=.65){faces.push(a,b,c);cells[k]|=bit;}
  }
  for(let row=0;row<h-1;row++)for(let col=0;col<w-1;col++){
   const a=row*w+col,b=a+1,c=a+w,d=c+1,k=row*(w-1)+col;tri(a,c,b,k,1);tri(b,c,d,k,2);
@@ -56,5 +61,5 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false){
   const a=row*w+col,b=a+1,c=a+w,d=c+1;
   return f+g<=1?(code&1?H(a)*(1-f-g)+H(b)*f+H(c)*g:0):(code&2?H(d)*(f+g-1)+H(b)*(1-g)+H(c)*(1-f):0);
  };
- return {verts,faces:Uint32Array.from(faces),heightAt};
+ return {verts,opacity,faces:Uint32Array.from(faces),heightAt};
 }
