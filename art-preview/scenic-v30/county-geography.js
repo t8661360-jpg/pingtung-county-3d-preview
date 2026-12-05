@@ -1,3 +1,4 @@
+import {OFFICIAL_ROAD_PATCHES} from './official-road-patches.js';
 import {FANGSHAN_GAME_APPROACH,FANGSHAN_MAPPED_EAST,FANGSHAN_PORTAL} from './fangshan-rail-continuation.js?v=20261205-fangshan-continuation';
 import {NANZHOU_LINK} from './nanzhou-rail-link.js?v=20261205-nanzhou-centerline';
 import {FANG_LIAO_PROVINCE1,FANG_LIAO_OVERPASS} from './fangliao-province1-centerline.js';
@@ -11,14 +12,14 @@ import {LINBIAN_ROAD} from './linbian-road17-centerline.js';
 import {LINBIAN_RAIL_DATA} from './linbian-rail-centerline.js';
 import {TOWNS,project} from './county-geometry.js';
 import {FENGGANG_ROADS} from './fenggang-official-roads.js';
-import {ROAD_SKETCH,STATIONS,FERRY,BEACHES,LOCAL_SIGHTS} from './county-content.js';
+import {ROAD_SKETCH,STATIONS,FERRY,BEACHES,LOCAL_SIGHTS} from './county-content.js?v=v5-station-admin';
 export const SCALE=.42;
 // World scale larger than the legacy disconnected display; preserve orientation.
 export const mapToWorld=(x,y)=>[(x-312)*SCALE,(y-532)*SCALE];
 export const worldToMap=(x,z)=>[x/SCALE+312,z/SCALE+532];
 export const geo=(lon,lat)=>mapToWorld(...project(lon,lat));
 export const countyTowns=TOWNS.map(([id,name,shape,center])=>({id,name,shape,center:mapToWorld(...center)}));
-export const railwayStations=STATIONS.map(([name,lon,lat,town])=>({name,town:({'加祿':'T25','內獅':'T25','枋山':'T32'})[name]??town,point:geo(...((name==='南州'?NANZHOU_LINK.platform:null)??LINBIAN_RAIL_DATA.stations[name]??PINGTUNG_NORTH_RAIL.stations[name]??CHAOZHOU_RAIL.stations[name]??SOUTH_RAIL.stations[name]??[lon,lat]))}));
+export const railwayStations=STATIONS.map(([name,lon,lat,town])=>({name,town,point:geo(...((name==='南州'?NANZHOU_LINK.platform:null)??LINBIAN_RAIL_DATA.stations[name]??PINGTUNG_NORTH_RAIL.stations[name]??CHAOZHOU_RAIL.stations[name]??SOUTH_RAIL.stations[name]??[lon,lat]))}));
 export const LINBIAN_TRACK=Object.freeze({
  centerline:LINBIAN_RAIL_DATA.centerline.map(a=>geo(...a)),
  station:geo(...LINBIAN_RAIL_DATA.trackAnchors['林邊']),
@@ -52,9 +53,9 @@ function joinTai1(stations){
  return roundRoute([...north,...south],{radius:.68,keep:[...DONGGANG_PROVINCE1_BRIDGE,...FANG_LIAO_OVERPASS_W,fenggangJunction,capeJunction]});
 }
 export const modelRoads=[...ROAD_SKETCH.map(({name,points})=>{
- const line=name.startsWith('台1線')?[...points.slice(0,2),...DONGGANG_PROVINCE1.road,...FANG_LIAO_PROVINCE1]:
+ const line=name.startsWith('台1線')?[...OFFICIAL_ROAD_PATCHES.tai1North.points.slice(0,-1),...DONGGANG_PROVINCE1.road,...FANG_LIAO_PROVINCE1]:
    name.startsWith('台26線')?HIGHWAY26:
-   name.startsWith('台17線')?[...points.slice(0,3),...LINBIAN_ROAD.road,...points.slice(-1)]:points;
+   name.startsWith('台17線')?[...OFFICIAL_ROAD_PATCHES.tai17North.points.slice(0,-1),...LINBIAN_ROAD.road,...OFFICIAL_ROAD_PATCHES.tai17South.points.slice(1)]:points;
  const list=line.map(p=>geo(...p));
  return {name,points:name.startsWith('台1線')?joinTai1(line):name.startsWith('台17線')?roundRoute(list,{radius:.73,keep:[LINBIAN_ROAD_BRIDGE[0],LINBIAN_ROAD_BRIDGE.at(-1)]}):name.startsWith('台26線')?roundRoute(list,{radius:.3}):list};
  }),{name:'台9線｜楓港往南迴（已校對西段）',points:roundRoute(FENGGANG_ROADS.nine.map(p=>geo(...p)),{radius:.43,keep:[fenggangJunction]})}];

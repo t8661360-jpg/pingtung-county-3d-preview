@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {roadRibbon} from './road-ribbon-topology.js?v=v5-catchup';
 
 // Style pass only. Use continuous world-space materials across township polygons.
 // No terrain heights, real coordinates, route geometry, or walking masks are changed.
@@ -11,10 +12,10 @@ function finish(material,style,shaderCode,header=''){
    .replace('#include <common>','#include <common>\nvarying vec3 countyWorld;\n'+header)
    .replace('#include <color_fragment>','#include <color_fragment>\n'+shaderCode);
  };
- material.customProgramCacheKey=()=> 'county-landscape-'+style+'-art-remaster-v4';
+ material.customProgramCacheKey=()=> 'county-landscape-'+style+'-v5-catchup';
  return material;
 }
-export function landscapeMaterials(){
+export function landscapeMaterials({decorativeFields=true}={}){
  const waterTime={value:0};
  // Stable world-space value noise; all materials share one coordinate system.
  const noiseGLSL=`
@@ -25,7 +26,7 @@ export function landscapeMaterials(){
  }
  float artFbm(vec2 p){return .57*artNoise(p)+.28*artNoise(p*2.03+13.7)+.15*artNoise(p*4.11-7.2);}
  `;
- const plain=finish(new T.MeshStandardMaterial({color:'#a6bd85',roughness:.96}),'plains',`
+ const plain=finish(new T.MeshStandardMaterial({color:'#a6bd85',roughness:.96}),'plains-'+Number(decorativeFields),`
    vec2 p=countyWorld.xz;
    float broad=artFbm(p*.045);
    diffuseColor.rgb*=mix(vec3(.70,.88,.73),vec3(1.25,1.13,.88),broad);
@@ -33,7 +34,7 @@ export function landscapeMaterials(){
    vec2 q=mat2(.94,-.342,.342,.94)*p;
    vec2 cell=floor(q/vec2(6.8,4.2));
    vec2 uv=fract(q/vec2(6.8,4.2));
-   float cover=smoothstep(.53,.70,artFbm(p*.075+19.));
+   float cover=${decorativeFields?'smoothstep(.53,.70,artFbm(p*.075+19.))':'0.'};
    float edge=1.-smoothstep(.018,.065,min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y)));
    float tint=artHash(cell);
    float rows=.5+.5*sin((tint>.5?q.x:q.y)*8.1);
@@ -84,20 +85,18 @@ export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{a
  const usable=paths.map(line=>line.filter((p,i)=>!i||Math.hypot(p[0]-line[i-1][0],p[1]-line[i-1][1])>.008)).filter(x=>x.length>1);
  function draw(width,y,color){
   let pos=[],tri=[];
-  const n=(a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],m=Math.hypot(dx,dz)||1;return [-dz/m,dx/m];};
+  let narrowed=0,omitted=0;
   for(const line of usable){
-   for(const [i,p] of line.entries()){
-    const before=n(line[Math.max(0,i-1)],line[i||1]),after=n(line[Math.min(i,line.length-2)],line[Math.min(i+1,line.length-1)]);
-    const x=before[0]+after[0],z=before[1]+after[1],m=Math.hypot(x,z);
-    const mx=m>.13?x/m:after[0],mz=m>.13?z/m:after[1];
-    const scale=widthAt(line,p,i);
-    const delta=width*scale*.5/Math.max(.57,mx*after[0]+mz*after[1]);
-    const at=pos.length/3,base=y+elevate(line,p,i);pos.push(p[0]+mx*delta,base,p[1]+mz*delta,p[0]-mx*delta,base,p[1]-mz*delta);
-    if(i>0)tri.push(at-2,at,at-1,at-1,at,at+1);
+   const r=roadRibbon(line,width,widthAt),offset=pos.length/3;
+   for(const [i,pair] of r.pairs.entries()){
+    const base=y+elevate(line,line[i],i);
+    for(const [x,z] of pair)pos.push(x,base,z);
    }
+   for(const k of r.faces)tri.push(offset+k);
+   narrowed+=r.narrowed;omitted+=r.omitted;
   }
   const meshGeometry=new T.BufferGeometry();meshGeometry.setAttribute('position',new T.Float32BufferAttribute(pos,3));meshGeometry.setIndex(tri);meshGeometry.computeVertexNormals();
-  const mesh=new T.Mesh(meshGeometry,new T.MeshStandardMaterial({color,roughness:.94,side:T.DoubleSide}));mesh.receiveShadow=true;scene.add(mesh);
+  const mesh=new T.Mesh(meshGeometry,new T.MeshStandardMaterial({color,roughness:.94,side:T.DoubleSide}));mesh.receiveShadow=true;mesh.userData.roadRibbon={narrowed,omitted};scene.add(mesh);
  }
  // Provincial pavement uses Happiness Island's neutral road palette, not the
  // sand colour used for paths. The original crown and footprint are unchanged.

@@ -50,3 +50,45 @@ export function shoreOpacity(band,mouthWeight){
  const transverse=[.62,1,1,1,.91,.54,.03,0][band]??0;
  return transverse*Math.pow(clamp(mouthWeight),1.45);
 }
+
+// V5: adjacent outward offset strips can fold at concave coastline bends.
+// Preserve the mapped shoreline and river reserve; only narrow visual bands.
+// Signed area is measured in the projected x/z plane, not surveyed metres.
+export const shoreSignedArea=(a,b,c)=>(b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x);
+const AREA_EPS=1e-8;
+export function stabilizeShoreSlices(slices){
+ const scales=slices.map(()=>1);
+ const point=(i,j)=>{const s=slices[i],b=s.bands[j],f=j===0?1:scales[i];
+  return {...b,x:s.p[0]+(b.x-s.p[0])*f,z:s.p[1]+(b.z-s.p[1])*f};};
+ for(let pass=0;pass<10;pass++){
+  const bad=new Set();
+  for(let i=1;i<slices.length;i++){
+   if(slices[i].gap<=.05||slices[i-1].gap<=.05)continue;
+   for(let j=1;j<slices[i].bands.length;j++){
+    const a=point(i-1,j-1),b=point(i,j-1),c=point(i,j),d=point(i-1,j);
+    if(shoreSignedArea(a,b,c)<-AREA_EPS||shoreSignedArea(a,c,d)<-AREA_EPS){bad.add(i);bad.add(i-1);}
+   }
+  }
+  if(!bad.size)break;
+  for(const i of bad)scales[i]*=.65;
+ }
+ return slices.map((s,i)=>({...s,bandScale:scales[i],bands:s.bands.map((_,j)=>point(i,j))}));
+}
+// Skip any remaining inverted or zero-area triangles rather than drawing
+// a double-sided spike into the sea. Degenerate tapered endpoints are normal.
+export function shoreTopology(slices){
+ const rows=slices[0]?.bands.length??0,indices=[],unsafeIntervals=new Set();
+ let rejected=0,degenerate=0;
+ for(let i=1;i<slices.length;i++){
+  if(slices[i].gap<=.05||slices[i-1].gap<=.05)continue;
+  for(let j=1;j<rows;j++){
+   const a=slices[i-1].bands[j-1],b=slices[i].bands[j-1],c=slices[i].bands[j],d=slices[i-1].bands[j],n=i*rows+j,k=n-rows;
+   for(const [v,ix] of [[shoreSignedArea(a,b,c),[k-1,n-1,n]],[shoreSignedArea(a,c,d),[k-1,n,k]]]){
+    if(v<-AREA_EPS){rejected++;unsafeIntervals.add(i);}
+    else if(v>AREA_EPS)indices.push(...ix);
+    else degenerate++;
+   }
+  }
+ }
+ return {indices,rejected,degenerate,unsafeIntervals};
+}

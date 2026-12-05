@@ -84,6 +84,13 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
   return sm(.52,3.17,edge);
  }
  const meshes=[];let offset=w*h;
+ const boundaryAt=(x,z,col,row)=>landAt(x,z)==='main'?1:Math.min(sm(0,21,Math.min(col,w-1-col,row,h-1-row)),Math.max(0,Math.min(1,+context(x,z)||0)));
+ function coarseOpacity(x,z){
+  const u=(x-originX)/cellX,v=(z-originZ)/cellZ,c=Math.floor(u),r=Math.floor(v);
+  if(c<0||r<0||c>=w-1||r>=h-1)return 0;
+  const f=u-c,g=v-r,a=r*w+c,b=a+1,d=a+w,e=d+1;
+  return f+g<=1?opacity[a]*(1-f-g)+opacity[b]*f+opacity[d]*g:opacity[e]*(f+g-1)+opacity[b]*(1-g)+opacity[d]*(1-f);
+ }
  const edge=(i,j,rows,cols)=>Math.min(i,j,rows-1-i,cols-1-j);
  const normalSeam=[];
  for(const {name,box,field,sub} of specs){
@@ -92,7 +99,7 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
   const lowR=Math.ceil((northZ-originZ)/cellZ),highR=Math.floor((southZ-originZ)/cellZ);
   const fw=(highC-lowC)*sub+1,fh=(highR-lowR)*sub+1;
   if(fw<5||fh<5||lowC<0||lowR<0||highC>=w||highR>=h)continue;
-  const fv=new Float32Array(fh*fw*3),valid=new Uint8Array(fh*fw),fc=new Uint8Array((fw-1)*(fh-1)),fFaces=[];
+  const fv=new Float32Array(fh*fw*3),fo=new Float32Array(fh*fw),valid=new Uint8Array(fh*fw),fc=new Uint8Array((fw-1)*(fh-1)),fFaces=[];
   const fineX=originX+lowC*cellX,fineZ=originZ+lowR*cellZ,fx=cellX/sub,fz=cellZ/sub;
   for(let i=0;i<fh;i++)for(let j=0;j<fw;j++){
    const x=fineX+j*fx,z=fineZ+i*fz,k=i*fw+j,coarseY=coarseMeshHeight(x,z);
@@ -103,8 +110,10 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
     valid[k]=1;
     const e=sm(0,10,edge(i,j,fh,fw)),m=field(lon,lat,Math.max(0,coarseY/.00331));
     const geographicEdge=name==='dawu'?localSurfaceEdge(x,z):1;
-    const genuine=m*.00331*sm(24,145,m)*sm(1.75,maxDistance,near)*geographicEdge;
+    const boundary=boundaryAt(x,z,lowC+j/sub,lowR+i/sub);
+    const genuine=m*.00331*sm(24,145,m)*sm(1.75,maxDistance,near)*geographicEdge*boundary;
     y=coarseY+(genuine-coarseY)*e;
+    const previous=coarseOpacity(x,z);fo[k]=previous+(boundary-previous)*e;
    }
    fv.set([x,y,z],k*3);
   }
@@ -133,7 +142,7 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
    const f=i/sub,b=Math.floor(f),col=j/sub;
    normalSeam.push([onFine(i,j),onCoarse(b,col),onCoarse(Math.min(b+1,fh/sub|0),col),f-b]);
   }
-  meshes.push({name,lowR,highR,lowC,highC,fv,fFaces,offset,contains,surface,owns});
+  meshes.push({name,lowR,highR,lowC,highC,fv,fo,fFaces,offset,contains,surface,owns});
   offset+=fw*fh;
  }
  const kept=[];
@@ -142,8 +151,8 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
   if(!meshes.some(m=>r>=m.lowR&&r<m.highR&&q>=m.lowC&&q<m.highC))kept.push(a,b,c);
  }
  const allV=new Float32Array(offset*3),allO=new Float32Array(offset);
- allV.set(verts);allO.set(opacity);allO.fill(1,opacity.length);
- for(const m of meshes){allV.set(m.fv,m.offset*3);kept.push(...m.fFaces);}
+ allV.set(verts);allO.set(opacity);
+ for(const m of meshes){allV.set(m.fv,m.offset*3);allO.set(m.fo,m.offset);kept.push(...m.fFaces);}
  const playable=(x,z)=>landAt(x,z)==='main'&&!rivers(x,z);
  const localHeight=(x,z)=>{
   if(!playable(x,z))return 0;

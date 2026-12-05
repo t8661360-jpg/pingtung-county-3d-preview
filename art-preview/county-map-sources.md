@@ -153,3 +153,17 @@
 ### 北大武山西側山稜至霧臺南緣：局部細化
 - 來源：Copernicus DEM GLO-30 官方開放表面高程 N22/E120；以 WGS84 0.0006 度取樣，保留既有 .00331 遊戲單位／公尺基準，細網補山稜分支和谷地，不畫新步道、也不是裸地測量或通行指引。
 - 北大武山實地高度與步道資料：[林業及自然保育署](https://www.forest.gov.tw/0000333)。不同資料來源及取樣尺度的數值不應視為地面測量。遊戲畫面只做可辨山形，不顯示可走到背景稜線；可玩區、場館、存檔、道路及兩條航線維持原樣。
+
+
+### V5 屏南岸坡拓撲（2026-12-05）
+- 依[水利署第七河川分署屏東海岸](https://www.wra.gov.tw/wra07/cp.aspx?n=12496)保留枋寮至楓港砂礫／卵石地貌分類。只修正既有岸坡網格局部反向面，不更動岸線座標或聲稱完成現行官方岸線套疊。數值驗收及限制見 [V5 地理校對紀錄](county-v5-audit.md)。
+
+### V5.1 來源與示意線位區分
+- 臺鐵加祿、內獅、枋山官方站址見 [5130](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5130)、[5140](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5140)、[5160](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5160)。站址行政區分別為枋山鄉、枋山鄉、獅子鄉。
+- V5 可比較原有來源衍生鐵道與誇飾遊戲線，近線距非實測。預設地理檢視關閉 V4 推測田區；[2026年版20m DTM](https://data.gov.tw/dataset/178729) 和現行 [鄉鎮市界線](https://data.gov.tw/dataset/7441) 已確認資料集，尚未取得原始檔或替換原 DSM/Atlas。參閱 county-v5-audit.md。
+
+### V5.2 屏南鐵路來源線位候選
+- [內政部115年11月交通路網更新公告](https://www.moi.gov.tw/News_Content.aspx?n=2&s=343550)。預設地理檢視直接使用既有國測來源衍生軌跡，關閉原加祿—內獅人工東向位移與附加遊戲山坡；art=1保留舊示意。道路、鐵道與列車的遊戲比例不是實際寬高，尚未完成新圖資套疊、精密高程或實機驗收。參閱 county-v5-audit.md。
+
+### V5.3 全縣官方資料取得與校對
+- [鄉鎮市界線](https://data.gov.tw/dataset/7441)、[縣市界線](https://data.gov.tw/dataset/7442)、[國省道](https://data.gov.tw/dataset/73232)、[臺灣鐵路](https://data.gov.tw/dataset/73220)、[河川河道](https://data.gov.tw/dataset/25781)、[2026 DTM](https://data.gov.tw/dataset/178729)、[國土利用查詢](https://data.gov.tw/dataset/168062)。均採公開資料來源，不使用受限制的1公尺DTM。取得腳本僅記錄下載及校驗資訊，未將官方檔案自動替換進遊戲。現有地理線形仍屬舊圖資衍生或人工描繪，水系修正為遊戲網格拓撲，非測量河道。

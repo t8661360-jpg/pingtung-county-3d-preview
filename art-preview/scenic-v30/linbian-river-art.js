@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {fitRiverRows} from './river-ribbon-topology.js?v=v53';
 // High-resolution NLSC-derived centerline and locally tapered bank width.
 // Water is a visual layer for the feasibility preview, not a route adjustment.
 export function mountLinbianRiver(scene,data,landAt,groundAt,{inland=false,name='林邊溪河口與瓦魯斯溪'}={}){
@@ -6,8 +7,10 @@ export function mountLinbianRiver(scene,data,landAt,groundAt,{inland=false,name=
  const shore=new T.Color('#93a66e'),shoal=new T.Color('#bbb694'),river=new T.Color('#497f77'),dark=new T.Color('#346d68'),mouth=new T.Color('#66a8a1'),c=new T.Color();
  const rows=[-1.26,-1.04,-.84,-.62,-.43,-.29,-.14,0,.13,.26,.43,.64,.83,1.04,1.23];
  const gravel=new T.Color('#899071'),slate=new T.Color('#929887'),wet=new T.Color('#798b81'),grassy=new T.Color('#81935e'),next=new T.Color();
- const pos=[],rgba=[],faces=[];
  const coast=data.route.find(p=>landAt(p.x,p.z)==='main')?.d??1.7;
+ const sections=data.route.map(p=>rows.map(k=>{const tidalFan=inland?0:1-T.MathUtils.smoothstep(p.d,0,coast+.28),w=p.w*p.tail*(1+.75*tidalFan+.028*Math.sin(p.d*1.75+k));return [p.x+k*w*p.nx,p.z+k*w*p.nz];}));
+ const fitted=fitRiverRows(sections,7,1);
+ const pos=[],rgba=[],faces=fitted.faces;
  for(const [i,p] of data.route.entries()){
   const tide=inland?0:1-T.MathUtils.smoothstep(p.d,0,4.5);
   const taper=T.MathUtils.smoothstep(data.length-p.d,.05,3.2);
@@ -16,7 +19,7 @@ export function mountLinbianRiver(scene,data,landAt,groundAt,{inland=false,name=
   for(const [j,k] of rows.entries()){
    const tidalFan=inland?0:1-T.MathUtils.smoothstep(p.d,0,coast+.28);
    const w=p.w*p.tail*(1+.75*tidalFan+.028*Math.sin(p.d*1.75+k));
-   const x=p.x+k*w*p.nx,z=p.z+k*w*p.nz;
+   const [x,z]=fitted.rows[i][j];
    const distance=Math.abs(k),ground=groundAt(x,z),inCounty=landAt(x,z)==='main';
    const transition=T.MathUtils.smoothstep(p.d,coast-.56,coast+.42);
    const v=!inland&&p.d<coast+.5?T.MathUtils.lerp(-.712,ground+.027,transition):inCounty?ground+.027:-.708;
@@ -43,13 +46,13 @@ export function mountLinbianRiver(scene,data,landAt,groundAt,{inland=false,name=
    const coastOpacity=inland?1:T.MathUtils.lerp(1,plume,atSea);
    const fade=(inland?T.MathUtils.smoothstep(p.d,0,Math.min(.28,Math.max(.07,p.w*.62))):1)*edgeFade*taper*coastOpacity;
    rgba.push(c.r,c.g,c.b,fade);
-   if(i&&j){const n=i*rows.length+j;faces.push(n-rows.length-1,n-1,n,n-rows.length-1,n,n-rows.length);}
+
   }
  }
  const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));geom.setAttribute('color',new T.Float32BufferAttribute(rgba,4));geom.setIndex(faces);geom.computeVertexNormals();
  const mesh=new T.Mesh(geom,new T.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,roughness:.83,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));mesh.receiveShadow=true;g.add(mesh);
  const p=data.route.find(r=>r.d>=3.3);
- return {group:g,count:data.route.length,mouth:[p.x,p.z],upper:[data.route.find(r=>r.d>=data.length*.75).x,data.route.find(r=>r.d>=data.length*.75).z]};
+ return {group:g,count:data.route.length,topology:{narrowed:fitted.narrowed,omitted:fitted.omitted},mouth:[p.x,p.z],upper:[data.route.find(r=>r.d>=data.length*.75).x,data.route.find(r=>r.d>=data.length*.75).z]};
 }
 
 // Independent from Gao-Ping's shader uniforms, so both tidal openings
