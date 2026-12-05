@@ -52,8 +52,8 @@ import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
 import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';
 import {southCorridorWidths} from './south-corridor-widths.js';
 import {insideSurveyShore,hillsideRail} from './south-hillside-rail.js?v=20261205-hillside-rail-r3';
-import {makeGaopingCrossing,bridgeGrade} from './gaoping-crossing-model.js';
-import {addGaopingCrossing} from './gaoping-crossing-art.js';
+import {makeGaopingCrossing,bridgeGrade} from './gaoping-crossing-model.js?v=20261205-gaoping-trunk';
+import {addGaopingCrossing,clipGaopingMouth} from './gaoping-crossing-art.js?v=20261205-gaoping-trunk';
 import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-model.js';
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js';
 import {dapengLagoon} from './dapeng-lagoon-model.js';
@@ -84,6 +84,8 @@ try{
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.86});
  const finish=landscapeMaterials();
  clipFangliaoBasin(finish.relief,harbor.visibleSea);
+ clipGaopingMouth(finish.relief,gaoping.mouthClip);
+ clipGaopingMouth(finish.plain,gaoping.mouthClip);
 
  const ground=new T.Mesh(new T.PlaneGeometry(2300,2300),finish.water);ground.rotation.x=-Math.PI/2;ground.position.y=-.73;sc.add(ground);
  // The original sandy beveled miniature base now follows the county's dissolved exterior.
@@ -91,7 +93,7 @@ try{
  for(const ring of [mainlandShore,...COUNTY_SHORES.slice(1)]){
   const points=ring.map(([x,y])=>{const [wx,wz]=mapToWorld(x,y);return new T.Vector2(wx,-wz);});
   const shore=new T.ExtrudeGeometry(new T.Shape(points),{depth:.58,steps:1,bevelEnabled:true,bevelThickness:.14,bevelSize:.14,bevelSegments:2});
-  shore.rotateX(-Math.PI/2);const baked=new T.Mesh(shore,ring===mainlandShore?clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip):mat('#f1ddab'));baked.position.y=-.755;baked.receiveShadow=true;sc.add(baked);
+  shore.rotateX(-Math.PI/2);const baked=new T.Mesh(shore,ring===mainlandShore?clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip),gaoping.mouthClip):mat('#f1ddab'));baked.position.y=-.755;baked.receiveShadow=true;sc.add(baked);
  }
  host.dataset.originalStyleRev=ORIGINAL_STYLE_REV;host.dataset.connectedLandmasses=String(COUNTY_SHORES.length);
  // Draw geographic context below the county surface, never into the walking mask.
@@ -100,7 +102,7 @@ try{
  })));
  const backdropGeometry=new T.ShapeGeometry(backdropShapes);
  backdropGeometry.rotateX(-Math.PI/2);
- const hinterland=new T.Mesh(backdropGeometry,clipFangliaoBasin(mat('#819779'),harbor.visibleSea));
+ const hinterland=new T.Mesh(backdropGeometry,clipGaopingMouth(clipFangliaoBasin(mat('#819779'),harbor.visibleSea),gaoping.mouthClip));
  hinterland.position.y=-.17;sc.add(hinterland);
  host.dataset.contextLand=String(backdropShapes.length);
  for(const [i,d] of countyTowns.entries()){
@@ -117,6 +119,7 @@ try{
  host.dataset.fangliaoFishingBoats=String(fishingHarbor.boats);
  const twinSpans=addGaopingCrossing(sc,gaoping);
  host.dataset.gaopingHistoricSpans=String(twinSpans.oldSpans);
+ host.dataset.gaopingRiverSections=String(twinSpans.riverSections);
  host.dataset.dapengLagoonShore=String(countyBay.shoreVertices);
  function bar(a,b,y,width,color){
   const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
@@ -960,6 +963,8 @@ try{
  if(fangliao)$('#fangliao-station-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(fangliao.pos,FANG_LIAO_STATION.name,mobileArt?.92:.72); };
  bindPeek('#linbian-rail-view',[linbianScene.x+1.5,linbianScene.z+1.2],'林邊車站',.83);
  $('#south-corridor-view').onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.647,22.289),'屏南台1線與南迴鐵道',mobileArt?.57:.54);};
+ $('#gaoping-junction-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gaoping.confluenceFocus,'高屏溪｜旗山溪、荖濃溪匯流口',mobileArt?1.12:1.20);};
+ $('#gaoping-mouth-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gaoping.mouthFocus,'高屏溪｜新園—林園河口',mobileArt?.83:.90);};
  $('#gaoping-bridges-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gaoping.focus,'高屏溪｜新舊鐵路橋',mobileArt?.67:.61);};
  $('#fangliao-harbor-view').onclick=()=>{$('#play-tools').open=false;modelPeek(harbor.center,'枋寮漁港',mobileArt?.67:.58);};
  $('#dapeng-lagoon-view').onclick=()=>{$('#play-tools').open=false;modelPeek(bayLand.center,'大鵬灣潟湖與跨海大橋',mobileArt?1.1:.86);};
