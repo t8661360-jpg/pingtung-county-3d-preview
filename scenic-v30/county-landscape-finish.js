@@ -12,7 +12,7 @@ function finish(material,style,shaderCode,header=''){
    .replace('#include <common>','#include <common>\nvarying vec3 countyWorld;\n'+header)
    .replace('#include <color_fragment>','#include <color_fragment>\n'+shaderCode);
  };
- material.customProgramCacheKey=()=> 'county-landscape-'+style+'-v5-catchup';
+ material.customProgramCacheKey=()=> 'county-landscape-'+style+'-v522-waterfront';
  return material;
 }
 export function landscapeMaterials({decorativeFields=true}={}){
@@ -55,12 +55,12 @@ export function landscapeMaterials({decorativeFields=true}={}){
  const water=finish(new T.MeshStandardMaterial({color:'#429eac',roughness:.42,metalness:.02}),'sea',`
    vec2 p=countyWorld.xz;
    float currents=artFbm(p*.025+vec2(countyWaterTime*.008,0.));
-   diffuseColor.rgb*=mix(vec3(.66,.88,1.04),vec3(1.22,1.12,.94),currents);
+   diffuseColor.rgb*=mix(vec3(.91,.97,1.02),vec3(1.06,1.045,.98),currents);
    float phase=p.x*.48+p.y*.26-countyWaterTime*.65+artFbm(p*.16)*5.;
    float crest=smoothstep(.86,.99,.5+.5*sin(phase));
    float broken=smoothstep(.49,.82,artNoise(p*.42+vec2(countyWaterTime*.035,0.)));
    float detail=1.-smoothstep(.5,2.,length(fwidth(p)));
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.88,.83),crest*broken*.14*detail);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.88,.83),crest*broken*.055*detail);
  `,noiseGLSL+'uniform float countyWaterTime;');
  const orig=water.onBeforeCompile;
  water.onBeforeCompile=shader=>{shader.uniforms.countyWaterTime=waterTime;orig(shader);};

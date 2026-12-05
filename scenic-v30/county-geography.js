@@ -1,7 +1,7 @@
-import {OFFICIAL_ROAD_PATCHES} from './official-road-patches.js';
+import {OFFICIAL_ROAD_PATCHES,SHUIDILIAO_JUNCTION} from './official-road-patches.js?v=v522-waterfront';
 import {FANGSHAN_GAME_APPROACH,FANGSHAN_MAPPED_EAST,FANGSHAN_PORTAL} from './fangshan-rail-continuation.js?v=20261205-fangshan-continuation';
 import {NANZHOU_LINK} from './nanzhou-rail-link.js?v=20261205-nanzhou-centerline';
-import {FANG_LIAO_PROVINCE1,FANG_LIAO_OVERPASS} from './fangliao-province1-centerline.js';
+import {FANG_LIAO_PROVINCE1,FANG_LIAO_OVERPASS} from './fangliao-province1-centerline.js?v=v522-waterfront';
 import {SOUTH_RAIL,HIGHWAY26} from './southern-transport-centerlines.js?v=20261204-south-corridors';
 import {DONGGANG_PROVINCE1} from './donggang-province1-centerline.js?v=20261204-donggang-highway';
 import {CHAOZHOU_RAIL} from './chaozhou-rail-centerline.js';
@@ -50,7 +50,7 @@ function joinTai1(stations){
  if(north.length&&Math.hypot(north.at(-1)[0]-shared[0],north.at(-1)[1]-shared[1])<.085)north.pop();
  // Trimming only redundant, near-coincident vertices prevents a tiny backward hitch.
  while(north.length>1&&Math.hypot(north.at(-1)[0]-shared[0],north.at(-1)[1]-shared[1])<.045)north.pop();
- return roundRoute([...north,...south],{radius:.68,keep:[...DONGGANG_PROVINCE1_BRIDGE,...FANG_LIAO_OVERPASS_W,fenggangJunction,capeJunction]});
+ return roundRoute([...north,...south],{radius:.68,keep:[...DONGGANG_PROVINCE1_BRIDGE,...FANG_LIAO_OVERPASS_W,fenggangJunction,capeJunction,geo(...SHUIDILIAO_JUNCTION)]});
 }
 export const modelRoads=[...ROAD_SKETCH.map(({name,points})=>{
  const line=name.startsWith('台1線')?[...OFFICIAL_ROAD_PATCHES.tai1North.points.slice(0,-1),...DONGGANG_PROVINCE1.road,...FANG_LIAO_PROVINCE1]:
