@@ -7,6 +7,7 @@ SOURCES=[
  ("roads","https://data.gov.tw/dataset/73232","https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/03D452C9-B893-4C58-A872-A9D73B58F27F/resource/A6E0ECEB-E8D4-4A7D-B47F-AFC48734F69B/download"),
  ("rail","https://data.gov.tw/dataset/73220","https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/299841E1-714A-40BA-AF4B-D6527EEA2A41/resource/801DECA5-E75E-40A4-816C-1BD6A1F322C9/download"),
  ("rivers","https://data.gov.tw/dataset/25781","https://gic.wra.gov.tw/gis/gic/API/Google/DownLoad.aspx?fname=RIVERPOLY&filetype=SHP"),
+ ("tributaries","https://data.gov.tw/dataset/25780","https://gic.wra.gov.tw/gis/gic/API/Google/DownLoad.aspx?fname=RIVERLIN&filetype=SHP"),
 ]
 def official(url):
     u=urllib.parse.urlparse(url);return u.scheme=="https" and u.hostname and (u.hostname.endswith(".gov.tw") or u.hostname=="www.tgos.tw")
@@ -64,6 +65,7 @@ try:
     except Exception as e:dtm["countyArchiveError"]=str(e)
     print("DTM_INDEX_SAMPLE "+(OUT/"dtm-index.csv").read_bytes()[:5000].decode("utf-8-sig",errors="replace"))
 except Exception as e:dtm["error"]=str(e)
+print("DTM_RECEIPT "+json.dumps(dtm,ensure_ascii=False))
 report["sources"].append(dtm)
 model=json.loads((OUT/"model.json").read_text(encoding="utf-8"))
 land=[]

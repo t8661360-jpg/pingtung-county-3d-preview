@@ -23,7 +23,32 @@ def load(layer):
         if shp:
             frames=[]
             for m in shp:
-                g=gpd.read_file(f"zip://{p.resolve()}!{m}")
+                uri=f"zip://{p.resolve()}!{m}"
+                if layer=="towns":
+                    # A correct county code is insufficient if DBF text was
+                    # decoded with the wrong code page. Select only the
+                    # interpretation matching all 33 known Chinese names.
+                    expected={t["name"] for t in model["towns"]}
+                    attempts=[]; best=None
+                    for encoding in (None,"UTF-8","CP950","BIG5"):
+                        try:
+                            frame=gpd.read_file(uri,**({"encoding":encoding} if encoding else {}))
+                            names=set()
+                            for _,r in frame.iterrows():
+                                row=dict(r.drop(labels=["geometry"]))
+                                county=attr(row,"COUNTYNAME","COUNTY_NAME","縣市名稱","縣市")
+                                code=attr(row,"COUNTYCODE","COUNTYID","COUNTY_CODE")
+                                if county in ("屏東縣","屏東") or code in ("10013","T"):
+                                    names.add(attr(row,"TOWNNAME","TOWN_NAME","鄉鎮市區名稱","鄉鎮市區"))
+                            score=len(names & expected)
+                            attempts.append({"encoding":encoding,"matchingNames":score,"sample":sorted(names)[:3]})
+                            if best is None or score>best[0]:best=(score,frame)
+                            if score==33:break
+                        except Exception as e:attempts.append({"encoding":encoding,"error":str(e)})
+                    print("TOWN_ENCODING "+json.dumps(attempts,ensure_ascii=False))
+                    if best is None or best[0]!=33:raise ValueError("33 official names not matched; no geometry guessed")
+                    g=best[1]
+                else:g=gpd.read_file(uri)
                 if g.crs is None:raise ValueError("SHP missing CRS")
                 g=g.to_crs(3826)
                 g=g[g.geometry.notna() & g.geometry.intersects(region)]
@@ -116,7 +141,7 @@ def rivers(records):
         if "coordinates" not in r:out.append({"name":name,"status":"bank_reference_not_centerline"});continue
         out.append({"name":name,**distances(r["coordinates"],unary_union(selected))})
     return out
-for layer,fn in (("towns",towns),("roads",roads),("rail",rail),("rivers",rivers)):run(layer,fn)
+for layer,fn in (("towns",towns),("roads",roads),("rail",rail),("rivers",rivers),("tributaries",rivers)):run(layer,fn)
 result["layers"]["dtm"]={"status":"not_validated","note":"no validated 20 m tile mosaic"}
 result["layers"]["landUse"]={"status":"point_reference_only","count":sum(x["status"]=="point_received_not_area_map" for x in receipts["landUse"]["samples"])}
 (OUT/"gis-comparison.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
