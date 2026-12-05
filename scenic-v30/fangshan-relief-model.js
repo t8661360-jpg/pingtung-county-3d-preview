@@ -5,7 +5,7 @@ export function makeFangshanRelief(project,isLand,base,portal,protectedRoutes){
  const {west,north,step,cols,rows,meters}=dem;
  const [x0,z0]=project(west,north),[x1,z1]=project(west+step*(cols-1),north-step*(rows-1));
  const dx=(x1-x0)/(cols-1),dz=(z1-z0)/(rows-1);
- const verts=new Float32Array(rows*cols*3),raised=new Uint8Array(rows*cols),faces=[];
+ const verts=new Float32Array(rows*cols*3),raised=new Uint8Array(rows*cols),weights=new Float32Array(rows*cols),faces=[];
  const dir=[Math.sin(portal.direction),Math.cos(portal.direction)],center=portal.point;
  const local=(x,z)=>{const X=x-center[0],Z=z-center[1];return [X*dir[0]+Z*dir[1],X*dir[1]-Z*dir[0]];};
  const pad=Math.hypot(dx,dz);
@@ -13,14 +13,20 @@ export function makeFangshanRelief(project,isLand,base,portal,protectedRoutes){
   const k=i*cols+j,x=x0+j*dx,z=z0+i*dz,background=base(x,z),[along,side]=local(x,z);
   let sampled=0;
   if(isLand(x,z)){
-   const border=ease(Math.min(i,j,rows-1-i,cols-1-j)/12);
+   const border=ease(Math.min(i,j,rows-1-i,cols-1-j)/24);
    const road=protectedRoutes.reduce((v,r)=>r.exposedApproach&&along>.14?v:Math.min(v,distanceToRoute([x,z],r.points)-r.halfWidth-r.buffer),12);
    const openCut=1-ease((along-.12)/1.35)*(1-ease((Math.abs(side)-1.3)/1.15));
    const approaches=along<1.5?1-ease((1.9-Math.abs(side))/1.17)*(1-ease((along-.18)/1.1))*ease((along+7)/4):1;
-   const natural=Math.max(0,meters[k]-30)/175;
-   sampled=natural*border*ease((road-pad)/1.15)*approaches;
+   const metres=meters[k];
+   const natural=Math.max(0,metres)*.00331*ease((metres-24)/121);
+   const portalOnly=(1-ease((Math.abs(along-1)-3.5)/3.2))*(1-ease((Math.abs(side)-2.9)/2.5));
+   const blend=border*ease((road-pad)/1.15)*approaches*portalOnly;
+   // Use the same height scale as the whole county. The extra mesh only
+   // contributes a bounded high-frequency refinement, not a second hill.
+   sampled=background+Math.max(0,Math.min(.34,natural-background))*blend;
+   weights[k]=blend;
    // Preserve a visible open approach in front and avoid relief rising through the mouth.
-   if(along<.75&&along>-5.7&&Math.abs(side)<1.6)sampled*=ease((Math.abs(side)-1.05)/.56);
+   if(along<.75&&along>-5.7&&Math.abs(side)<1.6)sampled=background+(sampled-background)*ease((Math.abs(side)-1.05)/.56);
    // At the bore back wall, top terrain is uninterrupted. Lower terrain remains the cut.
    if(along>.12&&along<1.5&&Math.abs(side)<2.5)sampled*=1-.2*openCut;
    // Broad asymmetric headland shoulders. Only the bore stays clear.
@@ -32,7 +38,7 @@ export function makeFangshanRelief(project,isLand,base,portal,protectedRoutes){
    const undulation=.10*Math.sin(side*.78+along*.17)+.09*Math.cos(side*.29-along*.32);
    const lowValley=ease((-side-1.06)/2.26)*(.58+.34*(1-ease(along/5)));
    const height=(3.03+undulation)*(1-lowValley)*blendSide;
-   if(road>-.09)sampled=Math.max(sampled,sampled+(height-sampled)*blendAlong);
+   if(road>-.09)sampled=Math.max(sampled,sampled+(height-sampled)*blendAlong*(1-ease((Math.abs(side)-3.0)/2.4)));
    // Just above the bore there is a short roof. The soft local collar
    // bridges its edge into the coarser sampled DEM further into the hill.
    if(along>.24&&along<2.1&&abs<1.52&&road>.34){
@@ -72,5 +78,5 @@ export function makeFangshanRelief(project,isLand,base,portal,protectedRoutes){
   const relative=f+g<1?at(a)*(1-f-g)+at(b)*f+at(c)*g:at(d)*(f+g-1)+at(c)*(1-f)+at(b)*(1-g);
   return relative;
  }
- return {verts,faces:Uint32Array.from(faces),heightAt,local};
+ return {verts,faces:Uint32Array.from(faces),heightAt,local,weights};
 }

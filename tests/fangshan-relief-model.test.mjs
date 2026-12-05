@@ -16,6 +16,24 @@ test('measured pilot leaves the open rail approach clear and has uneven connecte
  assert.ok(at(0,3)>1);
  assert.ok(Math.abs(at(0,3)-at(0,-3))>.4);
  assert.ok(at(.85,0)>2.6,'continuous terrain above bore');
- assert.ok(pilot.faces.length>15000);
+ assert.ok(pilot.faces.length>6000,'preserves a detailed near-portal terrain collar');
+ for (const idx of pilot.faces) {
+  const [a,b]=pilot.local(pilot.verts[idx*3],pilot.verts[idx*3+2]);
+  assert.ok(a>-5&&a<11&&Math.abs(b)<5.8,'the separate relief mesh stays at the portal; the rest belongs to the continuous county surface');
+ }
  assert.equal(pilot.heightAt(...geo(120.6,22.5)),0);
+});
+
+test('overlapping elevation uses a bounded refinement and fades to the county surface',()=>{
+ const base=(x,z)=>.76+.08*Math.sin(x*.2)+.15*Math.sin(z*.6);
+ const m=makeFangshanRelief(geo,()=>true,base,{point:[p.x,p.z],direction:p.heading},[]);
+ let measured=0;
+ for(let k=0;k<m.verts.length;k+=3){
+  const [x,y,z]=m.verts.subarray(k,k+3), [along,side]=m.local(x,z);
+  if(along>-3&&along<11&&Math.abs(side)<7)continue;
+  assert.ok(y>=base(x,z)-.0001&&y<=base(x,z)+.3401);
+  if(m.weights[k/3]===0)assert.ok(Math.abs(y-base(x,z))<.0001);
+  measured++;
+ }
+ assert.ok(measured>10000);
 });
