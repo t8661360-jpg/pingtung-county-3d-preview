@@ -8,7 +8,7 @@ import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-l
 import {addSouthwestShore} from './southwest-shore-art.js?t=20261205-coast-edge-r2';
 import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-shared-ridge';
 import {mountRidgeForest} from './ridge-forest-pilot.js';
-import {pilotSurface} from './mainland-ridge-pilot.js?v=20261205-linbian-valleys';
+import {pilotSurface} from './mainland-ridge-pilot.js?v=20261205-dawu-foothill-grid';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
 import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=20261205-hillside-rail-r3';
 import {FANG_LIAO_STATION,fangliaoFrontage} from './fangliao-station-layout.js';
@@ -435,6 +435,7 @@ try{
   const mesh=new T.Mesh(geometry,finish.relief);mesh.receiveShadow=true;sc.add(mesh);
   host.dataset.mainlandRidgeTriangles=String(candidate.faces.length/3);
   host.dataset.southRegionalTriangles=String(candidate.regionalFaces??0);
+ host.dataset.dawuRegionalTriangles=String(candidate.dawuFaces??0);
  host.dataset.linbianRegionalTriangles=String(candidate.linbianFaces??0);
  }
 
@@ -1016,6 +1017,7 @@ try{
  $('#overview').onclick=()=>{overview=!overview;look=null;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
  $('#return-camera').onclick=returnToPawn;
  peekBack.onclick=()=>{returnToPawn();host.focus({preventScroll:true});};
+ if($('#dawu-ridge-view'))bindPeek('#dawu-ridge-view',geo(120.752,22.645),'北大武山西側山稜｜地形縮景',1.30);
  bindPeek('#pingtung-rail-view',[northStation.x-.55,northStation.z+.20],'屏東車站',.72);
  bindPeek('#chaozhou-rail-view',[northStation.chao.x-.65,northStation.chao.z+.12],'潮州高架站',.72);
  if(zhOld)bindPeek('#zhutian-heritage-view',[zhOld.x,zhOld.z],ZHUTIAN_HERITAGE.name,.67);
