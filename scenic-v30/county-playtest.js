@@ -28,7 +28,7 @@ import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js'
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=20261205-hillside-rail-r3';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
-import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=20261205-hillside-rail-r3';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=art-remaster-v1';
 import {mountMapGestures} from './map-gestures.js?v=20261205-camera-orbit';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
@@ -76,18 +76,18 @@ const overviewPoints=[...overviewOutline,...[
 const townAt=rasterCounty(document.createElement('canvas'),outlineOf),donggangMid=makeDonggangMidRiver(geo),bayLand=dapengLagoon(geo),harbor=fangliaoHarbor(geo),gaoping=makeGaopingCrossing(geo),landAt=(x,z)=>{if(harbor.water(x,z)||gaoping.inWater(x,z))return null;if(bayLand.water(x,z))return bayLand.withinDeck(x,z)?'main':null;const q=townAt(x,z);return q==='T22'?'isle':q&&(!donggangMid.sample(x,z)||projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.54)>.15)?'main':null;};
 for(const d of countyTowns){const o=document.createElement('option');o.value=d.id;o.textContent=d.name;choice.append(o);}
 try{
- const sc=new T.Scene();sc.background=new T.Color('#afd9d8');sc.fog=new T.FogExp2('#b5dcd7',.0016);
+ const sc=new T.Scene();sc.background=new T.Color('#c0dcd7');sc.fog=new T.FogExp2('#c0dcd7',.00115);
  const r=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});
  const mobileArt=matchMedia('(max-width:720px)').matches;
  r.setPixelRatio(Math.min(devicePixelRatio||1,mobileArt?1.2:1.62));r.outputColorSpace=T.SRGBColorSpace;
- r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.04;
- // The original lighting palette is kept. Cap the shadow map on mobile.
+ r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.06;
+ // Warm directional light and cooler sky fill; preserve mobile shadow budget.
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
- r.domElement.setAttribute('aria-label','沿用幸福島原版美術的屏東縣立體場景');
+ r.domElement.setAttribute('aria-label','屏東縣立體場景（美術重製測試）');
  host.prepend(r.domElement);
  const cam=new T.PerspectiveCamera(40,1,.2,3500);
- sc.add(new T.HemisphereLight('#fff3d5','#89a293',2.45));
- const sun=new T.DirectionalLight('#fff1d6',3.4);sun.position.set(-9,18,10);
+ sc.add(new T.HemisphereLight('#e6f4ff','#8b9d78',1.85));
+ const sun=new T.DirectionalLight('#ffe3bc',3.15);sun.position.set(-9,18,10);
  sun.castShadow=true;sun.shadow.mapSize.set(mobileArt?1024:1536,mobileArt?1024:1536);
  Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:100});
  sun.shadow.normalBias=.03;sc.add(sun,sun.target);
