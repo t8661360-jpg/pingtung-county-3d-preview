@@ -79,15 +79,43 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
   const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));spr.scale.set(w,w*180/768,1);return spr;
  }
+ // Miniature architectural vocabulary, not surveyed building facades.
+ const facadeTrim=mat('#d6c7ad',.94),glassDark=mat('#426a71',.55),glassLight=mat('#83aeb0',.63);
+ const roofEdge=mat('#9e7358',.91);
+ const roofProfile=new THREE.Shape();
+ roofProfile.moveTo(-.57,0);roofProfile.lineTo(.57,0);roofProfile.lineTo(0,.40);roofProfile.closePath();
+ const gableRoof=new THREE.ExtrudeGeometry(roofProfile,{depth:.94,bevelEnabled:false});
+ gableRoof.translate(0,0,-.47);
+ const sideGlass=new THREE.BoxGeometry(.025,.16,.21);
  function building(parent,x,z,style=0,scale=1,venueId=''){
   const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);parent.add(g);
   const floors=style===2?3:style===3?2:style===4?4:2;
   const h=.36*floors, wall=[m.wall,m.wall2,m.wall3][style%3],roof=[m.roof,m.roof2,m.roof3][style%3];
-  box(g,1.17,.14,.92,m.stone,0,.1,0);box(g,1,.32*floors,.77,wall,0,.18+h/2,0);
-  if(style%2===0){const top=mesh(g,new THREE.ConeGeometry(.81,.4,4),roof,0,.26+h+.25,0);top.rotation.y=Math.PI/4}
-  else{box(g,1.12,.13,.92,roof,0,.26+h,0);box(g,.25,.17,.27,m.white,.2,.39+h,0)}
-  box(g,.2,.35,.035,m.door,0,.28,.405);
-  for(let f=0;f<floors;f++)for(const xx of [-.32,.32]){box(g,.19,.18,.025,m.window,xx,.39+f*.32,.402);box(g,.19,.18,.025,m.window,xx,.39+f*.32,-.402)}
+  const eave=.26+h;
+  box(g,1.17,.14,.92,m.stone,0,.1,0);
+  // Continuous wall up to the roof, with a shallow foundation course.
+  box(g,1,eave-.18,.77,wall,0,(eave+.18)/2,0);
+  box(g,1.018,.065,.79,facadeTrim,0,.205,0);
+  if(style%2===0){
+   mesh(g,gableRoof,roof,0,eave,0);
+   box(g,1.15,.045,.94,roofEdge,0,eave-.012,0);
+  }else{
+   box(g,1.12,.13,.92,roof,0,eave,0);
+   for(const z of [-.405,.405])box(g,1.08,.095,.055,wall,0,eave+.09,z);
+   for(const x of [-.515,.515])box(g,.055,.095,.76,wall,x,eave+.09,0);
+   box(g,.25,.17,.27,m.white,.2,eave+.13,0);
+  }
+  box(g,.27,.40,.026,facadeTrim,0,.30,.397);
+  box(g,.20,.35,.035,m.door,0,.28,.419);
+  for(let f=0;f<floors;f++){
+   const wy=.39+f*.32;
+   for(const xx of [-.32,.32])for(const side of [-1,1]){
+    box(g,.235,.214,.027,facadeTrim,xx,wy,side*.396);
+    box(g,.178,.155,.027,f%2?glassLight:glassDark,xx,wy,side*.416);
+    box(g,.225,.035,.047,facadeTrim,xx,wy-.10,side*.415);
+   }
+   for(const side of [-1,1])mesh(g,sideGlass,glassLight,side*.508,wy,-.07);
+  }
   if(venueId){
    const theme=getVenueGuide(venueId).theme;
    const accents={
