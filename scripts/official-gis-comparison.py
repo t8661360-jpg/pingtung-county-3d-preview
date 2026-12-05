@@ -80,9 +80,12 @@ def run(layer,fn):
 def towns(records):
     groups={}
     for row,g in records:
-        if attr(row,"COUNTYNAME")!="屏東縣":continue
-        groups.setdefault(attr(row,"TOWNNAME"),[]).append(g)
-    if len(groups)!=33:raise ValueError("expected exactly 33 named Pingtung towns; found "+str(len(groups)))
+        county=attr(row,"COUNTYNAME","COUNTY_NAME","縣市名稱","縣市")
+        name=attr(row,"TOWNNAME","TOWN_NAME","鄉鎮市區名稱","鄉鎮市區")
+        code=attr(row,"COUNTYCODE","COUNTYID","COUNTY_CODE")
+        if county not in ("屏東縣","屏東") and code not in ("10013","T"):continue
+        groups.setdefault(name,[]).append(g)
+    if len(groups)!=33:raise ValueError("expected 33 named Pingtung towns; found "+str(len(groups))+"; field sample="+str(list(records[0][0].items())[:20]) if records else "empty records")
     out=[]
     for t in model["towns"]:
         if t["name"] not in groups:raise ValueError("name mismatch "+t["name"])

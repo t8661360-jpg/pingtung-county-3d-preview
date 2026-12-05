@@ -50,6 +50,18 @@ try:
     dtm["indexUrls"]=urls
     dtm.update(fetch(urls[0],OUT/"dtm-index.csv",8*1024*1024))
     dtm["status"]="index_received_not_tiles"
+    import csv
+    rows=list(csv.DictReader((OUT/"dtm-index.csv").read_text(encoding="utf-8-sig").splitlines()))
+    row=next(r for r in rows if "屏東縣20MDEM(2026)" in r.get("圖資名稱",""))
+    url=row["連結網址"];dtm["countyTileArchiveUrl"]=url
+    parsed=urllib.parse.urlsplit(url)
+    url=urllib.parse.urlunsplit((parsed.scheme,parsed.netloc,urllib.parse.quote(urllib.parse.unquote(parsed.path),safe="/()"),parsed.query,parsed.fragment))
+    try:
+        dtm["countyArchive"]=fetch(url,OUT/"dtm-pingtung.zip",600*1024*1024)
+        if not zipfile.is_zipfile(OUT/"dtm-pingtung.zip"):raise ValueError("not ZIP")
+        with zipfile.ZipFile(OUT/"dtm-pingtung.zip") as z:dtm["members"]=z.namelist()[:30]
+        dtm["status"]="county_archive_received_not_resampled"
+    except Exception as e:dtm["countyArchiveError"]=str(e)
     print("DTM_INDEX_SAMPLE "+(OUT/"dtm-index.csv").read_bytes()[:5000].decode("utf-8-sig",errors="replace"))
 except Exception as e:dtm["error"]=str(e)
 report["sources"].append(dtm)
