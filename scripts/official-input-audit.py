@@ -9,7 +9,7 @@ SOURCES=[
  ("rivers","https://data.gov.tw/dataset/25781","https://gic.wra.gov.tw/gis/gic/API/Google/DownLoad.aspx?fname=RIVERPOLY&filetype=SHP"),
 ]
 def official(url):
-    u=urllib.parse.urlparse(url);return u.scheme=="https" and u.hostname and u.hostname.endswith(".gov.tw")
+    u=urllib.parse.urlparse(url);return u.scheme=="https" and u.hostname and (u.hostname.endswith(".gov.tw") or u.hostname=="www.tgos.tw")
 def fetch(url,path,limit):
     if not official(url): raise ValueError("not a government HTTPS endpoint")
     request=urllib.request.Request(url,headers={"User-Agent":"Pingtung geographic review (bounded open data audit)"})
@@ -39,7 +39,19 @@ for name,source,url in SOURCES:
     except Exception as e:
         record["error"]=str(e);path.unlink(missing_ok=True)
     report["sources"].append(record)
-report["sources"].append({"layer":"dtm","source":"https://data.gov.tw/dataset/178729","status":"raw_tile_index_unverified","note":"2026 DTM metadata confirmed; no guessed file URLs; no restricted 1m data"})
+dtm={"layer":"dtm","source":"https://data.gov.tw/dataset/178729","status":"raw_tile_index_unverified"}
+try:
+    # Published dataset metadata API. No credentials or restricted downloads.
+    meta=OUT/"dtm-metadata.json"
+    fetch("https://data.gov.tw/api/v2/rest/dataset/178729",meta,4*1024*1024)
+    result=json.loads(meta.read_text(encoding="utf-8")).get("result",{})
+    urls=[r["resourceDownloadUrl"] for r in result.get("distribution",[]) if r.get("resourceDownloadUrl") and official(r["resourceDownloadUrl"])]
+    if not urls:raise ValueError("no documented public resource URL in metadata")
+    dtm["indexUrls"]=urls
+    dtm.update(fetch(urls[0],OUT/"dtm-index.csv",8*1024*1024))
+    dtm["status"]="index_received_not_tiles"
+except Exception as e:dtm["error"]=str(e)
+report["sources"].append(dtm)
 model=json.loads((OUT/"model.json").read_text(encoding="utf-8"))
 land=[]
 for town in model["towns"]:
@@ -50,7 +62,7 @@ for town in model["towns"]:
         fetch(url,path,128*1024);root=ET.parse(path).getroot()
         values={n.tag.split("}")[-1]:n.text for n in root.iter() if n.text and n.text.strip()}
         if not values.get("Lcode_C1") or not values.get("Lname_C1"):raise ValueError("no documented classification")
-        item.update(status="point_received_not_area_map",attributes={k:values[k] for k in ["Lcode_C1","Lname_C1","Lcode_C2","Lname_C2","Lcode_C3","NAME"] if k in values})
+        item.update(status="point_received_not_area_map",attributes={k:values[k] for k in ["Lcode_C1","Lname_C1","Lcode_C2","Lname_C2","Lcode_C3","NAME","YEAR","SurveyDate","YEAR_NO"] if k in values})
     except Exception as e:item["error"]=str(e)
     finally:path.unlink(missing_ok=True)
     land.append(item);time.sleep(.25)

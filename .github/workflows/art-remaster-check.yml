@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: art-remaster
+          ref: ${{ github.event_name == 'push' && github.sha || 'art-remaster' }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -36,13 +36,13 @@ jobs:
           name: county-model-audit
           path: audit-output/model.json
   official-inputs:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, 'V5.3:'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, 'V5.3:') || contains(github.event.head_commit.message, 'V5.4:')))
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: art-remaster
+          ref: ${{ github.event_name == 'push' && github.sha || 'art-remaster' }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -51,8 +51,37 @@ jobs:
         run: node --experimental-default-type=module scripts/county-model-audit.mjs
       - name: Retrieve bounded official data and land-use reference points
         run: python3 scripts/official-input-audit.py
+      - name: Install GIS comparison dependencies
+        run: python3 -m pip install geopandas pyogrio shapely pyproj
+      - name: Compare official and model geometries in metres
+        run: python3 scripts/official-gis-comparison.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: official-input-receipts
           path: audit-output/*.json
+  browser-smoke:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'art-remaster' }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Render and test desktop and mobile viewports
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/pingtung-http.log 2>&1 &
+          node scripts/browser-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-render-evidence
+          path: audit-output/
