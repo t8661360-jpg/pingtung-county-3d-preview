@@ -7,7 +7,8 @@ import {addGangkouRiver} from './gangkou-river-art.js?v=20261205-gangkou-course'
 import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-ledges';
 import {addSouthwestShore} from './southwest-shore-art.js?t=20261205-coast-edge-r2';
 import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-recessed-ridgeline';
-import {mountRidgeForest} from './ridge-forest-pilot.js';
+import {mountRidgeForest} from './ridge-forest-pilot.js?v=art-v4';
+import {mountLandscapeMosaic} from './county-landscape-mosaic.js?v=art-v4';
 import {pilotSurface} from './mainland-ridge-pilot.js?v=20261205-dawu-foothill-grid';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
 import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=20261205-hillside-rail-r3';
@@ -28,7 +29,7 @@ import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js'
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=20261205-hillside-rail-r3';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
-import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=art-remaster-v1';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=art-remaster-v4';
 import {mountMapGestures} from './map-gestures.js?v=20261205-camera-orbit';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
@@ -412,7 +413,7 @@ try{
   const geometry=new T.BufferGeometry(),rgba=new Float32Array(candidate.verts.length/3*4);
   geometry.setAttribute('position',new T.BufferAttribute(candidate.verts,3));
   geometry.setIndex(new T.BufferAttribute(candidate.faces,1));geometry.computeVertexNormals();
-  const low=new T.Color('#a6ba7a'),shoulder=new T.Color('#7f9e56'),canopy=new T.Color('#497449'),upper=new T.Color('#607b5a'),col=new T.Color(),distanceTone=new T.Color('#819779');
+  const low=new T.Color('#a9b878'),shoulder=new T.Color('#739551'),canopy=new T.Color('#305f47'),upper=new T.Color('#5f7562'),col=new T.Color(),distanceTone=new T.Color('#819779');
   const normals=geometry.getAttribute('normal').array;
   for(const [at,l,r,w] of candidate.normalSeam??[]){
    const x=T.MathUtils.lerp(normals[l*3],normals[r*3],w);
@@ -850,6 +851,12 @@ try{
   originalArt.footprints.push(...trees);host.dataset.ridgeForest=String(trees.length);
  }
 
+ const landscapeMosaic=mountLandscapeMosaic(sc,{geo,heightAt,landAt,mobile:mobileArt,clear:(x,z,r)=>
+  landAt(x,z)==='main'&&hasClearFootprint([x,z],r+.35,protection)&&!donggangMid.sample(x,z,r+.18)&&!linbianWaterModel.sample(x,z,r+.18)&&!laisheModel.sample(x,z,r+.18)&&
+  creekModel.channels.every(c=>distanceToRoute([x,z],c.route.points)>r+.45)&&
+  originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.22)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.22)});
+ originalArt.footprints.push(...landscapeMosaic.footprints);
+ host.dataset.artFields=String(landscapeMosaic.fields);host.dataset.artForest=String(landscapeMosaic.trees);
  const home=civicStart?closestLand([civicStart[0],civicStart[1]+4.2],'main','T01'):null;
  if(playtestStart==='trail-eluanbi')host.dataset.capeTrailTest=JSON.stringify(parkPath);
  let pos=playtestStart==='wanluan-street'&&wanluanGate?[...wanluanGate]:playtestStart==='taiwu-walk'&&taiwuGate?[...taiwuGate]:playtestStart==='bike-road'&&bikeRoads.length?[...bikeRoads[0].points[1]]:playtestStart==='hengchun-kitchen'&&kitchen?[kitchen[0],kitchen[1]+2.3]:playtestStart==='victory-village'&&villagePos?[villagePos[0],villagePos[1]+2.2]:playtestStart==='relief-taiwu'&&terrain.maximal>0?[...terrain.peak]:playtestStart==='donggang-gate'&&gatePos?closestLand([gatePos[0],gatePos[1]+2.4],'main'):playtestStart==='trail-eluanbi'&&parkPath.length?[...parkPath[0]]:playtestStart==='landmark-eluanbi'&&modelOnGround?[towerPos[0],towerPos[1]-3]:nearBayStart&&bay?[...bay]:playtestStart==='ferry'&&mainDock?[...mainDock]:playtestStart==='ferry-yanpu'&&subDock?[...subDock]:(home??closestLand(countyTowns[0].center,'main')),ride=null,overview=false,look=null,last=0,clock=0,siteOpen=false,bikeRide=null;
@@ -1003,6 +1010,11 @@ try{
  choice.onchange=()=>{const town=countyTowns.find(t=>t.id===choice.value);if(town)modelPeek(town.center,town.name,1);else returnToPawn();};
  $('#overview').onclick=()=>{overview=!overview;look=null;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
  $('#return-camera').onclick=returnToPawn;
+ const artField=()=>modelPeek(landscapeMosaic.focus,'屏東平原｜田園縮景（美術示意）',1.55);
+ if($('#art-field-view'))$('#art-field-view').onclick=artField;
+ if($('#art-county-view'))$('#art-county-view').onclick=()=>{overview=true;look=null;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;};
+ if($('#art-forest-view'))$('#art-forest-view').onclick=()=>modelPeek(geo(120.75,22.65),'北大武山區｜森林縮景（美術示意）',1.65);
+ if($('#art-pawn-view'))$('#art-pawn-view').onclick=returnToPawn;
  peekBack.onclick=()=>{returnToPawn();host.focus({preventScroll:true});};
  if($('#dawu-ridge-view'))bindPeek('#dawu-ridge-view',geo(120.752,22.645),'北大武山西側山稜｜地形縮景',1.30);
  bindPeek('#pingtung-rail-view',[northStation.x-.55,northStation.z+.20],'屏東車站',.72);
@@ -1059,6 +1071,8 @@ try{
  $('#ferry').onclick=()=>{if(ride||bikeRide||siteOpen)return;const dock=nearestDock(pos);if(dock){ride={...dock,start:clock};tapStop();look=null;overview=false;cameraZoom=1;}};
  function size(){const {width,height}=host.getBoundingClientRect();r.setSize(width,height,false);cam.aspect=width/height;cam.updateProjectionMatrix();}
  new ResizeObserver(size).observe(host);size();
+ // The remaster starts in the changed landscape, not the unchanged home view.
+ if($('#art-field-view'))artField();
  requestAnimationFrame(function tick(ms){
   const dt=Math.min(.065,(ms-last)/1000);last=ms;
   if(siteOpen){tapStop();requestAnimationFrame(tick);return;}
@@ -1148,7 +1162,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   }
   cam.position.lerp(new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z),(coastView||stationView||portalView||harborView)?.63:.2);cam.lookAt(p[0],focusHeight+(stationView?.28:harborView?-.32:0),p[1]);
   if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
-  sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.0016,.09);
+  sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.00085,.09);
   finish.setSeconds(reduceMotion.matches?0:clock);
   const westNear=westShore.center&&Math.hypot(p[0]-westShore.center[0],p[1]-westShore.center[1])<56;
   westShore.update(reduceMotion.matches?1.65:clock,Boolean(overview||westNear),Boolean(westNear&&!overview));

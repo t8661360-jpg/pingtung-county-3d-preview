@@ -11,7 +11,7 @@ function finish(material,style,shaderCode,header=''){
    .replace('#include <common>','#include <common>\nvarying vec3 countyWorld;\n'+header)
    .replace('#include <color_fragment>','#include <color_fragment>\n'+shaderCode);
  };
- material.customProgramCacheKey=()=> 'county-landscape-'+style+'-art-remaster-v1';
+ material.customProgramCacheKey=()=> 'county-landscape-'+style+'-art-remaster-v4';
  return material;
 }
 export function landscapeMaterials(){
@@ -28,7 +28,7 @@ export function landscapeMaterials(){
  const plain=finish(new T.MeshStandardMaterial({color:'#a6bd85',roughness:.96}),'plains',`
    vec2 p=countyWorld.xz;
    float broad=artFbm(p*.045);
-   diffuseColor.rgb*=mix(vec3(.80,.91,.87),vec3(1.16,1.08,.93),broad);
+   diffuseColor.rgb*=mix(vec3(.70,.88,.73),vec3(1.25,1.13,.88),broad);
    // Irregular field-like tonal patches, deliberately not cadastral data.
    vec2 q=mat2(.94,-.342,.342,.94)*p;
    vec2 cell=floor(q/vec2(6.8,4.2));
@@ -38,8 +38,8 @@ export function landscapeMaterials(){
    float tint=artHash(cell);
    float rows=.5+.5*sin((tint>.5?q.x:q.y)*8.1);
    float detail=1.-smoothstep(.08,.55,length(fwidth(q)));
-   vec3 crop=mix(vec3(.73,.91,.66),vec3(1.23,1.10,.72),tint);
-   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*crop,cover*.65);
+   vec3 crop=mix(vec3(.54,.82,.50),vec3(1.34,1.17,.67),tint);
+   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*crop,cover*.87);
    diffuseColor.rgb*=1.-cover*detail*(.10*edge+.055*rows);
    diffuseColor.rgb*=.95+.10*artNoise(p*1.8);`,noiseGLSL);
  const relief=finish(new T.MeshStandardMaterial({vertexColors:true,roughness:.94,polygonOffset:true,polygonOffsetFactor:-1}),'slopes',`
@@ -51,7 +51,7 @@ export function landscapeMaterials(){
    float grain=artNoise(p*2.4);
    diffuseColor.rgb*=1.+(grain-.5)*.12*(1.-smoothstep(.12,.7,length(fwidth(p))));
  `,noiseGLSL);
- const water=finish(new T.MeshStandardMaterial({color:'#68b9bf',roughness:.42,metalness:.02}),'sea',`
+ const water=finish(new T.MeshStandardMaterial({color:'#429eac',roughness:.42,metalness:.02}),'sea',`
    vec2 p=countyWorld.xz;
    float currents=artFbm(p*.025+vec2(countyWaterTime*.008,0.));
    diffuseColor.rgb*=mix(vec3(.66,.88,1.04),vec3(1.22,1.12,.94),currents);
