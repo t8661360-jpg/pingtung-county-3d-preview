@@ -2,11 +2,11 @@ import {makeLinbianRiver,makeLaisheRiver} from './linbian-river-model.js?v=20261
 import {mountLinbianRiver,makeLinbianMouthClip,clipLinbianOutlet} from './linbian-river-art.js?v=20261205-linbian-gravel-ravine';
 import {overviewCenter,overviewFit} from './county-overview-fit.js?v=20261205-county-relief-fit';
 import {applyMapOrbit,wrapBearing} from './county-camera-orbit.js?v=20261205-camera-orbit';
-import {addFangshanRailEntry} from './fangshan-portal-art.js?v=20261205-fangshan-shared-ridge';
+import {addFangshanRailEntry} from './fangshan-portal-art.js?v=20261205-fangshan-recessed-ridgeline';
 import {addGangkouRiver} from './gangkou-river-art.js?v=20261205-gangkou-course';
 import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-ledges';
 import {addSouthwestShore} from './southwest-shore-art.js?t=20261205-coast-edge-r2';
-import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-shared-ridge';
+import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-recessed-ridgeline';
 import {mountRidgeForest} from './ridge-forest-pilot.js';
 import {pilotSurface} from './mainland-ridge-pilot.js?v=20261205-dawu-foothill-grid';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
@@ -203,7 +203,7 @@ try{
  host.dataset.fangshanRailExtension=String(Boolean(fangshanPortal));
  const footingClear=routes.slice(1).map(p=>({...p,halfWidth:.58,buffer:.10}));
  const north=makeNorthRailProfile(rail,NORTH_RAIL_TRACK),gaopingGrade=bridgeGrade(geo,rail),hillGrade=d=>{const p=sampleRoute(rail,d);return p?hillside.grade(p.x,p.z):0;},heightOnTrack=d=>Math.max(linbian.height(d),north.height(d),gaopingGrade.height(d),hillGrade(d));
- const combined={...linbian,surfaceEnd:Math.min(rail.length,portalAt+1.30),otherAnchors:[...north.anchors,...gaopingGrade.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end]],scaledTrack:d=>{if(d<=gaopingGrade.end)return .75+.25*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end);return 1;},groundedAt:d=>{const p=sampleRoute(rail,d);return p&&hillGrade(d)>.012&&creekModel.distanceTo([p.x,p.z])>.18;},section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
+ const combined={...linbian,surfaceEnd:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.30)),otherAnchors:[...north.anchors,...gaopingGrade.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end]],scaledTrack:d=>{if(d<=gaopingGrade.end)return .75+.25*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end);return 1;},groundedAt:d=>{const p=sampleRoute(rail,d);return p&&hillGrade(d)>.012&&creekModel.distanceTo([p.x,p.z])>.18;},section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
  const northStation=addPingtungNorthStations(sc,north);
  host.dataset.pingtungStationHeight=northStation.rise.toFixed(3);host.dataset.chaozhouStationHeight=northStation.chao.rise.toFixed(3);
  const built=plantRailSection(sc,rail,combined,(x,z,r)=>(landAt(x,z)==='main'||gaoping.inWater(x,z))&&!donggangMid.sample(x,z,r+.08)&&hasClearFootprint([x,z],r+.08,footingClear));
@@ -448,32 +448,12 @@ try{
   ...protection.slice(1),{points:rail.points.slice(0,portalIndex+1),exposedApproach:true,halfWidth:.82,buffer:.45} 
  ]):null;
  let apronHeight=()=>0;
- const heightAt=(x,z)=>Math.max(preRelief(x,z),landPilot?.heightAt(x,z)??0,apronHeight(x,z));
+ const heightAt=(x,z)=>Math.max(preRelief(x,z),apronHeight(x,z));
  if(landPilot?.faces.length){
-  const meshGeo=new T.BufferGeometry(), colors=new Float32Array(landPilot.verts.length/3*4);
-  meshGeo.setAttribute('position',new T.BufferAttribute(landPilot.verts,3));
-  meshGeo.setIndex(new T.BufferAttribute(landPilot.faces,1));meshGeo.computeVertexNormals();
-  const normal=meshGeo.getAttribute('normal').array,camphor=new T.Color('#69854d'),lower=new T.Color('#a0b87c'),ridge=new T.Color('#627b58'),stone=new T.Color('#8a8068'),c=new T.Color();
-  for(let k=0;k<landPilot.verts.length;k+=3){
-   const [x,y,z]=landPilot.verts.subarray(k,k+3),[a,b]=landPilot.local(x,z),steep=1-normal[k+1];
-   const shade=.5+.17*Math.sin(x*.87+z*.52)+.15*Math.sin(x*1.6-z*1.17);
-   c.copy(lower).lerp(camphor,T.MathUtils.smoothstep(y,.07,1.2)*(.62+.31*shade))
-    .lerp(ridge,T.MathUtils.smoothstep(y,1.9,4.4)*.53)
-    .lerp(stone,T.MathUtils.smoothstep(steep,.21,.48)*T.MathUtils.smoothstep(4.1-Math.abs(b),0,2.7)*(a>-3&&a<3?.76:.19)).toArray(colors,k/3*4);
-   const localCover=(1-T.MathUtils.smoothstep(Math.abs(a-1.4),3.0,7.1))*(1-T.MathUtils.smoothstep(Math.abs(b),2.3,6.7));
-   const gain=y-preRelief(x,z);
-   colors[k/3*4+3]=Math.max(localCover,T.MathUtils.smoothstep(gain,.007,.20)*landPilot.weights[k/3]);
-  }
-  meshGeo.setAttribute('color',new T.BufferAttribute(colors,4));
-  // Only the short refinement strip needs compositing. Alpha hashing on
-  // this overlapping collar made the edge look like sand speckles.
-  const collarMaterial=finish.relief.clone();
-  collarMaterial.alphaHash=false;collarMaterial.transparent=true;
-  collarMaterial.depthWrite=false;collarMaterial.polygonOffset=true;
-  collarMaterial.polygonOffsetFactor=-.35;collarMaterial.polygonOffsetUnits=-.35;
-  const mesh=new T.Mesh(meshGeo,collarMaterial);mesh.name='枋山入山口前後地表縮景';mesh.receiveShadow=true;sc.add(mesh);
+  // A single near-portal surface samples the existing broad terrain at
+  // its edges. Do not draw the second sampled mountain patch as a cap.
   apronHeight=fangshanPortal.fittedShoulders(preRelief,landPilot.heightAt,finish.relief);
-  host.dataset.fangshanLandTriangles=String(landPilot.faces.length/3);
+  host.dataset.fangshanLandTriangles=String(apronHeight.triangles??0);
  }
  if(southLand.faces.length){
   const geoSouth=new T.BufferGeometry();
@@ -640,7 +620,7 @@ try{
  piece(.12,.075,.09,'#68a184', .95,.97,.76);
  host.dataset.countyFerryArt='rail-and-bridge-lights';
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
- const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+1.28),widthAt:d=>.80+.20*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end),sizeAt:()=>1});host.dataset.trainArt='v48-steam-5';
+ const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.28)-.02),widthAt:d=>.80+.20*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end),sizeAt:()=>1});host.dataset.trainArt='v48-steam-5';
  const closestLand=(p,id,requireTown=null)=>{
   for(let rad=0;rad<34;rad+=.35)for(let k=0;k<24;k++){const q=[p[0]+Math.cos(k*Math.PI/12)*rad,p[1]+Math.sin(k*Math.PI/12)*rad];if(landAt(...q)===id&&(!requireTown||townAt(...q)===requireTown))return q;}
   return null;
