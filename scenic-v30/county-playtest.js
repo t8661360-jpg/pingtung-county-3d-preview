@@ -60,7 +60,7 @@ import {insideSurveyShore,hillsideRail} from './south-hillside-rail.js?v=2026120
 import {makeGaopingCrossing,bridgeGrade} from './gaoping-crossing-model.js?v=20261205-gaoping-trunk';
 import {addGaopingCrossing,clipGaopingMouth} from './gaoping-crossing-art.js?v=20261205-gaoping-trunk';
 import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-model.js';
-import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js';
+import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v517-water-mask';
 import {dapengLagoon} from './dapeng-lagoon-model.js';
 import {addDapengLagoon} from './dapeng-lagoon-art.js';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
@@ -99,7 +99,9 @@ try{
  const linbianWaterModel=makeLinbianRiver(geo),linbianMouthClip=makeLinbianMouthClip(linbianWaterModel,landAt);
  clipLinbianOutlet(finish.relief,linbianMouthClip);
  clipLinbianOutlet(finish.plain,linbianMouthClip);
- clipFangliaoBasin(finish.relief,harbor.visibleSea);
+ // V5.17: all visible land layers exclude the existing CPU basin mask.
+ clipFangliaoBasin(finish.plain,harbor);
+ clipFangliaoBasin(finish.relief,harbor.visibleSea,harbor);
  clipGaopingMouth(finish.relief,gaoping.mouthClip);
  clipGaopingMouth(finish.plain,gaoping.mouthClip);
 
@@ -109,7 +111,8 @@ try{
  for(const ring of [mainlandShore,...COUNTY_SHORES.slice(1)]){
   const points=ring.map(([x,y])=>{const [wx,wz]=mapToWorld(x,y);return new T.Vector2(wx,-wz);});
   const shore=new T.ExtrudeGeometry(new T.Shape(points),{depth:.58,steps:1,bevelEnabled:true,bevelThickness:.14,bevelSize:.14,bevelSegments:2});
-  shore.rotateX(-Math.PI/2);const baked=new T.Mesh(shore,ring===mainlandShore?clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip),gaoping.mouthClip),linbianMouthClip):mat('#f1ddab'));baked.position.y=-.755;baked.receiveShadow=true;sc.add(baked);
+  shore.rotateX(-Math.PI/2);const baked=new T.Mesh(shore,ring===mainlandShore?clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip,harbor),gaoping.mouthClip),linbianMouthClip):mat('#f1ddab'));baked.position.y=-.755;baked.receiveShadow=true;sc.add(baked);
+  if(ring===mainlandShore)host.dataset.fangliaoBaseMasks=String(baked.material.userData.fangliaoMaskCount??0);
  }
  host.dataset.originalStyleRev=ORIGINAL_STYLE_REV;host.dataset.connectedLandmasses=String(COUNTY_SHORES.length);
  // Draw geographic context below the county surface, never into the walking mask.
@@ -118,7 +121,7 @@ try{
  })));
  const backdropGeometry=new T.ShapeGeometry(backdropShapes);
  backdropGeometry.rotateX(-Math.PI/2);
- const hinterland=new T.Mesh(backdropGeometry,clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#819779'),harbor.visibleSea),gaoping.mouthClip),linbianMouthClip));
+ const hinterland=new T.Mesh(backdropGeometry,clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#819779'),harbor.visibleSea,harbor),gaoping.mouthClip),linbianMouthClip));
  hinterland.position.y=-.17;sc.add(hinterland);
  host.dataset.contextLand=String(backdropShapes.length);
  for(const [i,d] of countyTowns.entries()){
@@ -133,6 +136,10 @@ try{
  const countyBay=addDapengLagoon(sc,bayLand);
  const fishingHarbor=addFangliaoHarbor(sc,harbor,finish.water);
  host.dataset.fangliaoFishingBoats=String(fishingHarbor.boats);
+ host.dataset.fangliaoMaskRevision='v517-shared-basin';
+ host.dataset.fangliaoPlainMasks=String(finish.plain.userData.fangliaoMaskCount??0);
+ host.dataset.fangliaoReliefMasks=String(finish.relief.userData.fangliaoMaskCount??0);
+ host.dataset.fangliaoContextMasks=String(hinterland.material.userData.fangliaoMaskCount??0);
  const twinSpans=addGaopingCrossing(sc,gaoping);
  host.dataset.gaopingHistoricSpans=String(twinSpans.oldSpans);
  host.dataset.gaopingRiverSections=String(twinSpans.riverSections);
