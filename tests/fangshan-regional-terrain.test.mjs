@@ -3,10 +3,19 @@ import assert from 'node:assert/strict';
 import {pilotSurface} from '../scenic-v30/mainland-ridge-pilot.js';
 import {geo} from '../scenic-v30/county-geography.js';
 import {fangshanElevation} from '../scenic-v30/fangshan-elevation-field.js';
+import {DEM_GRID} from '../scenic-v30/mainland-ridge-data.js';
 test('dense georeferenced terrain preserves valley vs shoulder heights and rail clearance',()=>{
  const ground=(x,z)=>'main';
  const m=pilotSurface(geo,ground,[]);
- assert.ok(m.regionalFaces>5500&&m.regionalFaces<9500);
+ // The expanded coastal region uses four subdivisions per original cell.
+ // Derive the finite mesh budget from its source grid and geographic bounds.
+ const [west,dx,,north,,dy]=DEM_GRID.transform;
+ const cols=Math.floor((120.719-west)/dx-.5)-Math.ceil((120.620-west)/dx-.5);
+ const rows=Math.floor((22.247-north)/dy-.5)-Math.ceil((22.335-north)/dy-.5);
+ const capacity=2*16*cols*rows;
+ assert.ok(m.regionalFaces>9500&&m.regionalFaces<=capacity,`Fangshan regional faces ${m.regionalFaces}, budget ${capacity}`);
+ assert.equal(m.regionalOwns(...geo(120.643,22.318)),1);
+ assert.ok(Number.isFinite(m.heightAt(...geo(120.643,22.318))));
  assert.equal(m.regionalOwns(...geo(120.9,22.6)),0);
  assert.equal(m.regionalOwns(...geo(120.681,22.286)),1);
  assert.ok(m.normalSeam.length>220);

@@ -8,7 +8,7 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
  const {size:[w,h],transform:[x0,dx,,y0,,dy],b}=DEM_GRID;
  const raw=atob(b);
  const rawHeight=i=>raw.charCodeAt(2*i)|raw.charCodeAt(2*i+1)<<8;
- function sourceHeight(col,row){const u=Math.max(0,Math.min(w-1.000001,col)),v=Math.max(0,Math.min(h-1.000001,row)),i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,k=j*w+i;return (rawHeight(k)*(1-f)+rawHeight(k+1)*f)*(1-g)+(rawHeight(k+w)*(1-f)+rawHeight(k+w+1)*f)*g;}
+ function sourceHeight(col,row){const u=Math.max(0,Math.min(w-1,col)),v=Math.max(0,Math.min(h-1,row)),i=Math.min(w-2,Math.floor(u)),j=Math.min(h-2,Math.floor(v)),f=u-i,g=v-j,k=j*w+i;return (rawHeight(k)*(1-f)+rawHeight(k+1)*f)*(1-g)+(rawHeight(k+w)*(1-f)+rawHeight(k+w+1)*f)*g;}
  const [coastX,coastNorth]=project(120.62,22.335),[coastEast,coastSouth]=project(120.72,22.245);
  const coastalBlend=(x,z)=>sm(coastX-1,coastX+1,x)*(1-sm(coastEast-1,coastEast+1,x))*sm(coastNorth-2,coastNorth+2,z)*(1-sm(coastSouth-2,coastSouth+2,z));
  const roadGrade=(x,z,near)=>{const f=coastalBlend(x,z);return sm(1.75-1.05*f,4.5-2.2*f,near);};
