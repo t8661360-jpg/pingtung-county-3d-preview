@@ -11,7 +11,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v517',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v520',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -23,9 +23,14 @@ try{
    if(touch){if(!await page.locator('body').evaluate(e=>e.classList.contains('preview-playing')))await page.locator('#start-preview').click();await page.waitForFunction(()=>document.body.classList.contains('preview-playing'));}
    await page.screenshot({path:'audit-output/screens/'+label+'-south.png',timeout:30000});
    assert.equal(status.coastalArtRevision,'v515-continuous-portal-liner');
-   assert.equal(status.fangliaoMaskRevision,'v517-shared-basin');
-   assert.deepEqual([status.fangliaoPlainMasks,status.fangliaoReliefMasks,status.fangliaoBaseMasks,status.fangliaoContextMasks],['1','2','2','2']);
+   assert.equal(status.fangliaoMaskRevision,'v519-shared-basin-and-base-sea-cut');
+   assert.deepEqual([status.fangliaoPlainMasks,status.fangliaoReliefMasks,status.fangliaoBaseMasks,status.fangliaoContextMasks],['1','2','3','2']);
    assert.ok(Number(status.fangliaoFishingBoats)>=4,'retain fishing vessels');
+   assert.equal(Number(status.connectedLandmasses),2);
+   assert.equal(Number(status.originalVenueCount),12);
+   assert.ok(Number(status.fangshanLandTriangles)>0);
+   assert.equal(status.countyFerryArt,'rail-and-bridge-lights');
+   assert.equal(status.landscapeMode,'geographic-review');
    const portal=JSON.parse(status.portalArt);
    const {opening,crown,scale,coverDepth,linerStart,linerEnd,linerSections}=portal;
    assert.ok([opening,crown,scale,coverDepth,linerStart,linerEnd,linerSections].every(Number.isFinite),'portal geometry diagnostics are finite');
