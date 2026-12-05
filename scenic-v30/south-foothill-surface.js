@@ -1,7 +1,7 @@
 import {SOUTH_RELIEF} from './south-foothill-data.js';
 import {distanceToRoute} from './county-world-model.js';
 const ease=x=>{const k=Math.max(0,Math.min(1,x));return k*k*(3-2*k);};
-export function southFoothillSurface(project,landAt,protectedRoutes){
+export function southFoothillSurface(project,landAt,protectedRoutes,fineOwner=()=>0){
  const {west,north,east,south,cols,rows,elevation}=SOUTH_RELIEF;
  const [x0,z0]=project(west,north),[x1,z1]=project(east,south),sx=(x1-x0)/(cols-1),sz=(z1-z0)/(rows-1);
  const h=new Float32Array(rows*cols), vertices=new Float32Array(rows*cols*3),faces=[];
@@ -15,7 +15,7 @@ export function southFoothillSurface(project,landAt,protectedRoutes){
   if(testDry(x,z,.44)){
    const dist=Math.min(20,...protectedRoutes.map(r=>distanceToRoute([x,z],r.points)-r.halfWidth-r.buffer));
    const coast=testDry(x,z,1.1)?1:.45;
-   y=Math.max(0,elevation[k]-34)/385*ease(margin/6)*ease((dist-Math.hypot(sx,sz))/2.1)*coast;
+   y=Math.max(0,elevation[k]-34)/385*ease(margin/6)*ease((dist-Math.hypot(sx,sz))/2.1)*coast*(1-fineOwner(x,z));
   }
   h[k]=y;max=Math.max(y,max);vertices.set([x,y,z],k*3);
  }

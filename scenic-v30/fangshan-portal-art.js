@@ -40,7 +40,7 @@ export function addFangshanRailEntry(scene,route,portalAt){
   const surface=(x0,z)=>{
    const f=T.MathUtils.smoothstep(z,0,7.5),x=x0*(1+.43*f);
    const side=Math.abs(x0),edge=T.MathUtils.smoothstep(side,2.08,3.65);
-   const ref=Math.max(yAt(ground,x,z),yAt(base,x,z)),front=groundAt(x0);
+   const source=yAt(base,x,z),ref=Math.max(yAt(ground,x,z),source),front=groundAt(x0);
    const sNear=1-T.MathUtils.smoothstep(z,1.10,6.14);
    // Front shoulders shape a real approach cut. The central tracks are
    // never buried; the opening has only its own narrow lintel.
@@ -49,17 +49,22 @@ export function addFangshanRailEntry(scene,route,portalAt){
    const growth=front*gate*sNear*(1-.18*edge*T.MathUtils.smoothstep(z,0,1.95));
    const roof=side<1.22&&z>=.08&&z<1.46?Math.max(front*.992,1.55+1.32*Math.sqrt(Math.max(0,1-Math.pow(side/1.24,2)))):0;
    const clippedApproach=z<-.06&&side<1.58?ref*T.MathUtils.smoothstep(side,1.19,1.58):ref;
-   const y=Math.max(clippedApproach,growth,roof);
-   return [x,y,y-ref];
+   const core=Math.max(clippedApproach,growth,roof);
+   // Blend to exactly the common terrain at the rectangular grid edge.
+   // The bore and its opening remain fully opaque and physically unchanged.
+   const apronSeam=Math.min(x0+4.20,4.42-x0,(z+3.10)*.9,(8.5-z)*.75);
+   const opacity=T.MathUtils.smoothstep(apronSeam,0,1.1);
+   const y=T.MathUtils.lerp(source,core,opacity);
+   return [x,y,opacity];
   };
   const xyz=[],rgb=[],tri=[];
   for(const [i,z] of slices.entries()) for(const [j,x0] of t.entries()){
-   const [x,y]=surface(x0,z);
+   const [x,y,opacity]=surface(x0,z);
    xyz.push(x,y,z);
    const [wx,wz]=world(x,z),shade=.5+.17*Math.sin(wx*.87+wz*.52)+.15*Math.sin(wx*1.6-wz*1.17);
    c.copy(paint).lerp(grass,T.MathUtils.smoothstep(y,.07,1.2)*(.62+.31*shade))
     .lerp(upper,T.MathUtils.smoothstep(y,1.9,4.4)*.53);
-   rgb.push(c.r,c.g,c.b);
+   rgb.push(c.r,c.g,c.b,opacity);
    if(i&&j){
     const a=i*n+j,b=a-n;
     const opensIntoBore=(k)=>{
@@ -70,8 +75,11 @@ export function addFangshanRailEntry(scene,route,portalAt){
     for(const triad of [[b-1,a-1,b],[b,a-1,a]])if(!triad.some(opensIntoBore))tri.push(...triad);
    }
   }
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(tri);g.computeVertexNormals();
-  const cover=new T.Mesh(g,reliefMaterial??new T.MeshStandardMaterial({vertexColors:true,roughness:.97,side:T.DoubleSide}));cover.name='無縫山坡接入隧道';cover.receiveShadow=true;group.add(cover);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,4));g.setIndex(tri);g.computeVertexNormals();
+  const skirt=reliefMaterial?.clone()??new T.MeshStandardMaterial({vertexColors:true,roughness:.97,side:T.DoubleSide});
+  skirt.transparent=true;skirt.alphaHash=false;skirt.depthWrite=false;
+  skirt.polygonOffset=true;skirt.polygonOffsetFactor=-.5;skirt.polygonOffsetUnits=-.5;
+  const cover=new T.Mesh(g,skirt);cover.name='無縫山坡接入隧道';cover.receiveShadow=true;group.add(cover);
   return (x,z)=>{
    const X=x-p.x,Z=z-p.z,u=X*cos-Z*sin,v=X*sin+Z*cos;
    if(v<-3.10||v>8.50||v<.12&&Math.abs(u)<1.30)return 0;
