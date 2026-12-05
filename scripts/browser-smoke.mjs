@@ -11,7 +11,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v54',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v515',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -22,9 +22,19 @@ try{
    assert.equal(Number(status.railReferenceDeviation),0);
    if(touch){if(!await page.locator('body').evaluate(e=>e.classList.contains('preview-playing')))await page.locator('#start-preview').click();await page.waitForFunction(()=>document.body.classList.contains('preview-playing'));}
    await page.screenshot({path:'audit-output/screens/'+label+'-south.png',timeout:30000});
-   assert.equal(status.coastalArtRevision,'v510-recessed-concrete-portal');
+   assert.equal(status.coastalArtRevision,'v515-continuous-portal-liner');
    const portal=JSON.parse(status.portalArt);
-   assert.ok(portal.opening>.55*portal.scale&&portal.crown>(2.05*1.015+.26)*portal.scale,'scaled train envelope clears illustrated bore');
+   const {opening,crown,scale,coverDepth,linerStart,linerEnd,linerSections}=portal;
+   assert.ok([opening,crown,scale,coverDepth,linerStart,linerEnd,linerSections].every(Number.isFinite),'portal geometry diagnostics are finite');
+   assert.ok(scale>0&&scale<=1);
+   const halfTrain=.55*scale,trainTop=(2.05*1.015+.26)*scale;
+   assert.ok(halfTrain<opening*.98,'scaled train fits inner sleeve width');
+   const clearanceAtEdge=(.94+(crown-.94)*Math.sqrt(1-(halfTrain/(opening*.98))**2))*.99;
+   assert.ok(trainTop<clearanceAtEdge,'nominal scaled train envelope fits inner arch at its outer edge');
+   assert.ok(Math.abs(linerStart-(coverDepth+.12))<1e-9,'liner starts at rear of arch');
+   assert.ok(linerEnd>linerStart+2.5&&Number.isInteger(linerSections)&&linerSections>=7,'continuous sleeve section coverage');
+   // Nominal model dimensions are not a mesh occlusion or survey test;
+   // keep the same screenshot views for visual review.
    await page.locator('#play-tools summary').click();
    await page.locator('#fangshan-rail-view').click();
    await page.waitForTimeout(1200);
