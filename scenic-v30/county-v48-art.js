@@ -48,7 +48,29 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
  const ball=(parent,r,material,x,y,z,detail=1)=>mesh(parent,new THREE.IcosahedronGeometry(r,detail),material,x,y,z);
  const cylinder=(parent,rt,rb,h,n,material,x=0,y=0,z=0)=>mesh(parent,new THREE.CylinderGeometry(rt,rb,h,n),material,x,y,z);
  const path=(parent,coords,radius,material)=>{const curve=new THREE.CatmullRomCurve3(coords.map(p=>new THREE.Vector3(...p)));return mesh(parent,new THREE.TubeGeometry(curve,Math.max(24,coords.length*12),radius,7,false),material)};
- function tree(parent,x,z,size=1){parent.updateWorldMatrix(true,false);const pos=parent.localToWorld(new THREE.Vector3(x,0,z));if(isProtectedRoad(pos.x,pos.z,.49))return;registerObstacle(pos.x,pos.z,.15*size,'tree');cylinder(parent,.035*size,.05*size,.42*size,7,m.trunk,x,.22*size,z);ball(parent,.27*size,m.leaf,x,.52*size,z,1);ball(parent,.2*size,m.leaf2,x+.16*size,.59*size,z-.07*size,1)}
+ // Shared geometry and materials avoid allocating a unique geometry per tree.
+ // Retain the original two crown meshes, clearance and collision footprint.
+ const treeStem=new THREE.CylinderGeometry(.027,.052,.46,7);
+ const treeCrown=new THREE.IcosahedronGeometry(.28,2);
+ const treeUpper=new THREE.IcosahedronGeometry(.20,1);
+ const treeShade=['#4c805b','#598d62','#6b9560','#65936d'].map(c=>mat(c,.96));
+ const upperShade=['#7eab72','#9cb879','#78a37a','#8caf69'].map(c=>mat(c,.96));
+ function tree(parent,x,z,size=1){
+  parent.updateWorldMatrix(true,false);
+  const pos=parent.localToWorld(new THREE.Vector3(x,0,z));
+  if(isProtectedRoad(pos.x,pos.z,.49))return;
+  registerObstacle(pos.x,pos.z,.15*size,'tree');
+  const v=Math.sin(pos.x*127.1+pos.z*311.7)*43758.5453;
+  const seed=v-Math.floor(v),a=seed*Math.PI*2,k=Math.min(3,Math.floor(seed*4));
+  const stretch=.93+seed*.18;
+  const trunk=mesh(parent,treeStem,m.trunk,x,.22*size,z);
+  trunk.scale.set(size,stretch*size,size);
+  const main=mesh(parent,treeCrown,treeShade[k],x,.54*size*stretch,z);
+  main.scale.set(size*(.93+.12*seed),size*.92*stretch,size*(1.05-.1*seed));main.rotation.y=a;
+  const top=mesh(parent,treeUpper,upperShade[k],x+Math.cos(a)*.12*size,.65*size*stretch,z+Math.sin(a)*.12*size);
+  top.scale.set(size*.96,size*stretch,size);top.rotation.y=a+.8;
+ }
+
  function palm(parent,x,z,size=1){parent.updateWorldMatrix(true,false);const pos=parent.localToWorld(new THREE.Vector3(x,0,z));if(isRoadClearance(pos.x,pos.z,.47))return;registerObstacle(pos.x,pos.z,.15*size,'palm');const trunk=cylinder(parent,.035*size,.06*size,.67*size,8,m.trunk,x,.34*size,z);trunk.rotation.z=.12;for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=mesh(parent,new THREE.ConeGeometry(.13*size,.56*size,3),i%2?m.leaf:m.leaf2,x+Math.sin(a)*.18*size,.76*size,z+Math.cos(a)*.18*size);leaf.rotation.z=Math.sin(a)*1.1;leaf.rotation.x=Math.cos(a)*1.1}}
  // Original hand-built building vocabulary.
  const hits=[],flags=new Map(),highlight=new Map(),animations=[];
