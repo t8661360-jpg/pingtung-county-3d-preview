@@ -12,21 +12,29 @@ export function addFangshanRailEntry(scene,route,portalAt){
  shadow.absellipse(0,spring,opening,crown-spring,0,Math.PI,false,0);
  shadow.lineTo(-opening,-.05);shadow.closePath();
  const darkness=new T.Mesh(new T.ShapeGeometry(shadow),new T.MeshBasicMaterial({color:'#242e2a',side:T.FrontSide}));darkness.position.z=3.45;darkness.rotation.y=Math.PI;group.add(darkness);
- const interiorFloor=new T.Mesh(new T.PlaneGeometry(opening*1.96,2.52),new T.MeshStandardMaterial({color:'#384039',roughness:1}));
- interiorFloor.rotation.x=-Math.PI/2;interiorFloor.position.set(0,-.012,throat+1.60);interiorFloor.receiveShadow=true;group.add(interiorFloor);
- // No lip or liner at the face. The dark liner begins beyond the
- // cut, so an orbit cannot reveal a second freestanding outline.
+ // V5.14: cover the previously exposed interval between the arch and
+ // interior sleeve. This is a miniature material/mesh correction, not a
+ // surveyed tunnel cross-section. Keep the source route and rail height.
+ const linerStart=throat+.12,linerEnd=3.51;
+ const floorEnd=3.44,floorLength=floorEnd-linerStart;
+ const interiorFloor=new T.Mesh(new T.PlaneGeometry(opening*1.96,floorLength),new T.MeshStandardMaterial({color:'#384039',roughness:1}));
+ interiorFloor.rotation.x=-Math.PI/2;interiorFloor.position.set(0,-.012,linerStart+floorLength/2);interiorFloor.receiveShadow=true;group.add(interiorFloor);
+ // Open-bottom sleeve starts at the rear edge of the concrete arch.
+ // Do not create an opaque panel or threshold across the entrance.
  const intrados=new T.Path();
  intrados.moveTo(-opening,-.04);intrados.lineTo(-opening,spring);
  intrados.absellipse(0,spring,opening,crown-spring,Math.PI,0,true,0);
  intrados.lineTo(opening,-.04);
  const railWall=intrados.getPoints(36),vertices=[],ix=[];
- for(const depth of [1.46,1.90,2.70,3.51])for(const v of railWall)vertices.push(v.x*.98,v.y*.99,depth);
- for(let j=0;j<3;j++)for(let i=0;i<railWall.length-1;i++){
+ const linerSections=[linerStart,.96,1.22,1.46,1.90,2.70,linerEnd];
+ for(const depth of linerSections)for(const v of railWall)vertices.push(v.x*.98,v.y*.99,depth);
+ for(let j=0;j<linerSections.length-1;j++)for(let i=0;i<railWall.length-1;i++){
   const a=j*railWall.length+i,b=a+railWall.length;ix.push(a,b,a+1,a+1,b,b+1);
  }
  const linerGeo=new T.BufferGeometry();linerGeo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));linerGeo.setIndex(ix);linerGeo.computeVertexNormals();
- const liner=new T.Mesh(linerGeo,new T.MeshStandardMaterial({color:'#444a43',roughness:1,side:T.DoubleSide}));group.add(liner);
+ const liner=new T.Mesh(linerGeo,new T.MeshStandardMaterial({color:'#303733',roughness:1,side:T.DoubleSide}));liner.name='枋山隧道連續內襯（微縮示意）';group.add(liner);
+ // Reject inverted depth ordering or accidental missing/extra index spans.
+ if(linerSections.some((d,i)=>i>0&&d<=linerSections[i-1])||ix.length!==(linerSections.length-1)*(railWall.length-1)*6)throw new Error('Fangshan portal liner topology regression');
  // An explicitly miniature engineered portal, not an as-built architectural survey.
  // The opening must clear the scaled train; the outer arch is embedded in the
  // same fitted mountain, rather than a decorative freestanding tunnel box.
@@ -176,5 +184,5 @@ export function addFangshanRailEntry(scene,route,portalAt){
   terrainHeight.triangles=tri.length/3;
   return terrainHeight;
  }
- return {fittedShoulders,opening,crown,miniatureScale:.62,coverDepth:throat,renderEnd:interiorOffset+3.44,point:[p.x,p.z],direction:p.heading,approach:[-10*Math.sin(p.heading)-5*Math.cos(p.heading),-10*Math.cos(p.heading)+5*Math.sin(p.heading)]};
+ return {fittedShoulders,opening,crown,miniatureScale:.62,linerStart,linerEnd,linerSectionCount:linerSections.length,coverDepth:throat,renderEnd:interiorOffset+3.44,point:[p.x,p.z],direction:p.heading,approach:[-10*Math.sin(p.heading)-5*Math.cos(p.heading),-10*Math.cos(p.heading)+5*Math.sin(p.heading)]};
 }
