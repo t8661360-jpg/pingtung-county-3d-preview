@@ -31,23 +31,95 @@ export function addGaopingCrossing(scene,g){
   if(s.k===7||s.k===24){stand(brick,b[0],b[1],.105,.206,-.48,.48);stand(stone,b[0],b[1],.128,.25,.48,.582);}
  }
  repeatGroup(art,'#515e58',steel);repeatGroup(art,'#aa8764',ties);repeatGroup(art,'#a15f43',brick);repeatGroup(art,'#c5b39a',stone);repeatGroup(art,'#5c5048',oldRail);
- const shape=new T.Shape(g.river.map(([x,z])=>new T.Vector2(x,-z))),bankGeo=new T.ShapeGeometry(shape);bankGeo.rotateX(-Math.PI/2);
- const foil=new T.MeshStandardMaterial({color:'#529b9b',roughness:.91,polygonOffset:true,polygonOffsetFactor:-1});
- foil.onBeforeCompile=s=>{
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 stream;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nstream=(modelMatrix*vec4(transformed,1.0)).xz;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 stream;').replace('#include <color_fragment>',`#include <color_fragment>
-   float channel=.5+.5*sin(stream.x*1.1+stream.y*.16+.39*sin(stream.y*.63));
-   diffuseColor.rgb*=.88+.16*channel;
-   diffuseColor.rgb+=vec3(.008,.012,.009)*pow(.5+.5*sin(stream.y*2.7+stream.x*.85),5.0);`);
+ // Build a continuous shallow-to-deep ribbon, including its sloped tidal
+ // reach, rather than a raised slab ending at the administrative boundary.
+ const channelGeometry=(sections,branch=false)=>{
+  const positions=[],tex=[],opacity=[],indices=[],lanes=8;
+  for(let row=0;row<sections.length;row++){
+   const [a,b]=sections[row],x0=b[0]-a[0],z0=b[1]-a[1];
+   const next=sections[row>0?row-1:row+1],dir=row>0?1:-1;
+   const vx=((a[0]+b[0])-(next[0][0]+next[1][0]))*dir;
+   const vz=((a[1]+b[1])-(next[0][1]+next[1][1]))*dir;
+   const flip=x0*vz-z0*vx<0;
+   for(let i=0;i<=lanes;i++){
+    const u=i/lanes,x=T.MathUtils.lerp(a[0],b[0],u),z=T.MathUtils.lerp(a[1],b[1],u);
+    positions.push(x,g.surface(z),z);tex.push(u,z);
+    opacity.push(branch?1-T.MathUtils.smoothstep(row,sections.length-4,sections.length-1):1);
+    if(row&&i){
+     const br=row*(lanes+1)+i,bl=br-1,tl=br-lanes-2,tr=br-lanes-1;
+     indices.push(...(flip?[tl,tr,br,tl,br,bl]:[tl,br,tr,tl,bl,br]));
+    }
+   }
+  }
+  const bed=new T.BufferGeometry();
+  bed.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  bed.setAttribute('uv',new T.Float32BufferAttribute(tex,2));
+  bed.setAttribute('waterAlpha',new T.Float32BufferAttribute(opacity,1));
+  bed.setIndex(indices);bed.computeVertexNormals();
+  return bed;
  };
- foil.customProgramCacheKey=()=> 'gp-river-flow-v1';
- const base=new T.Mesh(bankGeo,foil);base.position.y=.018;base.receiveShadow=true;art.add(base);
+ const foil=new T.MeshStandardMaterial({color:'#518d8c',roughness:.88,transparent:true,depthWrite:false});
+ const [seaNear,seaAt]=g.mouthBlend;
+ foil.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float waterAlpha;\nvarying vec2 stream;\nvarying float gaopingOpacity;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nstream=uv;gaopingOpacity=waterAlpha;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 stream;\nvarying float gaopingOpacity;').replace('#include <color_fragment>',`#include <color_fragment>
+   float edge=min(stream.x,1.-stream.x);
+   float wobble=.023*sin(stream.y*.69)+.025*cos(stream.y*.31+stream.x*9.);
+   float nearBank=1.-smoothstep(.028+wobble,.27+wobble,edge);
+   float silt=1.-smoothstep(.009,.056,edge+.012*cos(stream.y*1.37));
+   vec3 shallow=vec3(.049,.056,.028);
+   float ribbon=.5+.5*sin(stream.x*19.+.42*cos(stream.y*.41)+.44*sin(stream.y*.2));
+   float flow=pow(.5+.5*sin(stream.y*1.9+stream.x*4.+.8*sin(stream.x*9.)),9.);
+   diffuseColor.rgb+=nearBank*shallow+silt*vec3(.035,.021,.003)+.017*ribbon+flow*.015;
+   float tide=smoothstep(${seaNear.toFixed(4)},${seaAt.toFixed(4)},stream.y);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.48,.49),tide*.75);
+   diffuseColor.a*=(1.-tide)*gaopingOpacity;`);
+ };
+ foil.customProgramCacheKey=()=> 'gp-river-continuous';
+ for(const [n,sections] of [g.meshSections,...g.branchSections].entries()){
+  const base=new T.Mesh(channelGeometry(sections,n!==0),foil);base.renderOrder=2;base.name=n?'匯流口鄰近支流':'高屏溪主流與出海口連續河面';base.receiveShadow=true;art.add(base);
+ }
  const island=(ring,tint,y)=>{
   const geom=new T.ShapeGeometry(new T.Shape(ring.map(([x,z])=>new T.Vector2(x,-z))));geom.rotateX(-Math.PI/2);
   const m=new T.Mesh(geom,new T.MeshStandardMaterial({color:tint,roughness:1,polygonOffset:true,polygonOffsetFactor:-2}));
   m.position.y=y;m.receiveShadow=true;art.add(m);
  };
- for(const ring of g.bars)island(ring,'#a7ad86',.025);
+ for(const ring of g.bars)island(ring,'#aaac88',.028);
  for(const ring of g.wetlands)island(ring,'#779a69',.035);
- return {oldSpans:segments.length,waterVerts:g.river.length};
+ return {oldSpans:segments.length,waterVerts:g.river.length,riverSections:g.meshSections.length};
+}
+
+
+// Only clear the narrow estuary where water descends to the sea. Inland river
+// water already masks walking via the model, and sits just above the base.
+export function clipGaopingMouth(material,{rim,bounds}){
+ const previous=material.onBeforeCompile,key=material.customProgramCacheKey.bind(material);
+ const bank=rim.map(([x,z])=>new T.Vector2(x,z));
+ material.onBeforeCompile=function(shader,renderer){
+  previous.call(this,shader,renderer);
+  shader.uniforms.gaopingRim={value:bank};
+  shader.uniforms.gaopingBounds={value:new T.Vector4(...bounds)};
+  shader.vertexShader=shader.vertexShader
+   .replace('#include <common>','#include <common>\nvarying vec2 gaopingSite;')
+   .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\ngaopingSite=(modelMatrix*vec4(transformed,1.0)).xz;');
+  shader.fragmentShader=shader.fragmentShader
+   .replace('#include <common>',`#include <common>
+varying vec2 gaopingSite;
+uniform vec2 gaopingRim[${bank.length}];
+uniform vec4 gaopingBounds;`)
+   .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+if(all(greaterThanEqual(gaopingSite,gaopingBounds.xy))&&all(lessThanEqual(gaopingSite,gaopingBounds.zw))){
+ bool cut=false;
+ vec2 last=gaopingRim[${bank.length-1}];
+ for(int i=0;i<${bank.length};i++){
+  vec2 next=gaopingRim[i];
+  if((next.y>gaopingSite.y)!=(last.y>gaopingSite.y) &&
+     gaopingSite.x<(last.x-next.x)*(gaopingSite.y-next.y)/(last.y-next.y)+next.x)cut=!cut;
+  last=next;
+ }
+ if(cut)discard;
+}`);
+ };
+ material.customProgramCacheKey=()=>key()+'-gaoping-mouth-'+bank.length;
+ return material;
 }
