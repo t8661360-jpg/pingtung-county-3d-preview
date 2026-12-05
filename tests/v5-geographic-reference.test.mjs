@@ -24,3 +24,20 @@ test('retained official-derived southern road excerpts and model centerlines pro
  }
  assert.ok(SOUTH_RAIL.centerline.length>20);
 });
+
+test('V5.12 and V5.13 shared administrative boundary edits retain exact reversed vertices and signed pair area',()=>{
+ const rings=shape=>[...shape.matchAll(/M([^Z]+)Z/gi)].map(m=>m[1].split('L').map(p=>p.split(',').map(Number)));
+ const town=id=>countyTowns.find(t=>t.id===id);
+ const eq=(p,q)=>p[0]===q[0]&&p[1]===q[1];
+ const chain=(id,a,b)=>{
+  for(const r of rings(town(id).shape)){const i=r.findIndex(p=>eq(p,a)),j=r.findIndex(p=>eq(p,b));if(i>=0&&j>=0)return i<=j?r.slice(i,j+1):r.slice(i).concat(r.slice(0,j+1));}
+  throw Error('missing shared-boundary anchors: '+id);
+ };
+ const signedArea=id=>rings(town(id).shape).reduce((total,r)=>total+r.reduce((s,p,i)=>{const q=r[(i+1)%r.length];return s+p[0]*q[1]-q[0]*p[1]},0)/2,0);
+ for(const [a,b,p,q,n,oldArea] of [['T25','T32',[435.2,762.8],[436.7,770.6],27,23936.425],['T16','T31',[367.1,571.4],[371.2,574.1],39,15616.51]]){
+  const forward=chain(a,p,q),reverse=chain(b,q,p).reverse();
+  assert.equal(forward.length,n);assert.deepEqual(forward,reverse);
+  assert.ok(forward.flat().every(Number.isFinite));
+  assert.ok(Math.abs(signedArea(a)+signedArea(b)-oldArea)<1e-5,'combined signed area must remain unchanged');
+ }
+});
