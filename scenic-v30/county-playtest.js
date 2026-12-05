@@ -1,3 +1,5 @@
+import {makeLinbianRiver,makeLaisheRiver} from './linbian-river-model.js?v=20261205-linbian-gravel-ravine';
+import {mountLinbianRiver,makeLinbianMouthClip,clipLinbianOutlet} from './linbian-river-art.js?v=20261205-linbian-gravel-ravine';
 import {overviewCenter,overviewFit} from './county-overview-fit.js?v=20261205-county-relief-fit';
 import {applyMapOrbit,wrapBearing} from './county-camera-orbit.js?v=20261205-camera-orbit';
 import {addFangshanRailEntry} from './fangshan-portal-art.js?v=20261205-fangshan-shared-ridge';
@@ -6,7 +8,7 @@ import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-l
 import {addSouthwestShore} from './southwest-shore-art.js?t=20261205-coast-edge-r2';
 import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-shared-ridge';
 import {mountRidgeForest} from './ridge-forest-pilot.js';
-import {pilotSurface} from './mainland-ridge-pilot.js?v=20261205-fangshan-shared-ridge';
+import {pilotSurface} from './mainland-ridge-pilot.js?v=20261205-linbian-valleys';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
 import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=20261205-hillside-rail-r3';
 import {FANG_LIAO_STATION,fangliaoFrontage} from './fangliao-station-layout.js';
@@ -23,7 +25,7 @@ import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=20261204-
 import {addPingtungNorthStations} from './pingtung-north-stations.js?v=20261204-chaozhou-station';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
-import {plantRailSection,addLinbianStation,addBridgeWaterStudy,addLinbianRoadBridge} from './linbian-rail-art.js?v=20261205-hillside-rail-r3';
+import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=20261205-hillside-rail-r3';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=20261205-hillside-rail-r3';
 import {mountMapGestures} from './map-gestures.js?v=20261205-camera-orbit';
@@ -90,6 +92,9 @@ try{
  sun.shadow.normalBias=.03;sc.add(sun,sun.target);
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.86});
  const finish=landscapeMaterials();
+ const linbianWaterModel=makeLinbianRiver(geo),linbianMouthClip=makeLinbianMouthClip(linbianWaterModel,landAt);
+ clipLinbianOutlet(finish.relief,linbianMouthClip);
+ clipLinbianOutlet(finish.plain,linbianMouthClip);
  clipFangliaoBasin(finish.relief,harbor.visibleSea);
  clipGaopingMouth(finish.relief,gaoping.mouthClip);
  clipGaopingMouth(finish.plain,gaoping.mouthClip);
@@ -100,7 +105,7 @@ try{
  for(const ring of [mainlandShore,...COUNTY_SHORES.slice(1)]){
   const points=ring.map(([x,y])=>{const [wx,wz]=mapToWorld(x,y);return new T.Vector2(wx,-wz);});
   const shore=new T.ExtrudeGeometry(new T.Shape(points),{depth:.58,steps:1,bevelEnabled:true,bevelThickness:.14,bevelSize:.14,bevelSegments:2});
-  shore.rotateX(-Math.PI/2);const baked=new T.Mesh(shore,ring===mainlandShore?clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip),gaoping.mouthClip):mat('#f1ddab'));baked.position.y=-.755;baked.receiveShadow=true;sc.add(baked);
+  shore.rotateX(-Math.PI/2);const baked=new T.Mesh(shore,ring===mainlandShore?clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip),gaoping.mouthClip),linbianMouthClip):mat('#f1ddab'));baked.position.y=-.755;baked.receiveShadow=true;sc.add(baked);
  }
  host.dataset.originalStyleRev=ORIGINAL_STYLE_REV;host.dataset.connectedLandmasses=String(COUNTY_SHORES.length);
  // Draw geographic context below the county surface, never into the walking mask.
@@ -109,7 +114,7 @@ try{
  })));
  const backdropGeometry=new T.ShapeGeometry(backdropShapes);
  backdropGeometry.rotateX(-Math.PI/2);
- const hinterland=new T.Mesh(backdropGeometry,clipGaopingMouth(clipFangliaoBasin(mat('#819779'),harbor.visibleSea),gaoping.mouthClip));
+ const hinterland=new T.Mesh(backdropGeometry,clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#819779'),harbor.visibleSea),gaoping.mouthClip),linbianMouthClip));
  hinterland.position.y=-.17;sc.add(hinterland);
  host.dataset.contextLand=String(backdropShapes.length);
  for(const [i,d] of countyTowns.entries()){
@@ -222,8 +227,6 @@ try{
  host.dataset.donggangRiverGravel=String(donggangMesh.getObjectByName('東港溪彎內礫灘').userData.barCount);
  host.dataset.donggangRiverReflections=String(donggangMesh.getObjectByName('東港溪流向細紋').userData.strokeCount);
  host.dataset.donggangRiverCrossing=donggangMid.center.map(x=>x.toFixed(3)).join(',');
- const linbianRiver=addBridgeWaterStudy(sc,linbian,(x,z)=>landAt(x,z)==='main',(x,z,r)=>hasClearFootprint([x,z],r+.15,routes),LINBIAN_ROAD_BRIDGE);
- host.dataset.linbianBankDetails=String(linbianRiver.stems+linbianRiver.stones);
  const clearPlatforms=[];
  for(const d of railwayStations){
   if(!LEGACY_PLATFORM_NAMES.includes(d.name))continue;
@@ -432,6 +435,7 @@ try{
   const mesh=new T.Mesh(geometry,finish.relief);mesh.receiveShadow=true;sc.add(mesh);
   host.dataset.mainlandRidgeTriangles=String(candidate.faces.length/3);
   host.dataset.southRegionalTriangles=String(candidate.regionalFaces??0);
+ host.dataset.linbianRegionalTriangles=String(candidate.linbianFaces??0);
  }
 
  const coastRoadDist=(x,z)=>distanceToRoute([x,z],coastOriginal);
@@ -531,6 +535,13 @@ try{
  const eastShore=addJialeshuiShore(sc,COUNTY_SHORES[0],mapToWorld,geo(120.846075,21.987575),(x,z)=>landAt(x,z)==='main',mobileArt);
  host.dataset.jialeshuiLedgeTriangles=String(eastShore.triangles);
  host.dataset.jialeshuiLedgeSurf=String(eastShore.fronts);
+ // Use the natural relief, never the drivable bridge deck, as the
+ // river elevation. Leave the existing road and rail geometry untouched.
+ const hydroGround=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),candidate?.heightAt(x,z)??0);
+ const linbianRiver=mountLinbianRiver(sc,linbianWaterModel,landAt,hydroGround);
+ host.dataset.linbianContinuousSections=String(linbianRiver.count);
+ const laisheModel=makeLaisheRiver(geo,linbianWaterModel);
+ const laishe=mountLinbianRiver(sc,laisheModel,landAt,hydroGround,{inland:true,name:'林邊溪｜來社溪支流'});host.dataset.laisheSections=String(laishe.count);host.dataset.linbianFlowProfile='natural-terrain';
  const gangkou=addGangkouRiver(sc,geo,landAt,(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),candidate?candidate.heightAt(x,z):0),{mobile:mobileArt});
  host.dataset.gangkouRiverSamples=String(gangkou.samples);
 
@@ -844,6 +855,7 @@ try{
  if(candidate){
   const trees=mountRidgeForest(sc,geo(120.760,22.72),heightAt,(x,z,r)=>
    hasClearFootprint([x,z],r+.48,protection)&&landAt(x,z)==='main'&&!donggangMid.sample(x,z,r+.16)&&
+   !linbianWaterModel.sample(x,z,r+.12)&&!laisheModel.sample(x,z,r+.12)&&
    creekModel.channels.every(c=>distanceToRoute([x,z],c.route.points)>r+.45)&&
    originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.18)&&
    reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.20));
@@ -1024,7 +1036,8 @@ try{
  if(fangshanPortal)$('#fangshan-rail-view').onclick=()=>{$('#play-tools').open=false;modelPeek(fangshanPortal.point,'枋山站以東｜南迴線入山',mobileArt?1.15:.95);};
  if(gangkou.riverMouth)$('#gangkou-river-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gangkou.riverMouth,'港口溪河口',mobileArt?.90:.83);};
  if(gangkou.riverBend)$('#gangkou-bend-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gangkou.riverBend,'港口溪滿州河灣',mobileArt?.95:.87);};
- bindPeek('#linbian-river-view',[linbianRiver.x+.15,linbianRiver.z-.14],'林邊溪出海口',.66);
+ bindPeek('#linbian-river-view',linbianRiver.mouth,'林邊溪出海口',.91);
+ if($('#linbian-upper-view'))bindPeek('#linbian-upper-view',linbianRiver.upper,'林邊溪｜瓦魯斯溪',1.25);
  $('#civic-street-view').onclick=()=>{look=null;overview=false;cameraZoom=.68;cameraJumpUntil=performance.now()+550;};
  $('#fangliao-overpass-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(geo(120.60808,22.36),'枋寮陸橋',.89); };
  bindPeek('#fenggang-road-view',FENGGANG_MAIN_JUNCTION,'楓港道路',1.06);
