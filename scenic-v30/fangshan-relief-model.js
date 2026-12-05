@@ -32,19 +32,19 @@ export function makeFangshanRelief(project,isLand,base,portal,protectedRoutes){
    // Broad asymmetric headland shoulders. Only the bore stays clear.
    // Adjust contours into the sampled hills over several grid cells rather
    // than leaving a portal-height slab at a single plane.
-   const abs=Math.abs(side),buttress=ease((abs-1.18)/1.05);
-   const blendAlong=ease((along+.10+2.7*buttress)/2.15)*(1-ease((along-3.9)/6.80));
-   const blendSide=1-ease((abs-1.2)/5.45);
-   const undulation=.10*Math.sin(side*.78+along*.17)+.09*Math.cos(side*.29-along*.32);
-   const lowValley=ease((-side-1.06)/2.26)*(.58+.34*(1-ease(along/5)));
-   const height=(3.03+undulation)*(1-lowValley)*blendSide;
-   if(road>-.09)sampled=Math.max(sampled,sampled+(height-sampled)*blendAlong*(1-ease((Math.abs(side)-3.0)/2.4)));
-   // Just above the bore there is a short roof. The soft local collar
-   // bridges its edge into the coarser sampled DEM further into the hill.
-   if(along>.24&&along<2.1&&abs<1.52&&road>.34){
-    const roof=(2.70+.19*ease((along-.22)/1.2))*(1-.23*ease((abs-.75)/.80));
-    sampled=Math.max(sampled,roof);
-   }
+   const abs=Math.abs(side);
+   // Join the roof rearward into an actual hillside rather than raising
+   // a freestanding hill around the visible portal. Foreground support is
+   // left to the smooth grade derived from the same county DEM.
+   const behind=ease((along-.38)/3.08)*(1-ease((along-7.4)/2.90));
+   const across=1-ease((abs-1.18)/4.02);
+   const bedCut=ease((abs-1.32)/1.58)*(1-ease((abs-3.34)/1.85));
+   const cliff=ease((along+2.3)/2.55)*(1-ease((along-2.8)/5.14));
+   const flankHeight=(side>=0?1.49:.68)*bedCut*cliff;
+   const roof=along>.52&&along<2.38?2.87*ease((along-.50)/.25)*(1-ease((along-1.48)/.88))*(1-ease((abs-.83)/.85)):0;
+   const gridBoundary=border>0&&(along>-3&&along<10.6&&abs<5.32);
+   if(road>-.09&&gridBoundary)sampled=Math.max(sampled,flankHeight,roof,(2.84+.07*Math.sin(side*.52))*behind*across);
+
 
   }
   const y=Math.max(background,sampled);
@@ -66,7 +66,7 @@ export function makeFangshanRelief(project,isLand,base,portal,protectedRoutes){
   const underCollar=(u,v,w)=>{
    const X=(verts[u*3]+verts[v*3]+verts[w*3])/3,Z=(verts[u*3+2]+verts[v*3+2]+verts[w*3+2])/3;
    const [along,side]=local(X,Z);
-   return along>-2.60&&along<5.95&&side>-3.65&&side<3.94;
+   return along>-2.65&&along<6.25&&side>-4.05&&side<4.27;
   };
   if((raised[a]||raised[b]||raised[c])&&ok(a)&&ok(b)&&ok(c)&&!mouth(a,b,c)&&!underCollar(a,b,c))faces.push(a,c,b);
   if((raised[b]||raised[c]||raised[d])&&ok(b)&&ok(c)&&ok(d)&&!mouth(b,c,d)&&!underCollar(b,c,d))faces.push(b,c,d);
