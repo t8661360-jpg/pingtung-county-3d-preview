@@ -40,6 +40,53 @@ for name,source,url in SOURCES:
     except Exception as e:
         record["error"]=str(e);path.unlink(missing_ok=True)
     report["sources"].append(record)
+# Read the officially published WRA resource index rather than guessing
+# download query arguments. Keep individual resource receipts even if blocked.
+for layer,dataset in (("rivers",25781),("tributaries",25780)):
+    current=next(r for r in report["sources"] if r["layer"]==layer)
+    if current["status"]!="not_verified":continue
+    try:
+        meta=OUT/(layer+"-metadata.json")
+        fetch(f"https://data.gov.tw/api/v2/rest/dataset/{dataset}",meta,4*1024*1024)
+        resources=json.loads(meta.read_text(encoding="utf-8")).get("result",{}).get("distribution",[])
+        urls=[x["resourceDownloadUrl"] for x in resources if x.get("resourceDownloadUrl") and official(x["resourceDownloadUrl"])]
+        current["officialResourceUrls"]=urls
+        candidates=[]
+        import csv
+        for i,url in enumerate(urls[:4]):
+            try:
+                idx=OUT/(layer+"-index-"+str(i))
+                fetch(url,idx,8*1024*1024)
+                if zipfile.is_zipfile(idx):
+                    candidates.append(url);continue
+                content=idx.read_text(encoding="utf-8-sig")
+                if content.lstrip().startswith(("[","{")):
+                    obj=json.loads(content)
+                    rows=obj if isinstance(obj,list) else next((v for v in obj.values() if isinstance(v,list)),[])
+                else:rows=list(csv.DictReader(content.splitlines()))
+                for row in rows:
+                    if not isinstance(row,dict):continue
+                    description=" ".join(str(v) for v in row.values()).lower()
+                    if not any(k in description for k in ("shp","shapefile",".zip")):continue
+                    for v in row.values():
+                        if isinstance(v,str) and v.startswith("https://") and official(v):candidates.append(v)
+            except Exception as e:current.setdefault("indexErrors",[]).append(str(e))
+        current["documentedVectorLinks"]=list(dict.fromkeys(candidates))
+        for url in current["documentedVectorLinks"][:3]:
+            path=OUT/(layer+".zip")
+            try:
+                info=fetch(url,path,160*1024*1024)
+                if not zipfile.is_zipfile(path):raise ValueError("not ZIP")
+                with zipfile.ZipFile(path) as archive:
+                    members=archive.infolist()
+                    if not any(x.filename.lower().endswith(".shp") for x in members):raise ValueError("no SHP")
+                    if sum(x.file_size for x in members)>1024*1024*1024:raise ValueError("archive exceeds limit")
+                current.update(info,status="archive_received_not_gis_validated",url=url)
+                current.pop("error",None);break
+            except Exception as e:
+                current.setdefault("downloadErrors",[]).append(str(e));path.unlink(missing_ok=True)
+    except Exception as e:current["metadataError"]=str(e)
+    print("WRA_RECEIPT "+json.dumps(current,ensure_ascii=False))
 dtm={"layer":"dtm","source":"https://data.gov.tw/dataset/178729","status":"raw_tile_index_unverified"}
 try:
     # Published dataset metadata API. No credentials or restricted downloads.

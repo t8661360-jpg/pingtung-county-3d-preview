@@ -3,7 +3,7 @@ Read only explicitly declared CRS; no inferred projections or automatic relocati
 import csv, io, json, pathlib, re, statistics, zipfile
 import geopandas as gpd
 import shapely
-from shapely.geometry import Point, Polygon, LineString, box
+from shapely.geometry import Point, Polygon, LineString, box, mapping
 from shapely.ops import transform, unary_union
 from pyproj import CRS, Transformer
 OUT=pathlib.Path("audit-output")
@@ -11,7 +11,8 @@ model=json.loads((OUT/"model.json").read_text(encoding="utf-8"))
 receipts=json.loads((OUT/"official-inputs.json").read_text(encoding="utf-8"))
 result={"status":"partial_external_comparison","metricCRS":"EPSG:3826","layers":{},"limitations":["existing model geometry is approximate","nearest distances are not survey certification","county administrative boundary is not independent tidal coastline","land use samples are not polygons"]}
 to_metric=Transformer.from_crs(4326,3826,always_xy=True).transform
-region=transform(to_metric,box(120.30,21.86,121.02,22.94))
+region=transform(to_metric,box(120.30,21.86,121.02,23.02))
+from_metric=Transformer.from_crs(3826,4326,always_xy=True).transform
 def metric(g):return transform(to_metric,g)
 def clean(v):return str(v or "").strip()
 def load(layer):
@@ -22,37 +23,48 @@ def load(layer):
         shp=[m for m in members if m.lower().endswith(".shp")]
         if shp:
             frames=[]
+            expected={t["name"] for t in model["towns"]}
+            diagnostics=[]
             for m in shp:
                 uri=f"zip://{p.resolve()}!{m}"
                 if layer=="towns":
-                    # A correct county code is insufficient if DBF text was
-                    # decoded with the wrong code page. Select only the
-                    # interpretation matching all 33 known Chinese names.
-                    expected={t["name"] for t in model["towns"]}
-                    attempts=[]; best=None
-                    for encoding in (None,"UTF-8","CP950","BIG5"):
+                    # The NLSC archive may contain one SHP per town. Match
+                    # encoding per file; require 33 unique names after assembly.
+                    best=None
+                    for encoding in ("UTF-8",None,"CP950","BIG5"):
                         try:
                             frame=gpd.read_file(uri,**({"encoding":encoding} if encoding else {}))
-                            names=set()
+                            if frame.crs is None:raise ValueError("SHP missing CRS")
+                            selected=[]
                             for _,r in frame.iterrows():
                                 row=dict(r.drop(labels=["geometry"]))
-                                county=attr(row,"COUNTYNAME","COUNTY_NAME","縣市名稱","縣市")
-                                code=attr(row,"COUNTYCODE","COUNTYID","COUNTY_CODE")
-                                if county in ("屏東縣","屏東") or code in ("10013","T"):
-                                    names.add(attr(row,"TOWNNAME","TOWN_NAME","鄉鎮市區名稱","鄉鎮市區"))
-                            score=len(names & expected)
-                            attempts.append({"encoding":encoding,"matchingNames":score,"sample":sorted(names)[:3]})
-                            if best is None or score>best[0]:best=(score,frame)
-                            if score==33:break
-                        except Exception as e:attempts.append({"encoding":encoding,"error":str(e)})
-                    print("TOWN_ENCODING "+json.dumps(attempts,ensure_ascii=False))
-                    if best is None or best[0]!=33:raise ValueError("33 official names not matched; no geometry guessed")
-                    g=best[1]
-                else:g=gpd.read_file(uri)
+                                if town_name(row) in expected and is_pingtung(row):selected.append((row,r.geometry))
+                            score=len({town_name(row) for row,_ in selected})
+                            if best is None or score>best[0]:best=(score,frame.crs,selected,encoding)
+                            # UTF-8 is supported by the observed correct
+                            # Chinese DBF sample. Try other encodings only
+                            # if this one contains no matching names.
+                            if score:break
+                        except Exception as e:
+                            diagnostics.append({"member":m,"encoding":encoding,"error":str(e)})
+                    if best and best[0]:
+                        score,crs,selected,encoding=best
+                        convert=Transformer.from_crs(crs,3826,always_xy=True).transform
+                        for row,g in selected:
+                            if g is not None and not g.is_empty:
+                                projected=transform(convert,g)
+                                if not projected.is_empty:frames.append((row,projected))
+                        diagnostics.append({"member":m,"encoding":encoding,"matchingNames":score})
+                    continue
+                g=gpd.read_file(uri)
                 if g.crs is None:raise ValueError("SHP missing CRS")
                 g=g.to_crs(3826)
                 g=g[g.geometry.notna() & g.geometry.intersects(region)]
                 if len(g):frames.extend((dict(r.drop(labels=["geometry"])),r.geometry) for _,r in g.iterrows())
+            if layer=="towns":
+                actual={town_name(row) for row,_ in frames}
+                print("TOWN_ARCHIVE "+json.dumps({"members":len(shp),"matched":len(actual),"missing":sorted(expected-actual),"diagnostics":diagnostics[:100]},ensure_ascii=False))
+                if actual!=expected:raise ValueError("town archive does not match all 33 names")
             return frames,{"format":"SHP","members":shp}
         tables=[m for m in members if m.lower().endswith(".csv")]
         if not tables:raise ValueError("no supported SHP or CSV/WKT")
@@ -86,6 +98,13 @@ def load(layer):
 def attr(row,*keys):
     low={str(k).lower().strip():v for k,v in row.items()}
     return next((clean(low[k.lower()]) for k in keys if k.lower() in low and clean(low[k.lower()])), "")
+def town_name(row):
+    return attr(row,"TOWNNAME","TOWN_NAME","鄉鎮市區名稱","鄉鎮市區")
+def is_pingtung(row):
+    county=attr(row,"COUNTYNAME","COUNTY_NAME","縣市名稱","縣市")
+    code=attr(row,"COUNTYCODE","COUNTYID","COUNTY_CODE")
+    towncode=attr(row,"TOWNCODE","TOWN_CODE")
+    return county in ("屏東縣","屏東") or code in ("10013","T") or towncode.startswith("10013")
 def stats(d):
     d=sorted(float(x) for x in d)
     if not d:raise ValueError("no comparison samples")
@@ -102,24 +121,39 @@ def run(layer,fn):
         records,metadata=load(layer)
         result["layers"][layer]={"status":"comparison_computed","metadata":metadata,"featureCount":len(records),"comparison":fn(records)}
     except Exception as e:result["layers"][layer]={"status":"not_validated","error":str(e)}
+def components(geometry):
+    if geometry.geom_type in ("LineString","LinearRing"):yield geometry
+    elif hasattr(geometry,"geoms"):
+        for g in geometry.geoms:yield from components(g)
+def projected_boundary_distances(line,target,step=100):
+    # Both operands are already in EPSG:3826. Never apply WGS84 projection
+    # a second time; sample every exterior and interior ring, including islands.
+    values=[]
+    for part in components(line):
+        n=max(1,int(part.length/step))
+        values.extend(part.interpolate(i/n,normalized=True).distance(target) for i in range(n+1))
+    return stats(values)
 def towns(records):
     groups={}
     for row,g in records:
-        county=attr(row,"COUNTYNAME","COUNTY_NAME","縣市名稱","縣市")
-        name=attr(row,"TOWNNAME","TOWN_NAME","鄉鎮市區名稱","鄉鎮市區")
-        code=attr(row,"COUNTYCODE","COUNTYID","COUNTY_CODE")
-        if county not in ("屏東縣","屏東") and code not in ("10013","T"):continue
-        groups.setdefault(name,[]).append(g)
-    if len(groups)!=33:raise ValueError("expected 33 named Pingtung towns; found "+str(len(groups))+"; field sample="+str(list(records[0][0].items())[:20]) if records else "empty records")
-    out=[]
+        if is_pingtung(row):groups.setdefault(town_name(row),[]).append(g)
+    expected={t["name"] for t in model["towns"]}
+    if set(groups)!=expected:raise ValueError("town name mismatch; missing "+str(sorted(expected-set(groups))))
+    out=[];features=[];official_parts=[];game_parts=[]
     for t in model["towns"]:
-        if t["name"] not in groups:raise ValueError("name mismatch "+t["name"])
         official=unary_union([shapely.make_valid(g) for g in groups[t["name"]]])
+        if official.is_empty or official.geom_type not in ("Polygon","MultiPolygon"):raise ValueError("nonpolygon town "+t["name"])
         game=Polygon()
         for ring in t["rings"]:
             game=game.symmetric_difference(shapely.make_valid(metric(Polygon(ring))))
-        out.append({"name":t["name"],"officialCoversGameCenter":bool(official.covers(metric(Point(t["center"])))),"symmetricDifferenceKm2":round(game.symmetric_difference(official).area/1e6,5),"boundaryDistance":distances(list(game.exterior.coords),official.boundary) if game.geom_type=="Polygon" else None})
-    return {"towns":out,"officialCount":len(groups),"boundaryNote":"administrative polygons only; coastline and tidal datum not certified"}
+        official_parts.append(official);game_parts.append(game)
+        out.append({"name":t["name"],"officialCoversGameCenter":bool(official.covers(metric(Point(t["center"])))),"officialAreaKm2":round(official.area/1e6,5),"symmetricDifferenceKm2":round(game.symmetric_difference(official).area/1e6,5),"modelToOfficialBoundary":projected_boundary_distances(game.boundary,official.boundary),"officialToModelBoundary":projected_boundary_distances(official.boundary,game.boundary)})
+        features.append({"type":"Feature","properties":{"id":t["id"],"name":t["name"],"source":"NLSC official administrative boundary, unmodified reference"},"geometry":mapping(transform(from_metric,official))})
+    union=unary_union(official_parts);game_union=unary_union(game_parts)
+    if sum(g.area for g in official_parts)-union.area>100:raise ValueError("official town polygons overlap by >100 sq m; inspect before export")
+    reference={"type":"FeatureCollection","features":features}
+    (OUT/"town-reference.geojson").write_text(json.dumps(reference,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
+    return {"towns":out,"officialCount":len(groups),"officialUnionAreaKm2":round(union.area/1e6,4),"countySymmetricDifferenceKm2":round(game_union.symmetric_difference(union).area/1e6,4),"countyAdministrativeOuterBoundary":projected_boundary_distances(game_union.boundary,union.boundary),"boundaryNote":"official administrative polygons; not an independent tidal shoreline. Export is a reference, not a replacement of game collision data."}
 def roads(records):
     out=[]
     for r in model["roads"]:
