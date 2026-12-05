@@ -17,7 +17,8 @@ import {QINGZHOU_MAIN,qingzhouShore} from './qingzhou-main-beach-layout.js';
 import {mountQingzhouMainBeach} from './qingzhou-main-beach.js';
 import {southFoothillSurface} from './south-foothill-surface.js?v=20261205-fangshan-shared-ridge';
 import {LEGACY_PLATFORM_NAMES,stationPlatformLayout} from './county-station-clearance.js';
-import {addClearStation} from './county-station-clearance-art.js';
+import {addClearStation} from './county-station-clearance-art.js?v=20261205-station-foundation';
+import {fitCountyPlatform} from './county-platform-foundation.js';
 import {ZHUTIAN_HERITAGE,placeZhutianHeritage} from './zhutian-heritage-layout.js?v=20261204-zhutian-historic';
 import {addZhutianHeritage} from './zhutian-heritage.js?v=20261204-zhutian-historic';
 import {makeDonggangMidRiver,mountDonggangMidRiver} from './donggang-mid-river.js?v=20261204-donggang-gravel-reflections';
@@ -528,7 +529,13 @@ try{
 
 
  const fangliao=fangliaoFrontage(clearPlatforms.find(d=>d.name==='枋寮'),routes,p=>townAt(...p)==='T16'&&landAt(...p)==='main',heightAt);
- for(const d of clearPlatforms)if(d.name!=='枋寮'||!fangliao?.onPlatform)addClearStation(sc,d.name,d,Math.max(heightAt(...d.position),hillside.grade(...d.anchor)));
+ for(const d of clearPlatforms){
+  if(d.name==='枋寮'&&fangliao?.onPlatform)continue;
+  const base=Math.max(heightAt(...d.position),hillside.grade(...d.anchor));
+  const footing=d.name==='內獅'?fitCountyPlatform(d,heightAt,base):null;
+  addClearStation(sc,d.name,d,footing?.top??base,footing?.ring);
+  if(footing)host.dataset.neishiFoundation='terrain-fitted';
+ }
  host.dataset.fangliaoFrontage=String(Boolean(fangliao));
  if(fangliao){
   addFangliaoStation(sc,fangliao);
