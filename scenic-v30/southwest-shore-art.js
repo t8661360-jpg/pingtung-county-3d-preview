@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {shoreSlices,shoreOpacity,SEA_PLANE} from './southwest-shore-profile.js?t=20261205-coast-edge-r2';
+import {shoreSlices,shoreOpacity,SEA_PLANE,stabilizeShoreSlices,shoreTopology} from './southwest-shore-profile.js?v=v5-shore-topology';
 const palette={
  bank:'#9eac82',dry:'#b4a48b',gravel:'#a8987f',wet:'#829186',swash:'#8ab6a9',submerged:'#8cbeb0'
 };
@@ -11,17 +11,15 @@ function pointAt(bands,u){
  return [T.MathUtils.lerp(a.x,b.x,f),T.MathUtils.lerp(a.y,b.y,f),T.MathUtils.lerp(a.z,b.z,f)];
 }
 export function addSouthwestShore(scene,ring,project,{mouths=[],mobile=false}={}){
- const slices=shoreSlices(ring,project,{mouths,spacing:mobile?.62:.38}), group=new T.Group();
+ const raw=shoreSlices(ring,project,{mouths,spacing:mobile?.62:.38});
+ const slices=stabilizeShoreSlices(raw), topology=shoreTopology(slices), group=new T.Group();
  group.name='屏南砂礫岸坡與白浪';scene.add(group);
- const rows=slices?.[0]?.bands.length??0,positions=[],colors=[],indices=[];
+ const positions=[],colors=[],indices=topology.indices;
  const tint=new T.Color(), pebble=new T.Color('#746c58'),shell=new T.Color('#dfd4af');
  for(const [i,s] of slices.entries()) for(const [j,p] of s.bands.entries()){
   positions.push(p.x,p.y,p.z);const pattern=hash(i*8.6+j*128.4);
   tint.set(palette[p.kind]).lerp(pebble,.18*pattern).lerp(shell,.09*(1-pattern));
   colors.push(tint.r,tint.g,tint.b,shoreOpacity(j,s.ends));
-  if(i&&j&&s.gap>.05&&slices[i-1].gap>.05){
-   const n=i*rows+j,k=n-rows;indices.push(k-1,n-1,n,k-1,n,k);
-  }
  }
  const geometry=new T.BufferGeometry();
  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));geometry.setAttribute('color',new T.Float32BufferAttribute(colors,4));
@@ -46,7 +44,7 @@ export function addSouthwestShore(scene,ring,project,{mouths=[],mobile=false}={}
  const waveWidth=mobile?5:8;
  for(let start=4;start<slices.length-8;start+=mobile?4:5+(start%3)){
   const stroke=slices.slice(start,start+waveWidth);
-  if(stroke.length<waveWidth||stroke.some(p=>p.gap<.95||p.ends<.75))continue;
+  if(stroke.length<waveWidth||stroke.some((p,i)=>p.gap<.95||p.ends<.75||p.bandScale<.70||(i>0&&topology.unsafeIntervals.has(start+i))))continue;
   const g=new T.BufferGeometry(),xy=new Float32Array(stroke.length*2*3),rgb=[],ix=[];
   for(let i=0;i<stroke.length;i++){
    const tone=Math.sin(Math.PI*i/(stroke.length-1));
@@ -74,5 +72,5 @@ export function addSouthwestShore(scene,ring,project,{mouths=[],mobile=false}={}
    attr.needsUpdate=true;
   }
  }
- return {group,center:slices[Math.floor(slices.length/2)]?.p,sections:slices.length,triangles:indices.length/3,fronts:fringe.length,stones:stones.length,update};
+ return {group,center:slices[Math.floor(slices.length/2)]?.p,sections:slices.length,triangles:indices.length/3,foldedFaces:topology.rejected,narrowed:slices.filter(s=>s.bandScale<1).length,fronts:fringe.length,stones:stones.length,update};
 }

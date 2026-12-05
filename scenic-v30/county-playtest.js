@@ -5,7 +5,7 @@ import {applyMapOrbit,wrapBearing} from './county-camera-orbit.js?v=20261205-cam
 import {addFangshanRailEntry} from './fangshan-portal-art.js?v=20261205-fangshan-recessed-ridgeline';
 import {addGangkouRiver} from './gangkou-river-art.js?v=20261205-gangkou-course';
 import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-ledges';
-import {addSouthwestShore} from './southwest-shore-art.js?t=20261205-coast-edge-r2';
+import {addSouthwestShore} from './southwest-shore-art.js?v=v5-shore-topology';
 import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-recessed-ridgeline';
 import {mountRidgeForest} from './ridge-forest-pilot.js?v=art-v4';
 import {mountLandscapeMosaic} from './county-landscape-mosaic.js?v=art-v4';
@@ -513,6 +513,8 @@ try{
  const westShore=addSouthwestShore(sc,mainlandShore,mapToWorld,{mouths:westMouths,mobile:mobileArt});
  host.dataset.westShoreSections=String(westShore.sections);
  host.dataset.westShoreTriangles=String(westShore.triangles);
+ host.dataset.westShoreFoldedFaces=String(westShore.foldedFaces);
+ host.dataset.westShoreNarrowed=String(westShore.narrowed);
  host.dataset.westShoreSurf=String(westShore.fronts);
  host.dataset.westShorePebbles=String(westShore.stones);
  const eastShore=addJialeshuiShore(sc,COUNTY_SHORES[0],mapToWorld,geo(120.846075,21.987575),(x,z)=>landAt(x,z)==='main',mobileArt);
