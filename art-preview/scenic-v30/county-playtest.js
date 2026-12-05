@@ -1,0 +1,1167 @@
+import {makeLinbianRiver,makeLaisheRiver} from './linbian-river-model.js?v=20261205-linbian-gravel-ravine';
+import {mountLinbianRiver,makeLinbianMouthClip,clipLinbianOutlet} from './linbian-river-art.js?v=20261205-linbian-gravel-ravine';
+import {overviewCenter,overviewFit} from './county-overview-fit.js?v=20261205-county-relief-fit';
+import {applyMapOrbit,wrapBearing} from './county-camera-orbit.js?v=20261205-camera-orbit';
+import {addFangshanRailEntry} from './fangshan-portal-art.js?v=20261205-fangshan-recessed-ridgeline';
+import {addGangkouRiver} from './gangkou-river-art.js?v=20261205-gangkou-course';
+import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-ledges';
+import {addSouthwestShore} from './southwest-shore-art.js?t=20261205-coast-edge-r2';
+import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-recessed-ridgeline';
+import {mountRidgeForest} from './ridge-forest-pilot.js';
+import {pilotSurface} from './mainland-ridge-pilot.js?v=20261205-dawu-foothill-grid';
+import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
+import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=20261205-hillside-rail-r3';
+import {FANG_LIAO_STATION,fangliaoFrontage} from './fangliao-station-layout.js';
+import {addFangliaoStation} from './fangliao-station-art.js';
+import {QINGZHOU_MAIN,qingzhouShore} from './qingzhou-main-beach-layout.js';
+import {mountQingzhouMainBeach} from './qingzhou-main-beach.js';
+import {southFoothillSurface} from './south-foothill-surface.js?v=20261205-fangshan-shared-ridge';
+import {LEGACY_PLATFORM_NAMES,stationPlatformLayout} from './county-station-clearance.js';
+import {addClearStation} from './county-station-clearance-art.js?v=20261205-station-foundation';
+import {fitCountyPlatform} from './county-platform-foundation.js';
+import {ZHUTIAN_HERITAGE,placeZhutianHeritage} from './zhutian-heritage-layout.js?v=20261204-zhutian-historic';
+import {addZhutianHeritage} from './zhutian-heritage.js?v=20261204-zhutian-historic';
+import {makeDonggangMidRiver,mountDonggangMidRiver} from './donggang-mid-river.js?v=20261204-donggang-gravel-reflections';
+import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=20261204-chaozhou-grade';
+import {addPingtungNorthStations} from './pingtung-north-stations.js?v=20261204-chaozhou-station';
+import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
+import {buildLinbianRailProfile} from './linbian-rail-profile.js';
+import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=20261205-hillside-rail-r3';
+import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=art-remaster-v1';
+import {mountMapGestures} from './map-gestures.js?v=20261205-camera-orbit';
+import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
+import * as T from 'three';
+import {nearbyMainland} from './county-context-land.js';
+import {VENUE_PINS} from './county-content.js';
+import {COUNTY_SHORES} from './county-v48-shore.js';
+import {mountOriginalCountyTrain} from './county-v48-train.js?v=20261205-south-clearance';
+import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js';
+import {buildAvatarModel} from './v48-art/avatar-model.js';
+import {AVATAR_DEFAULTS,AVATAR_OPTIONS,normalizeAvatar} from './v48-art/avatar-wardrobe.js';
+import {mountInterior} from './v48-art/interior.js?v=20261205-hengchun-food-stage';
+
+import {makeTaiwuSurface} from './taiwu-relief-model.js';
+import {makeNeishiCreek} from './neishi-creek-model.js';
+import {detailModel} from './neishi-detail-model.js';
+import {makeNeishiDetail} from './neishi-detail-art.js';
+import {makeNanwanRelief} from './nanwan-relief-model.js';
+import {makeNanwanReliefArt} from './nanwan-relief-art.js';
+import {mountNeishiCreek} from './neishi-creek-art.js';
+import {TAIWU_MARKER} from './taiwu-walk-model.js';
+import {FANGSHAN_PORTAL_WORLD,countyTowns,rasterCounty,mapToWorld,worldToMap,geo,railwayPoints as surveyedRailwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=20261205-county-wider-stage';
+import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,distanceToRoute,dryRoadSegments,groundedFootpath} from './county-world-model.js';
+import {roundRoute} from './route-rounded-corners.js';
+import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
+import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';
+import {southCorridorWidths} from './south-corridor-widths.js';
+import {insideSurveyShore,hillsideRail} from './south-hillside-rail.js?v=20261205-hillside-rail-r3';
+import {makeGaopingCrossing,bridgeGrade} from './gaoping-crossing-model.js?v=20261205-gaoping-trunk';
+import {addGaopingCrossing,clipGaopingMouth} from './gaoping-crossing-art.js?v=20261205-gaoping-trunk';
+import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-model.js';
+import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js';
+import {dapengLagoon} from './dapeng-lagoon-model.js';
+import {addDapengLagoon} from './dapeng-lagoon-art.js';
+import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
+const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('#town');
+const colors=['#9bc88c','#76b99a','#b8d7a0','#a4c69d','#b8d7a0','#9bc88c'];
+const outlineOf=t=>t.id==='T16'?portTownOutline(t.shape,geo,worldToMap):t.shape;
+const mainlandShore=portCountyEdge(COUNTY_SHORES[0],geo,worldToMap);
+const overviewOutline=[...mainlandShore,...COUNTY_SHORES[1]].map(p=>mapToWorld(...p));
+const overviewOrigin=overviewCenter(overviewOutline);
+const overviewPoints=[...overviewOutline,...[
+ [120.753,22.629,10],[120.767,22.601,9.3],[120.722,22.763,7.8],
+ [120.719,22.39,6],[120.812,22.127,3.5],
+].map(([lon,lat,height])=>[...geo(lon,lat),height])];
+const townAt=rasterCounty(document.createElement('canvas'),outlineOf),donggangMid=makeDonggangMidRiver(geo),bayLand=dapengLagoon(geo),harbor=fangliaoHarbor(geo),gaoping=makeGaopingCrossing(geo),landAt=(x,z)=>{if(harbor.water(x,z)||gaoping.inWater(x,z))return null;if(bayLand.water(x,z))return bayLand.withinDeck(x,z)?'main':null;const q=townAt(x,z);return q==='T22'?'isle':q&&(!donggangMid.sample(x,z)||projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.54)>.15)?'main':null;};
+for(const d of countyTowns){const o=document.createElement('option');o.value=d.id;o.textContent=d.name;choice.append(o);}
+try{
+ const sc=new T.Scene();sc.background=new T.Color('#c0dcd7');sc.fog=new T.FogExp2('#c0dcd7',.00115);
+ const r=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});
+ const mobileArt=matchMedia('(max-width:720px)').matches;
+ r.setPixelRatio(Math.min(devicePixelRatio||1,mobileArt?1.2:1.62));r.outputColorSpace=T.SRGBColorSpace;
+ r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.06;
+ // Warm directional light and cooler sky fill; preserve mobile shadow budget.
+ r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+ r.domElement.setAttribute('aria-label','屏東縣立體場景（美術重製測試）');
+ host.prepend(r.domElement);
+ const cam=new T.PerspectiveCamera(40,1,.2,3500);
+ sc.add(new T.HemisphereLight('#e6f4ff','#8b9d78',1.85));
+ const sun=new T.DirectionalLight('#ffe3bc',3.15);sun.position.set(-9,18,10);
+ sun.castShadow=true;sun.shadow.mapSize.set(mobileArt?1024:1536,mobileArt?1024:1536);
+ Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:100});
+ sun.shadow.normalBias=.03;sc.add(sun,sun.target);
+ const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.86});
+ const finish=landscapeMaterials();
+ const linbianWaterModel=makeLinbianRiver(geo),linbianMouthClip=makeLinbianMouthClip(linbianWaterModel,landAt);
+ clipLinbianOutlet(finish.relief,linbianMouthClip);
+ clipLinbianOutlet(finish.plain,linbianMouthClip);
+ clipFangliaoBasin(finish.relief,harbor.visibleSea);
+ clipGaopingMouth(finish.relief,gaoping.mouthClip);
+ clipGaopingMouth(finish.plain,gaoping.mouthClip);
+
+ const ground=new T.Mesh(new T.PlaneGeometry(2300,2300),finish.water);ground.rotation.x=-Math.PI/2;ground.position.y=-.73;sc.add(ground);
+ // The original sandy beveled miniature base now follows the county's dissolved exterior.
+ // Only Pingtung mainland and Xiaoliuqiu are outlined, never its inland boundaries.
+ for(const ring of [mainlandShore,...COUNTY_SHORES.slice(1)]){
+  const points=ring.map(([x,y])=>{const [wx,wz]=mapToWorld(x,y);return new T.Vector2(wx,-wz);});
+  const shore=new T.ExtrudeGeometry(new T.Shape(points),{depth:.58,steps:1,bevelEnabled:true,bevelThickness:.14,bevelSize:.14,bevelSegments:2});
+  shore.rotateX(-Math.PI/2);const baked=new T.Mesh(shore,ring===mainlandShore?clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip),gaoping.mouthClip),linbianMouthClip):mat('#f1ddab'));baked.position.y=-.755;baked.receiveShadow=true;sc.add(baked);
+ }
+ host.dataset.originalStyleRev=ORIGINAL_STYLE_REV;host.dataset.connectedLandmasses=String(COUNTY_SHORES.length);
+ // Draw geographic context below the county surface, never into the walking mask.
+ const backdropShapes=nearbyMainland.map(ring=>new T.Shape(ring.map(([lon,lat])=>{
+  const [x,z]=geo(lon,lat);return new T.Vector2(x,-z);
+ })));
+ const backdropGeometry=new T.ShapeGeometry(backdropShapes);
+ backdropGeometry.rotateX(-Math.PI/2);
+ const hinterland=new T.Mesh(backdropGeometry,clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#819779'),harbor.visibleSea),gaoping.mouthClip),linbianMouthClip));
+ hinterland.position.y=-.17;sc.add(hinterland);
+ host.dataset.contextLand=String(backdropShapes.length);
+ for(const [i,d] of countyTowns.entries()){
+  const segments=outlineOf(d).match(/M[^Z]+Z/gi)||[];
+  const shapes=segments.map(v=>{
+   const nums=v.match(/-?\d+(?:\.\d+)?/g)?.map(Number)??[];const pts=[];
+   for(let k=0;k<nums.length;k+=2){const [x,z]=mapToWorld(nums[k],nums[k+1]);pts.push(new T.Vector2(x,-z));}
+   return new T.Shape(pts);
+  }).filter(s=>s.getPoints().length>=3);
+  const g=new T.ShapeGeometry(shapes);g.rotateX(-Math.PI/2);const mesh=new T.Mesh(g,finish.plain);mesh.receiveShadow=true;sc.add(mesh);
+ }
+ const countyBay=addDapengLagoon(sc,bayLand);
+ const fishingHarbor=addFangliaoHarbor(sc,harbor,finish.water);
+ host.dataset.fangliaoFishingBoats=String(fishingHarbor.boats);
+ const twinSpans=addGaopingCrossing(sc,gaoping);
+ host.dataset.gaopingHistoricSpans=String(twinSpans.oldSpans);
+ host.dataset.gaopingRiverSections=String(twinSpans.riverSections);
+ host.dataset.dapengLagoonShore=String(countyBay.shoreVertices);
+ function bar(a,b,y,width,color){
+  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+  const e=new T.Mesh(new T.BoxGeometry(width,.09,l+.03),mat(color));
+  e.position.set((a[0]+b[0])/2,y,(a[1]+b[1])/2);e.rotation.y=Math.atan2(dx,dz);sc.add(e);
+ }
+ const coastalEnd=modelRoads.find(x=>x.name.startsWith('台26線'));
+ const roads=modelRoads.filter(x=>x!==coastalEnd);
+ if(coastalEnd)roads.push({name:coastalEnd.name,points:coastalEnd.points.slice(0,-1)});
+ const candidates=coastalEnd?dryRoadSegments(coastalEnd.points.slice(-2),landAt,.58,.43,0):[];
+ // Keep only the portion attached to the interior road. Do not paint a
+ // detached rectangle of road on the far side of a shoreline indentation.
+ const dryEnd=[];
+ for(const edge of candidates){
+  const prev=dryEnd.length?dryEnd.at(-1)[1]:coastalEnd.points.at(-2);
+  if(Math.hypot(edge[0][0]-prev[0],edge[0][1]-prev[1])>.47)break;
+  dryEnd.push(edge);
+ }
+ const bikeRoads=countyBicycleRoads(roads);
+ const bikeMeshes=new T.Group();sc.add(bikeMeshes);bikeMeshes.visible=false;
+ for(const z of [-.61,.61]){
+  const wheel=new T.Mesh(new T.TorusGeometry(.37,.046,7,18),mat('#243f3e'));
+  wheel.rotation.y=Math.PI/2;wheel.position.set(0,.39,z);bikeMeshes.add(wheel);
+ }
+ const frame=(a,b)=>{
+  const u=new T.Vector3(...a),v=new T.Vector3(...b),bar=new T.Mesh(new T.CylinderGeometry(.055,.055,u.distanceTo(v),7),mat('#28685f'));
+  bar.position.copy(u).lerp(v,.5);bar.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.sub(u).normalize());bikeMeshes.add(bar);
+ };
+ frame([0,.39,-.61],[0,.86,-.22]);frame([0,.86,-.22],[0,.76,.39]);frame([0,.76,.39],[0,.39,.61]);frame([0,.39,.61],[0,.39,-.61]);frame([0,.76,.39],[0,.95,.4]);
+ const scooterMesh=new T.Group();scooterMesh.visible=false;sc.add(scooterMesh);
+ for(const z of [-.55,.55]){
+  const wheel=new T.Mesh(new T.CylinderGeometry(.30,.30,.13,14),mat('#263636'));wheel.rotation.z=Math.PI/2;wheel.position.set(0,.30,z);scooterMesh.add(wheel);
+ }
+ function scooterBox(w,h,d,x,y,z,c){
+  const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);scooterMesh.add(m);return m;
+ }
+ scooterBox(.50,.23,1.42,0,.42,-.03,'#b2704d');scooterBox(.46,.47,.33,0,.66,.46,'#d48b56');
+ scooterBox(.47,.15,.62,0,.65,-.27,'#423a30');scooterBox(.65,.07,.11,0,.91,.4,'#756958');
+ scooterBox(.28,.14,.05,0,.76,.64,'#f8dca3');
+ const arterial=roads.findIndex(r=>r.name.startsWith('台1線'));
+ const coastOriginal=roads[arterial].points,creekModel=makeNeishiCreek(geo);
+ const drySurvey=mainlandShore.map(p=>mapToWorld(...p));
+ const hillside=hillsideRail(geo,surveyedRailwayPoints,(x,z)=>insideSurveyShore([x,z],drySurvey)?'main':null);
+ const railwayPoints=hillside.points;
+ host.dataset.hillsideRail='active';
+ const routes=[{points:railwayPoints,halfWidth:.48,buffer:.55},...roads.map(x=>({points:x.points,halfWidth:.69,buffer:.55})),...dryEnd.map(points=>({points,halfWidth:.69,buffer:.55}))];
+ const dryTail=dryEnd.length?[dryEnd[0][0],...dryEnd.map(a=>a[1])]:[];
+ const fangliaoOverpass=makeFangliaoOverpass(FANG_LIAO_OVERPASS_W,roads[arterial].points);
+ const bridgeRise=(x,z)=>Math.max(fangliaoOverpass.height([x,z]),projectedBridgeElevation([x,z],LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.57));
+ const finishedRoads=roads.map(r=>/^(台1線|台17線)/.test(r.name)?densifyRoute(r.points):r.points);
+ // Keep the game's raised bridge geometry as-is, but draw less oversized shoulders 
+ // on the much tighter real-world turns from the south rail corridor onwards.
+ const fullWidthEnd=geo(120.633,22.344)[1],southWidthStart=geo(120.633,22.324)[1];
+ const coastRailWidths=southCorridorWidths(geo,railwayPoints,finishedRoads[arterial]);
+ const narrowed=(_,p)=>Math.min(1-.29*T.MathUtils.smoothstep(p[1],fullWidthEnd,southWidthStart),coastRailWidths.road(p));
+ const coastalScale=(_,p)=>1-.37*T.MathUtils.smoothstep(p[1],fullWidthEnd,southWidthStart);
+ const widthForRoad=(line,p,i)=>line[0][1]>=geo(120.65,22.235)[1]?coastalScale(line,p,i):1;
+ addGroundedRoadFinish(sc,[finishedRoads[arterial]],(_,p)=>bridgeRise(...p),narrowed,{arterial:true});
+ addGroundedRoadFinish(sc,[...finishedRoads.filter((_,i)=>i!==arterial),dryTail],(_,p)=>Math.max(projectedBridgeElevation(p,LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation(p,DONGGANG_PROVINCE1_BRIDGE,.57)),widthForRoad);
+ const overpassArt=mountFangliaoOverpass(sc,fangliaoOverpass,(p,r)=>hasClearFootprint(p,r,routes.slice(0,1)));
+ host.dataset.fangliaoOverpassPosts=String(overpassArt.posts);
+ host.dataset.linbianRoadBridge=String(addLinbianRoadBridge(sc,LINBIAN_ROAD_BRIDGE));
+ host.dataset.donggangRoadBridge=String(addLinbianRoadBridge(sc,DONGGANG_PROVINCE1_BRIDGE));
+ host.dataset.dryCapeRoad=String(dryEnd.length);
+ const rail=measureRoute(railwayPoints),linbian=buildLinbianRailProfile(rail,LINBIAN_TRACK);
+ const portalIndex=rail.points.findIndex(p=>Math.hypot(p[0]-FANGSHAN_PORTAL_WORLD[0],p[1]-FANGSHAN_PORTAL_WORLD[1])<1e-8);
+ const portalAt=portalIndex>=0?rail.prefix[portalIndex]:rail.length;
+ const fangshanPortal=portalIndex>=0?addFangshanRailEntry(sc,rail,portalAt):null;
+ host.dataset.fangshanRailExtension=String(Boolean(fangshanPortal));
+ const footingClear=routes.slice(1).map(p=>({...p,halfWidth:.58,buffer:.10}));
+ const north=makeNorthRailProfile(rail,NORTH_RAIL_TRACK),gaopingGrade=bridgeGrade(geo,rail),hillGrade=d=>{const p=sampleRoute(rail,d);return p?hillside.grade(p.x,p.z):0;},heightOnTrack=d=>Math.max(linbian.height(d),north.height(d),gaopingGrade.height(d),hillGrade(d));
+ const combined={...linbian,surfaceEnd:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.30)),otherAnchors:[...north.anchors,...gaopingGrade.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end]],scaledTrack:d=>{if(d<=gaopingGrade.end)return .75+.25*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end);return 1;},groundedAt:d=>{const p=sampleRoute(rail,d);return p&&hillGrade(d)>.012&&creekModel.distanceTo([p.x,p.z])>.18;},section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
+ const northStation=addPingtungNorthStations(sc,north);
+ host.dataset.pingtungStationHeight=northStation.rise.toFixed(3);host.dataset.chaozhouStationHeight=northStation.chao.rise.toFixed(3);
+ const built=plantRailSection(sc,rail,combined,(x,z,r)=>(landAt(x,z)==='main'||gaoping.inWater(x,z))&&!donggangMid.sample(x,z,r+.08)&&hasClearFootprint([x,z],r+.08,footingClear));
+ host.dataset.railSleepers=String(built.ties);host.dataset.linbianPiers=String(built.linbianPiers);host.dataset.pingtungPiers=String(built.otherPiers);
+ host.dataset.linbianTrackHeight=linbian.height(linbian.station).toFixed(3);
+ const linbianScene=addLinbianStation(sc,linbian);
+ const zhSection=north.section(north.zhutian);
+ const zhOld=placeZhutianHeritage(geo(...ZHUTIAN_HERITAGE.at),[zhSection.x,zhSection.z],zhSection.heading,points=>
+  points.every(p=>landAt(...p)==='main'&&hasClearFootprint(p,0,routes)));
+ if(zhOld){
+  host.dataset.zhutianHistoricCenter=[zhOld.x,zhOld.z].map(v=>v.toFixed(2)).join(',');
+  host.dataset.zhutianModernHeight=zhSection.rise.toFixed(2);
+  modelSights.push({point:[zhOld.x,zhOld.z],name:ZHUTIAN_HERITAGE.name,description:'保留日式四柱木構、寄棟式屋頂與水井；旁邊高架是現今營運的竹田站。場景是遊戲縮尺。',source:ZHUTIAN_HERITAGE.source,model:'zhutian-old-station'});
+ }
+
+ const qingzhou=qingzhouShore(geo,landAt,p=>hasClearFootprint(p,.14,routes)&&distanceToRoute(p,modelFerry)>.9);
+ const animateQing=qingzhou?mountQingzhouMainBeach(sc,qingzhou,(x,z)=>landAt(x,z)==='main'&&hasClearFootprint([x,z],.19,routes)):null;
+ host.dataset.qingzhouShoreSamples=String(qingzhou?.chain.length??0);
+ if(!qingzhou)$('#qingzhou-swash-view').hidden=true;
+ const donggangMesh=mountDonggangMidRiver(sc,donggangMid);
+ host.dataset.donggangRiverGravel=String(donggangMesh.getObjectByName('東港溪彎內礫灘').userData.barCount);
+ host.dataset.donggangRiverReflections=String(donggangMesh.getObjectByName('東港溪流向細紋').userData.strokeCount);
+ host.dataset.donggangRiverCrossing=donggangMid.center.map(x=>x.toFixed(3)).join(',');
+ const clearPlatforms=[];
+ for(const d of railwayStations){
+  if(!LEGACY_PLATFORM_NAMES.includes(d.name))continue;
+  const dimensions=d.name==='枋寮'?{length:2.15,width:.64}:{length:1.72,width:.53};
+  const displayPin=d.name==='內獅'?(hillside.pointAt(d.point[1])??d.point):d.point;
+  const fit=stationPlatformLayout(displayPin,railwayPoints,routes.slice(1),p=>landAt(...p)==='main',dimensions);
+  if(fit)clearPlatforms.push({name:d.name,...fit});
+ }
+ host.dataset.clearStationPlatforms=clearPlatforms.map(d=>d.name).join(',');
+ for(const {points} of modelBeaches)for(let i=1;i<points.length;i++){
+  bar(points[i-1],points[i],.04,2.0,'#eed5a2');const a=points[i-1],b=points[i];bar([a[0]-.8,a[1]+.8],[b[0]-.8,b[1]+.8],.02,.23,'#f2f5ea');
+ }
+ // The hand-built miniature uses the southern cape's round white tower and lantern silhouette.
+ const tower=modelSights.find(d=>d.model==='eluanbi');
+ const padSamples=[[-1,-1],[-1,1],[1,-1],[1,1],[0,0]];
+ // Preserve the official road. Use the most compact pad only if necessary
+ // to keep the original recognizable landmark grounded and clear of traffic.
+ let towerPos=null,towerScale=1;
+ if(tower){
+  for(const scale of [1,.66,.60]){
+   const pad=1.56*scale,radius=2.35*scale;
+   outer:for(let step=0;step<=7;step+=.35)for(let k=0;k<24;k++){
+    const angle=k*Math.PI/12,p=[tower.point[0]+step*Math.cos(angle),tower.point[1]+step*Math.sin(angle)];
+    if(padSamples.every(([x,z])=>townAt(p[0]+x*pad,p[1]+z*pad)==='T04')&&hasClearFootprint(p,radius,routes)){towerPos=p;towerScale=scale;break outer;}
+   }
+   if(towerPos)break;
+  }
+ }
+ let modelOnGround=false;
+ if(towerPos){
+  tower.point=towerPos;
+  const g=new T.Group();g.position.set(towerPos[0],0,towerPos[1]);g.scale.setScalar(towerScale);sc.add(g);
+  const add=(geometry,y,col,z=0)=>{const m=new T.Mesh(geometry,mat(col));m.position.set(0,y,z);g.add(m);};
+  add(new T.BoxGeometry(3.1,.22,3.1),.11,'#c8c2a6');
+  add(new T.CylinderGeometry(.94,1.08,.43,32),.435,'#f5edda');
+  add(new T.CylinderGeometry(.68,.87,3.45,32),2.36,'#fff8e8');
+  add(new T.BoxGeometry(.43,.66,.12),.99,'#395f63',.765);
+  add(new T.BoxGeometry(.20,.48,.10),2.95,'#426365',.693);
+  add(new T.CylinderGeometry(1.03,1.03,.16,32),4.20,'#465d58');
+  add(new T.CylinderGeometry(.56,.56,.73,12),4.62,'#86ada4');
+  for(let i=0;i<8;i++){
+   const angle=i*Math.PI/4;
+   const m=new T.Mesh(new T.BoxGeometry(.09,.76,.09),mat('#3f5652'));
+   m.position.set(.55*Math.cos(angle),4.62,.55*Math.sin(angle));g.add(m);
+  }
+  add(new T.ConeGeometry(.79,.36,24),5.135,'#3f5652');
+  add(new T.SphereGeometry(.075,10,6),5.36,'#bb8847');
+  modelOnGround=true;
+ }
+ // Park trail inspiration: enter from the inland road, then reach a
+ // clearing before the tower plaza. The curve is a game walk, not a GPX route.
+ const trailStart=dryEnd.at(-1)?.[1], trailRange=2.55*Math.sqrt(towerScale);
+ let parkPath=[];
+ if(trailStart&&modelOnGround){
+  for(let i=0;i<20;i++){
+   const a=i*Math.PI/10,end=[towerPos[0]+Math.cos(a)*trailRange,towerPos[1]+Math.sin(a)*trailRange];
+   const path=groundedFootpath(trailStart,end,(x,z)=>{
+    if(Math.hypot(x-towerPos[0],z-towerPos[1])<2.08*towerScale)return null;
+    return townAt(x,z)==='T04'?'main':null;
+   });
+   if(path.length&&(!parkPath.length||measureRoute(path).length<measureRoute(parkPath).length))parkPath=path;
+  }
+ }
+ if(parkPath.length){
+  routes.push({points:parkPath,halfWidth:.33,buffer:.3});
+  for(let i=1;i<parkPath.length;i++)bar(parkPath[i-1],parkPath[i],.055,.62,'#d6c99e');
+  for(const [x,z] of parkPath.slice(1,-1)){
+   const corner=new T.Mesh(new T.CylinderGeometry(.28,.28,.077,10),mat('#d6c99e'));corner.position.set(x,.037,z);sc.add(corner);
+  }
+ }
+ host.dataset.capeFootpath=String(parkPath.length);
+ host.dataset.capeLandmarkScale=towerPos?towerScale.toFixed(2):'0';
+ // Choose a dry shrub pocket clear of the lawn pad, trail and road.
+ let birdPos=null,capeBird=null;
+ if(modelOnGround&&parkPath.length){
+  outerBird:for(const radius of [3.65,4.25,5,5.8])for(let k=0;k<24;k++){
+   const a=k*Math.PI/12,p=[towerPos[0]+radius*Math.cos(a),towerPos[1]+radius*Math.sin(a)];
+   if([[0,0],[-.55,0],[.55,0],[0,-.55],[0,.55]].every(([dx,dz])=>townAt(p[0]+dx,p[1]+dz)==='T04')&&hasClearFootprint(p,.73,routes)){
+    birdPos=p;capeBird=placeCapeBird(sc,p);break outerBird;
+   }
+  }
+ }
+ host.dataset.capeResidentBird=String(Boolean(capeBird));
+ host.dataset.lighthouse=String(modelOnGround);
+ // Ceremonial gateway: hand-built miniature with a walk-through middle bay.
+ const gateway=modelSights.find(d=>d.model==='donggang-gate');
+ let gateGround=false,gatePos=null;
+ if(gateway){
+  let at=null;
+  const harborKeepout=[modelFerry[0],geo(120.43733,22.47047)];
+  candidates:for(let radius=0;radius<=7.5;radius+=.30)for(let k=0;k<24;k++){
+   const a=k*Math.PI/12,p=[gateway.point[0]+radius*Math.cos(a),gateway.point[1]+radius*Math.sin(a)];
+   if(harborKeepout.every(([x,z])=>Math.hypot(x-p[0],z-p[1])>=6.4)&&hasClearFootprint(p,2.25,routes)&&padSamples.every(([dx,dz])=>townAt(p[0]+dx*1.8,p[1]+dz*1.21)==='T03'&&!bayLand.water(p[0]+dx*2.06,p[1]+dz*1.47))){at=p;break candidates;}
+  }
+  if(at){
+   gateway.point=at;gatePos=at;
+   const g=new T.Group();g.position.set(at[0],0,at[1]);sc.add(g);
+   const add=(geometry,x,y,z,col)=>{const m=new T.Mesh(geometry,mat(col));m.position.set(x,y,z);g.add(m);return m;};
+   add(new T.BoxGeometry(3.6,.12,2.42),0,.06,0,'#bb9671');
+   for(const px of [-1.49,-.66,.66,1.49]){
+    add(new T.BoxGeometry(.31,.22,.39),px,.22,0,'#d0aa79');
+    add(new T.CylinderGeometry(.095,.125,1.80,12),px,1.185,0,'#a14f2f');
+    add(new T.BoxGeometry(.27,.13,.31),px,2.10,0,'#d6a448');
+   }
+   for(const [px,w,y] of [[0,1.98,2.55],[-1.19,1.25,2.21],[1.19,1.25,2.21]]){
+    add(new T.BoxGeometry(w,.16,.67),px,y-.17,0,'#a7552f');
+    const roof=add(new T.CylinderGeometry(.48,.48,w,3),px,y+.06,0,'#dda94a');roof.rotation.z=Math.PI/2;roof.rotation.x=Math.PI/2;roof.scale.set(1,.98,.80);
+    add(new T.BoxGeometry(w+.09,.075,.74),px,y-.09,0,'#9f7334');
+    for(const side of [-1,1]){
+     const eave=add(new T.BoxGeometry(.32,.07,.35),px+side*(w/2-.035),y+.15,0,'#f4cd71');eave.rotation.z=side*.53;
+    }
+   }
+   add(new T.BoxGeometry(.83,.24,.068),0,2.10,.351,'#664139');
+   add(new T.BoxGeometry(.64,.07,.074),0,2.11,.387,'#edbe62');
+   gateGround=true;
+  }
+ }
+ host.dataset.donggangGateway=String(gateGround);
+ // Two unoccupied courtyard miniatures, inspired by Qingdao Street's tile and brick palette.
+ const village=modelSights.find(d=>d.model==='victory-village');
+ let villagePos=null;
+ const villageHouseHalf={x:1.37,z:1.04}, villageHouses=[[-1.6,-.5],[1.6,-.5]];
+ if(village){
+  findVillage:for(let rad=0;rad<=6.5;rad+=.26)for(let k=0;k<24;k++){
+   const a=k*Math.PI/12,p=[village.point[0]+rad*Math.cos(a),village.point[1]+rad*Math.sin(a)];
+   if(!hasClearFootprint(p,3.65,routes)||!padSamples.every(([x,z])=>townAt(p[0]+x*3.2,p[1]+z*2.2)==='T01'))continue;
+   villagePos=p;break findVillage;
+  }
+  if(villagePos){
+   village.point=villagePos;
+   const g=new T.Group();g.position.set(villagePos[0],0,villagePos[1]);sc.add(g);
+   const box=(w,h,d,x,y,z,color)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);g.add(m);return m;};
+   box(6.12,.075,4.05,0,.037,.05,'#b2af80');
+   box(.63,.02,3.54,0,.085,.14,'#e4cfa4');
+   for(const [x,z] of villageHouses){
+    box(2.50,.19,1.94,x,.13,z,'#965f43');
+    box(2.29,.83,1.70,x,.65,z,'#e2cda7');
+    box(2.34,.33,1.73,x,.40,z,'#7a5541');
+    const roof=new T.Mesh(new T.CylinderGeometry(1.12,1.12,2.68,3),mat('#3f3b36'));
+    roof.rotation.z=Math.PI/2;roof.rotation.x=Math.PI/2;roof.scale.set(.95,1,1.06);roof.position.set(x,1.11,z);g.add(roof);
+    box(2.62,.055,.1,x,1.83,z,'#504842');
+    box(.56,.66,.05,x,.53,z+.865,'#705844');
+    box(.48,.35,.06,x-.72,.71,z+.865,'#9b8060');
+    box(.48,.35,.06,x+.72,.71,z+.865,'#9b8060');
+    box(2.2,.25,.12,x,.195,1.72,'#995e46');
+    for(const a of [-1.04,1.04])box(.16,.35,.18,x+a,.24,1.72,'#bb8460');
+   }
+  }
+ }
+ host.dataset.victoryVillage=String(Boolean(villagePos));
+ const clearVillage=(x,z)=>!villagePos||villageHouses.every(([u,v])=>Math.abs(x-villagePos[0]-u)>villageHouseHalf.x+.12||Math.abs(z-villagePos[1]-v)>villageHouseHalf.z+.12);
+ const yanpuFerryPoints=[[120.43733,22.47047],[120.419,22.459],[120.400,22.420],[120.398,22.368],[120.396,22.350],[120.395,22.335],[120.37396,22.33444]].map(a=>geo(...a));
+ const protection=[...routes,{points:modelFerry,halfWidth:1.8,buffer:1},{points:yanpuFerryPoints,halfWidth:1.8,buffer:1}];
+ let candidate=null;
+ // Mainland surface follows the same accepted triangles for rendering and walking.
+ {
+  const ridgeProtection=[...protection,...creekModel.channels.map(c=>({points:c.route.points,halfWidth:c.id==='river'?.22:.11,buffer:.22}))];
+  const northernBound=geo(0,21.87)[1],easternBound=geo(120.62,0)[0];
+  // Same projected main-island outline as the read-only background. A
+  // z-band index avoids a full island polygon pass at every elevation sample.
+  const contextBands=new Map(), bandSize=2;
+  for(const coords of nearbyMainland){
+   const ring=coords.map(p=>geo(...p));
+   for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const [a,b]=ring[i],[c,d]=ring[j];
+    if(b===d||Math.max(a,c)<easternBound||Math.min(b,d)>northernBound)continue;
+    for(let k=Math.floor(Math.min(b,d)/bandSize);k<=Math.floor(Math.min(northernBound,Math.max(b,d))/bandSize);k++){
+     if(!contextBands.has(k))contextBands.set(k,[]);
+     contextBands.get(k).push([a,b,c,d]);
+    }
+   }
+  }
+  const withinTaiwan=(x,z)=>{
+   if(x<easternBound||z>northernBound)return false;
+   let inside=false;
+   for(const [a,b,c,d] of contextBands.get(Math.floor(z/bandSize))??[]){
+    if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside;
+   }
+   return inside?T.MathUtils.smoothstep(x,easternBound,easternBound+10):0;
+  };
+  candidate=pilotSurface(geo,landAt,ridgeProtection,(x,z)=>Boolean(donggangMid.sample(x,z)),withinTaiwan);
+  const geometry=new T.BufferGeometry(),rgba=new Float32Array(candidate.verts.length/3*4);
+  geometry.setAttribute('position',new T.BufferAttribute(candidate.verts,3));
+  geometry.setIndex(new T.BufferAttribute(candidate.faces,1));geometry.computeVertexNormals();
+  const low=new T.Color('#a6ba7a'),shoulder=new T.Color('#7f9e56'),canopy=new T.Color('#497449'),upper=new T.Color('#607b5a'),col=new T.Color(),distanceTone=new T.Color('#819779');
+  const normals=geometry.getAttribute('normal').array;
+  for(const [at,l,r,w] of candidate.normalSeam??[]){
+   const x=T.MathUtils.lerp(normals[l*3],normals[r*3],w);
+   const y=T.MathUtils.lerp(normals[l*3+1],normals[r*3+1],w);
+   const z=T.MathUtils.lerp(normals[l*3+2],normals[r*3+2],w),n=Math.hypot(x,y,z);
+   if(n>.1)normals.set([x/n,y/n,z/n],at*3);
+  }
+  for(let i=0;i<candidate.verts.length;i+=3){
+   const [x,y,z]=candidate.verts.subarray(i,i+3);
+   // Broad, feathered canopy patches (art, not land-cover data).
+   const patch=.50+.24*Math.sin(x*.17+z*.15+Math.cos(z*.14))+.19*Math.sin(z*.27-Math.cos(x*.21));
+   const slope=T.MathUtils.clamp((1-normals[i+1])*9,0,1);
+   col.copy(low).lerp(shoulder,T.MathUtils.smoothstep(y,.06,1.25)*(.61+.20*patch));
+   col.lerp(canopy,T.MathUtils.smoothstep(y,.26,2.15)*(.28+.50*patch+.13*slope));
+   const fade=candidate.opacity[i/3];
+   col.lerp(upper,T.MathUtils.smoothstep(y,4.8,11.5)*.56).lerp(distanceTone,1-fade).toArray(rgba,i/3*4);
+   rgba[i/3*4+3]=fade;
+  }
+  geometry.setAttribute('color',new T.BufferAttribute(rgba,4));
+  finish.relief.alphaHash=true;
+  const mesh=new T.Mesh(geometry,finish.relief);mesh.receiveShadow=true;sc.add(mesh);
+  host.dataset.mainlandRidgeTriangles=String(candidate.faces.length/3);
+  host.dataset.southRegionalTriangles=String(candidate.regionalFaces??0);
+ host.dataset.dawuRegionalTriangles=String(candidate.dawuFaces??0);
+ host.dataset.linbianRegionalTriangles=String(candidate.linbianFaces??0);
+ }
+
+ const coastRoadDist=(x,z)=>distanceToRoute([x,z],coastOriginal);
+ const fillBed=(x,z)=>hillside.terrainUnder(x,z,coastRoadDist)*T.MathUtils.smoothstep(creekModel.distanceTo([x,z]),.16,.44);
+ const southLand=southFoothillSurface(geo,landAt,protection,candidate?.regionalOwns);
+ const terrain=makeTaiwuSurface(geo,landAt,protection);
+ const preRelief=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),fillBed(x,z),bridgeRise(x,z),bayLand.deckY(x,z),candidate?candidate.heightAt(x,z):0);
+ const landPilot=fangshanPortal?makeFangshanRelief(geo,(x,z)=>landAt(x,z)==='main',preRelief,fangshanPortal,[
+  ...protection.slice(1),{points:rail.points.slice(0,portalIndex+1),exposedApproach:true,halfWidth:.82,buffer:.45} 
+ ]):null;
+ let apronHeight=()=>0;
+ const heightAt=(x,z)=>Math.max(preRelief(x,z),apronHeight(x,z));
+ if(landPilot?.faces.length){
+  // A single near-portal surface samples the existing broad terrain at
+  // its edges. Do not draw the second sampled mountain patch as a cap.
+  apronHeight=fangshanPortal.fittedShoulders(preRelief,landPilot.heightAt,finish.relief);
+  host.dataset.fangshanLandTriangles=String(apronHeight.triangles??0);
+ }
+ if(southLand.faces.length){
+  const geoSouth=new T.BufferGeometry();
+  geoSouth.setAttribute('position',new T.BufferAttribute(southLand.vertices,3));
+  geoSouth.setIndex(new T.BufferAttribute(southLand.faces,1));geoSouth.computeVertexNormals();
+  const rgb=new Float32Array(southLand.vertices.length),tint=new T.Color(),foot=new T.Color('#9db87d'),mid=new T.Color('#739865'),ridge=new T.Color('#567963');
+  for(let i=0;i<rgb.length;i+=3){
+   const [x,y,z]=southLand.vertices.subarray(i,i+3),patch=.5+.5*Math.sin(.71*x+.24*z+Math.cos(z*.93));
+   tint.copy(foot).lerp(mid,T.MathUtils.smoothstep(y,.10,1.4)*(.67+.26*patch)).lerp(ridge,T.MathUtils.smoothstep(y,.9,3.0)*.56).toArray(rgb,i);
+  }
+  geoSouth.setAttribute('color',new T.BufferAttribute(rgb,3));
+  const hills=new T.Mesh(geoSouth,finish.relief);hills.name='加祿與內獅山坡';hills.receiveShadow=true;sc.add(hills);
+ }
+ // Fine cut-and-fill strip joins the checked hillside without interpolating
+ // elevation across the coastal road. Terrain and walking share the same rule.
+ {
+  const vertices=[],colors=[],faces=[],tint=new T.Color(),low=new T.Color('#acb77e'),green=new T.Color('#849f67');
+  const cols=43,rows=Math.ceil((hillside.south-hillside.north)/.17)+1;
+  for(let i=0;i<rows;i++){
+   const z=T.MathUtils.lerp(hillside.north,hillside.south,i/(rows-1));
+   const c=hillside.pointAt(z);
+   for(let j=0;j<cols;j++){
+    const x=(c?.[0]??0)+T.MathUtils.lerp(-2.28,7.37,j/(cols-1));
+    const h=fillBed(x,z);
+    vertices.push(x,h,z);
+    tint.copy(low).lerp(green,T.MathUtils.smoothstep(h,.025,.43)*(.76+.17*Math.sin(.61*z+.25*x)));
+    colors.push(tint.r,tint.g,tint.b);
+    if(i&&j){
+     const a=i*cols+j,b=a-cols;
+     if(vertices[a*3+1]+vertices[(a-1)*3+1]+vertices[b*3+1]+vertices[(b-1)*3+1]>.009)faces.push(b-1,a-1,b,b,a-1,a);
+    }
+   }
+  }
+  const geoBed=new T.BufferGeometry();
+  geoBed.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geoBed.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geoBed.setIndex(faces);geoBed.computeVertexNormals();
+  const bed=new T.Mesh(geoBed,finish.relief);bed.name='加祿至內獅山腰連續路基';bed.receiveShadow=true;sc.add(bed);
+  host.dataset.hillsideBedTriangles=String(faces.length/3);
+ }
+ host.dataset.southFoothillMax=southLand.max.toFixed(2);
+ host.dataset.southFoothillTriangles=String(southLand.faces.length/3);
+ let neishiDetail=null,nanwanDetail=null;const detailName='南勢湖溪河口',nanwanName='南灣沙灘與海灣';
+ const creekView=mountNeishiCreek(sc,creekModel,(x,z)=>townAt(x,z)!==null,(x,z)=>Math.max(southLand.heightAt(x,z),terrain.heightAt(x,z),fillBed(x,z)));
+ host.dataset.neishiCreekBranches=String(creekView.branches);
+ host.dataset.neishiCreekSamples=String(creekView.points);
+
+ // Leave conservative relief gaps along the published bridge cross-sections at
+ // the named river systems. Bridge latitudes bound an artistic reserve, not
+ // coordinates or widths of river mouths; the existing river models stay intact.
+ const westMouths=[
+  {at:geo(120.6085,22.34313),radius:3.15},
+  {at:geo(120.63785,22.30895),radius:2.20},
+  {at:geo(120.654,22.25550),radius:3.25},
+ ];
+ const westShore=addSouthwestShore(sc,mainlandShore,mapToWorld,{mouths:westMouths,mobile:mobileArt});
+ host.dataset.westShoreSections=String(westShore.sections);
+ host.dataset.westShoreTriangles=String(westShore.triangles);
+ host.dataset.westShoreSurf=String(westShore.fronts);
+ host.dataset.westShorePebbles=String(westShore.stones);
+ const eastShore=addJialeshuiShore(sc,COUNTY_SHORES[0],mapToWorld,geo(120.846075,21.987575),(x,z)=>landAt(x,z)==='main',mobileArt);
+ host.dataset.jialeshuiLedgeTriangles=String(eastShore.triangles);
+ host.dataset.jialeshuiLedgeSurf=String(eastShore.fronts);
+ // Use the natural relief, never the drivable bridge deck, as the
+ // river elevation. Leave the existing road and rail geometry untouched.
+ const hydroGround=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),candidate?.heightAt(x,z)??0);
+ const linbianRiver=mountLinbianRiver(sc,linbianWaterModel,landAt,hydroGround);
+ host.dataset.linbianContinuousSections=String(linbianRiver.count);
+ const laisheModel=makeLaisheRiver(geo,linbianWaterModel);
+ const laishe=mountLinbianRiver(sc,laisheModel,landAt,hydroGround,{inland:true,name:'林邊溪｜來社溪支流'});host.dataset.laisheSections=String(laishe.count);host.dataset.linbianFlowProfile='natural-terrain';
+ const gangkou=addGangkouRiver(sc,geo,landAt,(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),candidate?candidate.heightAt(x,z):0),{mobile:mobileArt});
+ host.dataset.gangkouRiverSamples=String(gangkou.samples);
+
+
+ const fangliao=fangliaoFrontage(clearPlatforms.find(d=>d.name==='枋寮'),routes,p=>townAt(...p)==='T16'&&landAt(...p)==='main',heightAt);
+ for(const d of clearPlatforms){
+  if(d.name==='枋寮'&&fangliao?.onPlatform)continue;
+  const base=Math.max(heightAt(...d.position),hillside.grade(...d.anchor));
+  const footing=d.name==='內獅'?fitCountyPlatform(d,heightAt,base):null;
+  addClearStation(sc,d.name,d,footing?.top??base,footing?.ring);
+  if(footing)host.dataset.neishiFoundation='terrain-fitted';
+ }
+ host.dataset.fangliaoFrontage=String(Boolean(fangliao));
+ if(fangliao){
+  addFangliaoStation(sc,fangliao);
+  host.dataset.fangliaoModelGround=fangliao.top.toFixed(3);
+  modelSights.push({point:fangliao.pos,name:FANG_LIAO_STATION.name,model:'fangliao-station-house',description:'藍白直格柵、木色入口、前廣場與棕櫚。枋寮車站是屏東線與南迴線的交會點；畫面為原創縮景，非搭車導航、站內格局或設施現況。',source:FANG_LIAO_STATION.source});
+ }else $('#fangliao-station-view').hidden=true;
+ if(zhOld){const y=heightAt(zhOld.x,zhOld.z);addZhutianHeritage(sc,zhOld,y,zhSection.heading);host.dataset.zhutianHistoricBase=y.toFixed(2);}
+ if(terrain.faces.length){
+  const geoRelief=new T.BufferGeometry();geoRelief.setAttribute('position',new T.BufferAttribute(terrain.positions,3));geoRelief.setIndex(new T.BufferAttribute(terrain.faces,1));
+  const valley=new T.Color('#92ac77'),ridge=new T.Color('#53785f'),sunlit=new T.Color('#a1b487');
+  const pigment=new T.Color(),rgb=new Float32Array(terrain.positions.length);
+  for(let i=0;i<rgb.length;i+=3){
+   const x=terrain.positions[i],y=terrain.positions[i+1],z=terrain.positions[i+2];
+   const softFold=.5+.5*Math.sin(x*.37+z*.24+.9*Math.sin(z*.34));
+   const rise=T.MathUtils.smoothstep(y,.18,2.4),upper=T.MathUtils.smoothstep(y,1.2,4.8);
+   // Warm foothills, layered evergreen slopes: shading only, not a habitat or trail claim.
+   pigment.set('#a1bc86').lerp(valley,rise*.73)
+    .lerp(ridge,upper*(.55+.26*softFold)).lerp(sunlit,.13*rise*(1-softFold)).toArray(rgb,i);
+  }
+  geoRelief.setAttribute('color',new T.BufferAttribute(rgb,3));geoRelief.computeVertexNormals();
+  const relief=new T.Mesh(geoRelief,finish.relief);sc.add(relief);
+ }
+ host.dataset.taiwuTriangles=String(terrain.faces.length/3);
+ // Other monuments are lightweight markers, not claimed to reproduce actual buildings.
+ for(const d of modelSights){
+  if(d.model==='zhutian-old-station'||(d.model==='eluanbi'&&modelOnGround)||(d.model==='donggang-gate'&&gateGround)||(d.model==='victory-village'&&villagePos))continue;
+  const [x,z]=d.point;
+  if(!landAt(x,z))continue;
+  const pole=new T.Mesh(new T.CylinderGeometry(.09,.12,1.65,5),mat('#694e38'));
+  pole.position.set(x,.83+heightAt(x,z),z);
+  const sign=new T.Mesh(new T.BoxGeometry(.86,.62,.14),mat('#b85e46'));
+  sign.position.set(x,1.54+heightAt(x,z),z);
+  if(hasClearFootprint([x,z],.46,routes))sc.add(pole,sign);
+ }
+ const pointSeed=(k)=>{const a=Math.sin(k*12.9898)*43758.5453;return a-Math.floor(a)};
+ const pawn=new T.Group(),human=new T.Group();sc.add(pawn);pawn.add(human);human.scale.setScalar(1.17);
+ const playerKey='pingtung-county-avatar-v48';let player=normalizeAvatar(AVATAR_DEFAULTS),limbs=null;
+ try{player=normalizeAvatar(JSON.parse(localStorage.getItem(playerKey)||'null')||AVATAR_DEFAULTS);}catch{}
+ function drawAvatar(){limbs=buildAvatarModel(human,player);human.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});}
+ drawAvatar();host.dataset.avatarSource='v48';
+ const profileFields={name:'暱稱',gender:'性別呈現',skin:'膚色',body:'體型',face:'表情',eyeColor:'瞳色',hair:'髮型',hairColor:'髮色',top:'上衣顏色',outfit:'造型',bottom:'下身',hat:'帽子',shoes:'鞋子',accessory:'配件',mobility:'行動方式'};
+ const wardrobe=$('#wardrobe');
+ wardrobe.onclick=()=>{
+  const dlg=document.createElement('dialog');dlg.className='happiness-wardrobe';dlg.setAttribute('aria-label','原版角色自訂');
+  dlg.innerHTML='<header><strong>自訂幸福島角色</strong></header><form></form><div class="actions"><button type="button" data-save>套用角色</button><button type="button" data-quit>取消</button></div>';
+  const form=dlg.querySelector('form'),inputs={};
+  for(const [id,label] of Object.entries(profileFields)){
+   const wrap=document.createElement('label');wrap.textContent=label;const input=document.createElement(id==='name'?'input':'select');
+   if(id==='name')input.maxLength=18;
+   for(const value of AVATAR_OPTIONS[id]||[]){const option=document.createElement('option');option.value=value;option.textContent=value;input.append(option);}
+   input.value=player[id];inputs[id]=input;wrap.append(input);form.append(wrap);
+  }
+  const close=()=>{dlg.remove();wardrobe.focus({preventScroll:true});};
+  dlg.addEventListener('close',close,{once:true});
+  dlg.querySelector('[data-quit]').onclick=()=>dlg.close();
+  dlg.querySelector('[data-save]').onclick=()=>{player=normalizeAvatar(Object.fromEntries(Object.entries(inputs).map(([k,input])=>[k,input.value])));try{localStorage.setItem(playerKey,JSON.stringify(player));}catch{}drawAvatar();dlg.close();};
+  document.body.append(dlg);dlg.showModal();
+ };
+ // Unbranded ferries are game models, not the operators' vessels or timetables.
+ const ship=new T.Group();ship.visible=false;sc.add(ship);
+ const hullShape=new T.Shape();
+ hullShape.moveTo(-1.28,-2.45);hullShape.lineTo(1.28,-2.45);hullShape.lineTo(1.28,1.73);
+ hullShape.quadraticCurveTo(1.13,2.84,0,3.35);hullShape.quadraticCurveTo(-1.13,2.84,-1.28,1.73);hullShape.closePath();
+ const hull=new T.Mesh(new T.ExtrudeGeometry(hullShape,{depth:.49,bevelEnabled:false,curveSegments:7}),mat('#436974'));
+ hull.rotation.set(-Math.PI/2,0,Math.PI);hull.position.y=-.58;ship.add(hull);
+ const piece=(w,h,d,color,x,y,z)=>{
+  const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);ship.add(m);
+ };
+ piece(2.24,.15,4.15,'#e8d7ab',0,0,-.23);
+ piece(1.93,.77,2.75,'#f4eadb',0,.445,-.33);
+ piece(2.08,.13,2.85,'#ca7c4b',0,.89,-.33);
+ piece(1.78,.29,.035,'#568691',0,.58,1.063);
+ for(const x of [-.98,.98])for(const z of [-1.16,-.60,-.04,.52])piece(.035,.24,.35,'#568691',x,.57,z);
+ // Keep the deck silhouette within the same collision-free game boat footprint.
+ for(const x of [-1.105,1.105]){
+  piece(.055,.055,3.93,'#f4ecdb',x,.46,-.26);
+  piece(.048,.045,3.93,'#e5d7b5',x,.285,-.26);
+  for(const z of [-2.13,-1.68,-1.13,-.56,.02,.62,1.15,1.63])piece(.055,.405,.055,'#f4ecdb',x,.262,z);
+  piece(.040,.13,3.75,'#4b8a88',x,-.17,-.24);
+  piece(.09,.35,.12,'#cc785a',x,.30,-1.83);
+ }
+ piece(1.55,.058,.065,'#e9e2ca',0,.46,-2.10);
+ for(const x of [-.67,.67])piece(.35,.17,.045,'#c96e52',x,.27,-2.07);
+ // Small radar mast and bridge identification lights, intentionally unbranded.
+ piece(.08,.31,.08,'#e5d7b5',0,1.09,.78);
+ piece(.42,.055,.07,'#efeadc',0,1.26,.78);
+ piece(.085,.075,.085,'#f2d4a0',0,1.33,.78);
+ piece(.12,.075,.09,'#c85f50',-.95,.97,.76);
+ piece(.12,.075,.09,'#68a184', .95,.97,.76);
+ host.dataset.countyFerryArt='rail-and-bridge-lights';
+ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.28)-.02),widthAt:d=>.80+.20*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end),sizeAt:()=>1});host.dataset.trainArt='v48-steam-5';
+ const closestLand=(p,id,requireTown=null)=>{
+  for(let rad=0;rad<34;rad+=.35)for(let k=0;k<24;k++){const q=[p[0]+Math.cos(k*Math.PI/12)*rad,p[1]+Math.sin(k*Math.PI/12)*rad];if(landAt(...q)===id&&(!requireTown||townAt(...q)===requireTown))return q;}
+  return null;
+ };
+ // Ports follow the official place references; waypoints only stage the game ride.
+ // Dafu is on the east coast (DBNSA attraction 251 and Gazette map 11303006082).
+ // Approach its existing marker from the east in this scaled scene; not real navigation.
+ const portSpecs=[
+  {key:'donggang',ports:['東港','白沙觀光港'],points:modelFerry,town:'東港鎮'},
+  {key:'yanpu',ports:['新園鹽埔漁港','大福漁港'],points:[[120.43733,22.47047],[120.419,22.459],[120.400,22.420],[120.396,22.368],[120.398,22.350],[120.395,22.335],[120.37396,22.33444]].map(p=>geo(...p)),town:'新園鄉'}
+ ];
+ const crossings=portSpecs.map(x=>({...x,route:measureRoute(roundRoute(x.points,{radius:1.6})),anchors:[closestLand(x.points[0],'main',countyTowns.find(t=>t.name===x.town)?.id),closestLand(x.points.at(-1),'isle')]})).filter(r=>r.anchors.every(Boolean));
+ // Keep the model on the water without moving either pier or the player's arrival points.
+ // The hull tapers at the bow; test both travel directions against the land mask.
+ const waterClearAt=(route,d)=>{
+  const p=sampleRoute(route,d);if(!p)return false;
+  const ux=Math.sin(p.heading),uz=Math.cos(p.heading),vx=uz,vz=-ux;
+  const footprint=[[0,0],[-1.32,0],[1.32,0],[-1.32,1.7],[1.32,1.7],[-1.28,2.43],[1.28,2.43],[-.82,2.82],[.82,2.82],[0,3.43]];
+  return footprint.every(([x,z])=>[-1,1].every(k=>!landAt(p.x+k*(vx*x+ux*z),p.z+k*(vz*x+uz*z))));
+ };
+ for(const crossing of crossings){
+  const route=crossing.route,edge=Math.min(14,route.length*.20);let start=null,end=null;
+  for(let step=0;step<=edge;step+=.35){
+   if(start===null&&waterClearAt(route,step))start=step;
+   if(end===null&&waterClearAt(route,route.length-step))end=route.length-step;
+   if(start!==null&&end!==null)break;
+  }
+  if(start!==null&&end!==null&&end>start&&Array.from({length:Math.ceil((end-start)/.45)+1},(_,i)=>Math.min(end,start+i*.45)).every(d=>waterClearAt(route,d)))crossing.waterView={start,end};
+ }
+ host.dataset.ferryWaterClearance=String(crossings.filter(x=>x.waterView).length);
+ const mainDock=crossings.find(r=>r.key==='donggang')?.anchors[0],subDock=crossings.find(r=>r.key==='yanpu')?.anchors[0];
+ const direction=(p)=>landAt(...p)==='isle'?1:0;
+ const nearestDock=(p)=>{
+  if(!landAt(...p))return null;
+  const i=direction(p);
+  let best=null,d=7;
+  for(const x of crossings){const a=x.anchors[i],k=Math.hypot(p[0]-a[0],p[1]-a[1]);if(k<d){d=k;best={crossing:x,from:i};}}
+  return best;
+ };
+ // Four grounded, low-poly port markers. Match major colors and each dock's route, not exact buildings.
+ // Miniature Vase Rock. Coordinates: Dapeng Bay National Scenic Area, attraction 222.
+ // Keep the entire small rock offshore and clear of both operational ferry paths.
+ const vaseRef=geo(120.38076,22.35566);
+ let vase=null;
+ const vaseOffshore=p=>Array.from({length:12},(_,i)=>[p[0]+.83*Math.cos(i*Math.PI/6),p[1]+.83*Math.sin(i*Math.PI/6)]).every(q=>!landAt(...q));
+ for(let d=0;d<=2.40&&!vase;d+=.15){
+  for(let i=0;i<(d?24:1);i++){
+   const p=[vaseRef[0]+d*Math.cos(i*Math.PI/12),vaseRef[1]+d*Math.sin(i*Math.PI/12)];
+   if(!landAt(...p)&&vaseOffshore(p)&&crossings.every(c=>distanceToRoute(p,c.points)>1.6&&c.anchors.every(a=>Math.hypot(p[0]-a[0],p[1]-a[1])>1.8))){vase=p;break;}
+  }
+ }
+ if(vase){
+  const rock=new T.Group();rock.position.set(vase[0],-.76,vase[1]);rock.rotation.y=.23;sc.add(rock);
+  const profile=[[.43,0],[.45,.17],[.34,.29],[.28,.45],[.34,.66],[.46,.81],[.63,1.02],[.69,1.19],[.58,1.38],[.47,1.44]];
+  const strata=['#8f8468','#a39474','#a19378','#a89879','#b2a180','#b3a383','#b1a07e','#c0b090','#ada286'];
+  for(let j=1;j<profile.length;j++){
+   const [a,y]=profile[j-1],[b,h]=profile[j];
+   const shell=new T.Mesh(new T.CylinderGeometry(b,a,h-y,9,1,false),mat(strata[j-1]));
+   const height=(h+y)/2,shape=shell.geometry.attributes.position;
+   for(let m=0;m<shape.count;m++){
+    const px=shape.getX(m),pz=shape.getZ(m),py=shape.getY(m)+height,angle=Math.atan2(pz,px);
+    const crag=1+.11*Math.cos(angle*3+.65)+.065*Math.sin(angle*5-.7);
+    shape.setXYZ(m,px*crag+.13*py*py,shape.getY(m),pz*crag*.78-.07*py);
+   }
+   shell.geometry.computeVertexNormals();
+   shell.position.set(0,height,0);shell.castShadow=true;rock.add(shell);
+  }
+  for(const [x,y,z,r,col] of [[-.24,1.45,-.17,.22,'#587445'],[.06,1.50,.07,.27,'#748054'],[.26,1.44,-.13,.19,'#5d7b50'],[-.02,1.51,-.20,.18,'#78935b']]){
+   const leaf=new T.Mesh(new T.IcosahedronGeometry(r,1),mat(col));leaf.position.set(x,y,z);leaf.scale.y=.55;rock.add(leaf);
+  }
+  // Broken foam arcs at the real game water line visually attach the reef to the sea.
+  for(const [start,arc,opacity] of [[.42,1.20,.62],[2.60,.87,.49],[4.55,.82,.39]]){
+   const foam=new T.Mesh(new T.RingGeometry(.52,.56,23,1,start,arc),
+    new T.MeshBasicMaterial({color:'#dcedd9',transparent:true,opacity,depthWrite:false,side:T.DoubleSide}));
+   foam.rotation.x=-Math.PI/2;foam.position.set(vase[0],-.717,vase[1]);foam.scale.y=.72;sc.add(foam);
+  }
+  modelSights.push({point:vase,name:'花瓶岩',description:'長期受海水侵蝕的珊瑚礁岩，上方寬、腰身窄，頂部留有海岸植物。遊戲中在岸邊欣賞，不把礁岩當作可踏步的陸地。',source:'https://www.dbnsa.gov.tw/zh-tw/attraction/AttractionPage?a=222',model:'vase-rock'});
+  host.dataset.liuVaseRock=vase.map(v=>v.toFixed(2)).join(',');
+  host.dataset.liuVaseOffset=Math.hypot(vase[0]-vaseRef[0],vase[1]-vaseRef[1]).toFixed(2);
+ }
+ const harborNames={'donggang':['東港','白沙'],'yanpu':['新園鹽埔','大福']};
+ const harborSigns=[];
+ let markerCount=0;
+ for(const crossing of crossings)for(const [idx,a] of crossing.anchors.entries()){
+  const side=idx===0?'main':'isle',town=townAt(...a);
+  const radius=1.36;
+  let spot=null;
+  for(let d=2;d<=5&&!spot;d+=.4)for(let k=0;k<18&&!spot;k++){
+   const b=[a[0]+Math.cos(k*Math.PI/9)*d,a[1]+Math.sin(k*Math.PI/9)*d];
+   if(landAt(...b)!==side||townAt(...b)!==town||!hasClearFootprint(b,radius,routes)||gatePos&&Math.hypot(b[0]-gatePos[0],b[1]-gatePos[1])<radius+3.1)continue;
+   if(Array.from({length:12},(_,i)=>[b[0]+radius*Math.cos(i*Math.PI/6),b[1]+radius*Math.sin(i*Math.PI/6)]).some(p=>landAt(...p)!==side||townAt(...p)!==town))continue;
+   if(crossings.some(c=>c.anchors.some(q=>q!==a&&Math.hypot(q[0]-b[0],q[1]-b[1])<2.4)))continue;
+   spot=b;
+  }
+  if(!spot)continue;
+  const port=new T.Group();port.position.set(spot[0],0,spot[1]);sc.add(port);
+  const add=(x,y,z,w,h,l,col)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,l),mat(col));m.position.set(x,y,z);port.add(m);return m;};
+  const isBaisha=crossing.key==='donggang'&&idx===1;
+  const isDafu=crossing.key==='yanpu'&&idx===1;
+  const color=isBaisha?'#3e7778':isDafu?'#a25742':crossing.key==='yanpu'?'#2d7972':'#a15135';
+  add(0,.11,0,2.4,.22,1.18,'#c8b991');
+  for(const x of [-.95,.95])for(const z of [-.40,.40])add(x,.80,z,.12,1.54,.12,'#635b45');
+  add(0,1.61,0,2.44,.19,1.22,color);
+  if(isBaisha){
+   // Original miniature boarding shelter, not a surveyed reconstruction.
+   add(0,.255,0,2.38,.07,1.15,'#ddd0ad');
+   add(0,1.45,.57,2.18,.095,.045,'#f0dfb9');
+   for(const x of [-.52,.52]){
+    add(x,.48,-.30,.7,.095,.28,'#a27a58');
+    add(x,.64,-.425,.7,.24,.06,'#b48661');
+    for(const dx of [-.24,.24])add(x+dx,.36,-.30,.068,.15,.20,'#587170');
+   }
+   for(const x of [-.96,.96])add(x,1.04,.57,.14,.23,.055,'#f5df9f');
+   host.dataset.baishaShelter='timber-teal';
+  }
+  if(isDafu){
+   // Original fishing-harbor waiting deck, not a reconstruction of actual port buildings.
+   add(0,.235,0,2.36,.055,1.14,'#d5c7a5');
+   add(0,.46,-.51,2.11,.46,.13,'#e5d7b5');
+   for(const x of [-.78,-.51,-.24,.03,.30,.57,.84])add(x,.83,-.54,.085,.48,.095,'#7c8b7d');
+   add(0,1.09,-.54,2.04,.095,.14,'#8d7660');
+   for(const x of [-.96,.96]){
+    add(x,.31,.41,.16,.21,.16,'#8d7660');
+    add(x,1.31,.55,.13,.18,.12,'#f2d7a1');
+   }
+   add(0,1.53,.42,2.40,.10,.16,'#844b40');
+   add(0,1.73,0,2.42,.055,1.10,'#bd7455');
+   for(const x of [-.81,-.39,.03,.45,.87])add(x,1.77,0,.044,.026,1.11,'#954e42');
+   host.dataset.dafuHarborArt='red-roof-deck';
+  }
+  const label=document.createElement('canvas');label.width=256;label.height=96;
+  const g=label.getContext('2d');g.fillStyle='#fff1d3';g.fillRect(0,0,256,96);g.strokeStyle=color;g.lineWidth=9;g.strokeRect(4,4,248,88);
+  g.fillStyle='#243e35';g.font='bold 44px system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(isBaisha?'白沙觀光港':isDafu?'大福漁港':harborNames[crossing.key][idx],128,51,229);
+  const tex=new T.CanvasTexture(label);tex.colorSpace=T.SRGBColorSpace;
+  const sign=new T.Sprite(new T.SpriteMaterial({map:tex}));sign.position.set(0,isBaisha?2.16:isDafu?2.21:2.5,0);sign.scale.set(isBaisha||isDafu?2.56:3.4,isBaisha||isDafu?.96:1.275,1);port.add(sign);
+  harborSigns.push({key:crossing.key,idx,sign,spot,baseX:sign.scale.x,baseY:sign.scale.y});
+  markerCount++;
+ }
+ host.dataset.harborMarkers=String(markerCount);
+ const bay=closestLand(geo(...BAY_BRIDGE.location),'main');
+ const taiwuEntry=$('#taiwu-entry'),taiwuNominal=closestLand(geo(...TAIWU_MARKER),'main','T29');
+ let taiwuGate=null;
+ if(taiwuNominal)for(let r=0;r<6&&!taiwuGate;r+=.45)for(let k=0;k<20&&!taiwuGate;k++){
+  const b=[taiwuNominal[0]+r*Math.cos(k*Math.PI/10),taiwuNominal[1]+r*Math.sin(k*Math.PI/10)];
+  if(townAt(...b)==='T29'&&hasClearFootprint(b,.85,routes)&&[[0,.65],[0,-.65],[.65,0],[-.65,0]].every(([x,z])=>townAt(b[0]+x,b[1]+z)==='T29'))taiwuGate=b;
+ }
+ if(taiwuGate){
+  const gate=new T.Group();gate.position.set(taiwuGate[0],heightAt(...taiwuGate),taiwuGate[1]);sc.add(gate);
+  const piece=(w,h,d,x,y,z,color)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);gate.add(m);};
+  for(const x of [-.64,.64])piece(.14,1.33,.16,x,.66,0,'#6d5846');
+  piece(1.56,.33,.18,0,1.36,0,'#53765d');piece(1.64,.07,.32,0,1.56,0,'#c0a07b');
+ }
+ host.dataset.taiwuEntrance=String(Boolean(taiwuGate));
+ // Local miniature of Minhe/Baozhong streets; marker may be offset for road clearance.
+ const wanluanEntry=$('#wanluan-entry'),wanluanNominal=closestLand(geo(120.56875,22.57395),'main','T12');
+ let wanluanGate=null;
+ if(wanluanNominal)for(let r=0;r<5&&!wanluanGate;r+=.35)for(let i=0;i<24&&!wanluanGate;i++){
+  const b=[wanluanNominal[0]+r*Math.cos(i*Math.PI/12),wanluanNominal[1]+r*Math.sin(i*Math.PI/12)];
+  if(townAt(...b)==='T12'&&hasClearFootprint(b,.92,routes)&&[[0,.60],[0,-.60],[.60,0],[-.60,0]].every(([x,z])=>townAt(b[0]+x,b[1]+z)==='T12'))wanluanGate=b;
+ }
+ if(wanluanGate){
+  const marker=new T.Group();marker.position.set(wanluanGate[0],heightAt(...wanluanGate),wanluanGate[1]);sc.add(marker);
+  const panel=(w,h,d,x,y,z,color)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);marker.add(m);};
+  panel(1.52,.09,.66,0,.04,0,'#caaf8a');
+  for(const x of [-.63,.63])panel(.12,1.22,.14,x,.65,0,'#715040');
+  panel(1.46,.31,.17,0,1.19,0,'#9f5749');panel(1.57,.08,.34,0,1.39,0,'#d8ad79');
+ }
+ host.dataset.wanluanEntrance=String(Boolean(wanluanGate));
+
+
+ // Stage the venue within town; this is a game marker, not a surveyed address.
+ const hengchunEntry=$('#hengchun-entry');
+ const ids={T01:'pingtung',T02:'chaozhou',T03:'donggang',T04:'hengchun',T08:'jiuru',T10:'yanpu',T13:'neipu',T14:'zhutian',T16:'fangliao'};
+ const centers=Object.fromEntries(VENUE_PINS.map(([town,lon,lat])=>[ids[town],[town,...geo(lon,lat)]]));
+ centers.xiaoliuqiu=['T22',...geo(120.374,22.339)];
+ const reserved=[zhOld&&{point:[zhOld.x,zhOld.z],radius:zhOld.radius},{point:[northStation.x,northStation.z],radius:3.7},{point:[northStation.chao.x,northStation.chao.z],radius:3.9},wanluanGate&&{point:wanluanGate,radius:2.5},villagePos&&{point:villagePos,radius:3.8},gatePos&&{point:gatePos,radius:3},towerPos&&{point:towerPos,radius:2.4*towerScale},bay&&{point:bay,radius:3.0}].filter(Boolean);
+ for(const p of clearPlatforms)reserved.push({point:p.position,radius:Math.hypot(p.length,p.width)*.5});
+ if(fangliao)reserved.push(fangliao.reserved);
+ if(landPilot)reserved.push({point:fangshanPortal.point,radius:4.55});
+ const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>bayLand.water(x,z)||harbor.water(x,z)?null:townAt(x,z),heightAt,reserved});
+ if(fangliao)originalArt.footprints.push(fangliao.footprint);
+ if(landPilot)for(const n of [0,1.18,2.35])originalArt.footprints.push({x:fangshanPortal.point[0]+Math.sin(fangshanPortal.direction)*n,z:fangshanPortal.point[1]+Math.cos(fangshanPortal.direction)*n,radius:1.64});
+ host.dataset.originalVenueCount=String(originalArt.landmarks.length);host.dataset.originalVenueIds=originalArt.landmarks.map(x=>x.id).join(',');
+ host.dataset.originalTownCount=String(originalArt.siteSpots.length);
+ const kitchen=originalArt.landmarks.find(v=>v.id==='hengchun_hall')?.point??null;
+ host.dataset.hengchunVenue=String(Boolean(kitchen));
+ const openOriginalInterior=mountInterior(), venueRay=new T.Raycaster();
+ let tapTarget=null,routePoints=[],bikeTarget=null,tapMessage='',tapUntil=0,cameraZoom=1,cameraJumpUntil=0;
+ const tapRing=new T.Mesh(new T.RingGeometry(.25,.36,32),new T.MeshBasicMaterial({color:0xffeb9c,side:T.DoubleSide,depthWrite:false,transparent:true,opacity:.95}));
+ tapRing.rotation.x=-Math.PI/2;tapRing.visible=false;sc.add(tapRing);
+ const tapStop=()=>{tapTarget=null;routePoints=[];bikeTarget=null;tapRing.visible=false;tapUntil=0;};
+ const tapNotice=s=>{tapMessage=s;tapUntil=clock+2.7;};
+
+ const bayEntry=$('#bay-entry');
+ // Explicit development-only start on the mainland, never a shortcut to the bridge or an island.
+ const playtestStart=null;
+ const nearBayStart=playtestStart==='bay';
+ const civicStart=originalArt.siteSpots.find(v=>v.region==='pingtung')?.point;
+ const streetscape=buildCivicStreetscape(sc,civicStart,heightAt,(x,z,r)=>
+  Math.hypot(x-northStation.x,z-northStation.z)>r+3.7&&hasClearFootprint([x,z],r+.30,routes)&&[...Array.from({length:14},(_,i)=>[Math.cos(i*Math.PI/7)*r,Math.sin(i*Math.PI/7)*r]),[0,0]].every(([u,v])=>landAt(x+u,z+v)==='main'&&heightAt(x+u,z+v)<.14)&&
+  reserved.every(a=>Math.hypot(x-a.point[0],z-a.point[1])>r+a.radius+.40)&&
+  originalArt.footprints.every(a=>Math.hypot(x-a.x,z-a.z)>r+a.radius+.65)&&
+  Math.hypot(x-civicStart[0],z-civicStart[1]-4.2)>r+1.45);
+ originalArt.footprints.push(...streetscape.footprints);
+ if(zhOld)originalArt.footprints.push({x:zhOld.x,z:zhOld.z,radius:1.08});
+ host.dataset.civicStreetscape=streetscape.plots.map(d=>d.kind).join(',');
+ const greenery=addCivicGreens(sc,civicStart,(x,z,r)=>hasClearFootprint([x,z],r+.23,routes)&&
+  streetscape.plots.every(p=>Math.hypot(x-p.x,z-p.z)>r+p.r+.25)&&
+  [[0,0],[-r,0],[r,0],[0,-r],[0,r]].every(([u,v])=>townAt(x+u,z+v)==='T01'&&heightAt(x+u,z+v)<.23)&&
+  reserved.every(a=>Math.hypot(x-a.point[0],z-a.point[1])>r+a.radius+.25)&&
+  originalArt.footprints.every(a=>Math.hypot(x-a.x,z-a.z)>r+a.radius+.65),heightAt);
+ originalArt.footprints.push(...greenery);host.dataset.civicGreens=String(greenery.length);
+ if(candidate){
+  const trees=mountRidgeForest(sc,geo(120.760,22.72),heightAt,(x,z,r)=>
+   hasClearFootprint([x,z],r+.48,protection)&&landAt(x,z)==='main'&&!donggangMid.sample(x,z,r+.16)&&
+   !linbianWaterModel.sample(x,z,r+.12)&&!laisheModel.sample(x,z,r+.12)&&
+   creekModel.channels.every(c=>distanceToRoute([x,z],c.route.points)>r+.45)&&
+   originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.18)&&
+   reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.20));
+  originalArt.footprints.push(...trees);host.dataset.ridgeForest=String(trees.length);
+ }
+
+ const home=civicStart?closestLand([civicStart[0],civicStart[1]+4.2],'main','T01'):null;
+ if(playtestStart==='trail-eluanbi')host.dataset.capeTrailTest=JSON.stringify(parkPath);
+ let pos=playtestStart==='wanluan-street'&&wanluanGate?[...wanluanGate]:playtestStart==='taiwu-walk'&&taiwuGate?[...taiwuGate]:playtestStart==='bike-road'&&bikeRoads.length?[...bikeRoads[0].points[1]]:playtestStart==='hengchun-kitchen'&&kitchen?[kitchen[0],kitchen[1]+2.3]:playtestStart==='victory-village'&&villagePos?[villagePos[0],villagePos[1]+2.2]:playtestStart==='relief-taiwu'&&terrain.maximal>0?[...terrain.peak]:playtestStart==='donggang-gate'&&gatePos?closestLand([gatePos[0],gatePos[1]+2.4],'main'):playtestStart==='trail-eluanbi'&&parkPath.length?[...parkPath[0]]:playtestStart==='landmark-eluanbi'&&modelOnGround?[towerPos[0],towerPos[1]-3]:nearBayStart&&bay?[...bay]:playtestStart==='ferry'&&mainDock?[...mainDock]:playtestStart==='ferry-yanpu'&&subDock?[...subDock]:(home??closestLand(countyTowns[0].center,'main')),ride=null,overview=false,look=null,last=0,clock=0,siteOpen=false,bikeRide=null;
+ const atWanluan=()=>!ride&&!bikeRide&&wanluanGate&&townAt(...pos)==='T12'&&Math.hypot(pos[0]-wanluanGate[0],pos[1]-wanluanGate[1])<2.9;
+ const victoryEntry=$('#victory-entry');
+ const atVictory=()=>Boolean(villagePos&&!ride&&!bikeRide&&landAt(...pos)==='main'&&Math.hypot(pos[0]-villagePos[0],pos[1]-villagePos[1])<5.5);
+ victoryEntry.onclick=async()=>{
+  if(!atVictory()||siteOpen)return;
+  const view=saveCountyReturn({pos,look,overview}),savedZoom=cameraZoom;siteOpen=true;tapStop();
+  const restore=()=>{({pos,look,overview}=view);cameraZoom=savedZoom;last=performance.now();siteOpen=false;victoryEntry.focus({preventScroll:true});};
+  try{
+   const {mountVictoryCourtyard}=await import('./victory-courtyard-view.js?v=20261204-courtyard-facing-woodwork');
+   mountVictoryCourtyard(restore,{buildWalker:group=>buildAvatarModel(group,player)});
+  }catch(err){restore();tapNotice('這個瀏覽器暫時無法開啟庭院，已回到縣圖。');console.error(err);}
+ };
+ wanluanEntry.onclick=async()=>{
+  if(!atWanluan()||siteOpen)return;
+  const view=saveCountyReturn({pos,look,overview});siteOpen=true;tapStop();
+  const restore=()=>{({pos,look,overview}=view);last=performance.now();siteOpen=false;wanluanEntry.focus({preventScroll:true});};
+  try{const {mountWanluanStreet}=await import('./wanluan-street-walk.js?v=20261204-street-depth');mountWanluanStreet(restore,{buildWalker:group=>buildAvatarModel(group,player)});}
+  catch(err){restore();txt('目前無法進入萬巒豬腳街；仍可逛縣圖。');console.error(err);}
+ };
+ const atTaiwu=()=>!ride&&!bikeRide&&taiwuGate&&townAt(...pos)==='T29'&&Math.hypot(pos[0]-taiwuGate[0],pos[1]-taiwuGate[1])<3.1;
+ taiwuEntry.onclick=async()=>{
+  if(!atTaiwu()||siteOpen)return;
+  const view=saveCountyReturn({pos,look,overview});siteOpen=true;tapStop();
+  const restore=()=>{({pos,look,overview}=view);last=performance.now();siteOpen=false;taiwuEntry.focus({preventScroll:true});};
+  try{const {mountTaiwuWalk}=await import('./taiwu-walk.js?v=trail-material-1646');mountTaiwuWalk(restore,{buildWalker:group=>buildAvatarModel(group,player),wheelchair:player.mobility==='輪椅'});}
+  catch(err){restore();txt('目前無法進入泰武步道；仍可逛縣圖。');console.error(err);}
+ };
+ const atBay=()=>!ride&&!bikeRide&&bay&&Math.hypot(pos[0]-bay[0],pos[1]-bay[1])<4.2;
+ bayEntry.onclick=async()=>{
+  if(!atBay()||siteOpen)return;
+  const view=saveCountyReturn({pos,look,overview});siteOpen=true;tapStop();
+  try{const {mountBayCrossing}=await import('./bay-crossing.js?v=20261204-bay-walk-in');mountBayCrossing(()=>{({pos,look,overview}=view);siteOpen=false;bayEntry.focus();},{buildWalker:group=>buildAvatarModel(group,player),appearance:player.top,wheelchair:player.mobility==='輪椅'});}
+  catch(err){siteOpen=false;txt('現在無法開啟此景區，可繼續逛縣圖。');console.error(err);}
+ };
+
+ let venueReturn=null;
+ const nearVenue=()=>{
+  if(ride||bikeRide)return null;
+  let best=null,gap=5.2;
+  for(const v of originalArt.landmarks){
+   const d=Math.hypot(pos[0]-v.point[0],pos[1]-v.point[1]);if(d<gap&&townAt(...pos)===v.town){gap=d;best=v;}
+  }
+  return best;
+ };
+ function enterOriginalVenue(v){
+  if(!v||siteOpen||ride||bikeRide)return;
+  venueReturn=saveCountyReturn({pos,look,overview});siteOpen=true;tapStop();
+  openOriginalInterior(v.name,v.id);
+ }
+ hengchunEntry.onclick=()=>enterOriginalVenue(nearVenue());
+ addEventListener('happiness-interior-close',()=>{
+  if(!venueReturn)return;
+  ({pos,look,overview}=venueReturn);venueReturn=null;siteOpen=false;last=performance.now();
+  hengchunEntry.focus({preventScroll:true});
+ });
+ const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+ const adjustZoom=ratio=>{if(Number.isFinite(ratio)&&ratio>0)cameraZoom=clamp(cameraZoom*ratio,.43,2.45);};
+ let viewYaw=0,viewTilt=0,orbitMode=false;
+ const orbitToggle=$('#camera-rotate'),orbitReset=$('#camera-reset-angle');
+ function syncOrbit(){
+  orbitToggle.setAttribute('aria-pressed',String(orbitMode));
+  orbitToggle.textContent=orbitMode?'拖曳：旋轉視角':'旋轉視角';
+  host.dataset.cameraOrbitMode=orbitMode?'rotate':'pan';
+  host.dataset.cameraBearing=viewYaw.toFixed(3);host.dataset.cameraTilt=viewTilt.toFixed(3);
+ }
+ function orbitBy(dx,dy){
+  if(siteOpen||!Number.isFinite(dx+dy))return;
+  const id=look&&previewPointNames.get(look);
+  if(id===detailName){neishiDetail?.rotate(dx,dy);return;}
+  if(id===nanwanName){nanwanDetail?.rotate(dx,dy);return;}
+  viewYaw=wrapBearing(viewYaw+dx*.0095);
+  viewTilt=clamp(viewTilt+dy*.006,-.89,.88);syncOrbit();
+ }
+ orbitToggle.onclick=()=>{orbitMode=!orbitMode;syncOrbit();$('#play-tools').open=false;};
+ orbitReset.onclick=()=>{viewYaw=0;viewTilt=0;syncOrbit();$('#play-tools').open=false;};
+ syncOrbit();
+ function dragView(dx,dy){
+  if(siteOpen||!Number.isFinite(dx+dy))return;
+  if(orbitMode){orbitBy(dx,dy);return;}
+  if(look&&previewPointNames.get(look)===detailName){neishiDetail?.rotate(dx,dy);return;}
+  if(look&&previewPointNames.get(look)===nanwanName){nanwanDetail?.rotate(dx,dy);return;}
+  const origin=look??(overview?overviewOrigin:pos),alt=(overview?555:21)*cameraZoom;
+  const dist=Math.max(1,Math.hypot(cam.position.x-origin[0],cam.position.z-origin[1]));
+  const ux=(cam.position.z-origin[1])/dist,uz=-(cam.position.x-origin[0])/dist;
+  const my=2*(alt+6)*Math.tan(cam.fov*Math.PI/360)/Math.max(1,r.domElement.clientHeight);
+  look=[clamp(origin[0]+(-dx*ux+dy*uz*1.20)*my,-510,510),clamp(origin[1]+(-dx*uz-dy*ux*1.20)*my,-630,630)];
+ }
+ function tapView(clientX,clientY){
+  if(siteOpen||ride||performance.now()<cameraJumpUntil||(look&&[detailName,nanwanName].includes(previewPointNames.get(look))))return;
+  const box=r.domElement.getBoundingClientRect();
+  if(!box.width||!box.height)return;
+  venueRay.setFromCamera({x:(clientX-box.x)/box.width*2-1,y:1-(clientY-box.y)/box.height*2},cam);
+  const hit=!bikeRide&&venueRay.intersectObjects(originalArt.landmarks.map(x=>x.target),true)[0];
+  if(hit){
+   const entry=originalArt.landmarks.find(v=>{let p=hit.object;while(p){if(p===v.target)return true;p=p.parent;}return false;});
+   if(entry&&nearVenue()===entry){tapStop();enterOriginalVenue(entry);return;}
+  }
+  const ground=tapGroundPoint(venueRay.ray,heightAt);
+  tapStop();
+  if(bikeRide){
+   const point=ground&&nearestBicyclePoint(ground,[bikeRide.road],2.15);
+   if(!point){tapNotice('騎乘時請點目前這條道路，或下車步行。');return;}
+   bikeTarget=point.at;tapRing.position.set(point.point[0],heightAt(...point.point)+.095,point.point[1]);tapRing.visible=true;return;
+  }
+  if(ground&&!landAt(...ground)){tapNotice('這裡是海面，請到碼頭搭船。');return;}
+  const path=ground&&tapWalkRoute(pos,ground,onClearGround);
+  if(!path){tapNotice('這裡目前走不到，請點附近連得上的陸地。');return;}
+  routePoints=path;tapTarget=routePoints[0];
+  const goal=path.at(-1);tapRing.position.set(goal[0],heightAt(...goal)+.095,goal[1]);tapRing.visible=true;
+ }
+ mountMapGestures(r.domElement,{tap:tapView,pan:dragView,orbit:orbitBy,twist:angle=>orbitBy(angle/.0095,0),zoom:ratio=>{if(!siteOpen)adjustZoom(ratio);}});
+ $('#zoom-in').onclick=()=>adjustZoom(.76);$('#zoom-out').onclick=()=>adjustZoom(1.31);
+ addEventListener('blur',tapStop);
+ const txt=s=>{if(live.textContent!==s)live.textContent=s;};
+ const townLabel=point=>countyTowns.find(t=>t.id===townAt(...point))?.name||'';
+ const browsing=()=>overview||Boolean(look&&Math.hypot(look[0]-pos[0],look[1]-pos[1])>5.2);
+ const showTown=name=>{
+  const marker=townLabel(pos)|| (ride?ride.crossing.ports.join('－')+'航道':'海上');
+  const view=look&&(townLabel(look)||(landAt(...look)?'陸地':'海面'));
+  const title=name||(overview?'屏東縣全覽':browsing()?'查看 '+view:marker);
+  if(place.textContent!==title)place.textContent=title;
+ };
+ let lastSight=null;
+ function showSight(){
+  let item=null;
+  if(!ride&&!browsing()){
+   let distance=6;
+   for(const candidate of modelSights){
+    const d=Math.hypot(candidate.point[0]-pos[0],candidate.point[1]-pos[1]);
+    if(d<distance){item=candidate;distance=d;}
+   }
+  }
+  if(item===lastSight)return;
+  lastSight=item;$('#nearby').hidden=!item;
+  if(item){$('#sightTitle').textContent=item.name;$('#sightDetails').textContent=item.description;$('#sightSource').href=item.source;}
+  $('#cape-bird-link').hidden=!item||item.model!=='eluanbi'||!capeBird;
+  if(item?.model==='eluanbi'&&capeBird){$('#cape-bird-link').href=CAPE_BIRD_INFO.url;$('#cape-bird-link').title=CAPE_BIRD_INFO.note;}
+ }
+ const previewPointNames=new WeakMap();
+ const peekBack=$('#peek-back'),place=$('#place');
+ function returnToPawn(){look=null;overview=false;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;}
+ function modelPeek(point,name,zoom){
+  look=[...point];previewPointNames.set(look,name);overview=false;cameraZoom=zoom;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;
+ }
+ function bindPeek(id,point,name,zoom){
+  $(id).onclick=()=>modelPeek(point,name,zoom);
+ }
+ choice.onchange=()=>{const town=countyTowns.find(t=>t.id===choice.value);if(town)modelPeek(town.center,town.name,1);else returnToPawn();};
+ $('#overview').onclick=()=>{overview=!overview;look=null;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
+ $('#return-camera').onclick=returnToPawn;
+ peekBack.onclick=()=>{returnToPawn();host.focus({preventScroll:true});};
+ if($('#dawu-ridge-view'))bindPeek('#dawu-ridge-view',geo(120.752,22.645),'北大武山西側山稜｜地形縮景',1.30);
+ bindPeek('#pingtung-rail-view',[northStation.x-.55,northStation.z+.20],'屏東車站',.72);
+ bindPeek('#chaozhou-rail-view',[northStation.chao.x-.65,northStation.chao.z+.12],'潮州高架站',.72);
+ if(zhOld)bindPeek('#zhutian-heritage-view',[zhOld.x,zhOld.z],ZHUTIAN_HERITAGE.name,.67);
+ else $('#zhutian-heritage-view').hidden=true;
+
+ if(fangliao)$('#fangliao-station-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(fangliao.pos,FANG_LIAO_STATION.name,mobileArt?.92:.72); };
+ bindPeek('#linbian-rail-view',[linbianScene.x+1.5,linbianScene.z+1.2],'林邊車站',.83);
+ $('#south-corridor-view').onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.647,22.289),'屏南台1線與南迴鐵道',mobileArt?.57:.54);};
+ $('#gaoping-junction-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gaoping.confluenceFocus,'高屏溪｜旗山溪、荖濃溪匯流口',mobileArt?1.12:1.20);};
+ $('#gaoping-mouth-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gaoping.mouthFocus,'高屏溪｜新園—林園河口',mobileArt?.83:.90);};
+ $('#gaoping-bridges-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gaoping.focus,'高屏溪｜新舊鐵路橋',mobileArt?.67:.61);};
+ $('#fangliao-harbor-view').onclick=()=>{$('#play-tools').open=false;modelPeek(harbor.center,'枋寮漁港',mobileArt?.67:.58);};
+ $('#dapeng-lagoon-view').onclick=()=>{$('#play-tools').open=false;modelPeek(bayLand.center,'大鵬灣潟湖與跨海大橋',mobileArt?1.1:.86);};
+ if(qingzhou)$('#qingzhou-swash-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(qingzhou.center,QINGZHOU_MAIN.name,.78); };
+ bindPeek('#donggang-mid-river-view',[donggangMid.center[0],donggangMid.center[1]-.23],'東港溪跨溪橋',.78);
+ if(westShore.center)$('#southwest-shore-view').onclick=()=>{$('#play-tools').open=false;modelPeek(westShore.center,'枋寮以南礫岸',mobileArt?.82:.75);};
+ if(eastShore.center)$('#jialeshui-shore-view').onclick=()=>{$('#play-tools').open=false;modelPeek(eastShore.center,'佳樂水砂岩海岸',mobileArt?.85:.75);};
+ if(fangshanPortal)$('#fangshan-rail-view').onclick=()=>{$('#play-tools').open=false;modelPeek(fangshanPortal.point,'枋山站以東｜南迴線入山',mobileArt?1.15:.95);};
+ if(gangkou.riverMouth)$('#gangkou-river-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gangkou.riverMouth,'港口溪河口',mobileArt?.90:.83);};
+ if(gangkou.riverBend)$('#gangkou-bend-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gangkou.riverBend,'港口溪滿州河灣',mobileArt?.95:.87);};
+ bindPeek('#linbian-river-view',linbianRiver.mouth,'林邊溪出海口',.91);
+ if($('#linbian-upper-view'))bindPeek('#linbian-upper-view',linbianRiver.upper,'林邊溪｜瓦魯斯溪',1.25);
+ $('#civic-street-view').onclick=()=>{look=null;overview=false;cameraZoom=.68;cameraJumpUntil=performance.now()+550;};
+ $('#fangliao-overpass-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(geo(120.60808,22.36),'枋寮陸橋',.89); };
+ bindPeek('#fenggang-road-view',FENGGANG_MAIN_JUNCTION,'楓港道路',1.06);
+ if(southLand.faces.length)bindPeek('#inner-lion-foothills-view',geo(120.670,22.3125),'加祿至內獅山坡',.93);
+ else $('#inner-lion-foothills-view').hidden=true;
+ $('#neishi-mouth-view').onclick=()=>{
+  if(ride||siteOpen)return;
+  neishiDetail??=makeNeishiDetail(detailModel(geo,(x,z)=>townAt(x,z)!==null,(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z)),roads[arterial].points,surveyedRailwayPoints,creekModel));
+  tapStop();$('#play-tools').open=false;modelPeek(geo(120.6430,22.3091),detailName,.78);
+ };
+ $('#nanwan-swash-view').onclick=()=>{
+  if(ride||siteOpen)return;
+  const m=makeNanwanRelief();nanwanDetail??=makeNanwanReliefArt(m);
+  tapStop();$('#play-tools').open=false;modelPeek(geo(...m.origin),nanwanName,.78);
+ };
+ const cycle=$('#county-bike'),scooter=$('#county-scooter');
+ const onClearGround=(from,q)=>clearVillage(...q)&&canStepAcrossLand(from,q,landAt)&&originalArt.footprints.every(f=>{
+  const before=(from[0]-f.x)**2+(from[1]-f.z)**2,after=(q[0]-f.x)**2+(q[1]-f.z)**2;
+  return after>(f.radius+.12)**2||after>=before;
+ });
+ function rideOnRoad(mode){
+  if(ride||siteOpen)return;
+  if(bikeRide){if(bikeRide.mode!==mode)return;bikeRide=null;tapStop();host.focus({preventScroll:true});return;}
+  const top=nearestBicyclePoint(pos,bikeRoads);
+  if(!top||landAt(...pos)!=='main'||!onClearGround(pos,top.point))return;
+  const pt=sampleRoute(top.road,top.at);
+  bikeRide={...top,mode,point:[...pos],heading:pt.heading};tapStop();look=null;overview=false;cameraZoom=1;host.focus({preventScroll:true});
+ }
+ cycle.onclick=()=>rideOnRoad('bicycle');scooter.onclick=()=>rideOnRoad('scooter');
+ $('#ferry').onclick=()=>{if(ride||bikeRide||siteOpen)return;const dock=nearestDock(pos);if(dock){ride={...dock,start:clock};tapStop();look=null;overview=false;cameraZoom=1;}};
+ function size(){const {width,height}=host.getBoundingClientRect();r.setSize(width,height,false);cam.aspect=width/height;cam.updateProjectionMatrix();}
+ new ResizeObserver(size).observe(host);size();
+ requestAnimationFrame(function tick(ms){
+  const dt=Math.min(.065,(ms-last)/1000);last=ms;
+  if(siteOpen){tapStop();requestAnimationFrame(tick);return;}
+  const startPos=pos;
+  clock+=dt;if(!reduceMotion.matches)animateQing?.(clock);const away=browsing();bayEntry.hidden=away||!atBay();taiwuEntry.hidden=away||!atTaiwu();wanluanEntry.hidden=away||!atWanluan();victoryEntry.hidden=away||!atVictory();
+  const venue=away?null:nearVenue();hengchunEntry.hidden=!venue;
+  if(venue){const label='進入'+venue.name;if(hengchunEntry.textContent!==label)hengchunEntry.textContent=label;}
+  const publicRoadNear=!ride&&!bikeRide&&landAt(...pos)==='main'&&Boolean(nearestBicyclePoint(pos,bikeRoads));
+  for(const [button,kind,name] of [[cycle,'bicycle','騎腳踏車'],[scooter,'scooter','騎機車']]){
+   const active=bikeRide?.mode===kind, text=active?'下車步行':name;
+   button.hidden=bikeRide?!active:!publicRoadNear;
+   if(button.textContent!==text)button.textContent=text;
+   if(button.getAttribute('aria-pressed')!==String(active))button.setAttribute('aria-pressed',String(active));
+  }
+  const peekName=look&&previewPointNames.get(look);
+  if(!ride){
+   if(bikeRide&&bikeTarget!==null){
+    const before=bikeRide.at,diff=bikeTarget-before;
+    if(Math.abs(diff)<.035)tapStop();
+    else {
+     const speed=bikeRide.mode==='scooter'?38:26;
+     bikeRide=advanceCountyBike(bikeRide,Math.sign(diff),Math.min(dt,Math.abs(diff)/speed),onClearGround);pos=bikeRide.point;
+     if(Math.abs(before-bikeRide.at)<.001||Math.abs(bikeTarget-bikeRide.at)<.035)tapStop();
+    }
+   }else if(!bikeRide&&tapTarget){
+    const next=advanceTapWalk(pos,tapTarget,dt*14,onClearGround);pos=next.point;
+    if(next.done){
+     if(next.blocked){tapStop();tapNotice('前面走不過去，可以再點附近的陸地。');}
+     else {routePoints.shift();tapTarget=routePoints[0]??null;if(!tapTarget)tapStop();}
+    }
+   }
+   const dock=nearestDock(pos);
+   $('#ferry').disabled=Boolean(bikeRide)||!dock;$('#ferry').textContent=dock?'搭船去'+dock.crossing.ports[1-dock.from]:'搭船';
+   if(!peekName)txt(clock<tapUntil?tapMessage:bikeRide?(bikeTarget!==null?'沿路騎往標記。':'點所在道路騎向該處；要離開道路請先下車。'):tapTarget?'正走向標記。':dock?'已到'+dock.crossing.ports[dock.from]+'。這是遊戲渡輪；實際班次請查航運公告。':orbitMode?'拖曳旋轉視角，點地仍可步行。':'點地步行、拖曳看地圖、雙指或滾輪縮放。');
+  }else{
+   const f=Math.min(1,(clock-ride.start)/11),to=1-ride.from,crossing=ride.crossing.route;
+   ride.approaching=f>=.82;
+   ride.frac=f;
+   const leg=to?f:1-f,pt=sampleRoute(crossing,crossing.length*leg);const view=ride.crossing.waterView,boat=view?sampleRoute(crossing,view.start+(view.end-view.start)*leg):pt;pos=[boat.x,boat.z];ship.position.set(boat.x,reduceMotion.matches?0:Math.sin(clock*3.8)*.07,boat.z);ship.rotation.y=boat.heading+(to?0:Math.PI);$('#ferry').disabled=true;txt(ride.approaching?'即將抵達 '+ride.crossing.ports[to]+'（遊戲渡輪）':'遊戲渡輪航行中…');
+   if(f===1){pos=[...ride.crossing.anchors[to]];ride=null;}
+  }
+  const harborApproach=ride?.approaching?ride.crossing.key+':'+(1-ride.from):'';
+  if(host.dataset.harborApproach!==harborApproach){
+   for(const h of harborSigns){
+    const selected=harborApproach===h.key+':'+h.idx;
+    const scale=selected?1.28:1;
+    h.sign.scale.set(h.baseX*scale,h.baseY*scale,1);
+    h.sign.material.opacity=!harborApproach||selected?1:.55;
+   }
+   host.dataset.harborApproach=harborApproach;
+  }
+  const previewMode=peekName?'named':away?'browse':'';
+  if(host.dataset.cameraPreview!==previewMode){host.dataset.cameraPreview=previewMode;peekBack.hidden=!previewMode;}
+  if(peekName)txt(peekName===detailName?'台1線靠海，南迴鐵路靠山；兩座跨溪橋分開。拖曳旋轉，人物仍在原處。':peekName===nanwanName?'沿真實岸線縮景，台26在沙灘後方。拖曳可看不同角度，人物仍在原處。':'鏡頭預覽，人物仍在原處。');
+  else if(away&&!ride&&clock>=tapUntil)txt('正在查看地圖；人物仍在'+(townLabel(pos)||'原處')+'。可按「回到人物」。');
+  host.dataset.tapWalk=tapTarget?'moving':'ready';host.dataset.cameraZoom=cameraZoom.toFixed(3);showTown(peekName);showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:heightAt(...pos);pawn.position.set(pos[0],ride?0:(bikeRide?.mode==='scooter'?.47:bikeRide?.mode==='bicycle'?.64:.12)+capeHeight,pos[1]);
+  const dx=pos[0]-startPos[0],dz=pos[1]-startPos[1],moving=Math.hypot(dx,dz)>.002&&!bikeRide;
+  if(bikeRide)pawn.rotation.y=bikeRide.heading;else if(moving)pawn.rotation.y=Math.atan2(dx,dz);
+  for(const [i,leg] of limbs.legs.entries())leg.rotation.x=moving&&player.mobility!=='輪椅'?Math.sin(clock*11+i*Math.PI)*.42:0;
+  for(const [i,arm] of limbs.arms.entries())arm.rotation.x=moving?Math.sin(clock*11+(i+1)*Math.PI)*.25:bikeRide?-.35:0;
+bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode==='scooter';if(bikeRide){const v=bikeRide.mode==='scooter'?scooterMesh:bikeMeshes;v.position.set(pos[0],capeHeight+.13,pos[1]);v.rotation.y=bikeRide.heading;}host.dataset.travelMode=bikeRide?.mode??'walk';host.dataset.walkHeight=String(capeHeight.toFixed(3));
+  human.scale.setScalar(bikeRide?1:1.17);host.dataset.avatarScale=String(human.scale.x);
+  const trainFrame=driveOriginalTrain(clock);
+  if(trainFrame){
+   const here=trainFrame.front>=linbian.riverStart&&trainFrame.front<=linbian.riverEnd;
+   host.dataset.linbianTrainCrossing=String(here);
+   if(here){host.dataset.linbianObservedTrainHeight=trainFrame.frontY.toFixed(3);}
+  }
+  const cameraMode=overview?'overview':look?'town':'follow';
+  if(host.dataset.cameraMode!==cameraMode){host.dataset.cameraMode=cameraMode;$('#overview').setAttribute('aria-pressed',String(overview));}
+  const arrivalSign=ride&&ride.frac>.62&&!look&&!overview?harborSigns.find(x=>x.key===ride.crossing.key&&x.idx===1-ride.from):null;
+  const framing=arrivalSign?T.MathUtils.smoothstep(ride.frac,.62,.82):0;
+  const smallView=r.domElement.clientWidth<540;
+  const nudge=framing*(smallView?.50:.32);
+  const arrivalFocus=arrivalSign?pos.map((x,i)=>T.MathUtils.lerp(x,arrivalSign.spot[i],nudge)):pos;
+  const framedZoom=cameraZoom*(1+framing*(smallView?.82:.08));
+  const p=look??(overview?overviewOrigin:arrivalFocus),harborView=peekName==='枋寮漁港',slopeView=peekName==='加祿至內獅山坡',westView=peekName==='枋寮以南礫岸',coastView=peekName===QINGZHOU_MAIN.name||westView,portalView=peekName==='枋山站以東｜南迴線入山'&&fangshanPortal,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
+  const h=(overview?555:harborView?6.8:slopeView?8.8:coastView?5.7:portalView?5.25:stationView?1.7:21)*framedZoom,back=(overview?272:harborView?1.28:slopeView?11:coastView?6.8:portalView?fangshanPortal.approach[1]:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
+  const focusHeight=overview||portalView?0:heightAt(...p);
+  const xOffset=(overview?38:harborView?-1.8:slopeView?-19:coastView?-9.2:portalView?fangshanPortal.approach[0]:stationView?fangliao.n[0]*6.8:12)*framedZoom;
+  let orientation=applyMapOrbit(xOffset,back,h,viewYaw,viewTilt);
+  if(overview){
+   const base=applyMapOrbit(38,272,555,viewYaw,viewTilt);
+   const fit=overviewFit(overviewPoints,overviewOrigin,base,cam.aspect,cam.fov);
+   orientation={x:orientation.x*fit,height:orientation.height*fit,z:orientation.z*fit};
+   host.dataset.countyFit=fit.toFixed(4);
+  }
+  cam.position.lerp(new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z),(coastView||stationView||portalView||harborView)?.63:.2);cam.lookAt(p[0],focusHeight+(stationView?.28:harborView?-.32:0),p[1]);
+  if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
+  sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.0016,.09);
+  finish.setSeconds(reduceMotion.matches?0:clock);
+  const westNear=westShore.center&&Math.hypot(p[0]-westShore.center[0],p[1]-westShore.center[1])<56;
+  westShore.update(reduceMotion.matches?1.65:clock,Boolean(overview||westNear),Boolean(westNear&&!overview));
+  const eastNear=eastShore.center&&Math.hypot(p[0]-eastShore.center[0],p[1]-eastShore.center[1])<36;
+  eastShore.update(reduceMotion.matches?1.25:clock,Boolean(overview||eastNear),Boolean(eastNear&&!overview));
+  const creekPreview=peekName===detailName&&neishiDetail;
+  host.dataset.neishiDetail=creekPreview?'active':'off';
+  const nanwanPreview=peekName===nanwanName&&nanwanDetail;
+  host.dataset.nanwanDetail=nanwanPreview?'active':'off';
+  if(creekPreview)neishiDetail.render(r,cam.aspect,cameraZoom,mobileArt);
+  else if(nanwanPreview)nanwanDetail.render(r,cam.aspect,cameraZoom,mobileArt,reduceMotion.matches?1.8:clock);
+  else r.render(sc,cam);
+  if(host.dataset.previewStatus!=='ready'){host.dataset.previewStatus='ready';host.dispatchEvent(new Event('county-preview-status'));}
+  requestAnimationFrame(tick);
+ });
+}catch(e){live.textContent='此裝置暫時無法啟動新版 3D。';host.dataset.previewStatus='unavailable';host.dispatchEvent(new Event('county-preview-status'));console.error(e);}
