@@ -5,11 +5,21 @@ const colors={
  '東海':['#6b7b86','#ceb98e','#6d8a89'], '佳冬':['#ac735c','#d5ae8b','#778c80'],
  '鎮安':['#5c8982','#ccccaa','#76998e'], '南州':['#8c6e5e','#d1ab8b','#799695'], '崁頂':['#6b8c80','#d6c4a6','#8d9d82']
 };
-export function addClearStation(scene,name,d,base=0){
+export function addClearStation(scene,name,d,base=0,foundation=null){
  const g=new T.Group();g.name=name+'側式月台縮景';g.position.set(d.position[0],base,d.position[1]);g.rotation.y=d.heading;scene.add(g);
  const [ink,light,roof]=colors[name]??['#648782','#cdbda0','#80a1a1'];
  const mat=Object.fromEntries(Object.entries({ink,light,roof,sill:'#4d625a',border:'#f1d28a',window:'#9fd0c5'}).map(([n,color])=>[n,new T.MeshStandardMaterial({color,roughness:.83})]));
  const box=(x,y,z,w,h,l,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,l),mat[c]);m.position.set(x,y,z);g.add(m);m.castShadow=true;m.receiveShadow=true;return m;};
+ if(foundation?.length>2){
+  const verts=[];
+  for(let i=0;i<foundation.length;i++){
+   const p=foundation[i],q=foundation[(i+1)%foundation.length],a=[p[0],.022,p[2]],b=[q[0],.022,q[2]];
+   verts.push(...p,...q,...a,...q,...b,...a);
+  }
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.computeVertexNormals();
+  const footing=new T.Mesh(geo,new T.MeshStandardMaterial({color:'#988c68',roughness:.99,side:T.DoubleSide}));
+  footing.name='內獅月台隨地形接地基座';footing.receiveShadow=true;g.add(footing);
+ }
  const w=d.width,len=d.length,track=d.side;
  box(0,.075,0,w,.15,len,'ink');box(0,.158,0,w*.96,.036,len*.965,'light');
  box(track*(w*.38),.18,0,.030,.018,len*.92,'border');
