@@ -1,3 +1,4 @@
+import {overviewCenter,overviewFit} from './county-overview-fit.js?v=20261205-county-relief-fit';
 import {applyMapOrbit,wrapBearing} from './county-camera-orbit.js?v=20261205-camera-orbit';
 import {addFangshanRailEntry} from './fangshan-portal-art.js?v=20261205-fangshan-natural-portal';
 import {addGangkouRiver} from './gangkou-river-art.js?v=20261205-gangkou-course';
@@ -5,7 +6,7 @@ import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-l
 import {addSouthwestShore} from './southwest-shore-art.js?t=20261205-coast-edge-r2';
 import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-natural-portal';
 import {mountRidgeForest} from './ridge-forest-pilot.js';
-import {pilotSurface} from './mainland-ridge-pilot.js';
+import {pilotSurface} from './mainland-ridge-pilot.js?v=20261205-county-relief-fit';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
 import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=20261205-hillside-rail-r3';
 import {FANG_LIAO_STATION,fangliaoFrontage} from './fangliao-station-layout.js';
@@ -63,6 +64,12 @@ const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('
 const colors=['#9bc88c','#76b99a','#b8d7a0','#a4c69d','#b8d7a0','#9bc88c'];
 const outlineOf=t=>t.id==='T16'?portTownOutline(t.shape,geo,worldToMap):t.shape;
 const mainlandShore=portCountyEdge(COUNTY_SHORES[0],geo,worldToMap);
+const overviewOutline=[...mainlandShore,...COUNTY_SHORES[1]].map(p=>mapToWorld(...p));
+const overviewOrigin=overviewCenter(overviewOutline);
+const overviewPoints=[...overviewOutline,...[
+ [120.753,22.629,10],[120.767,22.601,9.3],[120.722,22.763,7.8],
+ [120.719,22.39,6],[120.812,22.127,3.5],
+].map(([lon,lat,height])=>[...geo(lon,lat),height])];
 const townAt=rasterCounty(document.createElement('canvas'),outlineOf),donggangMid=makeDonggangMidRiver(geo),bayLand=dapengLagoon(geo),harbor=fangliaoHarbor(geo),gaoping=makeGaopingCrossing(geo),landAt=(x,z)=>{if(harbor.water(x,z)||gaoping.inWater(x,z))return null;if(bayLand.water(x,z))return bayLand.withinDeck(x,z)?'main':null;const q=townAt(x,z);return q==='T22'?'isle':q&&(!donggangMid.sample(x,z)||projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.54)>.15)?'main':null;};
 for(const d of countyTowns){const o=document.createElement('option');o.value=d.id;o.textContent=d.name;choice.append(o);}
 try{
@@ -75,7 +82,7 @@ try{
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
  r.domElement.setAttribute('aria-label','沿用幸福島原版美術的屏東縣立體場景');
  host.prepend(r.domElement);
- const cam=new T.PerspectiveCamera(40,1,.2,1000);
+ const cam=new T.PerspectiveCamera(40,1,.2,3500);
  sc.add(new T.HemisphereLight('#fff3d5','#89a293',2.45));
  const sun=new T.DirectionalLight('#fff1d6',3.4);sun.position.set(-9,18,10);
  sun.castShadow=true;sun.shadow.mapSize.set(mobileArt?1024:1536,mobileArt?1024:1536);
@@ -374,11 +381,34 @@ try{
  // Mainland surface follows the same accepted triangles for rendering and walking.
  {
   const ridgeProtection=[...protection,...creekModel.channels.map(c=>({points:c.route.points,halfWidth:c.id==='river'?.22:.11,buffer:.22}))];
-  candidate=pilotSurface(geo,landAt,ridgeProtection,(x,z)=>Boolean(donggangMid.sample(x,z)));
-  const geometry=new T.BufferGeometry(),rgb=new Float32Array(candidate.verts.length);
+  const northernBound=geo(0,21.87)[1],easternBound=geo(120.62,0)[0];
+  // Same projected main-island outline as the read-only background. A
+  // z-band index avoids a full island polygon pass at every elevation sample.
+  const contextBands=new Map(), bandSize=2;
+  for(const coords of nearbyMainland){
+   const ring=coords.map(p=>geo(...p));
+   for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const [a,b]=ring[i],[c,d]=ring[j];
+    if(b===d||Math.max(a,c)<easternBound||Math.min(b,d)>northernBound)continue;
+    for(let k=Math.floor(Math.min(b,d)/bandSize);k<=Math.floor(Math.min(northernBound,Math.max(b,d))/bandSize);k++){
+     if(!contextBands.has(k))contextBands.set(k,[]);
+     contextBands.get(k).push([a,b,c,d]);
+    }
+   }
+  }
+  const withinTaiwan=(x,z)=>{
+   if(x<easternBound||z>northernBound)return false;
+   let inside=false;
+   for(const [a,b,c,d] of contextBands.get(Math.floor(z/bandSize))??[]){
+    if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside;
+   }
+   return inside?T.MathUtils.smoothstep(x,easternBound,easternBound+10):0;
+  };
+  candidate=pilotSurface(geo,landAt,ridgeProtection,(x,z)=>Boolean(donggangMid.sample(x,z)),withinTaiwan);
+  const geometry=new T.BufferGeometry(),rgba=new Float32Array(candidate.verts.length/3*4);
   geometry.setAttribute('position',new T.BufferAttribute(candidate.verts,3));
   geometry.setIndex(new T.BufferAttribute(candidate.faces,1));geometry.computeVertexNormals();
-  const low=new T.Color('#a6ba7a'),shoulder=new T.Color('#7f9e56'),canopy=new T.Color('#497449'),upper=new T.Color('#607b5a'),col=new T.Color();
+  const low=new T.Color('#a6ba7a'),shoulder=new T.Color('#7f9e56'),canopy=new T.Color('#497449'),upper=new T.Color('#607b5a'),col=new T.Color(),distanceTone=new T.Color('#819779');
   const normals=geometry.getAttribute('normal').array;
   for(let i=0;i<candidate.verts.length;i+=3){
    const [x,y,z]=candidate.verts.subarray(i,i+3);
@@ -387,9 +417,12 @@ try{
    const slope=T.MathUtils.clamp((1-normals[i+1])*9,0,1);
    col.copy(low).lerp(shoulder,T.MathUtils.smoothstep(y,.06,1.25)*(.61+.20*patch));
    col.lerp(canopy,T.MathUtils.smoothstep(y,.26,2.15)*(.28+.50*patch+.13*slope));
-   col.lerp(upper,T.MathUtils.smoothstep(y,4.8,11.5)*.56).toArray(rgb,i);
+   const fade=candidate.opacity[i/3];
+   col.lerp(upper,T.MathUtils.smoothstep(y,4.8,11.5)*.56).lerp(distanceTone,1-fade).toArray(rgba,i/3*4);
+   rgba[i/3*4+3]=fade;
   }
-  geometry.setAttribute('color',new T.BufferAttribute(rgb,3));
+  geometry.setAttribute('color',new T.BufferAttribute(rgba,4));
+  finish.relief.alphaHash=true;
   const mesh=new T.Mesh(geometry,finish.relief);mesh.receiveShadow=true;sc.add(mesh);
   host.dataset.mainlandRidgeTriangles=String(candidate.faces.length/3);
  }
@@ -885,7 +918,7 @@ try{
   if(orbitMode){orbitBy(dx,dy);return;}
   if(look&&previewPointNames.get(look)===detailName){neishiDetail?.rotate(dx,dy);return;}
   if(look&&previewPointNames.get(look)===nanwanName){nanwanDetail?.rotate(dx,dy);return;}
-  const origin=look??(overview?[0,0]:pos),alt=(overview?555:21)*cameraZoom;
+  const origin=look??(overview?overviewOrigin:pos),alt=(overview?555:21)*cameraZoom;
   const dist=Math.max(1,Math.hypot(cam.position.x-origin[0],cam.position.z-origin[1]));
   const ux=(cam.position.z-origin[1])/dist,uz=-(cam.position.x-origin[0])/dist;
   const my=2*(alt+6)*Math.tan(cam.fov*Math.PI/360)/Math.max(1,r.domElement.clientHeight);
@@ -1084,11 +1117,17 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   const nudge=framing*(smallView?.50:.32);
   const arrivalFocus=arrivalSign?pos.map((x,i)=>T.MathUtils.lerp(x,arrivalSign.spot[i],nudge)):pos;
   const framedZoom=cameraZoom*(1+framing*(smallView?.82:.08));
-  const p=look??(overview?[0,0]:arrivalFocus),harborView=peekName==='枋寮漁港',slopeView=peekName==='加祿至內獅山坡',westView=peekName==='枋寮以南礫岸',coastView=peekName===QINGZHOU_MAIN.name||westView,portalView=peekName==='枋山站以東｜南迴線入山'&&fangshanPortal,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
+  const p=look??(overview?overviewOrigin:arrivalFocus),harborView=peekName==='枋寮漁港',slopeView=peekName==='加祿至內獅山坡',westView=peekName==='枋寮以南礫岸',coastView=peekName===QINGZHOU_MAIN.name||westView,portalView=peekName==='枋山站以東｜南迴線入山'&&fangshanPortal,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
   const h=(overview?555:harborView?6.8:slopeView?8.8:coastView?5.7:portalView?5.25:stationView?1.7:21)*framedZoom,back=(overview?272:harborView?1.28:slopeView?11:coastView?6.8:portalView?fangshanPortal.approach[1]:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
   const focusHeight=overview||portalView?0:heightAt(...p);
   const xOffset=(overview?38:harborView?-1.8:slopeView?-19:coastView?-9.2:portalView?fangshanPortal.approach[0]:stationView?fangliao.n[0]*6.8:12)*framedZoom;
-  const orientation=applyMapOrbit(xOffset,back,h,viewYaw,viewTilt);
+  let orientation=applyMapOrbit(xOffset,back,h,viewYaw,viewTilt);
+  if(overview){
+   const base=applyMapOrbit(38,272,555,viewYaw,viewTilt);
+   const fit=overviewFit(overviewPoints,overviewOrigin,base,cam.aspect,cam.fov);
+   orientation={x:orientation.x*fit,height:orientation.height*fit,z:orientation.z*fit};
+   host.dataset.countyFit=fit.toFixed(4);
+  }
   cam.position.lerp(new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z),(coastView||stationView||portalView||harborView)?.63:.2);cam.lookAt(p[0],focusHeight+(stationView?.28:harborView?-.32:0),p[1]);
   if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
   sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.0016,.09);
