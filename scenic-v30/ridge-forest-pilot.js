@@ -17,21 +17,32 @@ export function mountRidgeForest(parent,center,heightAt,clear){
   if(![[r,0],[-r,0],[0,r],[0,-r]].every(([a,b])=>{const y=heightAt(x+a,z+b);return y>.55&&Math.abs(y-h)<.65;}))continue;
   trees.push({x,z,y:h,size,radius:.12*size,kind:'ridge-tree',tone:hash(i,j+1)});
  }
+ // Keep the original checked planting locations and trunk collision radius.
+ // Four instanced parts: tapered stem and an asymmetric broadleaf silhouette.
+ // Per-tree yaw, crown proportions and palette are deterministic.
  const specs=[
-  [new T.CylinderGeometry(.035,.055,.44,7),'#936c53',0,.19,0],
-  [new T.IcosahedronGeometry(.29,1),'#4d9878',0,.52,0],
-  [new T.IcosahedronGeometry(.20,1),'#77b98b',.15,.63,-.06]
+  [new T.CylinderGeometry(.025,.055,.48,7),'#8b694c',0,.20,0,1,1,1],
+  [new T.IcosahedronGeometry(.30,2),'#47795c',0,.55,0,1.03,.87,.96],
+  [new T.IcosahedronGeometry(.23,1),'#6b9b66',.15,.64,-.06,.95,1.06,.90],
+  [new T.IcosahedronGeometry(.19,1),'#89aa68',-.12,.72,.09,.91,.88,1.04]
  ];
  const t=new T.Object3D(),color=new T.Color();
- for(const [geo,base,x,y,z] of specs){
+ for(const [geo,base,x,y,z,sx,sy,sz] of specs){
   if(!trees.length)break;
-  const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({color:'#ffffff',roughness:.88}),trees.length);
-  mesh.name='霧臺山坡｜幸福島比例樹冠';mesh.receiveShadow=true;
+  const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({color:'#ffffff',roughness:.94}),trees.length);
+  mesh.name='霧臺山坡｜多層闊葉林';mesh.receiveShadow=true;
   trees.forEach((d,i)=>{
-   t.position.set(d.x+x*d.size,d.y+y*d.size,d.z+z*d.size);
-   t.scale.setScalar(d.size);t.rotation.y=d.tone*5.9;t.updateMatrix();
-   mesh.setMatrixAt(i,t.matrix);color.set(base).multiplyScalar(.83+.24*d.tone);mesh.setColorAt(i,color);
+   const angle=d.tone*Math.PI*2,c=Math.cos(angle),s=Math.sin(angle);
+   const breadth=.88+hash(i+17,i-3)*.22;
+   const stretch=.91+hash(i-9,i+2)*.25;
+   t.position.set(d.x+(x*c-z*s)*d.size,d.y+y*d.size*stretch,d.z+(x*s+z*c)*d.size);
+   t.scale.set(d.size*sx*breadth,d.size*sy*stretch,d.size*sz*breadth);
+   t.rotation.set(0,-angle,0);t.updateMatrix();
+   mesh.setMatrixAt(i,t.matrix);
+   color.set(base).multiplyScalar(.82+.29*d.tone);mesh.setColorAt(i,color);
   });
+  mesh.instanceMatrix.needsUpdate=true;
+  if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
   mesh.computeBoundingSphere();parent.add(mesh);
  }
  return trees;
