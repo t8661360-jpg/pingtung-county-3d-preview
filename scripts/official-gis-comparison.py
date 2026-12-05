@@ -21,6 +21,14 @@ def load(layer):
     with zipfile.ZipFile(p) as z:
         members=z.namelist()
         shp=[m for m in members if m.lower().endswith(".shp")]
+        if layer=='towns':
+            # Observed archive 47574630761: this file contains all 33 names;
+            # Town_Majia_Sanhe is an additional special-area overlay, not a
+            # second mutually exclusive township. Never union it into the base.
+            primary=[m for m in shp if pathlib.PurePosixPath(m).name.upper()=='TOWN_MOI_1120317.SHP']
+            if primary:
+                print('TOWN_PRIMARY '+json.dumps({'included':primary,'excluded':[m for m in shp if m not in primary]},ensure_ascii=False))
+                shp=primary
         if shp:
             frames=[]
             expected={t["name"] for t in model["towns"]}

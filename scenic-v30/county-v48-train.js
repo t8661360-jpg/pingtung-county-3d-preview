@@ -58,10 +58,12 @@ export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUnt
   const time=clock%period,heading=time<one+dwell?1:-1;
   const local=heading>0?time:time-(one+dwell),f=one>0?Math.min(1,local/one):0;
   const front=heading>0?1+span+travel*f:1+travel*(1-f);
+  let at=front;
   for(const [i,car] of carriages.entries()){
-   const at=front-heading*gap*i*Math.max(.36,sizeAt(front)),p=sampleRoute(route,at);if(!p||at>visibleUntil){car.visible=false;continue;}
-   const fit=sizeAt(at);car.visible=true;car.scale.set(2.05*widthAt(at)*fit,2.05*fit,2.05*fit);car.position.set(p.x,.26+trackRise(at),p.z);car.rotation.y=p.heading+(heading>0?Math.PI:0);
+   if(i){const prior=at,first=prior-heading*gap*sizeAt(prior);at=prior-heading*gap*(sizeAt(prior)+sizeAt(first))*.5;}
+   const p=sampleRoute(route,at);if(!p||at>visibleUntil){car.visible=false;continue;}
+   const fit=sizeAt(at);car.visible=true;car.scale.set(2.05*widthAt(at)*fit,2.05*fit,2.05*fit);car.position.set(p.x,.26*fit+trackRise(at),p.z);car.rotation.y=p.heading+(heading>0?Math.PI:0);
   }
-  return {front,frontY:.26+trackRise(front),visible:carriages.some(c=>c.visible),direction:heading};
+  return {front,frontY:.26*sizeAt(front)+trackRise(front),visible:carriages.some(c=>c.visible),direction:heading};
  };
 }

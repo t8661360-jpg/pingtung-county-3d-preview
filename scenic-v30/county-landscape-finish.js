@@ -83,55 +83,37 @@ export function addRailSleepers(scene,points){
 }
 export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{arterial=false}={}){
  const usable=paths.map(line=>line.filter((p,i)=>!i||Math.hypot(p[0]-line[i-1][0],p[1]-line[i-1][1])>.008)).filter(x=>x.length>1);
- function draw(width,y,color){
-  let pos=[],tri=[];
-  let narrowed=0,omitted=0;
-  for(const line of usable){
-   const r=roadRibbon(line,width,widthAt),offset=pos.length/3;
-   for(const [i,pair] of r.pairs.entries()){
-    const base=y+elevate(line,line[i],i);
-    for(const [x,z] of pair)pos.push(x,base,z);
-   }
-   for(const k of r.faces)tri.push(offset+k);
-   narrowed+=r.narrowed;omitted+=r.omitted;
-  }
-  const meshGeometry=new T.BufferGeometry();meshGeometry.setAttribute('position',new T.Float32BufferAttribute(pos,3));meshGeometry.setIndex(tri);meshGeometry.computeVertexNormals();
-  const mesh=new T.Mesh(meshGeometry,new T.MeshStandardMaterial({color,roughness:.94,side:T.DoubleSide}));mesh.receiveShadow=true;mesh.userData.roadRibbon={narrowed,omitted};scene.add(mesh);
- }
- // Provincial pavement uses Happiness Island's neutral road palette, not the
- // sand colour used for paths. The original crown and footprint are unchanged.
- draw(1.16,.141,arterial?'#84847a':'#bfaa89');
- draw(.91,.179,arterial?'#858985':'#e5d0ac');
- if(arterial){
-  const verts=[];
-  for(const line of usable){
-   let travelled=0;
-   for(let i=1;i<line.length;i++){
-    const a=line[i-1],b=line[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
-    if(l<.015)continue;
-    const fit=Math.min(widthAt(line,a,i-1),widthAt(line,b,i)),n=[-dz/l,dx/l];
-    const ey=[elevate(line,a,i-1),elevate(line,b,i)];
-    // Preserve a legible unmarked pavement on miniature sections that are
-    // too narrow to support a realistic visible lane stripe.
-    if(fit>.44){
-     const w=.026*fit,period=1.45;
-     const y=(u)=>.195+ey[0]+(ey[1]-ey[0])*u;
-     for(let k=Math.floor(travelled/period);k*period<travelled+l;k++){
-      const start=Math.max(travelled,k*period),end=Math.min(travelled+l,k*period+.53);
-      if(end-start<.008)continue;
-      const p=(u,side)=>[a[0]+dx*u+n[0]*w*side,y(u),a[1]+dz*u+n[1]*w*side];
-      const u=(start-travelled)/l,v=(end-travelled)/l;
-      verts.push(...p(u,-1),...p(v,-1),...p(u,1),...p(u,1),...p(v,-1),...p(v,1));
+ const layers={shoulder:{pos:[],indices:[]},asphalt:{pos:[],indices:[]},edges:{pos:[],indices:[]},center:{pos:[],indices:[]}};
+ const lerp=(a,b,t)=>a+(b-a)*t;
+ for(const line of usable){
+  const ribbon=roadRibbon(line,1.16,widthAt),valid=new Set();
+  for(let i=0;i<ribbon.faces.length;i+=6)valid.add(Math.floor(ribbon.faces[i+1]/2));
+  const rows=ribbon.pairs.map(([a,b],i)=>{const p=line[i],half=Math.hypot(a[0]-b[0],a[1]-b[1])*.5,fit=Math.min(1,half/.58),lift=.35+.65*fit;return {a,b,p,half,fit,lift,grade:elevate(line,p,i)};});
+  const at=(r,k,y)=>[lerp(r.a[0],r.b[0],(1+k)/2),r.grade+y*r.lift,lerp(r.a[1],r.b[1],(1+k)/2)];
+  const quad=(layer,a,b,l,r,y)=>{const o=layer.pos.length/3;layer.pos.push(...at(a,l,y),...at(a,r,y),...at(b,l,y),...at(b,r,y));layer.indices.push(o,o+2,o+1,o+1,o+2,o+3);};
+  const mixRow=(a,b,t)=>({a:a.a.map((v,i)=>lerp(v,b.a[i],t)),b:a.b.map((v,i)=>lerp(v,b.b[i],t)),grade:lerp(a.grade,b.grade,t),lift:lerp(a.lift,b.lift,t)});
+  let d=0;
+  for(let i=1;i<rows.length;i++){
+   const a=rows[i-1],b=rows[i],l=Math.hypot(b.p[0]-a.p[0],b.p[1]-a.p[1]);if(l<.008)continue;
+   if(valid.has(i)){
+    quad(layers.shoulder,a,b,-1,1,.061);
+    quad(layers.asphalt,a,b,-.83,.83,.082);
+    if(Math.min(a.fit,b.fit)>.20){
+     quad(layers.edges,a,b,-.73,-.69,.090);quad(layers.edges,a,b,.69,.73,.090);
+     const period=.92;
+     for(let j=Math.floor(d/period);j*period<d+l;j++){
+      const u=Math.max(d,j*period),v=Math.min(d+l,j*period+.36);
+      if(v-u>.008)quad(layers.center,mixRow(a,b,(u-d)/l),mixRow(a,b,(v-d)/l),-.027,.027,.091);
      }
     }
-    travelled+=l;
    }
+   d+=l;
   }
-  if(verts.length){
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.computeVertexNormals();
-   const m=new T.Mesh(g,new T.MeshStandardMaterial({color:'#e0c793',side:T.DoubleSide,roughness:.9}));
-   m.name='省道比例標線';m.receiveShadow=true;scene.add(m);
-  }
+ }
+ const colors={shoulder:'#98968a',asphalt:'#535b5d',edges:'#d8d9cf',center:'#d7bb72'};
+ for(const [name,{pos,indices}] of Object.entries(layers)){
+  if(!indices.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(indices);g.computeVertexNormals();
+  const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color:colors[name],roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));mesh.name='道路連續表面-'+name;mesh.receiveShadow=true;scene.add(mesh);
  }
  return 2;
 }

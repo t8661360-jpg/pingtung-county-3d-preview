@@ -13,6 +13,8 @@ def official(url):
     u=urllib.parse.urlparse(url);return u.scheme=="https" and u.hostname and (u.hostname.endswith(".gov.tw") or u.hostname=="www.tgos.tw")
 def fetch(url,path,limit):
     if not official(url): raise ValueError("not a government HTTPS endpoint")
+    u=urllib.parse.urlsplit(url)
+    url=urllib.parse.urlunsplit((u.scheme,u.netloc,u.path,urllib.parse.quote(u.query,safe='=&%+,:;/?'),u.fragment))
     request=urllib.request.Request(url,headers={"User-Agent":"Pingtung geographic review (bounded open data audit)"})
     digest=hashlib.sha256(); total=0
     with urllib.request.urlopen(request,timeout=20) as response:
