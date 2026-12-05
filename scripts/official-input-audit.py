@@ -1,0 +1,59 @@
+"""Bounded official input acquisition. Never writes game data or invents a verified status."""
+import hashlib, json, pathlib, time, urllib.request, urllib.parse, zipfile, xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+OUT=pathlib.Path("audit-output"); OUT.mkdir(exist_ok=True)
+SOURCES=[
+ ("towns","https://data.gov.tw/dataset/7441","https://www.tgos.tw/tgos/VirtualDir/Product/3fe61d4a-ca23-4f45-8aca-4a536f40f290/%E9%84%89%28%E9%8E%AE%E3%80%81%E5%B8%82%E3%80%81%E5%8D%80%29%E7%95%8C%E7%B7%9A1140318.zip"),
+ ("roads","https://data.gov.tw/dataset/73232","https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/03D452C9-B893-4C58-A872-A9D73B58F27F/resource/A6E0ECEB-E8D4-4A7D-B47F-AFC48734F69B/download"),
+ ("rail","https://data.gov.tw/dataset/73220","https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/299841E1-714A-40BA-AF4B-D6527EEA2A41/resource/801DECA5-E75E-40A4-816C-1BD6A1F322C9/download"),
+ ("rivers","https://data.gov.tw/dataset/25781","https://gic.wra.gov.tw/gis/gic/API/Google/DownLoad.aspx?fname=RIVERPOLY&filetype=SHP"),
+]
+def official(url):
+    u=urllib.parse.urlparse(url);return u.scheme=="https" and u.hostname and u.hostname.endswith(".gov.tw")
+def fetch(url,path,limit):
+    if not official(url): raise ValueError("not a government HTTPS endpoint")
+    request=urllib.request.Request(url,headers={"User-Agent":"Pingtung geographic review (bounded open data audit)"})
+    digest=hashlib.sha256(); total=0
+    with urllib.request.urlopen(request,timeout=20) as response:
+        if not official(response.geturl()): raise ValueError("unexpected redirect")
+        with path.open("wb") as f:
+            while True:
+                block=response.read(65536)
+                if not block:break
+                total+=len(block)
+                if total>limit:raise ValueError("download limit")
+                f.write(block);digest.update(block)
+    return {"bytes":total,"sha256":digest.hexdigest()}
+report={"checkedAt":datetime.now(timezone.utc).isoformat(),"license":"https://data.gov.tw/license","sources":[],"warning":"download and archive validation only; does not approve geometry or publish assets"}
+for name,source,url in SOURCES:
+    path=OUT/(name+".zip")
+    record={"layer":name,"source":source,"url":url,"status":"not_verified"}
+    try:
+        record.update(fetch(url,path,160*1024*1024))
+        if not zipfile.is_zipfile(path):raise ValueError("response is not ZIP")
+        with zipfile.ZipFile(path) as z:
+            members=[x for x in z.infolist() if not x.is_dir()]
+            if not members or sum(x.file_size for x in members)>1024*1024*1024:raise ValueError("invalid archive or uncompressed size exceeds limit")
+            record["members"]=[x.filename for x in members][:100]
+        record["status"]="archive_received_not_gis_validated"
+    except Exception as e:
+        record["error"]=str(e);path.unlink(missing_ok=True)
+    report["sources"].append(record)
+report["sources"].append({"layer":"dtm","source":"https://data.gov.tw/dataset/178729","status":"raw_tile_index_unverified","note":"2026 DTM metadata confirmed; no guessed file URLs; no restricted 1m data"})
+model=json.loads((OUT/"model.json").read_text(encoding="utf-8"))
+land=[]
+for town in model["towns"]:
+    lon,lat=town["center"];url=f"https://api.nlsc.gov.tw/other/LandUsePointQuery/{lon:.6f}/{lat:.6f}/4326"
+    item={"town":town["name"],"coordinate":[lon,lat],"url":url,"status":"not_verified"}
+    path=OUT/"landuse.xml"
+    try:
+        fetch(url,path,128*1024);root=ET.parse(path).getroot()
+        values={n.tag.split("}")[-1]:n.text for n in root.iter() if n.text and n.text.strip()}
+        if not values.get("Lcode_C1") or not values.get("Lname_C1"):raise ValueError("no documented classification")
+        item.update(status="point_received_not_area_map",attributes={k:values[k] for k in ["Lcode_C1","Lname_C1","Lcode_C2","Lname_C2","Lcode_C3","NAME"] if k in values})
+    except Exception as e:item["error"]=str(e)
+    finally:path.unlink(missing_ok=True)
+    land.append(item);time.sleep(.25)
+report["landUse"]={"source":"https://data.gov.tw/dataset/168062","samples":land,"note":"33 representative points, not county land-use polygons"}
+(OUT/"official-inputs.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+print(json.dumps({"sources":[{"layer":x["layer"],"status":x["status"],"error":x.get("error")} for x in report["sources"]],"landUsePoints":sum(x["status"]=="point_received_not_area_map" for x in land)},ensure_ascii=False))

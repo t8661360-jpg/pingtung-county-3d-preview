@@ -164,3 +164,6 @@
 
 ### V5.2 屏南鐵路來源線位候選
 - [內政部115年11月交通路網更新公告](https://www.moi.gov.tw/News_Content.aspx?n=2&s=343550)。預設地理檢視直接使用既有國測來源衍生軌跡，關閉原加祿—內獅人工東向位移與附加遊戲山坡；art=1保留舊示意。道路、鐵道與列車的遊戲比例不是實際寬高，尚未完成新圖資套疊、精密高程或實機驗收。參閱 county-v5-audit.md。
+
+### V5.3 全縣官方資料取得與校對
+- [鄉鎮市界線](https://data.gov.tw/dataset/7441)、[縣市界線](https://data.gov.tw/dataset/7442)、[國省道](https://data.gov.tw/dataset/73232)、[臺灣鐵路](https://data.gov.tw/dataset/73220)、[河川河道](https://data.gov.tw/dataset/25781)、[2026 DTM](https://data.gov.tw/dataset/178729)、[國土利用查詢](https://data.gov.tw/dataset/168062)。均採公開資料來源，不使用受限制的1公尺DTM。取得腳本僅記錄下載及校驗資訊，未將官方檔案自動替換進遊戲。現有地理線形仍屬舊圖資衍生或人工描繪，水系修正為遊戲網格拓撲，非測量河道。

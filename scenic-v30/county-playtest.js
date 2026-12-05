@@ -1,9 +1,9 @@
 import {makeLinbianRiver,makeLaisheRiver} from './linbian-river-model.js?v=20261205-linbian-gravel-ravine';
-import {mountLinbianRiver,makeLinbianMouthClip,clipLinbianOutlet} from './linbian-river-art.js?v=20261205-linbian-gravel-ravine';
+import {mountLinbianRiver,makeLinbianMouthClip,clipLinbianOutlet} from './linbian-river-art.js?v=v53';
 import {overviewCenter,overviewFit} from './county-overview-fit.js?v=20261205-county-relief-fit';
 import {applyMapOrbit,wrapBearing} from './county-camera-orbit.js?v=20261205-camera-orbit';
 import {addFangshanRailEntry} from './fangshan-portal-art.js?v=20261205-fangshan-recessed-ridgeline';
-import {addGangkouRiver} from './gangkou-river-art.js?v=20261205-gangkou-course';
+import {addGangkouRiver} from './gangkou-river-art.js?v=v53';
 import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-ledges';
 import {addSouthwestShore} from './southwest-shore-art.js?v=v5-shore-topology';
 import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-recessed-ridgeline';
@@ -151,7 +151,7 @@ try{
  const dryEnd=[];
  for(const edge of candidates){
   const prev=dryEnd.length?dryEnd.at(-1)[1]:coastalEnd.points.at(-2);
-  if(Math.hypot(edge[0][0]-prev[0],edge[0][1]-prev[1])>.47)break;
+  if(Math.hypot(edge[0][0]-prev[0],edge[0][1]-prev[1])>1e-6)break;
   dryEnd.push(edge);
  }
  const bikeRoads=countyBicycleRoads(roads);
@@ -536,6 +536,7 @@ try{
  const laishe=mountLinbianRiver(sc,laisheModel,landAt,hydroGround,{inland:true,name:'林邊溪｜來社溪支流'});host.dataset.laisheSections=String(laishe.count);host.dataset.linbianFlowProfile='natural-terrain';
  const gangkou=addGangkouRiver(sc,geo,landAt,(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),candidate?candidate.heightAt(x,z):0),{mobile:mobileArt});
  host.dataset.gangkouRiverSamples=String(gangkou.samples);
+ host.dataset.riverTopology=JSON.stringify({linbian:linbianRiver.topology,laishe:laishe.topology,gangkou:gangkou.topology});
 
 
  const fangliao=fangliaoFrontage(clearPlatforms.find(d=>d.name==='枋寮'),routes,p=>townAt(...p)==='T16'&&landAt(...p)==='main',heightAt);
@@ -850,7 +851,7 @@ try{
   reserved.every(a=>Math.hypot(x-a.point[0],z-a.point[1])>r+a.radius+.25)&&
   originalArt.footprints.every(a=>Math.hypot(x-a.x,z-a.z)>r+a.radius+.65),heightAt);
  originalArt.footprints.push(...greenery);host.dataset.civicGreens=String(greenery.length);
- if(candidate){
+ if(candidate&&illustrativeArt){
   const trees=mountRidgeForest(sc,geo(120.760,22.72),heightAt,(x,z,r)=>
    hasClearFootprint([x,z],r+.48,protection)&&landAt(x,z)==='main'&&!donggangMid.sample(x,z,r+.16)&&
    !linbianWaterModel.sample(x,z,r+.12)&&!laisheModel.sample(x,z,r+.12)&&

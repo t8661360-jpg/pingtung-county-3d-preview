@@ -28,3 +28,31 @@ jobs:
           find scenic-v30 -maxdepth 1 -name '*.js' -print0 | xargs -0 -r -n1 node --experimental-default-type=module --check
       - name: Run existing map regression tests
         run: node --experimental-default-type=module --test tests/*.test.mjs test-southwest-shore-pilot.cjs
+
+      - name: Audit all current model layers
+        run: node --experimental-default-type=module scripts/county-model-audit.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: county-model-audit
+          path: audit-output/model.json
+  official-inputs:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, 'V5.3:'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: art-remaster
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Export model reference
+        run: node --experimental-default-type=module scripts/county-model-audit.mjs
+      - name: Retrieve bounded official data and land-use reference points
+        run: python3 scripts/official-input-audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-input-receipts
+          path: audit-output/*.json
