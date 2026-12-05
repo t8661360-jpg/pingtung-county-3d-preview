@@ -1,3 +1,5 @@
+import {NORTHERN_ROAD_EXTENSIONS} from './official-road-patches.js?v=v523-north-approaches';
+import {northernApproachProfile} from './northern-road-bridge-approaches.js?v=v523-north-approaches';
 import {mountCountyBeaches} from './beach-shore-art.js?v=v522-waterfront';
 import {HUAQIAO_MARKET} from './donggang-market-reference.js?v=v522-waterfront';
 import {makeLinbianRiver,makeLaisheRiver} from './linbian-river-model.js?v=20261205-linbian-gravel-ravine';
@@ -52,7 +54,7 @@ import {makeNanwanRelief} from './nanwan-relief-model.js';
 import {makeNanwanReliefArt} from './nanwan-relief-art.js';
 import {mountNeishiCreek} from './neishi-creek-art.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
-import {FANGSHAN_PORTAL_WORLD,countyTowns,rasterCounty,mapToWorld,worldToMap,geo,railwayPoints as surveyedRailwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=v522-waterfront';
+import {FANGSHAN_PORTAL_WORLD,countyTowns,rasterCounty,mapToWorld,worldToMap,geo,railwayPoints as surveyedRailwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=v523-north-approaches';
 import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,distanceToRoute,dryRoadSegments,groundedFootpath} from './county-world-model.js';
 import {roundRoute} from './route-rounded-corners.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
@@ -198,7 +200,9 @@ try{
  const routes=[{points:railwayPoints,halfWidth:.48,buffer:.55},...roads.map(x=>({points:x.points,halfWidth:.69,buffer:.55})),...dryEnd.map(points=>({points,halfWidth:.69,buffer:.55}))];
  const dryTail=dryEnd.length?[dryEnd[0][0],...dryEnd.map(a=>a[1])]:[];
  const fangliaoOverpass=makeFangliaoOverpass(FANG_LIAO_OVERPASS_W,roads[arterial].points);
- const bridgeRise=(x,z)=>Math.max(fangliaoOverpass.height([x,z]),projectedBridgeElevation([x,z],LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.57));
+ const northernApproaches=Object.values(NORTHERN_ROAD_EXTENSIONS).map(r=>northernApproachProfile(r.points.map(p=>geo(...p)),gaoping.inWater));
+ const northRoadHeight=(x,z)=>Math.max(0,...northernApproaches.map(a=>a.height(x,z)));
+ const bridgeRise=(x,z)=>Math.max(northRoadHeight(x,z),fangliaoOverpass.height([x,z]),projectedBridgeElevation([x,z],LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.57));
  const finishedRoads=roads.map(r=>/^(台1線|台17線)/.test(r.name)?densifyRoute(r.points):r.points);
  // Keep the game's raised bridge geometry as-is, but draw less oversized shoulders 
  // on the much tighter real-world turns from the south rail corridor onwards.
@@ -210,7 +214,16 @@ try{
  const coastalScale=(_,p)=>1-.37*T.MathUtils.smoothstep(p[1],fullWidthEnd,southWidthStart);
  const widthForRoad=(line,p,i)=>bridgeScale(p)*(line[0][1]>=geo(120.65,22.235)[1]?coastalScale(line,p,i):1);
  addGroundedRoadFinish(sc,[finishedRoads[arterial]],(_,p)=>bridgeRise(...p),narrowed,{arterial:true});
- addGroundedRoadFinish(sc,[...finishedRoads.filter((_,i)=>i!==arterial),dryTail],(_,p)=>Math.max(projectedBridgeElevation(p,LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation(p,DONGGANG_PROVINCE1_BRIDGE,.57)),widthForRoad);
+ addGroundedRoadFinish(sc,[...finishedRoads.filter((_,i)=>i!==arterial),dryTail],(_,p)=>Math.max(northRoadHeight(...p),projectedBridgeElevation(p,LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation(p,DONGGANG_PROVINCE1_BRIDGE,.57)),widthForRoad);
+ // Render compact bridge supports only on the source-derived wet span. This
+ // is an approximate county-side bridge approach, not the complete structure.
+ for(const a of northernApproaches)for(const [x,z,yaw] of a.span){
+  const y=gaoping.surface(z),top=.47,h=top-y;
+  if(h<.05)continue;
+  const pier=new T.Mesh(new T.BoxGeometry(.18,h,.20),mat('#b1ab99'));pier.position.set(x,y+h/2,z);pier.rotation.y=yaw;sc.add(pier);
+  const cap=new T.Mesh(new T.BoxGeometry(.57,.08,.22),mat('#c7c0ac'));cap.position.set(x,top-.04,z);cap.rotation.y=yaw;sc.add(cap);
+ }
+ host.dataset.northRoadApproaches=JSON.stringify(northernApproaches.map(a=>({wetLength:a.wetLength,piers:a.span.length})));
  host.dataset.roadVisualScale=String(roadVisual);
  const overpassArt=mountFangliaoOverpass(sc,fangliaoOverpass,(p,r)=>hasClearFootprint(p,r,routes.slice(0,1)));
  host.dataset.fangliaoOverpassPosts=String(overpassArt.posts);

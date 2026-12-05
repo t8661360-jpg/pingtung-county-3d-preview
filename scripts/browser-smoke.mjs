@@ -11,7 +11,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v522',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v523',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -20,6 +20,7 @@ try{
    assert.equal(status.reliefSeamRevision,'v521-retained-coarse-edge');
    assert.equal(status.roadVisualScale,'0.64');
    assert.equal(status.marketReference,'120.44256,22.467916');
+   assert.equal(JSON.parse(status.northRoadApproaches).length,2);
    assert.ok(Object.keys(JSON.parse(status.fittedBeachSections)).length===3);
    assert.equal(await page.locator('#town option').count(),33);
    assert.ok(Number(status.mainlandRidgeTriangles)>0);
@@ -77,6 +78,7 @@ try{
    for(const [id,name] of [['south-corridor-view','south-corridor'],['inner-lion-foothills-view','neishi-foothills'],['southwest-shore-view','west-coast'],['donggang-market-view','donggang-market'],['dapeng-lagoon-view','dapeng-lagoon'],['qingzhou-swash-view','qingzhou'],['dawu-ridge-view','dawu-ridge'],['donggang-mid-river-view','donggang-river'],['linbian-river-view','linbian-mouth'],['gangkou-river-view','gangkou-mouth']]){
     if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools summary').click();
     await page.locator('#'+id).click();
+    if(await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools summary').click();
     await page.waitForTimeout(800);
     await page.screenshot({path:'audit-output/screens/'+label+'-'+name+'.png',timeout:30000});
    }

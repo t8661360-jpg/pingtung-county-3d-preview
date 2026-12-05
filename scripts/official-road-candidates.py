@@ -136,3 +136,76 @@ except Exception as e:
     network_review["tai17Tai1Terminus"]={"status":"unresolved","error":str(e)}
 (OUT/"county-road-network-review.json").write_text(json.dumps(network_review,ensure_ascii=False,indent=2),encoding="utf-8")
 print("COUNTY_ROAD_NETWORK_REVIEW "+json.dumps(network_review,ensure_ascii=False,separators=(",",":")))
+
+
+# Targeted source receipts for the missing Donggang/Yanpu waterfront.
+# The fishing-port jurisdiction is not a water polygon. OSM is a separate
+# ODbL reference, not automatically applied to gameplay or government data.
+import urllib.request, urllib.parse, hashlib, zipfile, xml.etree.ElementTree as ET
+port_report={"status":"candidate_only","officialPortIndex":"https://data.moa.gov.tw/api/FileToJson.ashx?DataId=J50&DataTable=OpenDataList","officialDataset":"https://data.gov.tw/dataset/174140","license":"https://data.gov.tw/license","osmLicense":"https://www.openstreetmap.org/copyright","market":{"coordinate":[120.44256,22.467916],"source":"https://www.dbnsa.gov.tw/zh-tw/attraction/AttractionPage?a=256"}}
+def bounded_get(url,limit,hosts):
+    parsed=urllib.parse.urlparse(url)
+    if parsed.scheme!="https" or parsed.hostname not in hosts:raise ValueError("unapproved source")
+    req=urllib.request.Request(url,headers={"User-Agent":"Pingtung map geographic review (bounded public-data query)"})
+    with urllib.request.urlopen(req,timeout=25) as res:
+        if urllib.parse.urlparse(res.geturl()).hostname not in hosts:raise ValueError("unexpected redirect")
+        body=res.read(limit+1)
+    if len(body)>limit:raise ValueError("download exceeds bound")
+    return body
+try:
+    hostset={"data.moa.gov.tw","www.fa.gov.tw","wm.moa.gov.tw","www.moa.gov.tw"}
+    payload=bounded_get(port_report["officialPortIndex"],2*1024*1024,hostset)
+    index=json.loads(payload.decode("utf-8-sig"))
+    port_report["officialIndexReceipt"]={"bytes":len(payload),"sha256":hashlib.sha256(payload).hexdigest()}
+    def records(obj):
+        if isinstance(obj,dict):
+            if "FileName" in obj and "FileUrl" in obj:yield obj
+            for v in obj.values():yield from records(v)
+        elif isinstance(obj,list):
+            for v in obj:yield from records(v)
+    entries=list(records(index));port_report["publishedFiles"]=entries[:20]
+    shp=[r for r in entries if "shp" in str(r["FileName"]).lower() and "114.06" in str(r["FileName"])]
+    if len(shp)!=1:raise ValueError("unambiguous published SHP V114.06 not found")
+    url=str(shp[0]["FileUrl"]);u=urllib.parse.urlsplit(url);url=urllib.parse.urlunsplit((u.scheme,u.netloc,urllib.parse.quote(urllib.parse.unquote(u.path),safe="/()"),urllib.parse.quote(u.query,safe="=&%+,:;/?"),""))
+    raw=bounded_get(url,12*1024*1024,hostset);path=OUT/"ports.zip";path.write_bytes(raw)
+    if not zipfile.is_zipfile(path):raise ValueError("port source is not ZIP")
+    with zipfile.ZipFile(path) as z:
+        members=[x for x in z.namelist() if x.lower().endswith(".shp")]
+        if not members or sum(m.file_size for m in z.infolist())>80*1024*1024:raise ValueError("invalid port archive")
+    import geopandas as gpd
+    features=[]
+    for member in members:
+        frame=gpd.read_file(f"zip://{path.resolve()}!{member}",encoding="UTF-8")
+        if frame.crs is None:raise ValueError("port SHP has no CRS")
+        crs=str(frame.crs);frame=frame.to_crs(4326)
+        for _,row in frame.iterrows():
+            if row.geometry is None or row.geometry.is_empty or not row.geometry.intersects(box(120.42,22.44,120.47,22.50)):continue
+            features.append({"type":"Feature","properties":{"sourceCRS":crs,"status":"port_jurisdiction_not_water","attributes":{str(k):str(v) for k,v in row.items() if k!="geometry"}},"geometry":mapping(row.geometry)})
+    port_report["officialPortArchive"]={"url":url,"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"features":len(features),"members":members}
+    (OUT/"donggang-yanpu-port-reference.geojson").write_text(json.dumps({"type":"FeatureCollection","features":features},ensure_ascii=False),encoding="utf-8")
+except Exception as e:port_report["officialPortError"]=str(e)
+try:
+    url="https://api.openstreetmap.org/api/0.6/map?bbox=120.425,22.451,120.471,22.492"
+    raw=bounded_get(url,28*1024*1024,{"api.openstreetmap.org"})
+    root=ET.fromstring(raw)
+    nodes={n.attrib["id"]:[float(n.attrib["lon"]),float(n.attrib["lat"])] for n in root.findall("node")}
+    features=[];ways={}
+    for w in root.findall("way"):
+        tags={t.attrib["k"]:t.attrib["v"] for t in w.findall("tag")}
+        ids=[n.attrib["ref"] for n in w.findall("nd")]
+        if len(ids)<2 or any(i not in nodes for i in ids):continue
+        pts=[nodes[i] for i in ids];way={"id":w.attrib["id"],"version":w.attrib.get("version"),"timestamp":w.attrib.get("timestamp"),"tags":tags,"coordinates":pts};ways[way["id"]]=way
+        if tags.get("natural") in ("water","coastline") or tags.get("waterway") in ("river","riverbank","canal","stream") or tags.get("man_made") in ("pier","breakwater","groyne") or "bridge" in tags or any(n in tags.get("name","") for n in ("華僑","鹽埔","東港漁港","東港大橋","進德大橋")):
+            features.append(way)
+    relations=[]
+    for rel in root.findall("relation"):
+        tags={t.attrib["k"]:t.attrib["v"] for t in rel.findall("tag")}
+        if tags.get("natural")!="water" and tags.get("waterway") not in ("riverbank","river"):continue
+        members=[{"type":m.attrib["type"],"ref":m.attrib["ref"],"role":m.attrib.get("role",""),"way":ways.get(m.attrib["ref"]) if m.attrib["type"]=="way" else None} for m in rel.findall("member")]
+        relations.append({"id":rel.attrib["id"],"version":rel.attrib.get("version"),"timestamp":rel.attrib.get("timestamp"),"tags":tags,"members":members})
+    out={"source":url,"attribution":"© OpenStreetMap contributors","license":"https://www.openstreetmap.org/copyright","crs":"EPSG:4326","status":"candidate_only","ways":features,"relations":relations}
+    (OUT/"donggang-yanpu-osm-waterfront.json").write_text(json.dumps(out,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
+    port_report["osmReceipt"]={"url":url,"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"ways":len(features),"relations":len(relations),"note":"Relations may be incomplete at bounding box; no polygon accepted without validation."}
+except Exception as e:port_report["osmError"]=str(e)
+(OUT/"donggang-yanpu-source-receipts.json").write_text(json.dumps(port_report,ensure_ascii=False,indent=2),encoding="utf-8")
+print("DONGGANG_YANPU_SOURCES "+json.dumps(port_report,ensure_ascii=False,separators=(",",":")))

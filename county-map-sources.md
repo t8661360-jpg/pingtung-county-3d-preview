@@ -181,3 +181,7 @@
 - 水底寮：NLSC 1150409 道路中心線，CI 47582126992 的官方來源連續路段4335.1m，終點120.594121,22.3872808與台1距0.0m；[公路局省道說明](https://www.thb.gov.tw/News.aspx?PageSize=100&n=455&page=1&sms=13741)及[臺灣公路工程111年4月](https://ws.thb.gov.tw/001/Upload/436/relfile/14675/215207/00de8932-17c9-4d2d-863d-4b7c0e256e71.pdf#page=16)。連接共同座標，不新增捷徑。
 - [大鵬灣風景區華僑市場](https://www.dbnsa.gov.tw/zh-tw/attraction/AttractionPage?a=256) 官方座標120.44256,22.467916；只標記位置。港區需另以[漁業署漁港區域電子圖資174140](https://data.gov.tw/en/datasets/174140)（V114.06，TWD97(2020)，政府資料開放授權第1版）與111年港區平面圖及水陸岸線核對，港區行政範圍不能當成水域。
 - 地形簡化岸線的沙灘網格替代舊矩形，位置沿用原景點錨點，不能作實測岸線；道路及列車縮尺屬美術調整，無線位位移。
+
+### V5.23 北端交通缺口
+- [V5.21 官方圖資產出15958881995](https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/47582126992/artifacts/15958881995) 的 county-road-source-candidates.geojson（NLSC ROAD 1150409，政府資料開放授權第1版），EPSG:3826連續線段圖，6m簡化。台17北端1207.94m、台1北端3346.36m；最大來源距離2.35/4.06m（101點），共同錨點0.0051/0.0029m，無人工跨缺口連線。台1舊折返兩頂點刪除。兩端只到官方行政界線，不表示完整高屏大橋或雙園大橋；[公路局橋梁確認](https://www.thb.gov.tw/News_Content_table.aspx?n=12181&s=287594)。橋面高度及橋墩是沿既有河道描繪的美術縮景，不供工程或跨縣導航。
+- 東港港區圖資來源[農業部J50](https://data.gov.tw/dataset/174140)與公開OpenStreetMap（ODbL，[著作權與授權](https://www.openstreetmap.org/copyright)）獨立取得與記錄，區分港區範圍及水岸，未驗證不寫入遊戲模型。
