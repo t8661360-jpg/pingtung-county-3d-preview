@@ -1,10 +1,10 @@
 """Compare existing simplified game geometry with downloaded official geometry.
 Read only explicitly declared CRS; no inferred projections or automatic relocation."""
-import csv, io, json, pathlib, re, statistics, zipfile
+import csv, io, json, math, pathlib, re, statistics, zipfile
 import geopandas as gpd
 import shapely
 from shapely.geometry import Point, Polygon, LineString, box, mapping
-from shapely.ops import transform, unary_union
+from shapely.ops import transform, unary_union, nearest_points
 from pyproj import CRS, Transformer
 OUT=pathlib.Path("audit-output")
 model=json.loads((OUT/"model.json").read_text(encoding="utf-8"))
@@ -141,13 +141,54 @@ def projected_boundary_distances(line,target,step=100):
         n=max(1,int(part.length/step))
         values.extend(part.interpolate(i/n,normalized=True).distance(target) for i in range(n+1))
     return stats(values)
+def boundary_hotspots(source, target, scope, direction, inverse, threshold=100, step=100):
+    """Both geometries are metric polygons. Largest part is not an island classification."""
+    if source.is_empty or target.is_empty or step <= 0 or threshold < 0:
+        raise ValueError('invalid hotspot input')
+    if source.geom_type not in ('Polygon','MultiPolygon') or target.geom_type not in ('Polygon','MultiPolygon'):
+        raise ValueError('nonpolygon boundary hotspot input')
+    parts=sorted([source] if source.geom_type=='Polygon' else source.geoms,key=lambda p:p.area,reverse=True)
+    features=[]; summaries=[]; boundary=target.boundary
+    for index,part in enumerate(parts):
+        rings=[('exterior',part.exterior)]+[('interior',r) for r in part.interiors]
+        count=0; maximum=0; samples=0
+        for ring_id,(ring_type,ring) in enumerate(rings):
+            n=max(1,math.ceil(ring.length/step))
+            for i in range(n):
+                p=ring.interpolate(i/n,normalized=True); d=p.distance(boundary)
+                samples+=1;maximum=max(maximum,d)
+                if d<=threshold:continue
+                count+=1; q=nearest_points(p,boundary)[1]
+                x,y=inverse(p.x,p.y);qx,qy=inverse(q.x,q.y)
+                props={'scope':scope,'direction':direction,'partIndex':index,'partType':'largest_polygon' if index==0 else 'secondary_polygon','ringType':ring_type,'ringIndex':ring_id,'distanceM':round(d,2),'nearestWGS84':[round(qx,7),round(qy,7)]}
+                features.append({'type':'Feature','geometry':{'type':'Point','coordinates':[round(x,7),round(y,7)]},'properties':props})
+        summaries.append({'partIndex':index,'partType':'largest_polygon' if index==0 else 'secondary_polygon','areaM2':round(part.area,2),'samples':samples,'maxM':round(maximum,2),'overThreshold':count})
+    return summaries,features
+
+def self_test_boundary_hotspots():
+    main=Polygon([(0,0),(1000,0),(1000,1000),(0,1000)],holes=[[(300,300),(700,300),(700,700),(300,700)]])
+    remote=Polygon([(3000,0),(3020,0),(3020,20),(3000,20)])
+    target=Polygon([(0,0),(1000,0),(1000,1000),(0,1000)])
+    parts,points=boundary_hotspots(shapely.MultiPolygon([main,remote]),target,'synthetic','officialToModel',from_metric)
+    assert len(parts)==2 and parts[0]['overThreshold']>0 and parts[1]['maxM']>=2000
+    assert any(p['properties']['ringType']=='interior' for p in points)
+    assert any(p['properties']['partType']=='secondary_polygon' for p in points)
+    assert len(points)==sum(p['overThreshold'] for p in parts)
+    same,empty=boundary_hotspots(target,target,'synthetic','modelToOfficial',from_metric)
+    assert same[0]['maxM']==0 and not empty
+    shifted=Polygon([(150,0),(1150,0),(1150,1000),(150,1000)])
+    local,pts=boundary_hotspots(shifted,target,'synthetic','modelToOfficial',from_metric)
+    assert local[0]['maxM']==150 and pts and all(p['properties']['partType']=='largest_polygon' for p in pts)
+    assert all(p['properties']['distanceM']>100 for p in pts)
+    print('synthetic boundary diagnostics: detached component, hole, identical, local shift passed')
+
 def towns(records):
     groups={}
     for row,g in records:
         if is_pingtung(row):groups.setdefault(town_name(row),[]).append(g)
     expected={t["name"] for t in model["towns"]}
     if set(groups)!=expected:raise ValueError("town name mismatch; missing "+str(sorted(expected-set(groups))))
-    out=[];features=[];official_parts=[];game_parts=[]
+    out=[];features=[];official_parts=[];game_parts=[];hotspot_features=[]
     for t in model["towns"]:
         official=unary_union([shapely.make_valid(g) for g in groups[t["name"]]])
         if official.is_empty or official.geom_type not in ("Polygon","MultiPolygon"):raise ValueError("nonpolygon town "+t["name"])
@@ -156,12 +197,23 @@ def towns(records):
             game=game.symmetric_difference(shapely.make_valid(metric(Polygon(ring))))
         official_parts.append(official);game_parts.append(game)
         out.append({"name":t["name"],"officialCoversGameCenter":bool(official.covers(metric(Point(t["center"])))),"officialAreaKm2":round(official.area/1e6,5),"symmetricDifferenceKm2":round(game.symmetric_difference(official).area/1e6,5),"modelToOfficialBoundary":projected_boundary_distances(game.boundary,official.boundary),"officialToModelBoundary":projected_boundary_distances(official.boundary,game.boundary)})
+        forward,pts=boundary_hotspots(game,official,t["name"],"modelToOfficial",from_metric)
+        reverse,pts2=boundary_hotspots(official,game,t["name"],"officialToModel",from_metric)
+        out[-1]["boundaryComponentDiagnostics"]={"modelToOfficial":forward,"officialToModel":reverse}
+        hotspot_features.extend(pts+pts2)
         features.append({"type":"Feature","properties":{"id":t["id"],"name":t["name"],"source":"NLSC official administrative boundary, unmodified reference"},"geometry":mapping(transform(from_metric,official))})
     union=unary_union(official_parts);game_union=unary_union(game_parts)
     if sum(g.area for g in official_parts)-union.area>100:raise ValueError("official town polygons overlap by >100 sq m; inspect before export")
+    county_forward,pts=boundary_hotspots(game_union,union,"county","modelToOfficial",from_metric)
+    county_reverse,pts2=boundary_hotspots(union,game_union,"county","officialToModel",from_metric)
+    hotspot_features.extend(pts+pts2)
+    # Geographic coordinates locate discrepancies for subsequent source review.
+    # A nearest point is not a matched vertex, survey correction or tidal shore.
+    hotspot_features.sort(key=lambda f:f["properties"]["distanceM"],reverse=True)
+    (OUT/"town-boundary-hotspots.geojson").write_text(json.dumps({"type":"FeatureCollection","features":hotspot_features},ensure_ascii=False,separators=(",",":")),encoding="utf-8")
     reference={"type":"FeatureCollection","features":features}
     (OUT/"town-reference.geojson").write_text(json.dumps(reference,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
-    return {"towns":out,"officialCount":len(groups),"officialUnionAreaKm2":round(union.area/1e6,4),"countySymmetricDifferenceKm2":round(game_union.symmetric_difference(union).area/1e6,4),"countyAdministrativeOuterBoundary":projected_boundary_distances(game_union.boundary,union.boundary),"boundaryNote":"official administrative polygons; not an independent tidal shoreline. Export is a reference, not a replacement of game collision data."}
+    return {"towns":out,"officialCount":len(groups),"officialUnionAreaKm2":round(union.area/1e6,4),"countySymmetricDifferenceKm2":round(game_union.symmetric_difference(union).area/1e6,4),"countyAdministrativeOuterBoundary":projected_boundary_distances(game_union.boundary,union.boundary),"countyOfficialToModelBoundary":projected_boundary_distances(union.boundary,game_union.boundary),"hotspotDiagnostics":{"sampleSpacingAtMostM":100,"thresholdM":100,"pointCount":len(hotspot_features),"file":"town-boundary-hotspots.geojson","countyModelToOfficial":county_forward,"countyOfficialToModel":county_reverse,"note":"largest/secondary polygon means area rank, not island identity; county and town samples are separate; legacy summary sampling retained for comparability."},"boundaryNote":"official administrative polygons; not an independent tidal shoreline. Export is a reference, not a replacement of game collision data."}
 def roads(records):
     out=[]
     for r in model["roads"]:
@@ -183,6 +235,7 @@ def rivers(records):
         if "coordinates" not in r:out.append({"name":name,"status":"bank_reference_not_centerline"});continue
         out.append({"name":name,**distances(r["coordinates"],unary_union(selected))})
     return out
+self_test_boundary_hotspots()
 for layer,fn in (("towns",towns),("roads",roads),("rail",rail),("rivers",rivers),("tributaries",rivers)):run(layer,fn)
 result["layers"]["dtm"]={"status":"not_validated","note":"no validated 20 m tile mosaic"}
 result["layers"]["landUse"]={"status":"point_reference_only","count":sum(x["status"]=="point_received_not_area_map" for x in receipts["landUse"]["samples"])}
