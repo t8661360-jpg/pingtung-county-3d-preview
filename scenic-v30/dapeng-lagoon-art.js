@@ -26,10 +26,10 @@ export function addDapengLagoon(scene,model){
  };
  vat.customProgramCacheKey=()=> 'main-dapeng-water-v1';
  const body=new T.Mesh(basin,vat);
- body.position.y=.033;body.receiveShadow=true;group.add(body);
+ body.position.y=-.15;body.receiveShadow=true;group.add(body);
  // The natural reed / shallow shelf follows the interior shore; the entrance
  // throat is deliberately left clear rather than outlining it with foam.
- for(const [offset,tint,dy,alpha] of [[.18,'#d4e3b5',.047,.89],[.39,'#9bcfc1',.046,.79]]){
+ for(const [offset,tint,dy,alpha] of [[.06,'#c7d7ac',-.138,.89],[.12,'#9bcfc1',-.139,.79]]){
   const verts=[],faces=[];
   for(let i=0;i<ring.length;i++){
    const p=ring[i],prev=ring[(i+ring.length-1)%ring.length],next=ring[(i+1)%ring.length];
@@ -69,7 +69,7 @@ export function addDapengLagoon(scene,model){
  for(let j=0;j<220&&n<56;j++){
   const [west,north,east,south]=model.bounds,x=west+(east-west)*next(),z=north+(south-north)*next();
   if(!model.water(x,z)||edgeDistance(x,z)<.35||Math.hypot(x-model.deck[2][0],z-model.deck[2][1])<1)continue;
-  const len=.04+next()*.15;marks.set([x,.044,z,x+len,.044,z-.019],n*6);n++;
+  const len=.04+next()*.15;marks.set([x,-.137,z,x+len,-.137,z-.019],n*6);n++;
  }
  const r=new T.BufferGeometry();r.setAttribute('position',new T.Float32BufferAttribute(marks.slice(0,n*6),3));const glints=new T.LineSegments(r,new T.LineBasicMaterial({color:color('#d0ebe0'),transparent:true,opacity:.39}));group.add(glints);
  return {shoreVertices:ring.length,shadeCount:n};

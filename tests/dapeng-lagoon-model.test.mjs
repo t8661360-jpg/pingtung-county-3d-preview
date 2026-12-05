@@ -15,5 +15,5 @@ test('Bay basin and defined entrance preserve island crossing and existing road 
 test('source tracing keeps the lagoon at the correct geographical scale',()=>{
  const [lon0,lat0]=BAY_GPS_OUTLINE[0],p=BAY_GPS_OUTLINE.map(([lon,lat])=>[(lon-lon0)*111320*Math.cos(lat0*Math.PI/180),(lat-lat0)*111320]);
  const area=Math.abs(p.reduce((sum,[x,z],i)=>sum+x*p[(i+1)%p.length][1]-z*p[(i+1)%p.length][0],0))/2;
- assert.ok(area>4.6e6&&area<6.2e6,`approximately 532 hectares; the traced outline includes channel and no fishponds (${Math.round(area)})`);
+ assert.ok(area>4.35e6&&area<4.55e6,`OSM mapped water area approximately 444ha; official 532ha uses a different extent (${Math.round(area)})`);
 });

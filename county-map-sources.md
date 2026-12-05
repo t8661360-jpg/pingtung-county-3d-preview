@@ -185,3 +185,7 @@
 ### V5.23 北端交通缺口
 - [V5.21 官方圖資產出15958881995](https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/47582126992/artifacts/15958881995) 的 county-road-source-candidates.geojson（NLSC ROAD 1150409，政府資料開放授權第1版），EPSG:3826連續線段圖，6m簡化。台17北端1207.94m、台1北端3346.36m；最大來源距離2.35/4.06m（101點），共同錨點0.0051/0.0029m，無人工跨缺口連線。台1舊折返兩頂點刪除。兩端只到官方行政界線，不表示完整高屏大橋或雙園大橋；[公路局橋梁確認](https://www.thb.gov.tw/News_Content_table.aspx?n=12181&s=287594)。橋面高度及橋墩是沿既有河道描繪的美術縮景，不供工程或跨縣導航。
 - 東港港區圖資來源[農業部J50](https://data.gov.tw/dataset/174140)與公開OpenStreetMap（ODbL，[著作權與授權](https://www.openstreetmap.org/copyright)）獨立取得與記錄，區分港區範圍及水岸，未驗證不寫入遊戲模型。
+
+### V5.24 東港水岸來源（2026-12-06）
+- [CI 原始產出](https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/47583169729/artifacts/15959815872)：農業部J50 V114.06（政府資料開放授權第1版）兩泊區公告範圍，39.0741ha、38.9342ha，不當作水域。OpenStreetMap API [原始範圍](https://api.openstreetmap.org/api/0.6/map?bbox=120.425,22.451,120.471,22.492) © OpenStreetMap contributors，[ODbL 1.0](https://www.openstreetmap.org/copyright)，原始XML sha256 e93e829822f42fe827ec68ce1224f9bc34e5dcf5f45018c1a93fdd4f4e45fc3d；652 ways及7 relations。來源sea由173469219、308298993、585473970、585473979於120.425,22.450,120.474,22.483局部polygonize；EPSG:3826簡化8m、河9408430簡化12m、潟湖9406829簡化10m後轉WGS84 6位小數。建物497889374、橋222746703/39762299/59843737/407747742/81161989、突堤738057272/1378001910及防波堤996801945/996802146/1443571550保留來源輪廓或線段。衍生水岸資料模組依ODbL公開，非潮汐或工程測量。大鵬灣OSM面積約444ha不同於官方約532ha統計範圍，來源不含完整出海水道，原遊戲橋保留，真實跨海橋線位及潮汐水道待完整比對。
+- 中澳、蛤板灣、白砂灣參考點距現有模型岸線6.21/4.38/50.36m；以既有岸線沿線300/100/260m的縮景段取樣，非實測沙灘長寬；南灣錨點仍須校正。

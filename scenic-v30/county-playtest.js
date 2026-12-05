@@ -54,7 +54,7 @@ import {makeNanwanRelief} from './nanwan-relief-model.js';
 import {makeNanwanReliefArt} from './nanwan-relief-art.js';
 import {mountNeishiCreek} from './neishi-creek-art.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
-import {FANGSHAN_PORTAL_WORLD,countyTowns,rasterCounty,mapToWorld,worldToMap,geo,railwayPoints as surveyedRailwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=v523-north-approaches';
+import {FANGSHAN_PORTAL_WORLD,countyTowns,rasterCounty,mapToWorld,worldToMap,geo,railwayPoints as surveyedRailwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=v524-waterfront';
 import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,distanceToRoute,dryRoadSegments,groundedFootpath} from './county-world-model.js';
 import {roundRoute} from './route-rounded-corners.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
@@ -65,8 +65,10 @@ import {makeGaopingCrossing,bridgeGrade} from './gaoping-crossing-model.js?v=202
 import {addGaopingCrossing,clipGaopingMouth} from './gaoping-crossing-art.js?v=20261205-gaoping-trunk';
 import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-model.js';
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v517-water-mask';
-import {dapengLagoon} from './dapeng-lagoon-model.js';
-import {addDapengLagoon} from './dapeng-lagoon-art.js';
+import {dapengLagoon} from './dapeng-lagoon-model.js?v=v524';
+import {waterfrontModel} from './waterfront-v524-model.js?v=v524';
+import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v524';
+import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v524';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
 const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('#town');
 const colors=['#9bc88c','#76b99a','#b8d7a0','#a4c69d','#b8d7a0','#9bc88c'];
@@ -78,7 +80,8 @@ const overviewPoints=[...overviewOutline,...[
  [120.753,22.629,10],[120.767,22.601,9.3],[120.722,22.763,7.8],
  [120.719,22.39,6],[120.812,22.127,3.5],
 ].map(([lon,lat,height])=>[...geo(lon,lat),height])];
-const townAt=rasterCounty(document.createElement('canvas'),outlineOf),donggangMid=makeDonggangMidRiver(geo),bayLand=dapengLagoon(geo),harbor=fangliaoHarbor(geo),gaoping=makeGaopingCrossing(geo),landAt=(x,z)=>{if(harbor.water(x,z)||gaoping.inWater(x,z))return null;if(bayLand.water(x,z))return bayLand.withinDeck(x,z)?'main':null;const q=townAt(x,z);return q==='T22'?'isle':q&&(!donggangMid.sample(x,z)||projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.54)>.15)?'main':null;};
+const waterfront=waterfrontModel(geo);
+const townAt=rasterCounty(document.createElement('canvas'),outlineOf),donggangMid=makeDonggangMidRiver(geo),bayLand=dapengLagoon(geo),harbor=fangliaoHarbor(geo),gaoping=makeGaopingCrossing(geo),landAt=(x,z)=>{if(waterfront.water(x,z))return waterfront.bridgeY(x,z)>.1?'main':null;if(harbor.water(x,z)||gaoping.inWater(x,z))return null;if(bayLand.water(x,z))return bayLand.withinDeck(x,z)?'main':null;const q=townAt(x,z);return q==='T22'?'isle':q&&(!donggangMid.sample(x,z)||projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.54)>.15)?'main':null;};
 for(const d of countyTowns){const o=document.createElement('option');o.value=d.id;o.textContent=d.name;choice.append(o);}
 try{
  const sc=new T.Scene();sc.background=new T.Color('#c0dcd7');sc.fog=new T.FogExp2('#c0dcd7',.00115);
@@ -108,6 +111,7 @@ try{
  clipFangliaoBasin(finish.relief,harbor.visibleSea,harbor);
  clipGaopingMouth(finish.relief,gaoping.mouthClip);
  clipGaopingMouth(finish.plain,gaoping.mouthClip);
+ const clipWaterfront=waterfrontMask([waterfront.sea.ring,waterfront.river.ring,bayLand.outline]);clipWaterfront(finish.plain);clipWaterfront(finish.relief);
 
  const ground=new T.Mesh(new T.PlaneGeometry(2300,2300),finish.water);ground.rotation.x=-Math.PI/2;ground.position.y=-.73;sc.add(ground);
  // The original sandy beveled miniature base now follows the county's dissolved exterior.
@@ -115,7 +119,7 @@ try{
  for(const ring of [mainlandShore,...COUNTY_SHORES.slice(1)]){
   const points=ring.map(([x,y])=>{const [wx,wz]=mapToWorld(x,y);return new T.Vector2(wx,-wz);});
   const shore=new T.ExtrudeGeometry(new T.Shape(points),{depth:.58,steps:1,bevelEnabled:true,bevelThickness:.14,bevelSize:.14,bevelSegments:2});
-  shore.rotateX(-Math.PI/2);const baked=new T.Mesh(shore,ring===mainlandShore?clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip,harbor,harbor.visibleSea),gaoping.mouthClip),linbianMouthClip):mat('#f1ddab'));baked.position.y=-.755;baked.receiveShadow=true;sc.add(baked);
+  shore.rotateX(-Math.PI/2);const baked=new T.Mesh(shore,ring===mainlandShore?clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip,harbor,harbor.visibleSea),gaoping.mouthClip),linbianMouthClip):mat('#f1ddab'));baked.position.y=-.755;baked.receiveShadow=true;if(ring===mainlandShore)clipWaterfront(baked.material);sc.add(baked);
   if(ring===mainlandShore)host.dataset.fangliaoBaseMasks=String(baked.material.userData.fangliaoMaskCount??0);
  }
  host.dataset.originalStyleRev=ORIGINAL_STYLE_REV;host.dataset.connectedLandmasses=String(COUNTY_SHORES.length);
@@ -126,7 +130,7 @@ try{
  const backdropGeometry=new T.ShapeGeometry(backdropShapes);
  backdropGeometry.rotateX(-Math.PI/2);
  const hinterland=new T.Mesh(backdropGeometry,clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#819779'),harbor.visibleSea,harbor),gaoping.mouthClip),linbianMouthClip));
- hinterland.position.y=-.17;sc.add(hinterland);
+ hinterland.position.y=-.17;clipWaterfront(hinterland.material);sc.add(hinterland);
  host.dataset.contextLand=String(backdropShapes.length);
  for(const [i,d] of countyTowns.entries()){
   const segments=outlineOf(d).match(/M[^Z]+Z/gi)||[];
@@ -138,6 +142,7 @@ try{
   const g=new T.ShapeGeometry(shapes);g.rotateX(-Math.PI/2);const mesh=new T.Mesh(g,finish.plain);mesh.receiveShadow=true;sc.add(mesh);
  }
  const countyBay=addDapengLagoon(sc,bayLand);
+ const waterfrontArt=mountWaterfront(sc,waterfront,bayLand,geo);host.dataset.waterfrontRevision='v524-source';host.dataset.waterfrontGeometry=JSON.stringify(waterfrontArt);
  const fishingHarbor=addFangliaoHarbor(sc,harbor,finish.water);
  host.dataset.fangliaoFishingBoats=String(fishingHarbor.boats);
  host.dataset.fangliaoMaskRevision='v519-shared-basin-and-base-sea-cut';
@@ -289,7 +294,7 @@ try{
  const marketPoint=geo(...HUAQIAO_MARKET.at);
  const marketCanvas=document.createElement('canvas');marketCanvas.width=384;marketCanvas.height=112;
  const ink=marketCanvas.getContext('2d');ink.fillStyle='#fff0ce';ink.fillRect(0,0,384,112);ink.strokeStyle='#9d5942';ink.lineWidth=7;ink.strokeRect(4,4,376,104);
- ink.fillStyle='#314b40';ink.textAlign='center';ink.textBaseline='middle';ink.font='bold 44px system-ui,sans-serif';ink.fillText('華僑市場',192,39);ink.font='24px system-ui,sans-serif';ink.fillText('官方位置・非港區模型',192,83);
+ ink.fillStyle='#314b40';ink.textAlign='center';ink.textBaseline='middle';ink.font='bold 44px system-ui,sans-serif';ink.fillText('華僑市場',192,39);ink.font='24px system-ui,sans-serif';ink.fillText('官方位置・來源縮景',192,83);
  const marketLabel=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(marketCanvas),depthWrite:false}));
  marketLabel.position.set(marketPoint[0],1.25,marketPoint[1]);marketLabel.scale.set(2.1,.6125,1);sc.add(marketLabel);
  const marketPin=new T.Mesh(new T.CylinderGeometry(.045,.045,.65,8),mat('#9d5942'));marketPin.position.set(marketPoint[0],.325,marketPoint[1]);sc.add(marketPin);
@@ -499,7 +504,7 @@ try{
  const fillBed=(x,z)=>illustrativeArt?hillside.terrainUnder(x,z,coastRoadDist)*T.MathUtils.smoothstep(creekModel.distanceTo([x,z]),.16,.44):0;
  const southLand=southFoothillSurface(geo,landAt,protection,candidate?.regionalOwns);
  const terrain=makeTaiwuSurface(geo,landAt,protection);
- const preRelief=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),fillBed(x,z),bridgeRise(x,z),bayLand.deckY(x,z),candidate?candidate.heightAt(x,z):0);
+ const preRelief=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),fillBed(x,z),bridgeRise(x,z),bayLand.deckY(x,z),waterfront.bridgeY(x,z),candidate?candidate.heightAt(x,z):0);
  const landPilot=fangshanPortal?makeFangshanRelief(geo,(x,z)=>landAt(x,z)==='main',preRelief,fangshanPortal,[
   ...protection.slice(1),{points:rail.points.slice(0,portalIndex+1),exposedApproach:true,halfWidth:.82,buffer:.45} 
  ]):null;
@@ -781,7 +786,7 @@ try{
    spot=b;
   }
   if(!spot)continue;
-  const port=new T.Group();port.position.set(spot[0],0,spot[1]);if(idx===0)port.scale.setScalar(.52);sc.add(port);
+  const port=new T.Group();port.position.set(spot[0],0,spot[1]);port.scale.setScalar(.52);sc.add(port);
   const add=(x,y,z,w,h,l,col)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,l),mat(col));m.position.set(x,y,z);port.add(m);return m;};
   const isBaisha=crossing.key==='donggang'&&idx===1;
   const isDafu=crossing.key==='yanpu'&&idx===1;
@@ -865,7 +870,7 @@ try{
  for(const p of clearPlatforms)reserved.push({point:p.position,radius:Math.hypot(p.length,p.width)*.5});
  if(fangliao)reserved.push(fangliao.reserved);
  if(landPilot)reserved.push({point:fangshanPortal.point,radius:4.55});
- const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>bayLand.water(x,z)||harbor.water(x,z)?null:townAt(x,z),heightAt,reserved});
+ const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>bayLand.water(x,z)||harbor.water(x,z)||waterfront.water(x,z)?null:townAt(x,z),heightAt,reserved});
  if(fangliao)originalArt.footprints.push(fangliao.footprint);
  if(landPilot)for(const n of [0,1.18,2.35])originalArt.footprints.push({x:fangshanPortal.point[0]+Math.sin(fangshanPortal.direction)*n,z:fangshanPortal.point[1]+Math.cos(fangshanPortal.direction)*n,radius:1.64});
  host.dataset.originalVenueCount=String(originalArt.landmarks.length);host.dataset.originalVenueIds=originalArt.landmarks.map(x=>x.id).join(',');
@@ -1110,7 +1115,9 @@ try{
  $('#gaoping-mouth-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gaoping.mouthFocus,'高屏溪｜新園—林園河口',mobileArt?.83:.90);};
  $('#gaoping-bridges-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gaoping.focus,'高屏溪｜新舊鐵路橋',mobileArt?.67:.61);};
  $('#fangliao-harbor-view').onclick=()=>{$('#play-tools').open=false;modelPeek(harbor.center,'枋寮漁港',mobileArt?.67:.58);};
- $('#donggang-market-view').onclick=()=>{$('#play-tools').open=false;modelPeek(marketPoint,'東港華僑市場｜官方定位，港區待重建',.62);};
+ $('#donggang-market-view').onclick=()=>{$('#play-tools').open=false;modelPeek(marketPoint,'東港華僑市場｜來源建築輪廓',.62);};
+ $('#donggang-estuary-view').onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.443,22.470),'東港溪下游與雙港｜來源水岸',mobileArt?.68:.60);};
+ $('#baisha-coast-view').onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.385,22.352),'白沙觀光港與中澳沙灘｜縮景',mobileArt?.58:.52);};
  $('#dapeng-lagoon-view').onclick=()=>{$('#play-tools').open=false;modelPeek(bayLand.center,'大鵬灣潟湖與跨海大橋',mobileArt?1.1:.86);};
  if(qingzhou)$('#qingzhou-swash-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(qingzhou.center,QINGZHOU_MAIN.name,.78); };
  bindPeek('#donggang-mid-river-view',[donggangMid.center[0],donggangMid.center[1]-.23],'東港溪跨溪橋',.78);
