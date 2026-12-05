@@ -3,7 +3,7 @@ import hashlib, json, pathlib, time, urllib.request, urllib.parse, zipfile, xml.
 from datetime import datetime, timezone
 OUT=pathlib.Path("audit-output"); OUT.mkdir(exist_ok=True)
 SOURCES=[
- ("towns","https://data.gov.tw/dataset/7441","https://www.tgos.tw/tgos/VirtualDir/Product/3fe61d4a-ca23-4f45-8aca-4a536f40f290/%E9%84%89%28%E9%8E%AE%E3%80%81%E5%B8%82%E3%80%81%E5%8D%80%29%E7%95%8C%E7%B7%9A1140318.zip"),
+ ("towns","https://data.gov.tw/dataset/7441","https://maps.nlsc.gov.tw/download/%E9%84%89%E9%8E%AE%E5%B8%82%E5%8D%80%E7%95%8C%E7%B7%9A(TWD97%E7%B6%93%E7%B7%AF%E5%BA%A6).zip"),
  ("roads","https://data.gov.tw/dataset/73232","https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/03D452C9-B893-4C58-A872-A9D73B58F27F/resource/A6E0ECEB-E8D4-4A7D-B47F-AFC48734F69B/download"),
  ("rail","https://data.gov.tw/dataset/73220","https://opdadm.moi.gov.tw/api/v1/no-auth/resource/api/dataset/299841E1-714A-40BA-AF4B-D6527EEA2A41/resource/801DECA5-E75E-40A4-816C-1BD6A1F322C9/download"),
  ("rivers","https://data.gov.tw/dataset/25781","https://gic.wra.gov.tw/gis/gic/API/Google/DownLoad.aspx?fname=RIVERPOLY&filetype=SHP"),
@@ -50,6 +50,7 @@ try:
     dtm["indexUrls"]=urls
     dtm.update(fetch(urls[0],OUT/"dtm-index.csv",8*1024*1024))
     dtm["status"]="index_received_not_tiles"
+    print("DTM_INDEX_SAMPLE "+(OUT/"dtm-index.csv").read_bytes()[:5000].decode("utf-8-sig",errors="replace"))
 except Exception as e:dtm["error"]=str(e)
 report["sources"].append(dtm)
 model=json.loads((OUT/"model.json").read_text(encoding="utf-8"))
