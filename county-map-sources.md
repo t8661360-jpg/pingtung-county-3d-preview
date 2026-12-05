@@ -161,3 +161,6 @@
 ### V5.1 來源與示意線位區分
 - 臺鐵加祿、內獅、枋山官方站址見 [5130](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5130)、[5140](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5140)、[5160](https://www.railway.gov.tw/tra-tip-web/tip/tip00H/tipH41/viewStaInfo/5160)。站址行政區分別為枋山鄉、枋山鄉、獅子鄉。
 - V5 可比較原有來源衍生鐵道與誇飾遊戲線，近線距非實測。預設地理檢視關閉 V4 推測田區；[2026年版20m DTM](https://data.gov.tw/dataset/178729) 和現行 [鄉鎮市界線](https://data.gov.tw/dataset/7441) 已確認資料集，尚未取得原始檔或替換原 DSM/Atlas。參閱 county-v5-audit.md。
+
+### V5.2 屏南鐵路來源線位候選
+- [內政部115年11月交通路網更新公告](https://www.moi.gov.tw/News_Content.aspx?n=2&s=343550)。預設地理檢視直接使用既有國測來源衍生軌跡，關閉原加祿—內獅人工東向位移與附加遊戲山坡；art=1保留舊示意。道路、鐵道與列車的遊戲比例不是實際寬高，尚未完成新圖資套疊、精密高程或實機驗收。參閱 county-v5-audit.md。

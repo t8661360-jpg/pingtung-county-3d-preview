@@ -178,9 +178,13 @@ try{
  const arterial=roads.findIndex(r=>r.name.startsWith('台1線'));
  const coastOriginal=roads[arterial].points,creekModel=makeNeishiCreek(geo);
  const drySurvey=mainlandShore.map(p=>mapToWorld(...p));
- const hillside=hillsideRail(geo,surveyedRailwayPoints,(x,z)=>insideSurveyShore([x,z],drySurvey)?'main':null);
- const railwayPoints=hillside.points;
- host.dataset.hillsideRail='active';
+ const surveyLand=(x,z)=>insideSurveyShore([x,z],drySurvey)?'main':null;
+ // Preserve the former miniature as an explicit illustration; the geographic
+ // candidate must not use its invented eastward rail shift.
+ const legacyHillside=hillsideRail(geo,surveyedRailwayPoints,surveyLand);
+ const hillside=illustrativeArt?legacyHillside:hillsideRail(geo,surveyedRailwayPoints,surveyLand,{shift:0});
+ const railwayPoints=illustrativeArt?hillside.points:surveyedRailwayPoints;
+ host.dataset.hillsideRail=illustrativeArt?'illustrative-offset':'source-aligned';
  const routes=[{points:railwayPoints,halfWidth:.48,buffer:.55},...roads.map(x=>({points:x.points,halfWidth:.69,buffer:.55})),...dryEnd.map(points=>({points,halfWidth:.69,buffer:.55}))];
  const dryTail=dryEnd.length?[dryEnd[0][0],...dryEnd.map(a=>a[1])]:[];
  const fangliaoOverpass=makeFangliaoOverpass(FANG_LIAO_OVERPASS_W,roads[arterial].points);
@@ -206,8 +210,9 @@ try{
  const fangshanPortal=portalIndex>=0?addFangshanRailEntry(sc,rail,portalAt):null;
  host.dataset.fangshanRailExtension=String(Boolean(fangshanPortal));
  const footingClear=routes.slice(1).map(p=>({...p,halfWidth:.58,buffer:.10}));
- const north=makeNorthRailProfile(rail,NORTH_RAIL_TRACK),gaopingGrade=bridgeGrade(geo,rail),hillGrade=d=>{const p=sampleRoute(rail,d);return p?hillside.grade(p.x,p.z):0;},heightOnTrack=d=>Math.max(linbian.height(d),north.height(d),gaopingGrade.height(d),hillGrade(d));
- const combined={...linbian,surfaceEnd:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.30)),otherAnchors:[...north.anchors,...gaopingGrade.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end]],scaledTrack:d=>{if(d<=gaopingGrade.end)return .75+.25*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end);return 1;},groundedAt:d=>{const p=sampleRoute(rail,d);return p&&hillGrade(d)>.012&&creekModel.distanceTo([p.x,p.z])>.18;},section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
+ const north=makeNorthRailProfile(rail,NORTH_RAIL_TRACK),gaopingGrade=bridgeGrade(geo,rail),hillGrade=d=>{if(!illustrativeArt)return 0;const p=sampleRoute(rail,d);return p?hillside.grade(p.x,p.z):0;},heightOnTrack=d=>Math.max(linbian.height(d),north.height(d),gaopingGrade.height(d),hillGrade(d));
+ const railArtScale=d=>{if(illustrativeArt)return 1;const p=sampleRoute(rail,d);return p?coastRailWidths.rail([p.x,p.z]):1;};
+ const combined={...linbian,surfaceEnd:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.30)),otherAnchors:[...north.anchors,...gaopingGrade.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end]],scaledTrack:d=>{if(d<=gaopingGrade.end)return .75+.25*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end);return railArtScale(d);},groundedAt:d=>{const p=sampleRoute(rail,d);return p&&hillGrade(d)>.012&&creekModel.distanceTo([p.x,p.z])>.18;},section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
  const northStation=addPingtungNorthStations(sc,north);
  host.dataset.pingtungStationHeight=northStation.rise.toFixed(3);host.dataset.chaozhouStationHeight=northStation.chao.rise.toFixed(3);
  const built=plantRailSection(sc,rail,combined,(x,z,r)=>(landAt(x,z)==='main'||gaoping.inWater(x,z))&&!donggangMid.sample(x,z,r+.08)&&hasClearFootprint([x,z],r+.08,footingClear));
@@ -235,7 +240,7 @@ try{
  for(const d of railwayStations){
   if(!LEGACY_PLATFORM_NAMES.includes(d.name))continue;
   const dimensions=d.name==='枋寮'?{length:2.15,width:.64}:{length:1.72,width:.53};
-  const displayPin=d.name==='內獅'?(hillside.pointAt(d.point[1])??d.point):d.point;
+  const displayPin=illustrativeArt&&d.name==='內獅'?(hillside.pointAt(d.point[1])??d.point):d.point;
   const fit=stationPlatformLayout(displayPin,railwayPoints,routes.slice(1),p=>landAt(...p)==='main',dimensions);
   if(fit)clearPlatforms.push({name:d.name,...fit});
  }
@@ -444,7 +449,7 @@ try{
  }
 
  const coastRoadDist=(x,z)=>distanceToRoute([x,z],coastOriginal);
- const fillBed=(x,z)=>hillside.terrainUnder(x,z,coastRoadDist)*T.MathUtils.smoothstep(creekModel.distanceTo([x,z]),.16,.44);
+ const fillBed=(x,z)=>illustrativeArt?hillside.terrainUnder(x,z,coastRoadDist)*T.MathUtils.smoothstep(creekModel.distanceTo([x,z]),.16,.44):0;
  const southLand=southFoothillSurface(geo,landAt,protection,candidate?.regionalOwns);
  const terrain=makeTaiwuSurface(geo,landAt,protection);
  const preRelief=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),fillBed(x,z),bridgeRise(x,z),bayLand.deckY(x,z),candidate?candidate.heightAt(x,z):0);
@@ -536,7 +541,7 @@ try{
  const fangliao=fangliaoFrontage(clearPlatforms.find(d=>d.name==='枋寮'),routes,p=>townAt(...p)==='T16'&&landAt(...p)==='main',heightAt);
  for(const d of clearPlatforms){
   if(d.name==='枋寮'&&fangliao?.onPlatform)continue;
-  const base=Math.max(heightAt(...d.position),hillside.grade(...d.anchor));
+  const base=Math.max(heightAt(...d.position),illustrativeArt?hillside.grade(...d.anchor):0);
   const footing=d.name==='內獅'?fitCountyPlatform(d,heightAt,base):null;
   addClearStation(sc,d.name,d,footing?.top??base,footing?.ring);
   if(footing)host.dataset.neishiFoundation='terrain-fitted';
@@ -632,7 +637,7 @@ try{
  piece(.12,.075,.09,'#68a184', .95,.97,.76);
  host.dataset.countyFerryArt='rail-and-bridge-lights';
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
- const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.28)-.02),widthAt:d=>.80+.20*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end),sizeAt:()=>1});host.dataset.trainArt='v48-steam-5';
+ const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.28)-.02),widthAt:d=>(.80+.20*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end))*railArtScale(d),sizeAt:()=>1});host.dataset.trainArt='v48-steam-5';
  const closestLand=(p,id,requireTown=null)=>{
   for(let rad=0;rad<34;rad+=.35)for(let k=0;k<24;k++){const q=[p[0]+Math.cos(k*Math.PI/12)*rad,p[1]+Math.sin(k*Math.PI/12)*rad];if(landAt(...q)===id&&(!requireTown||townAt(...q)===requireTown))return q;}
   return null;
@@ -865,8 +870,8 @@ try{
  const auditLines=new T.Group();auditLines.name='地理校對參照線';auditLines.visible=false;sc.add(auditLines);
  const auditSouth=p=>p[1]>=geo(120.62,22.34)[1]&&p[1]<=geo(120.67,22.26)[1];
  function auditLine(points,color){const line=new T.Line(new T.BufferGeometry().setFromPoints(points.map(p=>new T.Vector3(p[0],heightAt(...p)+.72,p[1]))),new T.LineBasicMaterial({color,depthTest:false,depthWrite:false}));line.renderOrder=100;auditLines.add(line);}
- const refSouth=surveyedRailwayPoints.filter(auditSouth),gameSouth=railwayPoints.filter(auditSouth);
- if(refSouth.length>1&&gameSouth.length>1){auditLine(refSouth,0x00baff);auditLine(gameSouth,0xff6c30);const delta=Math.max(...gameSouth.map(p=>distanceToRoute(p,surveyedRailwayPoints)));host.dataset.railReferenceDeviation=delta.toFixed(3);const stat=$('#audit-offset');if(stat)stat.textContent='最大平面最近線距：'+delta.toFixed(3)+' 遊戲單位（非實測公尺）';}
+ const refSouth=surveyedRailwayPoints.filter(auditSouth),gameSouth=legacyHillside.points.filter(auditSouth);
+ if(refSouth.length>1&&gameSouth.length>1){auditLine(refSouth,0x00baff);auditLine(gameSouth,0xff6c30);const delta=Math.max(...gameSouth.map(p=>distanceToRoute(p,surveyedRailwayPoints)));host.dataset.legacyRailReferenceDeviation=delta.toFixed(3);const active=railwayPoints.filter(auditSouth);const activeDelta=Math.max(0,...active.map(p=>distanceToRoute(p,surveyedRailwayPoints)));host.dataset.railReferenceDeviation=activeDelta.toFixed(3);const stat=$('#audit-offset');if(stat)stat.textContent='目前線位偏移：'+activeDelta.toFixed(3)+'；舊版美術偏移：'+delta.toFixed(3)+' 遊戲單位（對既有參照線，非實測誤差）';}
  const auditButton=$('#audit-reference');if(auditButton)auditButton.onclick=()=>{auditLines.visible=!auditLines.visible;auditButton.setAttribute('aria-pressed',String(auditLines.visible));};
  const home=civicStart?closestLand([civicStart[0],civicStart[1]+4.2],'main','T01'):null;
  if(playtestStart==='trail-eluanbi')host.dataset.capeTrailTest=JSON.stringify(parkPath);
