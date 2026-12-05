@@ -2,14 +2,14 @@ import {makeLinbianRiver,makeLaisheRiver} from './linbian-river-model.js?v=20261
 import {mountLinbianRiver,makeLinbianMouthClip,clipLinbianOutlet} from './linbian-river-art.js?v=v53';
 import {overviewCenter,overviewFit} from './county-overview-fit.js?v=20261205-county-relief-fit';
 import {applyMapOrbit,wrapBearing} from './county-camera-orbit.js?v=20261205-camera-orbit';
-import {addFangshanRailEntry} from './fangshan-portal-art.js?v=20261205-fangshan-recessed-ridgeline';
+import {addFangshanRailEntry} from './fangshan-portal-art.js?v=v510-portal';
 import {addGangkouRiver} from './gangkou-river-art.js?v=v53';
 import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-ledges';
 import {addSouthwestShore} from './southwest-shore-art.js?v=v5-shore-topology';
 import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-recessed-ridgeline';
 import {mountRidgeForest} from './ridge-forest-pilot.js?v=art-v4';
 import {mountLandscapeMosaic} from './county-landscape-mosaic.js?v=art-v4';
-import {pilotSurface} from './mainland-ridge-pilot.js?v=v59-coast';
+import {pilotSurface} from './mainland-ridge-pilot.js?v=v510-portal';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
 import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=20261205-hillside-rail-r3';
 import {FANG_LIAO_STATION,fangliaoFrontage} from './fangliao-station-layout.js';
@@ -211,12 +211,18 @@ try{
  host.dataset.fangshanRailExtension=String(Boolean(fangshanPortal));
  const footingClear=routes.slice(1).map(p=>({...p,halfWidth:.58,buffer:.10}));
  const north=makeNorthRailProfile(rail,NORTH_RAIL_TRACK),gaopingGrade=bridgeGrade(geo,rail),hillGrade=d=>{if(!illustrativeArt)return 0;const p=sampleRoute(rail,d);return p?hillside.grade(p.x,p.z):0;},heightOnTrack=d=>Math.max(linbian.height(d),north.height(d),gaopingGrade.height(d),hillGrade(d));
- const railArtScale=d=>{if(illustrativeArt)return 1;const p=sampleRoute(rail,d);return p?coastRailWidths.rail([p.x,p.z]):1;};
+ const railArtScale=d=>{
+  const p=sampleRoute(rail,d);
+  const coast=illustrativeArt?1:p?coastRailWidths.rail([p.x,p.z]):1;
+  const portal=fangshanPortal?1-(1-fangshanPortal.miniatureScale)*T.MathUtils.smoothstep(d,portalAt-7,portalAt-1.2):1;
+  return Math.min(coast,portal);
+ };
  const combined={...linbian,miniatureAt:railArtScale,surfaceEnd:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.30)),otherAnchors:[...north.anchors,...gaopingGrade.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end]],scaledTrack:d=>{if(d<=gaopingGrade.end)return .75+.25*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end);return railArtScale(d);},groundedAt:d=>{const p=sampleRoute(rail,d);return p&&hillGrade(d)>.012&&creekModel.distanceTo([p.x,p.z])>.18;},section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
  const northStation=addPingtungNorthStations(sc,north);
  host.dataset.pingtungStationHeight=northStation.rise.toFixed(3);host.dataset.chaozhouStationHeight=northStation.chao.rise.toFixed(3);
  const built=plantRailSection(sc,rail,combined,(x,z,r)=>(landAt(x,z)==='main'||gaoping.inWater(x,z))&&!donggangMid.sample(x,z,r+.08)&&hasClearFootprint([x,z],r+.08,footingClear));
- host.dataset.coastalArtRevision='v59-continuous-asphalt-scaled-track';
+ host.dataset.coastalArtRevision='v510-recessed-concrete-portal';
+ if(fangshanPortal)host.dataset.portalArt=JSON.stringify({opening:fangshanPortal.opening,crown:fangshanPortal.crown,scale:fangshanPortal.miniatureScale});
  host.dataset.railSleepers=String(built.ties);host.dataset.linbianPiers=String(built.linbianPiers);host.dataset.pingtungPiers=String(built.otherPiers);
  host.dataset.linbianTrackHeight=linbian.height(linbian.station).toFixed(3);
  const linbianScene=addLinbianStation(sc,linbian);

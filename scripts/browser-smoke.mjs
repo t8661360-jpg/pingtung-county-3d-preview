@@ -22,7 +22,9 @@ try{
    assert.equal(Number(status.railReferenceDeviation),0);
    if(touch){if(!await page.locator('body').evaluate(e=>e.classList.contains('preview-playing')))await page.locator('#start-preview').click();await page.waitForFunction(()=>document.body.classList.contains('preview-playing'));}
    await page.screenshot({path:'audit-output/screens/'+label+'-south.png',timeout:30000});
-   assert.equal(status.coastalArtRevision,'v59-continuous-asphalt-scaled-track');
+   assert.equal(status.coastalArtRevision,'v510-recessed-concrete-portal');
+   const portal=JSON.parse(status.portalArt);
+   assert.ok(portal.opening>.55*portal.scale&&portal.crown>(2.05*1.015+.26)*portal.scale,'scaled train envelope clears illustrated bore');
    await page.locator('#play-tools summary').click();
    await page.locator('#fangshan-rail-view').click();
    await page.waitForTimeout(1200);
