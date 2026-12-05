@@ -2,7 +2,7 @@ import {makeLinbianRiver,makeLaisheRiver} from './linbian-river-model.js?v=20261
 import {mountLinbianRiver,makeLinbianMouthClip,clipLinbianOutlet} from './linbian-river-art.js?v=v53';
 import {overviewCenter,overviewFit} from './county-overview-fit.js?v=20261205-county-relief-fit';
 import {applyMapOrbit,wrapBearing} from './county-camera-orbit.js?v=20261205-camera-orbit';
-import {addFangshanRailEntry} from './fangshan-portal-art.js?v=v510-portal';
+import {addFangshanRailEntry} from './fangshan-portal-art.js?v=v515-portal';
 import {addGangkouRiver} from './gangkou-river-art.js?v=v53';
 import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-ledges';
 import {addSouthwestShore} from './southwest-shore-art.js?v=v5-shore-topology';
@@ -221,8 +221,8 @@ try{
  const northStation=addPingtungNorthStations(sc,north);
  host.dataset.pingtungStationHeight=northStation.rise.toFixed(3);host.dataset.chaozhouStationHeight=northStation.chao.rise.toFixed(3);
  const built=plantRailSection(sc,rail,combined,(x,z,r)=>(landAt(x,z)==='main'||gaoping.inWater(x,z))&&!donggangMid.sample(x,z,r+.08)&&hasClearFootprint([x,z],r+.08,footingClear));
- host.dataset.coastalArtRevision='v510-recessed-concrete-portal';
- if(fangshanPortal)host.dataset.portalArt=JSON.stringify({opening:fangshanPortal.opening,crown:fangshanPortal.crown,scale:fangshanPortal.miniatureScale});
+ host.dataset.coastalArtRevision='v515-continuous-portal-liner';
+ if(fangshanPortal)host.dataset.portalArt=JSON.stringify({opening:fangshanPortal.opening,crown:fangshanPortal.crown,scale:fangshanPortal.miniatureScale,coverDepth:fangshanPortal.coverDepth,linerStart:fangshanPortal.linerStart,linerEnd:fangshanPortal.linerEnd,linerSections:fangshanPortal.linerSectionCount});
  host.dataset.railSleepers=String(built.ties);host.dataset.linbianPiers=String(built.linbianPiers);host.dataset.pingtungPiers=String(built.otherPiers);
  host.dataset.linbianTrackHeight=linbian.height(linbian.station).toFixed(3);
  const linbianScene=addLinbianStation(sc,linbian);
