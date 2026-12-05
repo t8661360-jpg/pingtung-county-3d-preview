@@ -20,13 +20,18 @@ try{
    assert.ok(Number(status.mainlandRidgeTriangles)>0);
    assert.ok(Number(status.railSleepers)>0);
    assert.equal(Number(status.railReferenceDeviation),0);
+   if(touch){if(!await page.locator('body').evaluate(e=>e.classList.contains('preview-playing')))await page.locator('#start-preview').click();await page.waitForFunction(()=>document.body.classList.contains('preview-playing'));}
    await page.screenshot({path:'audit-output/screens/'+label+'-south.png',timeout:30000});
+   await page.locator('#play-tools summary').click();
    await page.locator('#audit-reference').click();
    assert.equal(await page.locator('#audit-reference').getAttribute('aria-pressed'),'true');
    await page.locator('#art-county-view').click();
+   await page.locator('#play-tools summary').click();
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-county.png',timeout:30000});
+   await page.locator('#play-tools summary').click();
    await page.locator('#art-pawn-view').click();
+   await page.locator('#play-tools summary').click();
    await page.waitForTimeout(700);
    assert.equal(await page.locator('#world').getAttribute('data-trip'),'on-foot');
    assert.equal(errors.length,0,errors.join('\n'));
