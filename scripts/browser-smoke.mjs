@@ -11,7 +11,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v515',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v516',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -42,6 +42,17 @@ try{
    await page.locator('#play-tools summary').click();
    await page.locator('#audit-reference').click();
    assert.equal(await page.locator('#audit-reference').getAttribute('aria-pressed'),'true');
+   assert.equal(status.harborAuditHotspots,'12');
+   assert.equal(status.harborAuditSource,'NLSC-TOWN-MOI-1120317-v513');
+   assert.equal(Number(status.harborAuditMaxM),199.01);
+   await page.locator('#harbor-audit-reference').click();
+   assert.equal(await page.locator('#harbor-audit-reference').getAttribute('aria-pressed'),'true');
+   await page.locator('#fangliao-harbor-view').click();
+   await page.waitForTimeout(1200);
+   await page.screenshot({path:'audit-output/screens/'+label+'-fangliao-boundary.png',timeout:30000});
+   await page.locator('#play-tools summary').click();
+   await page.locator('#harbor-audit-reference').click();
+   assert.equal(await page.locator('#harbor-audit-reference').getAttribute('aria-pressed'),'false');
    await page.locator('#art-county-view').click();
    await page.locator('#play-tools summary').click();
    await page.waitForTimeout(1200);
