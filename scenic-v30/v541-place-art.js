@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {LandmarkLODManager} from './LandmarkLODManager.js?v=v542';
 import {PLACES,placeMiniature,riverBoundarySegments} from './v541-place-model.js';
 const gold='#d7ad55',red='#a84432',stone='#b9b3a2',wood='#825d3d',cream='#eee6d3',teal='#538c91';
 function buildModel(kind,g){
@@ -76,21 +77,18 @@ function buildModel(kind,g){
 }
 export function mountV541Places(scene,{geo,townAt,landAt,heightAt,clear,reserved,existing,shore,nearWater,reduceMotion}){
  const group=new T.Group();group.name='V541地標與原創迎賓設施';scene.add(group);
- const entries=[],animations=[],footprints=[],pickables=[];
+ const entries=[],animations=[],footprints=[];
  for(const spec of PLACES){
   const p=placeMiniature(spec,{geo,townAt,landAt,heightAt,clear:(x,z,r)=>clear(x,z,r)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
   if(!p){entries.push({...spec,point:geo(...spec.at),placed:false});continue}
   const target=new T.Group();target.name=spec.id;target.position.set(p.point[0],p.y,p.point[1]);target.rotation.y=spec.yaw;target.scale.setScalar(p.scale);group.add(target);
-  animations.push(...buildModel(spec.kind,target));const entry={...spec,...p,placed:true,target};entries.push(entry);reserved.push({point:p.point,radius:p.radius});footprints.push({x:p.point[0],z:p.point[1],radius:p.radius});pickables.push(target);target.userData.v541=entry;
+  animations.push(...buildModel(spec.kind,target));const entry={...spec,...p,placed:true,target};entries.push(entry);reserved.push({point:p.point,radius:p.radius});footprints.push({x:p.point[0],z:p.point[1],radius:p.radius});
  }
- for(const e of existing){if(e.point)entries.push({...e,placed:true});}
+ for(const e of existing){if(e.point)entries.push({...e,placed:Boolean(e.target)});}
  const border=new T.Group();border.name='高屏溪附近既有行政外框（模型參考）';border.visible=false;group.add(border);
  const segments=riverBoundarySegments(shore,{nearWater,minZ:geo(120.45,22.84)[1],maxZ:geo(120.43,22.49)[1]});
  const coords=segments.flatMap(pair=>pair.map(p=>new T.Vector3(p[0],Math.max(0,heightAt(...p))+.10,p[1])));
  if(coords.length)border.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(coords),new T.LineBasicMaterial({color:0xf0cc76,depthWrite:false})));
- for(const e of entries.filter(x=>x.placed)){
-  const c=document.createElement('canvas');c.width=512;c.height=100;const ctx=c.getContext('2d');ctx.fillStyle='#274d46';ctx.fillRect(0,0,512,100);ctx.strokeStyle='#e0bd72';ctx.lineWidth=5;ctx.strokeRect(3,3,506,94);ctx.font='bold 32px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff5db';ctx.fillText(e.name,256,50,490);
-  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const label=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false}));label.position.set(e.point[0],heightAt(...e.point)+(e.id==='eluanbi'?5.7:e.id==='vase-rock'?2.8:2.15),e.point[1]);label.scale.set(3.6,.70,1);label.userData.v541=e;group.add(label);e.label=label;pickables.push(label);
- }
- return {entries,footprints,border,segments:segments.length,pick(ray){for(const hit of ray.intersectObjects(pickables.filter(o=>o.visible),true)){let o=hit.object;while(o){if(o.userData.v541)return o.userData.v541;o=o.parent;}}return null;},update(clock,camera){for(const e of entries){if(e.label)e.label.visible=Math.hypot(camera.position.x-e.point[0],camera.position.z-e.point[1])<42&&camera.position.y<100;}if(!reduceMotion())for(const a of animations)a(clock);}};
+ const lod=new LandmarkLODManager(scene,entries,{heightAt});
+ return {entries:lod.entries,footprints,border,segments:segments.length,lod,pick:ray=>lod.pick(ray),update(clock,camera,canvas,activeId){if(!reduceMotion())for(const a of animations)a(clock);lod.update(camera,canvas,activeId);}};
 }

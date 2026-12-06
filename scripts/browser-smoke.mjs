@@ -37,7 +37,23 @@ try{
    assert.ok(Number(status.railSleepers)>0);
    assert.equal(Number(status.railReferenceDeviation),0);
    if(touch){if(!await page.locator('body').evaluate(e=>e.classList.contains('preview-playing')))await page.locator('#start-preview').click();await page.waitForFunction(()=>document.body.classList.contains('preview-playing'));}
-   const primary=JSON.parse(status.primaryRoadReferences);assert.deepEqual(primary.map(r=>r.route),[1,17,26]);assert.equal(primary.reduce((n,r)=>n+r.sourceEdges,0),1677);
+   const landmarks=JSON.parse(status.landmarkLodAudit);
+    assert.equal(new Set(landmarks.map(e=>e.id)).size,13);
+    assert.equal(landmarks.length,13);
+    assert.ok(landmarks.some(e=>e.id==='dajian-peak')&&landmarks.some(e=>e.id==='dajian-deck'));
+    assert.ok(landmarks.some(e=>e.hasModel));
+    for(const e of landmarks.filter(x=>x.hasModel))assert.ok(e.lowerBound>e.top&&e.y>e.lowerBound,JSON.stringify(e));
+    assert.equal(await page.locator('#camera-preset-select optgroup[data-landmark-group="major-3d-landmarks"] option').count(),8);
+    assert.equal(await page.locator('#camera-preset-select optgroup[data-landmark-group="welcome-gateways"] option').count(),4);
+    await page.locator('#play-tools summary').click();
+    const focusLandmark=landmarks.find(e=>e.id==='eluanbi'&&e.hasModel)??landmarks.find(e=>e.hasModel);
+    const beforeLandmark=await page.locator('#world').getAttribute('data-playtest-position');
+    await page.locator('#camera-preset-select').selectOption(focusLandmark.id);
+    await page.waitForFunction(id=>document.querySelector('#world').dataset.landmarkFocusId===id,focusLandmark.id);
+    assert.equal(await page.locator('#world').getAttribute('data-playtest-position'),beforeLandmark);
+    assert.ok(await page.locator('#teleport-to-view').isEnabled());
+    await page.screenshot({path:'audit-output/screens/'+label+'-v542-landmark.png'});
+    const primary=JSON.parse(status.primaryRoadReferences);assert.deepEqual(primary.map(r=>r.route),[1,17,26]);assert.equal(primary.reduce((n,r)=>n+r.sourceEdges,0),1677);
    const anchors=JSON.parse(status.townshipAnchors);assert.equal(anchors.length,33);assert.equal(new Set(anchors.map(v=>v.id)).size,33);
    await page.locator('#play-tools summary').click();await page.locator('#tai24-reference').click();assert.equal(await page.locator('#tai24-reference').getAttribute('aria-pressed'),'true');await page.locator('#tai24-reference').click();
    await page.locator('#town').selectOption('T04');await page.waitForFunction(()=>document.querySelector('#place')?.textContent==='恆春鎮');

@@ -1,4 +1,5 @@
-import {mountV541Places} from './v541-place-art.js?v=v541';
+import {mountV541Places} from './v541-place-art.js?v=v542';
+import {populateLandmarkMenu,fitLandmarkFront} from './LandmarkMenuAndLODSync.js?v=v542';
 import {mountAuditPanel} from './audit-inspector-panel.js?v=v540';
 import {AuditPins3DManager} from './AuditPins3D.js?v=v540';
 import {displayHeight} from './coastal-render-datum.js?v=v536';
@@ -321,7 +322,7 @@ try{
  const padSamples=[[-1,-1],[-1,1],[1,-1],[1,1],[0,0]];
  // Preserve the official road. Use the most compact pad only if necessary
  // to keep the original recognizable landmark grounded and clear of traffic.
- let towerPos=null,towerScale=1;
+ let towerPos=null,towerScale=1,towerTarget=null;
  if(tower){
   for(const scale of [1,.66,.60]){
    const pad=1.56*scale,radius=2.35*scale;
@@ -335,7 +336,7 @@ try{
  let modelOnGround=false;
  if(towerPos){
   tower.point=towerPos;
-  const g=new T.Group();g.position.set(towerPos[0],0,towerPos[1]);g.scale.setScalar(towerScale);sc.add(g);
+  const g=new T.Group();g.position.set(towerPos[0],0,towerPos[1]);g.scale.setScalar(towerScale);sc.add(g);towerTarget=g;
   const add=(geometry,y,col,z=0)=>{const m=new T.Mesh(geometry,mat(col));m.position.set(0,y,z);g.add(m);};
   add(new T.BoxGeometry(3.1,.22,3.1),.11,'#c8c2a6');
   add(new T.CylinderGeometry(.94,1.08,.43,32),.435,'#f5edda');
@@ -390,7 +391,7 @@ try{
  host.dataset.lighthouse=String(modelOnGround);
  // Ceremonial gateway: hand-built miniature with a walk-through middle bay.
  const gateway=modelSights.find(d=>d.model==='donggang-gate');
- let gateGround=false,gatePos=null;
+ let gateGround=false,gatePos=null,gateTarget=null;
  if(gateway){
   let at=null;
   const harborKeepout=[modelFerry[0],geo(120.43733,22.47047)];
@@ -400,7 +401,7 @@ try{
   }
   if(at){
    gateway.point=at;gatePos=at;
-   const g=new T.Group();g.position.set(at[0],0,at[1]);sc.add(g);
+   const g=new T.Group();g.position.set(at[0],0,at[1]);sc.add(g);gateTarget=g;
    const add=(geometry,x,y,z,col)=>{const m=new T.Mesh(geometry,mat(col));m.position.set(x,y,z);g.add(m);return m;};
    add(new T.BoxGeometry(3.6,.12,2.42),0,.06,0,'#bb9671');
    for(const px of [-1.49,-.66,.66,1.49]){
@@ -759,7 +760,7 @@ try{
  // Miniature Vase Rock. Coordinates: Dapeng Bay National Scenic Area, attraction 222.
  // Keep the entire small rock offshore and clear of both operational ferry paths.
  const vaseRef=geo(120.38076,22.35566);
- let vase=null;
+ let vase=null,vaseTarget=null;
  const vaseOffshore=p=>Array.from({length:12},(_,i)=>[p[0]+.83*Math.cos(i*Math.PI/6),p[1]+.83*Math.sin(i*Math.PI/6)]).every(q=>!landAt(...q));
  for(let d=0;d<=2.40&&!vase;d+=.15){
   for(let i=0;i<(d?24:1);i++){
@@ -768,7 +769,7 @@ try{
   }
  }
  if(vase){
-  const rock=new T.Group();rock.position.set(vase[0],-.76,vase[1]);rock.rotation.y=.23;sc.add(rock);
+  const rock=new T.Group();rock.position.set(vase[0],-.76,vase[1]);rock.rotation.y=.23;sc.add(rock);vaseTarget=rock;
   const profile=[[.43,0],[.45,.17],[.34,.29],[.28,.45],[.34,.66],[.46,.81],[.63,1.02],[.69,1.19],[.58,1.38],[.47,1.44]];
   const strata=['#8f8468','#a39474','#a19378','#a89879','#b2a180','#b3a383','#b1a07e','#c0b090','#ada286'];
   for(let j=1;j<profile.length;j++){
@@ -909,9 +910,10 @@ try{
  const v541RoadKeepout=PRIMARY_ROAD_SOURCE.flatMap(s=>s.parts.map(p=>({points:p.map(q=>geo(...q)),halfWidth:.17,buffer:.12})));
  const placesV541=mountV541Places(sc,{geo,townAt,landAt,heightAt,reserved,shore:mainlandShore.map(p=>mapToWorld(...p)),nearWater:(x,z)=>gaoping.inWater(x,z)||[[.4,0],[-.4,0],[0,.4],[0,-.4]].some(([dx,dz])=>gaoping.inWater(x+dx,z+dz)),reduceMotion:()=>reduceMotion.matches,
   clear:(x,z,r)=>plotClear(x,z,r)&&hasClearFootprint([x,z],r,routes)&&hasClearFootprint([x,z],r,v541RoadKeepout),
-  existing:[{id:'eluanbi',name:'鵝鑾鼻燈塔',town:'T04',point:towerPos},{id:'donglong',name:'東港東隆宮黃金牌樓',town:'T03',point:gatePos},{id:'vase-rock',name:'小琉球花瓶岩',town:'T22',point:vase}]});
+  existing:[{id:'eluanbi',name:'鵝鑾鼻燈塔',town:'T04',point:towerPos??geo(120.85383,21.9015),target:towerTarget,yaw:0},{id:'donglong',name:'東港東隆宮黃金牌樓',town:'T03',point:gatePos??geo(120.44852,22.46314),target:gateTarget,yaw:0},{id:'vase-rock',name:'小琉球花瓶岩',town:'T22',point:vase??vaseRef,target:vaseTarget,yaw:.23,offshore:true},{id:'dajian-peak',name:'墾丁大尖山（岩峰參考）',town:'T04',point:geo(120.8065,21.9565),referenceLabel:true,source:'V5.40 QA M-05a'}]});
  host.dataset.v541Places=JSON.stringify(placesV541.entries.map(({id,name,placed,point,anchor,offset})=>({id,name,placed,point,anchor,offset})));
  host.dataset.v541BoundaryEdges=String(placesV541.segments);
+ host.dataset.landmarkLodAudit=JSON.stringify(placesV541.lod.audit());
  const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>plotWet(x,z)?null:townAt(x,z),heightAt,reserved,plotClear});
  host.dataset.plotWaterAudit=JSON.stringify({accepted:originalArt.plots.length,rejected:rejectedWaterPlots,unsafe:originalArt.plots.filter(p=>!dryPlotFootprint(...p.point,p.radius,plotWet,hydroCorridors)).length});
  originalArt.footprints.push(...placesV541.footprints);
@@ -1175,7 +1177,7 @@ try{
   $('#cape-bird-link').hidden=!item||item.model!=='eluanbi'||!capeBird;
   if(item?.model==='eluanbi'&&capeBird){$('#cape-bird-link').href=CAPE_BIRD_INFO.url;$('#cape-bird-link').title=CAPE_BIRD_INFO.note;}
  }
- const previewPointNames=new WeakMap();
+ const previewPointNames=new WeakMap(),landmarkFocusByPoint=new WeakMap();
  const peekBack=$('#peek-back'),place=$('#place'),teleportBtn=$('#teleport-to-view');
  let selectedTown=null;
  function returnToPawn(){selectedTown=null;look=null;overview=false;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;}
@@ -1184,14 +1186,13 @@ try{
  }
  function focusV541Place(entry){
   if(siteOpen||ride||bikeRide)return;
-  tapStop();modelPeek(entry.point,entry.name+(entry.placed?'｜遊戲縮景':'｜參考點（未建模）'),.44);selectedTown=entry.town;
+  tapStop();modelPeek(entry.point,entry.name+(entry.placed?'｜遊戲縮景':'｜參考點（未建模）'),entry.bounds?1:.65);selectedTown=entry.town;landmarkFocusByPoint.set(look,entry);v541Select.value=entry.id;host.dataset.landmarkFocusId=entry.id;
   $('#play-tools').open=false;host.focus({preventScroll:true});
  }
  const v541Panel=document.createElement('div');v541Panel.style.cssText='display:grid;gap:6px;margin:8px 0';
- const v541Select=document.createElement('select');v541Select.id='v541-place-select';v541Select.setAttribute('aria-label','地標與迎賓牌坊');v541Select.style.maxWidth='100%';
+ const v541Select=document.createElement('select');v541Select.id='camera-preset-select';v541Select.setAttribute('aria-label','地標與迎賓牌坊');v541Select.style.maxWidth='100%';
  const blank=document.createElement('option');blank.value='';blank.textContent='地標與迎賓牌坊（遊戲縮景）';v541Select.append(blank);
- for(const entry of placesV541.entries){const o=document.createElement('option');o.value=entry.id;o.textContent=entry.name+(entry.placed?'':'｜參考點');v541Select.append(o);}
- v541Select.onchange=()=>{const e=placesV541.entries.find(x=>x.id===v541Select.value);if(e)focusV541Place(e);v541Select.value='';};
+ populateLandmarkMenu(v541Select,placesV541.entries,focusV541Place,id=>countyTowns.find(t=>t.id===id)?.name??id);
  const borderBtn=document.createElement('button');borderBtn.type='button';borderBtn.id='v541-border-toggle';borderBtn.textContent='高屏溪行政外框參考';borderBtn.setAttribute('aria-pressed','false');borderBtn.onclick=()=>{placesV541.border.visible=!placesV541.border.visible;borderBtn.setAttribute('aria-pressed',String(placesV541.border.visible));};
  v541Panel.append(v541Select,borderBtn);$('#play-tools .tool-panel').prepend(v541Panel);
  function bindPeek(id,point,name,zoom){
@@ -1207,6 +1208,7 @@ try{
  teleportBtn.onclick=()=>{
   if(!look||overview||siteOpen||ride||bikeRide)return;
   const name=previewPointNames.get(look)||'目前畫面中心';
+  const landmark=landmarkFocusByPoint.get(look);if(landmark&&!landmark.placed){tapNotice('此處仍是地理參考點，尚未建模，不開放打卡傳送。');return;}
   if(name.includes('非登陸點')){tapNotice('離岸行政界線僅供參照，不可傳送。');return;}
   const result=safeTeleport(look,{landAt,townAt,heightAt,requiredTown:selectedTown,maxRadius:8,clear:(x,z,r)=>clearVillage(x,z)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&
    originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>f.radius+r+.12)&&
@@ -1360,7 +1362,10 @@ try{
   }
   const previewMode=peekName?'named':away?'browse':'';
   if(host.dataset.cameraPreview!==previewMode){host.dataset.cameraPreview=previewMode;peekBack.hidden=!previewMode;}
-  const canTeleport=Boolean(look&&!overview&&!siteOpen&&!ride&&!bikeRide&&!peekName?.includes('非登陸點'));
+  const activeLandmark=look&&landmarkFocusByPoint.get(look);const activeId=activeLandmark?.id??'';
+   if(v541Select.value!==activeId)v541Select.value=activeId;
+   host.dataset.landmarkFocusId=activeId;
+   const canTeleport=Boolean(look&&!overview&&!siteOpen&&!ride&&!bikeRide&&!peekName?.includes('非登陸點')&&(!activeLandmark||activeLandmark.placed));
   teleportBtn.hidden=!look||overview;teleportBtn.disabled=!canTeleport;
   const teleportLabel='傳送角色到'+(peekName?'「'+peekName+'」':'此視角');if(teleportBtn.textContent!==teleportLabel)teleportBtn.textContent=teleportLabel;
   if(peekName)txt(clock<tapUntil?tapMessage:peekName===detailName?'台1線靠海，南迴鐵路靠山；兩座跨溪橋分開。拖曳旋轉，人物仍在原處。':peekName===nanwanName?'沿真實岸線縮景，台26在沙灘後方。拖曳可看不同角度，人物仍在原處。':'鏡頭預覽，人物仍在原處。');
@@ -1398,12 +1403,18 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    orientation={x:orientation.x*fit,height:orientation.height*fit,z:orientation.z*fit};
    host.dataset.countyFit=fit.toFixed(4);
   }
-  const targetCamera=new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z);
+  let cameraTarget=[p[0],focusHeight+(stationView?.28:harborView?-.07:0),p[1]];
+   let targetCamera=new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z);
+   if(activeLandmark?.bounds&&!overview){
+    const fit=fitLandmarkFront(activeLandmark.bounds,{fov:cam.fov,aspect:cam.aspect,yaw:activeLandmark.yaw??0,zoom:cameraZoom});
+    cameraTarget=fit.center;const o=applyMapOrbit(fit.x,fit.z,fit.height,viewYaw,viewTilt);
+    targetCamera.set(cameraTarget[0]+o.x,cameraTarget[1]+o.height,cameraTarget[2]+o.z);
+   }
   if(performance.now()<cameraJumpUntil)cam.position.copy(targetCamera);else cam.position.lerp(targetCamera,(coastView||stationView||portalView||harborView)?.63:.2);
-  host.dataset.cameraPosition=cam.position.toArray().map(x=>x.toFixed(2)).join(',');cam.lookAt(p[0],focusHeight+(stationView?.28:harborView?-.07:0),p[1]);
+  host.dataset.cameraPosition=cam.position.toArray().map(x=>x.toFixed(2)).join(',');cam.lookAt(...cameraTarget);
   if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
   sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.00085,.09);
-  placesV541.update(clock,cam);
+  placesV541.update(clock,cam,r.domElement,activeId);
    finish.setSeconds(reduceMotion.matches?0:clock);
   const westNear=westShore.center&&Math.hypot(p[0]-westShore.center[0],p[1]-westShore.center[1])<56;
   westShore.update(reduceMotion.matches?1.65:clock,Boolean(overview||westNear),Boolean(westNear&&!overview));
