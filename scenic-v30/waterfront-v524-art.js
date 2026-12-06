@@ -26,7 +26,7 @@ export function mountWaterfront(scene,m,bay,geo){
  const stone=new T.MeshStandardMaterial({color:'#b4ae95',side:T.DoubleSide,roughness:.96});
  segmentedWall(g,m.coastWalls,-.73,stone,'雙港海岸外緣');
  segmentedWall(g,m.riverWalls,-.30,stone,'東港溪外緣');
- wall(g,bay.outline,-.15,true,stone);
+ segmentedWall(g,m.lagoonWalls,-.73,stone,'潟湖外緣（排除連通水道）');
  const concrete=mat('#c5c0ad'),quay=mat('#d5c9aa'),deck=mat('#797f79'),red=mat('#a65b43');
  for(const line of m.breakwaters)for(let i=1;i<line.length;i++)beam(g,line[i-1],line[i],-.27,.055,.46,concrete);
  for(const r of m.piers)flat(g,r,.012,quay,'碼頭來源輪廓');

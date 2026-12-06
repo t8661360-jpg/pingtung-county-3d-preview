@@ -1,4 +1,5 @@
-import {SEA_LL,RIVER_LL,BRIDGES_LL,BREAKWATERS_LL,PIERS_LL,MARKET_LL} from './waterfront-v524-data.js?v=v524';
+import {SEA_LL,RIVER_LL,LAGOON_LL,BRIDGES_LL,BREAKWATERS_LL,PIERS_LL,MARKET_LL} from './waterfront-v524-data.js?v=v524';
+import {extendSea,alignLagoon,MOUTH_LL,isMouthSegment} from './dapeng-v530-source.js?v=v530';
 export const inside=(r,x,z)=>{let v=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])v=!v;}return v;};
 const shape=ring=>({ring,bounds:[Math.min(...ring.map(p=>p[0])),Math.min(...ring.map(p=>p[1])),Math.max(...ring.map(p=>p[0])),Math.max(...ring.map(p=>p[1]))]});
 export const inShape=({ring,bounds:[a,b,c,d]},x,z)=>x>=a&&x<=c&&z>=b&&z<=d&&inside(ring,x,z);
@@ -35,9 +36,9 @@ export function exteriorWallSegments(path,other,closed=false){
 }
 
 export function waterfrontModel(geo){
- const project=r=>r.map(p=>geo(...p)),sea=shape(project(SEA_LL)),river=shape(project(RIVER_LL)),bridges=BRIDGES_LL.map(b=>({...b,line:project(b.line)}));
+ const project=r=>r.map(p=>geo(...p)),sea=shape(project(extendSea(SEA_LL))),river=shape(project(RIVER_LL)),lagoon=shape(project(alignLagoon(LAGOON_LL))),mouth=project(MOUTH_LL),bridges=BRIDGES_LL.map(b=>({...b,line:project(b.line)}));
  const water=(x,z)=>inShape(sea,x,z)||inShape(river,x,z);
  const bridgeY=(x,z)=>{let d=Infinity;for(const b of bridges)for(let i=1;i<b.line.length;i++)d=Math.min(d,dist([x,z],b.line[i-1],b.line[i]));return d<.075?.14:0;};
  const coast=sea.ring.slice(2).concat([sea.ring[0]]); // exclude the west and south extract-box edges
- return {sea,river,water,bridgeY,bridges,coast,coastWalls:exteriorWallSegments(coast,river),riverWalls:exteriorWallSegments(river.ring,sea,true),breakwaters:BREAKWATERS_LL.map(project),piers:PIERS_LL.map(project),market:project(MARKET_LL)};
+ return {sea,river,lagoon,mouth,water,bridgeY,bridges,coast,coastWalls:exteriorWallSegments(coast,river).filter(([a,b])=>!isMouthSegment(a,b,mouth)),riverWalls:exteriorWallSegments(river.ring,sea,true),lagoonWalls:exteriorWallSegments(lagoon.ring,sea,true).filter(([a,b])=>!isMouthSegment(a,b,mouth)),breakwaters:BREAKWATERS_LL.map(project),piers:PIERS_LL.map(project),market:project(MARKET_LL)};
 }

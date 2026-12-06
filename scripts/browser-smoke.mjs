@@ -11,7 +11,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v529',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v530',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -24,7 +24,7 @@ try{
    const plotAudit=JSON.parse(status.plotWaterAudit);assert.ok(plotAudit.accepted>=12);assert.equal(plotAudit.unsafe,0);
    const neishi=JSON.parse(status.neishiRailBridge);assert.equal(neishi.active,true);assert.ok(neishi.sourceGap<.025&&neishi.waterGap<.025);assert.ok(neishi.rise>.28);
    assert.ok(await page.locator('#build-version').isVisible());
-   assert.equal(status.waterfrontRevision,'v524-source');const wf=JSON.parse(status.waterfrontGeometry);assert.equal(wf.bridges,5);assert.equal(wf.piers,2);assert.equal(wf.breakwaters,3);assert.equal(wf.market,9);assert.ok(wf.coast>140);
+   assert.equal(status.waterfrontRevision,'v530-connected-outlet');const wf=JSON.parse(status.waterfrontGeometry);assert.equal(wf.bridges,5);assert.equal(wf.piers,2);assert.equal(wf.breakwaters,3);assert.equal(wf.market,9);assert.ok(wf.coast>140);
    assert.equal(status.marketReference,'120.44256,22.467916');
    assert.equal(JSON.parse(status.northRoadApproaches).length,2);
    assert.ok(Object.keys(JSON.parse(status.fittedBeachSections)).length===4);
@@ -42,6 +42,9 @@ try{
    assert.equal(Number(status.originalVenueCount),12,JSON.stringify(JSON.parse(status.venueLayouts)));
    assert.ok(JSON.parse(status.venueLayouts).every(v=>v.status==='placed'));
    assert.equal(JSON.parse(status.tai24Source).points,262);
+   assert.equal(status.landcoverSource,'ESA-WorldCover-2021-v200');const cover=JSON.parse(status.coverScenery);assert.ok(cover.fields>25&&cover.trees>100&&cover.buildings>25,JSON.stringify(cover));
+   const roadSources=JSON.parse(status.sourceRoadSurfaces);assert.equal(roadSources.length,2);assert.ok(roadSources.every(r=>r.shown>0));
+   assert.equal(JSON.parse(status.dapengOutlet).bridgeVertices,30);
    const off=JSON.parse(status.offshoreAdmin);assert.equal(off.count,8);assert.equal(off.mode,'administrative-reference-only');assert.equal(off.hotspotSamples,30);
    assert.deepEqual(JSON.parse(status.dapengBridgeReference).point,[120.45483,22.4492]);
    assert.ok(Number(status.fangshanLandTriangles)>0);

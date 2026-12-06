@@ -16,7 +16,7 @@ function finish(material,style,shaderCode,header=''){
  material.customProgramCacheKey=()=> 'county-landscape-'+style+'-v522-waterfront';
  return material;
 }
-export function landscapeMaterials({decorativeFields=true}={}){
+export function landscapeMaterials({decorativeFields=true,sourceCover=null}={}){
  const waterTime={value:0};
  // Stable world-space value noise; all materials share one coordinate system.
  const noiseGLSL=`
@@ -65,6 +65,14 @@ export function landscapeMaterials({decorativeFields=true}={}){
  `,noiseGLSL+'uniform float countyWaterTime;');
  const orig=water.onBeforeCompile;
  water.onBeforeCompile=shader=>{shader.uniforms.countyWaterTime=waterTime;orig(shader);};
+ if(sourceCover){
+  for(const material of [plain,relief]){
+   const prior=material.onBeforeCompile,key=material.customProgramCacheKey.bind(material);
+   material.onBeforeCompile=function(s,r){prior.call(this,s,r);s.uniforms.coverMap={value:sourceCover.texture};s.uniforms.coverBounds={value:sourceCover.bounds};
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D coverMap;uniform vec4 coverBounds;').replace('#include <color_fragment>',`#include <color_fragment>\n vec2 coverUV=(countyWorld.xz-coverBounds.xy)/coverBounds.zw;\n if(all(greaterThanEqual(coverUV,vec2(0.)))&&all(lessThanEqual(coverUV,vec2(1.)))){vec4 landCover=texture2D(coverMap,coverUV);diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.64),vec3(1.40),landCover.rgb),landCover.a*.84);}`);
+   };material.customProgramCacheKey=()=>key()+'-worldcover-v530';material.needsUpdate=true;
+  }
+ }
  return {plain,relief,water,setSeconds:n=>{waterTime.value=Number.isFinite(n)?n:0;}};
 }
 export function addRailSleepers(scene,points){
