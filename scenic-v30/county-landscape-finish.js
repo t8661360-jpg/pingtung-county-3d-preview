@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {roadRibbon} from './road-ribbon-topology.js?v=v5-catchup';
+import {continuousRoadRibbon,renderRoadLine} from './road-ribbon-topology.js?v=v527-global';
 import {overpassShellSection} from './fangliao-overpass-profile.js?v=v526';
 
 // Style pass only. Use continuous world-space materials across township polygons.
@@ -82,22 +82,45 @@ export function addRailSleepers(scene,points){
  scene.add(mesh);
  return entries.length;
 }
-export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{arterial=false,bridgeDeckAt=()=>0}={}){
- const usable=paths.map(line=>line.filter((p,i)=>!i||Math.hypot(p[0]-line[i-1][0],p[1]-line[i-1][1])>.008)).filter(x=>x.length>1);
+export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{arterial=false,bridgeDeckAt=()=>0,junctions=[]}={}){
+ const usable=paths.map(line=>renderRoadLine(line)).filter(x=>x.length>1),reports=[];
  const layers={shoulder:{pos:[],indices:[]},asphalt:{pos:[],indices:[]},edges:{pos:[],indices:[]},center:{pos:[],indices:[]},bridgeStructure:{pos:[],indices:[]},bridgeGuards:{pos:[],indices:[]}};
  const lerp=(a,b,t)=>a+(b-a)*t;
  for(const line of usable){
-  const ribbon=roadRibbon(line,1.16,widthAt),valid=new Set();
-  for(let i=0;i<ribbon.faces.length;i+=6)valid.add(Math.floor(ribbon.faces[i+1]/2));
-  const rows=ribbon.pairs.map(([a,b],i)=>{const p=line[i],half=Math.hypot(a[0]-b[0],a[1]-b[1])*.5,fit=Math.min(1,half/.58),lift=.35+.65*fit;return {a,b,p,half,fit,lift,grade:elevate(line,p,i),shell:overpassShellSection(bridgeDeckAt(p))};});
+  const ribbon=continuousRoadRibbon(line,1.16,widthAt);
+  reports.push({segments:ribbon.segments.length,joins:ribbon.joins.length,omitted:ribbon.omitted,pinched:ribbon.pinched,recovered:ribbon.recovered,reversals:ribbon.reversals});
+  const joins=new Map(ribbon.joins.map(j=>[j.i,j]));
+  const grade=line.map((p,i)=>elevate(line,p,i)),shell=line.map(p=>overpassShellSection(bridgeDeckAt(p)));
+  const row=([a,b],i)=>{const p=line[i],half=Math.hypot(a[0]-b[0],a[1]-b[1])*.5,fit=Math.min(1,half/.58),lift=.35+.65*Math.min(1,Math.max(0,widthAt(line,p,i)));return {a,b,p,half,fit,lift,grade:grade[i],shell:shell[i]};};
   const at=(r,k,y)=>[lerp(r.a[0],r.b[0],(1+k)/2),r.grade+y*r.lift,lerp(r.a[1],r.b[1],(1+k)/2)];
   const quad=(layer,a,b,l,r,y)=>{const o=layer.pos.length/3;layer.pos.push(...at(a,l,y),...at(a,r,y),...at(b,l,y),...at(b,r,y));layer.indices.push(o,o+2,o+1,o+1,o+2,o+3);};
   const patch=(layer,a,b,k0,k1,y0,y1)=>{const o=layer.pos.length/3;layer.pos.push(...at(a,k0,a.shell[y0]),...at(a,k1,a.shell[y1]),...at(b,k0,b.shell[y0]),...at(b,k1,b.shell[y1]));layer.indices.push(o,o+2,o+1,o+1,o+2,o+3);};
   const mixRow=(a,b,t)=>({a:a.a.map((v,i)=>lerp(v,b.a[i],t)),b:a.b.map((v,i)=>lerp(v,b.b[i],t)),grade:lerp(a.grade,b.grade,t),lift:lerp(a.lift,b.lift,t)});
   let d=0;
-  for(let i=1;i<rows.length;i++){
-   const a=rows[i-1],b=rows[i],l=Math.hypot(b.p[0]-a.p[0],b.p[1]-a.p[1]);if(l<.008)continue;
-   if(valid.has(i)){
+  const joinLayer=(layer,a,b,k,y)=>{
+   // Both ends are centered on the same source vertex. Fill the outer bevel
+   // with a triangle; never draw a diagonal across a missing source segment.
+   const center=at(a,0,y),u=at(a,k,y),v=at(b,k,y);
+   const area=(u[0]-center[0])*(v[2]-center[2])-(u[2]-center[2])*(v[0]-center[0]);
+   if(Math.abs(area)<1e-10)return;
+   // Match the top-surface orientation for consistent lighting.
+   const o=layer.pos.length/3;layer.pos.push(...center,...u,...v);layer.indices.push(...(area<0?[o,o+1,o+2]:[o,o+2,o+1]));
+  };
+  for(const segment of ribbon.segments){
+   const i=segment.i,a=row(segment.a,i-1),b=row(segment.b,i),l=Math.hypot(b.p[0]-a.p[0],b.p[1]-a.p[1]);
+   const join=joins.get(i-1);
+   if(join){
+    const prev=row(join.a,i-1),next=row(join.b,i-1);
+    // Synchronize the corner elevation offset of the two cross-sections,
+    // while retaining their own road widths away from the join.
+    const jlift=Math.min(prev.lift,next.lift);
+    const left={...prev,lift:jlift},right={...next,lift:jlift};
+    for(const sign of [-1,1]){
+     joinLayer(layers.shoulder,left,right,sign,.061);
+     joinLayer(layers.asphalt,left,right,sign*.83,.082);
+    }
+   }
+   {
     quad(layers.shoulder,a,b,-1,1,.061);
     quad(layers.asphalt,a,b,-.83,.83,.082);
     if(a.shell.weight>0||b.shell.weight>0){
@@ -109,7 +132,8 @@ export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{a
       patch(layers.bridgeGuards,a,b,side*.99,side*.99,'barrierTop','shoulder');
      }
     }
-    if(Math.min(a.fit,b.fit)>.20){
+    const nearJunction=junctions.some(p=>Math.hypot(p[0]-a.p[0],p[1]-a.p[1])<.85||Math.hypot(p[0]-b.p[0],p[1]-b.p[1])<.85);
+    if(Math.min(a.fit,b.fit)>.20&&!nearJunction){
      quad(layers.edges,a,b,-.73,-.69,.090);quad(layers.edges,a,b,.69,.73,.090);
      const period=.92;
      for(let j=Math.floor(d/period);j*period<d+l;j++){
@@ -126,7 +150,7 @@ export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{a
   if(!indices.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(indices);g.computeVertexNormals();
   const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color:colors[name],roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));mesh.name='道路連續表面-'+name;mesh.receiveShadow=true;scene.add(mesh);
  }
- return 2;
+ return reports;
 }
 
 // Small pockets of landscaping, not a tree inventory. Test crown radius and

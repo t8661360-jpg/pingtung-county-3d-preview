@@ -23,7 +23,7 @@ const VENUE_OFFSETS={
  hengchun:[[0,0]],jiuru:[[0,0]],zhutian:[[0,0]],xiaoliuqiu:[[0,0]]
 };
 export const ORIGINAL_STYLE_REV='a41f12ba91838b7cfc317cc2b799aab98eb3bf74';
-export function mountOriginalTownArt(world,{centers,localities,routes,raster,heightAt,reserved=[]}){
+export function mountOriginalTownArt(world,{centers,localities,routes,raster,heightAt,reserved=[],plotClear=()=>true}){
  const footprints=[],landmarks=[],siteSpots=[],used=[];
  const tier=2.25;
  const ringSamples=(x,z,r)=>Array.from({length:12},(_,k)=>[x+Math.cos(k*Math.PI/6)*r,z+Math.sin(k*Math.PI/6)*r]);
@@ -33,6 +33,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
    if(raster(...p)!==town||heightAt(...p)>.45||!hasClearFootprint(p,r,routes))continue;
    if(!ringSamples(...p,r).every(q=>raster(...q)===town&&Math.abs(heightAt(...q)-heightAt(...p))<.14))continue;
    if([...used,...reserved].some(({point,radius})=>Math.hypot(p[0]-point[0],p[1]-point[1])<r+radius+.35))continue;
+   if(!plotClear(...p,r))continue;
    used.push({point:p,radius:r});return p;
   }
   return null;
@@ -261,6 +262,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
    if(raster(...point)!==t.id||!hasClearFootprint(point,.82,routes))continue;
    if([...used,...reserved].some(o=>Math.hypot(point[0]-o.point[0],point[1]-o.point[1])<o.radius+.59))continue;
    if(!ringSamples(...point,.54).every(q=>raster(...q)===t.id&&Math.abs(heightAt(...q)-heightAt(...point))<.26))continue;
+   if(!plotClear(...point,.82))continue;
    const parent=new THREE.Group();parent.position.set(point[0],heightAt(...point),point[1]);world.add(parent);
    tree(parent,0,0,.94+j%3*.15);
    if(count++%5===0)for(const x of [-.22,.24])ball(parent,.09,m.roof2,x,.08,.16,0);
@@ -268,5 +270,5 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
   }
   if(count>478)break;
  }
- return {landmarks,footprints,siteSpots,artRev:ORIGINAL_STYLE_REV};
+ return {landmarks,footprints,siteSpots,plots:used,artRev:ORIGINAL_STYLE_REV};
 }

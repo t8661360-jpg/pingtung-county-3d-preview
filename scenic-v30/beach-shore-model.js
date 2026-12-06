@@ -43,3 +43,12 @@ export function beachRows(run,landAt,side,clear){
   return rows.every(r=>clear(r.point)&&(r.d<-.1?landAt(...r.point)===side:r.d>.1?!landAt(...r.point):true))?rows:null;
  });
 }
+
+export function beachPatchClear(a,b,clear){
+ if(!a||!b||a.length!==b.length)return false;
+ for(let k=1;k<a.length;k++)for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){
+  const p=mix(a[k-1].point,a[k].point,j/4),q=mix(b[k-1].point,b[k].point,j/4);
+  if(!clear(mix(p,q,i/4)))return false;
+ }
+ return true;
+}

@@ -25,3 +25,37 @@ export function roadRibbon(line,width,widthAt=()=>1){
  }
  return {pairs,faces,narrowed:factors.filter(v=>v<1).length,omitted};
 }
+
+
+// Keep valid shared miters. Replace folded or severely pinched spans with
+// perpendicular cross-sections and a filled join. Do not alter centerlines.
+export function continuousRoadRibbon(line,width,widthAt=()=>1){
+ const sizes=line.map((p,i)=>width*Math.max(0,widthAt(line,p,i))*.5);
+ const old=roadRibbon(line,width,(_,p,i)=>sizes[i]*2/width);
+ const valid=new Set();for(let i=0;i<old.faces.length;i+=6)valid.add(old.faces[i+1]/2);
+ const half=pair=>Math.hypot(pair[0][0]-pair[1][0],pair[0][1]-pair[1][1])*.5;
+ const pair=(p,n,r)=>[[p[0]+n[0]*r,p[1]+n[1]*r],[p[0]-n[0]*r,p[1]-n[1]*r]];
+ const segments=[],joins=[];let omitted=0,recovered=0,pinched=0,reversals=0;
+ for(let i=1;i<line.length;i++){
+  const a=line[i-1],b=line[i],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  if(length<1e-9||!Number.isFinite(length)||!(sizes[i-1]>0&&sizes[i]>0)){omitted++;continue;}
+  const fold=!valid.has(i),pinch=half(old.pairs[i-1])<sizes[i-1]*.45||half(old.pairs[i])<sizes[i]*.45;
+  const fallback=fold||pinch,n=normal(a,b);
+  if(fold)recovered++;if(pinch)pinched++;
+  const segment={i,a:fallback?pair(a,n,sizes[i-1]):old.pairs[i-1],b:fallback?pair(b,n,sizes[i]):old.pairs[i],fallback};
+  const previous=segments.at(-1);
+  if(previous&&previous.i===i-1){
+   const p=line[i-2],q=line[i],dot=(a[0]-p[0])*(q[0]-a[0])+(a[1]-p[1])*(q[1]-a[1]),den=Math.hypot(a[0]-p[0],a[1]-p[1])*length;
+   if(den>0&&dot/den<-.995)reversals++;
+   if(previous.b!==segment.a)joins.push({i:i-1,a:previous.b,b:segment.a});
+  }
+  segments.push(segment);
+ }
+ return {segments,joins,omitted,recovered,pinched,reversals,legacyOmitted:old.omitted,legacyNarrowed:old.narrowed};
+}
+export function renderRoadLine(points,minStep=.008){
+ const out=[];for(const p of points)if(!out.length||Math.hypot(p[0]-out.at(-1)[0],p[1]-out.at(-1)[1])>minStep)out.push(p);
+ // Retain the exact source end, replacing a redundant penultimate sample.
+ if(out.length>1&&out.at(-1)!==points.at(-1))out[out.length-1]=points.at(-1);
+ return out;
+}

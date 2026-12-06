@@ -1,6 +1,6 @@
 import {NORTHERN_ROAD_EXTENSIONS} from './official-road-patches.js?v=v523-north-approaches';
 import {northernApproachProfile} from './northern-road-bridge-approaches.js?v=v523-north-approaches';
-import {mountCountyBeaches} from './beach-shore-art.js?v=v522-waterfront';
+import {mountCountyBeaches} from './beach-shore-art.js?v=v527-global';
 import {HUAQIAO_MARKET} from './donggang-market-reference.js?v=v522-waterfront';
 import {makeLinbianRiver,makeLaisheRiver} from './linbian-river-model.js?v=20261205-linbian-gravel-ravine';
 import {mountLinbianRiver,makeLinbianMouthClip,clipLinbianOutlet} from './linbian-river-art.js?v=v53';
@@ -33,7 +33,7 @@ import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js'
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v59-coast';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
-import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v526';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v527-global';
 import {mountMapGestures} from './map-gestures.js?v=20261205-camera-orbit';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
@@ -41,7 +41,10 @@ import {nearbyMainland} from './county-context-land.js';
 import {VENUE_PINS} from './county-content.js';
 import {COUNTY_SHORES} from './county-v48-shore.js';
 import {mountOriginalCountyTrain} from './county-v48-train.js?v=v59-coast';
-import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js';
+import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v527-water-clearance';
+import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
+import {makeGangkouRiver} from './gangkou-river-model.js';
+import {SHUIDILIAO_JUNCTION} from './official-road-patches.js?v=v523-north-approaches';
 import {buildAvatarModel} from './v48-art/avatar-model.js';
 import {AVATAR_DEFAULTS,AVATAR_OPTIONS,normalizeAvatar} from './v48-art/avatar-wardrobe.js';
 import {mountInterior} from './v48-art/interior.js?v=20261205-hengchun-food-stage';
@@ -209,7 +212,7 @@ try{
  const northernApproaches=Object.values(NORTHERN_ROAD_EXTENSIONS).map(r=>northernApproachProfile(r.points.map(p=>geo(...p)),gaoping.inWater));
  const northRoadHeight=(x,z)=>Math.max(0,...northernApproaches.map(a=>a.height(x,z)));
  const bridgeRise=(x,z)=>Math.max(northRoadHeight(x,z),fangliaoOverpass.height([x,z]),projectedBridgeElevation([x,z],LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.57));
- const finishedRoads=roads.map(r=>/^(台1線|台17線)/.test(r.name)?densifyRoute(r.points):r.points);
+ const finishedRoads=roads.map(r=>densifyRoute(r.points));
  // Keep the game's raised bridge geometry as-is, but draw less oversized shoulders 
  // on the much tighter real-world turns from the south rail corridor onwards.
  const fullWidthEnd=geo(120.633,22.344)[1],southWidthStart=geo(120.633,22.324)[1];
@@ -219,9 +222,11 @@ try{
  const narrowed=(_,p)=>Math.min(bridgeScale(p)*(1-.29*T.MathUtils.smoothstep(p[1],fullWidthEnd,southWidthStart)),coastRailWidths.road(p));
  const coastalScale=(_,p)=>1-.37*T.MathUtils.smoothstep(p[1],fullWidthEnd,southWidthStart);
  const widthForRoad=(line,p,i)=>bridgeScale(p)*(line[0][1]>=geo(120.65,22.235)[1]?coastalScale(line,p,i):1);
- addGroundedRoadFinish(sc,[finishedRoads[arterial]],(_,p)=>bridgeRise(...p),narrowed,{arterial:true,bridgeDeckAt:p=>fangliaoOverpass.height(p)});
+ const roadJunctions=[FENGGANG_MAIN_JUNCTION,geo(...SHUIDILIAO_JUNCTION),modelRoads.find(x=>x.name.startsWith('台26線')).points[0]];
+ const arterialReport=addGroundedRoadFinish(sc,[finishedRoads[arterial]],(_,p)=>bridgeRise(...p),narrowed,{arterial:true,bridgeDeckAt:p=>fangliaoOverpass.height(p),junctions:roadJunctions});
  host.dataset.fangliaoRoadSurface=sc.getObjectByName('道路連續表面-bridgeStructure')?'shared-ribbon':'missing';
- addGroundedRoadFinish(sc,[...finishedRoads.filter((_,i)=>i!==arterial),dryTail],(_,p)=>Math.max(northRoadHeight(...p),projectedBridgeElevation(p,LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation(p,DONGGANG_PROVINCE1_BRIDGE,.57)),widthForRoad);
+ const otherRoadReport=addGroundedRoadFinish(sc,[...finishedRoads.filter((_,i)=>i!==arterial),dryTail],(_,p)=>Math.max(northRoadHeight(...p),projectedBridgeElevation(p,LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation(p,DONGGANG_PROVINCE1_BRIDGE,.57)),widthForRoad,{junctions:roadJunctions});
+ host.dataset.roadRibbonAudit=JSON.stringify([...arterialReport,...otherRoadReport]);
  // Render compact bridge supports only on the source-derived wet span. This
  // is an approximate county-side bridge approach, not the complete structure.
  for(const a of northernApproaches)for(const [x,z,yaw] of a.span){
@@ -874,7 +879,19 @@ try{
  for(const p of clearPlatforms)reserved.push({point:p.position,radius:Math.hypot(p.length,p.width)*.5});
  if(fangliao)reserved.push(fangliao.reserved);
  if(landPilot)reserved.push({point:fangshanPortal.point,radius:4.55});
- const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>bayLand.water(x,z)||harbor.water(x,z)||waterfront.water(x,z)?null:townAt(x,z),heightAt,reserved});
+ // Source-derived water corridors exclude decorative footprints without
+ // changing the ferry, route geometry, or the shared movement mask.
+ const hydroCorridors=[
+  waterCorridor(donggangMid.points.map((p,i)=>[...p,donggangMid.halfWidth(donggangMid.lengths[i])+.08])),
+  ...[linbianWaterModel,laisheModel].map(m=>waterCorridor(m.route.map(p=>[p.x,p.z,p.w*p.tail+.08]))),
+  ...creekModel.channels.map(c=>waterCorridor(c.route.points.map(p=>[...p,c.id==='river'?.40:.12]))),
+  waterCorridor(makeGangkouRiver(geo).profile(.20).map(p=>[...p.p,p.width+.07]))
+ ];
+ const plotWet=(x,z)=>bayLand.water(x,z)||harbor.water(x,z)||waterfront.water(x,z)||gaoping.inWater(x,z)||!townAt(x,z);
+ let rejectedWaterPlots=0;
+ const plotClear=(x,z,r)=>{const ok=dryPlotFootprint(x,z,r,plotWet,hydroCorridors);if(!ok)rejectedWaterPlots++;return ok;};
+ const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>plotWet(x,z)?null:townAt(x,z),heightAt,reserved,plotClear});
+ host.dataset.plotWaterAudit=JSON.stringify({accepted:originalArt.plots.length,rejected:rejectedWaterPlots,unsafe:originalArt.plots.filter(p=>!dryPlotFootprint(...p.point,p.radius,plotWet,hydroCorridors)).length});
  if(fangliao)originalArt.footprints.push(fangliao.footprint);
  if(landPilot)for(const n of [0,1.18,2.35])originalArt.footprints.push({x:fangshanPortal.point[0]+Math.sin(fangshanPortal.direction)*n,z:fangshanPortal.point[1]+Math.cos(fangshanPortal.direction)*n,radius:1.64});
  host.dataset.originalVenueCount=String(originalArt.landmarks.length);host.dataset.originalVenueIds=originalArt.landmarks.map(x=>x.id).join(',');
@@ -895,14 +912,14 @@ try{
  const civicStart=originalArt.siteSpots.find(v=>v.region==='pingtung')?.point;
  const streetscape=buildCivicStreetscape(sc,civicStart,heightAt,(x,z,r)=>
   Math.hypot(x-northStation.x,z-northStation.z)>r+3.7&&hasClearFootprint([x,z],r+.30,routes)&&[...Array.from({length:14},(_,i)=>[Math.cos(i*Math.PI/7)*r,Math.sin(i*Math.PI/7)*r]),[0,0]].every(([u,v])=>landAt(x+u,z+v)==='main'&&heightAt(x+u,z+v)<.14)&&
-  reserved.every(a=>Math.hypot(x-a.point[0],z-a.point[1])>r+a.radius+.40)&&
+  plotClear(x,z,r)&&reserved.every(a=>Math.hypot(x-a.point[0],z-a.point[1])>r+a.radius+.40)&&
   originalArt.footprints.every(a=>Math.hypot(x-a.x,z-a.z)>r+a.radius+.65)&&
   Math.hypot(x-civicStart[0],z-civicStart[1]-4.2)>r+1.45);
  originalArt.footprints.push(...streetscape.footprints);
  if(zhOld)originalArt.footprints.push({x:zhOld.x,z:zhOld.z,radius:1.08});
  host.dataset.civicStreetscape=streetscape.plots.map(d=>d.kind).join(',');
  const greenery=addCivicGreens(sc,civicStart,(x,z,r)=>hasClearFootprint([x,z],r+.23,routes)&&
-  streetscape.plots.every(p=>Math.hypot(x-p.x,z-p.z)>r+p.r+.25)&&
+  plotClear(x,z,r)&&streetscape.plots.every(p=>Math.hypot(x-p.x,z-p.z)>r+p.r+.25)&&
   [[0,0],[-r,0],[r,0],[0,-r],[0,r]].every(([u,v])=>townAt(x+u,z+v)==='T01'&&heightAt(x+u,z+v)<.23)&&
   reserved.every(a=>Math.hypot(x-a.point[0],z-a.point[1])>r+a.radius+.25)&&
   originalArt.footprints.every(a=>Math.hypot(x-a.x,z-a.z)>r+a.radius+.65),heightAt);
@@ -1253,7 +1270,9 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    orientation={x:orientation.x*fit,height:orientation.height*fit,z:orientation.z*fit};
    host.dataset.countyFit=fit.toFixed(4);
   }
-  cam.position.lerp(new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z),(coastView||stationView||portalView||harborView)?.63:.2);cam.lookAt(p[0],focusHeight+(stationView?.28:harborView?-.32:0),p[1]);
+  const targetCamera=new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z);
+  if(performance.now()<cameraJumpUntil)cam.position.copy(targetCamera);else cam.position.lerp(targetCamera,(coastView||stationView||portalView||harborView)?.63:.2);
+  host.dataset.cameraPosition=cam.position.toArray().map(x=>x.toFixed(2)).join(',');cam.lookAt(p[0],focusHeight+(stationView?.28:harborView?-.32:0),p[1]);
   if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
   sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.00085,.09);
   finish.setSeconds(reduceMotion.matches?0:clock);

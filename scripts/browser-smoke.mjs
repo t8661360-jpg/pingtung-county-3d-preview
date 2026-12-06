@@ -11,7 +11,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v526',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v527',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -20,6 +20,8 @@ try{
    assert.equal(status.reliefSeamRevision,'v521-retained-coarse-edge');
    assert.equal(status.roadVisualScale,'0.64');
    assert.equal(status.fangliaoRoadSurface,'shared-ribbon');
+   const roadAudit=JSON.parse(status.roadRibbonAudit);assert.ok(roadAudit.length>=4);assert.ok(roadAudit.every(x=>x.omitted===0));
+   const plotAudit=JSON.parse(status.plotWaterAudit);assert.ok(plotAudit.accepted>=12);assert.equal(plotAudit.unsafe,0);
    const neishi=JSON.parse(status.neishiRailBridge);assert.equal(neishi.active,true);assert.ok(neishi.sourceGap<.025&&neishi.waterGap<.025);assert.ok(neishi.rise>.28);
    assert.ok(await page.locator('#build-version').isVisible());
    assert.equal(status.waterfrontRevision,'v524-source');const wf=JSON.parse(status.waterfrontGeometry);assert.equal(wf.bridges,5);assert.equal(wf.piers,2);assert.equal(wf.breakwaters,3);assert.equal(wf.market,9);assert.ok(wf.coast>140);
@@ -96,6 +98,22 @@ try{
    await page.locator('#play-tools summary').click();
    await page.waitForTimeout(700);
    assert.equal(await page.locator('#world').getAttribute('data-trip'),'on-foot');
+   // All 33 towns, same named view in both viewport runs; on mobile retain
+   // a separate full county image set for human review, not just smoke results.
+   const towns=await page.locator('#town option').evaluateAll(os=>os.map(o=>({id:o.value,name:o.textContent})).filter(o=>o.id));
+   assert.equal(towns.length,33);
+   const townViews=[];
+   for(const t of towns){
+    await page.locator('#town').evaluate((el,id)=>{el.value=id;el.dispatchEvent(new Event('change',{bubbles:true}));},t.id);
+    await page.waitForFunction(name=>document.querySelector('#place')?.textContent===name,t.name,{timeout:10000});
+    const focus=await page.locator('#world').getAttribute('data-camera-focus');
+    const camera=await page.locator('#world').getAttribute('data-camera-position');
+    assert.ok(focus&&camera);
+    townViews.push({...t,focus,camera});
+    if(touch)await page.screenshot({path:'audit-output/screens/town-'+t.id+'.png',timeout:30000});
+   }
+   writeFileSync('audit-output/towns-'+label+'.json',JSON.stringify(townViews,null,2));
+   assert.equal(new Set(townViews.map(x=>x.focus)).size,33);
    assert.equal(errors.length,0,errors.join('\n'));
    results.push({label,status:'passed',diagnostics:status});
   }catch(e){results.push({label,status:'failed',error:String(e),errors});await page.screenshot({path:'audit-output/screens/'+label+'-failure.png',timeout:10000}).catch(()=>{});}

@@ -1,18 +1,18 @@
 import * as T from 'three';
-import {fitBeachShore,beachRows,BEACH_BANDS} from './beach-shore-model.js?v=v522-waterfront';
+import {fitBeachShore,beachRows,BEACH_BANDS,beachPatchClear} from './beach-shore-model.js?v=v527-global';
 export function mountCountyBeaches(scene,beaches,landAt,clear){
  const vertices=[],rgba=[],faces=[],counts={};
  const ink=BEACH_BANDS.map(b=>new T.Color(b[2]));
  for(const {name,town,points} of beaches){
   const side=town==='T22'?'isle':'main';let count=0;
   for(const run of fitBeachShore(points,landAt,side,clear)){
-   let last=null;
+   let last=null,previous=null;
    for(const row of beachRows(run,landAt,side,clear)){
-    if(!row){last=null;continue;}
+    if(!row){last=null;previous=null;continue;}
     const start=vertices.length/3;
     row.forEach(({point:[x,z],y,alpha},i)=>{vertices.push(x,y,z);rgba.push(ink[i].r,ink[i].g,ink[i].b,alpha);});
-    if(last!==null){for(let k=0;k<row.length-1;k++)faces.push(last+k,start+k,last+k+1,last+k+1,start+k,start+k+1);count++;}
-    last=start;
+    if(last!==null&&beachPatchClear(previous,row,clear)){for(let k=0;k<row.length-1;k++)faces.push(last+k,start+k,last+k+1,last+k+1,start+k,start+k+1);count++;}
+    last=start;previous=row;
    }
   }
   counts[name]=count;
