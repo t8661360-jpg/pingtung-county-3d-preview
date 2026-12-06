@@ -1,3 +1,4 @@
+import {mountV541Places} from './v541-place-art.js?v=v541';
 import {mountAuditPanel} from './audit-inspector-panel.js?v=v540';
 import {AuditPins3DManager} from './AuditPins3D.js?v=v540';
 import {displayHeight} from './coastal-render-datum.js?v=v536';
@@ -714,7 +715,7 @@ try{
  piece(.12,.075,.09,'#68a184', .95,.97,.76);
  host.dataset.countyFerryArt='rail-and-bridge-lights';
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
- const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.28)-.02),widthAt:()=>1,sizeAt:railArtScale});host.dataset.trainArt='v48-steam-5';
+ const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.28)-.02),widthAt:()=>1,sizeAt:railArtScale,stations:railwayStations});host.dataset.trainArt='v48-steam-5';
  const closestLand=(p,id,requireTown=null)=>{
   for(let rad=0;rad<34;rad+=.35)for(let k=0;k<24;k++){const q=[p[0]+Math.cos(k*Math.PI/12)*rad,p[1]+Math.sin(k*Math.PI/12)*rad];if(landAt(...q)===id&&(!requireTown||townAt(...q)===requireTown))return q;}
   return null;
@@ -905,8 +906,15 @@ try{
  const plotWet=(x,z)=>bayLand.water(x,z)||harbor.water(x,z)||waterfront.water(x,z)||gaoping.inWater(x,z)||!townAt(x,z);
  let rejectedWaterPlots=0;
  const plotClear=(x,z,r)=>{const ok=dryPlotFootprint(x,z,r,plotWet,hydroCorridors);if(!ok)rejectedWaterPlots++;return ok;};
+ const v541RoadKeepout=PRIMARY_ROAD_SOURCE.flatMap(s=>s.parts.map(p=>({points:p.map(q=>geo(...q)),halfWidth:.17,buffer:.12})));
+ const placesV541=mountV541Places(sc,{geo,townAt,landAt,heightAt,reserved,shore:mainlandShore.map(p=>mapToWorld(...p)),nearWater:(x,z)=>gaoping.inWater(x,z)||[[.4,0],[-.4,0],[0,.4],[0,-.4]].some(([dx,dz])=>gaoping.inWater(x+dx,z+dz)),reduceMotion:()=>reduceMotion.matches,
+  clear:(x,z,r)=>plotClear(x,z,r)&&hasClearFootprint([x,z],r,routes)&&hasClearFootprint([x,z],r,v541RoadKeepout),
+  existing:[{id:'eluanbi',name:'鵝鑾鼻燈塔',town:'T04',point:towerPos},{id:'donglong',name:'東港東隆宮黃金牌樓',town:'T03',point:gatePos},{id:'vase-rock',name:'小琉球花瓶岩',town:'T22',point:vase}]});
+ host.dataset.v541Places=JSON.stringify(placesV541.entries.map(({id,name,placed,point,anchor,offset})=>({id,name,placed,point,anchor,offset})));
+ host.dataset.v541BoundaryEdges=String(placesV541.segments);
  const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>plotWet(x,z)?null:townAt(x,z),heightAt,reserved,plotClear});
  host.dataset.plotWaterAudit=JSON.stringify({accepted:originalArt.plots.length,rejected:rejectedWaterPlots,unsafe:originalArt.plots.filter(p=>!dryPlotFootprint(...p.point,p.radius,plotWet,hydroCorridors)).length});
+ originalArt.footprints.push(...placesV541.footprints);
  if(fangliao)originalArt.footprints.push(fangliao.footprint);
  if(landPilot)for(const n of [0,1.18,2.35])originalArt.footprints.push({x:fangshanPortal.point[0]+Math.sin(fangshanPortal.direction)*n,z:fangshanPortal.point[1]+Math.cos(fangshanPortal.direction)*n,radius:1.64});
  host.dataset.venueLayouts=JSON.stringify(originalArt.venueLayouts);
@@ -1120,6 +1128,7 @@ try{
   const box=r.domElement.getBoundingClientRect();
   if(!box.width||!box.height)return;
   venueRay.setFromCamera({x:(clientX-box.x)/box.width*2-1,y:1-(clientY-box.y)/box.height*2},cam);
+  const picked=!bikeRide&&placesV541.pick(venueRay);if(picked){focusV541Place(picked);return;}
   const hit=!bikeRide&&venueRay.intersectObjects(originalArt.landmarks.map(x=>x.target),true)[0];
   if(hit){
    const entry=originalArt.landmarks.find(v=>{let p=hit.object;while(p){if(p===v.target)return true;p=p.parent;}return false;});
@@ -1173,6 +1182,18 @@ try{
  function modelPeek(point,name,zoom){
   selectedTown=null;look=[...point];previewPointNames.set(look,name);overview=false;cameraZoom=zoom;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;
  }
+ function focusV541Place(entry){
+  if(siteOpen||ride||bikeRide)return;
+  tapStop();modelPeek(entry.point,entry.name+(entry.placed?'｜遊戲縮景':'｜參考點（未建模）'),.44);selectedTown=entry.town;
+  $('#play-tools').open=false;host.focus({preventScroll:true});
+ }
+ const v541Panel=document.createElement('div');v541Panel.style.cssText='display:grid;gap:6px;margin:8px 0';
+ const v541Select=document.createElement('select');v541Select.id='v541-place-select';v541Select.setAttribute('aria-label','地標與迎賓牌坊');v541Select.style.maxWidth='100%';
+ const blank=document.createElement('option');blank.value='';blank.textContent='地標與迎賓牌坊（遊戲縮景）';v541Select.append(blank);
+ for(const entry of placesV541.entries){const o=document.createElement('option');o.value=entry.id;o.textContent=entry.name+(entry.placed?'':'｜參考點');v541Select.append(o);}
+ v541Select.onchange=()=>{const e=placesV541.entries.find(x=>x.id===v541Select.value);if(e)focusV541Place(e);v541Select.value='';};
+ const borderBtn=document.createElement('button');borderBtn.type='button';borderBtn.id='v541-border-toggle';borderBtn.textContent='高屏溪行政外框參考';borderBtn.setAttribute('aria-pressed','false');borderBtn.onclick=()=>{placesV541.border.visible=!placesV541.border.visible;borderBtn.setAttribute('aria-pressed',String(placesV541.border.visible));};
+ v541Panel.append(v541Select,borderBtn);$('#play-tools .tool-panel').prepend(v541Panel);
  function bindPeek(id,point,name,zoom){
   $(id).onclick=()=>modelPeek(point,name,zoom);
  }
@@ -1259,8 +1280,8 @@ try{
  }
  cycle.onclick=()=>rideOnRoad('bicycle');scooter.onclick=()=>rideOnRoad('scooter');
  $('#ferry').onclick=()=>{if(ride||bikeRide||siteOpen)return;const dock=nearestDock(pos);if(dock){ride={...dock,start:clock};tapStop();look=null;overview=false;cameraZoom=1;}};
- function size(){const {width,height}=host.getBoundingClientRect();r.setSize(width,height,false);cam.aspect=width/height;cam.updateProjectionMatrix();}
- new ResizeObserver(size).observe(host);size();
+ let lastSize=[0,0],resizeFrame=0;function size(){const {width,height}=host.getBoundingClientRect();const w=Math.round(width),h=Math.round(height);if(w<1||h<1||w===lastSize[0]&&h===lastSize[1])return;lastSize=[w,h];r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+ new ResizeObserver(()=>{if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;size();});}).observe(host);size();
  const coastalDisplay=mountCoastalDisplayDatum(sc);host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  // Mount optional QA only after the display-datum shader pass. Use the same
  // CPU ground/water mask and exact known offshore reference, never highest-hit
@@ -1356,6 +1377,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    const here=trainFrame.front>=linbian.riverStart&&trainFrame.front<=linbian.riverEnd;
    host.dataset.linbianTrainCrossing=String(here);
    if(here){host.dataset.linbianObservedTrainHeight=trainFrame.frontY.toFixed(3);}
+   host.dataset.v541TrainStation=trainFrame.station??'';host.dataset.v541TrainNext=trainFrame.next??'';
   }
   const cameraMode=overview?'overview':look?'town':'follow';
   if(host.dataset.cameraMode!==cameraMode){host.dataset.cameraMode=cameraMode;$('#overview').setAttribute('aria-pressed',String(overview));}
@@ -1381,7 +1403,8 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   host.dataset.cameraPosition=cam.position.toArray().map(x=>x.toFixed(2)).join(',');cam.lookAt(p[0],focusHeight+(stationView?.28:harborView?-.07:0),p[1]);
   if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
   sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.00085,.09);
-  finish.setSeconds(reduceMotion.matches?0:clock);
+  placesV541.update(clock,cam);
+   finish.setSeconds(reduceMotion.matches?0:clock);
   const westNear=westShore.center&&Math.hypot(p[0]-westShore.center[0],p[1]-westShore.center[1])<56;
   westShore.update(reduceMotion.matches?1.65:clock,Boolean(overview||westNear),Boolean(westNear&&!overview));
   const eastNear=eastShore.center&&Math.hypot(p[0]-eastShore.center[0],p[1]-eastShore.center[1])<36;
