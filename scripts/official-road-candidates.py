@@ -209,3 +209,25 @@ try:
 except Exception as e:port_report["osmError"]=str(e)
 (OUT/"donggang-yanpu-source-receipts.json").write_text(json.dumps(port_report,ensure_ascii=False,indent=2),encoding="utf-8")
 print("DONGGANG_YANPU_SOURCES "+json.dumps(port_report,ensure_ascii=False,separators=(",",":")))
+
+
+# V5.45 county roads: exact route identifiers, independently archived.
+# The suffix 甲 is significant; never coalesce 200 and 200甲 or join gaps.
+import re
+county_route_review={"status":"candidate_only","source":"https://data.gov.tw/dataset/73232","metadata":metadata,"routes":{}}
+try:
+    def county_route_code(value):
+        s=str(value or "").strip().upper().replace("臺","台").replace(" ","")
+        match=re.fullmatch(r"(?:縣道|縣|COUNTY)?0*(200)(?:\\.0)?(甲|A)?線?",s)
+        return ("200甲" if match.group(2) else "200") if match else None
+    county_features=[]
+    for code in ("200","200甲"):
+        lines=[part for row,g in records if any(county_route_code(m["attr"](row,k))==code for k in ("ROADNUM","ROADNUM1","ROADNUM2","ROADNAME","ROADCODE")) for part in pieces(g) if part.length>.05]
+        county_route_review["routes"][code]={"status":"source_edges" if lines else "missing","segments":len(lines),"summedLaneLengthM":round(sum(p.length for p in lines),1)}
+        for p in lines:
+            county_features.append({"type":"Feature","properties":{"route":code,"status":"official_source_edge_not_game_alignment"},"geometry":mapping(transform(back,p))})
+    (OUT/"hengchun-county-road-candidates.geojson").write_text(json.dumps({"type":"FeatureCollection","features":county_features},ensure_ascii=False,separators=(",",":")),encoding="utf-8")
+except Exception as e:
+    county_route_review["error"]=str(e)
+(OUT/"hengchun-county-road-review.json").write_text(json.dumps(county_route_review,ensure_ascii=False,indent=2),encoding="utf-8")
+print("HENGCHUN_COUNTY_ROADS "+json.dumps(county_route_review,ensure_ascii=False,separators=(",",":")))

@@ -11,7 +11,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v540',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v545',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -97,6 +97,7 @@ try{
    assert.ok(JSON.parse(status.venueLayouts).every(v=>v.status==='placed'));
    assert.equal(JSON.parse(status.tai24Source).points,262);
    assert.equal(status.landcoverSource,'ESA-WorldCover-2021-v200');const cover=JSON.parse(status.coverScenery);assert.ok(cover.fields>25&&cover.trees>100&&cover.buildings>25,JSON.stringify(cover));
+   const peninsula=JSON.parse(status.hengchunRoadReferences);assert.deepEqual(peninsula.parts.map(p=>p.component),[2,3]);assert.equal(peninsula.parts[1].vertices,59);assert.equal(peninsula.missingConnections.length,2);assert.deepEqual(peninsula.countyRoutes.map(p=>p.code),['200','200甲']);const peninsulaSurface=JSON.parse(status.hengchunRoadSurfaces);assert.equal(peninsulaSurface.length,2);assert.ok(peninsulaSurface.every(p=>p.shown+p.pending>0));
    const roadSources=JSON.parse(status.sourceRoadSurfaces);assert.equal(roadSources.length,4);assert.ok(roadSources.every(r=>r.shown>0));assert.ok(!roadSources.some(r=>r.name==='台88線'));const extra=JSON.parse(status.extraProvincial);assert.deepEqual(extra.map(r=>r.points),[30,87,27]);assert.ok(extra.every(r=>r.maxSampleDeviationM<12));
    assert.equal(JSON.parse(status.dapengOutlet).bridgeVertices,30);
    const off=JSON.parse(status.offshoreAdmin);assert.equal(off.count,8);assert.equal(off.mode,'administrative-reference-only');assert.equal(off.hotspotSamples,30);
