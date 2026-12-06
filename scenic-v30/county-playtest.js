@@ -1188,13 +1188,25 @@ try{
  const previewPointNames=new WeakMap(),landmarkFocusByPoint=new WeakMap();
  const peekBack=$('#peek-back'),place=$('#place'),teleportBtn=$('#teleport-to-view');
  let selectedTown=null;
- function returnToPawn(){selectedTown=null;look=null;overview=false;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;}
- function modelPeek(point,name,zoom){
-  selectedTown=null;look=[...point];previewPointNames.set(look,name);overview=false;cameraZoom=zoom;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;
+ // Keep navigation eligibility and the visible control synchronized in the
+ // event handler, not only on the next (potentially slow) WebGL frame.
+ function syncTeleportControl(){
+  const name=look&&previewPointNames.get(look);
+  const landmark=look&&landmarkFocusByPoint.get(look);
+  const canTeleport=Boolean(look&&!overview&&!siteOpen&&!ride&&!bikeRide&&!name?.includes('非登陸點')&&(!landmark||landmark.placed));
+  teleportBtn.hidden=!look||overview;teleportBtn.disabled=!canTeleport;
+  const label='傳送角色到'+(name?'「'+name+'」':'此視角');
+  if(teleportBtn.textContent!==label)teleportBtn.textContent=label;
+ }
+ function returnToPawn(){selectedTown=null;look=null;overview=false;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;syncTeleportControl();}
+ function modelPeek(point,name,zoom,landmark=null){
+  selectedTown=landmark?.town??null;look=[...point];previewPointNames.set(look,name);
+  if(landmark)landmarkFocusByPoint.set(look,landmark);
+  overview=false;cameraZoom=zoom;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;syncTeleportControl();
  }
  function focusV541Place(entry){
   if(siteOpen||ride||bikeRide)return;
-  tapStop();modelPeek(entry.point,entry.name+(entry.placed?'｜遊戲縮景':'｜參考點（未建模）'),entry.bounds?1:.65);selectedTown=entry.town;landmarkFocusByPoint.set(look,entry);v541Select.value=entry.id;host.dataset.landmarkFocusId=entry.id;
+  tapStop();modelPeek(entry.point,entry.name+(entry.placed?'｜遊戲縮景':'｜參考點（未建模）'),entry.bounds?1:.65,entry);v541Select.value=entry.id;host.dataset.landmarkFocusId=entry.id;
   $('#play-tools').open=false;host.focus({preventScroll:true});
  }
  const v541Panel=document.createElement('div');v541Panel.style.cssText='display:grid;gap:6px;margin:8px 0';
@@ -1385,9 +1397,7 @@ try{
   const activeLandmark=look&&landmarkFocusByPoint.get(look);const activeId=activeLandmark?.id??'';
    if(v541Select.value!==activeId)v541Select.value=activeId;
    host.dataset.landmarkFocusId=activeId;
-   const canTeleport=Boolean(look&&!overview&&!siteOpen&&!ride&&!bikeRide&&!peekName?.includes('非登陸點')&&(!activeLandmark||activeLandmark.placed));
-  teleportBtn.hidden=!look||overview;teleportBtn.disabled=!canTeleport;
-  const teleportLabel='傳送角色到'+(peekName?'「'+peekName+'」':'此視角');if(teleportBtn.textContent!==teleportLabel)teleportBtn.textContent=teleportLabel;
+   syncTeleportControl();
   if(peekName)txt(clock<tapUntil?tapMessage:peekName===detailName?'台1線靠海，南迴鐵路靠山；兩座跨溪橋分開。拖曳旋轉，人物仍在原處。':peekName===nanwanName?'沿真實岸線縮景，台26在沙灘後方。拖曳可看不同角度，人物仍在原處。':'鏡頭預覽，人物仍在原處。');
   else if(away&&!ride&&clock>=tapUntil)txt('正在查看地圖；人物仍在'+(townLabel(pos)||'原處')+'。可按「回到人物」。');
   host.dataset.tapWalk=tapTarget?'moving':'ready';host.dataset.cameraZoom=cameraZoom.toFixed(3);showTown(peekName);showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:heightAt(...pos);pawn.position.set(pos[0],ride?0:(bikeRide?.mode==='scooter'?.47:bikeRide?.mode==='bicycle'?.64:.12)+capeHeight,pos[1]);
