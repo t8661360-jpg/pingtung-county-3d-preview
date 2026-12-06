@@ -13,6 +13,7 @@ function batched(scene,items,material){
 }
 export function plantRailSection(scene,route,profile,mayPlacePier){
  const ball=[],rails=[],ties=[],piers=[],deck=[],sides=[];
+ let minGauge=Infinity,maxGauge=0,minBallast=Infinity,maxBallast=0;
  const surfaceEnd=Math.min(route.length,profile.surfaceEnd??route.length);
  const cut=Array.from(new Set([0,surfaceEnd,...route.prefix,profile.rampStart,profile.rampTop,profile.rampDown,profile.rampEnd,profile.riverStart,profile.riverEnd,...(profile.otherAnchors??[])]));
  const stops=cut.filter(d=>d<=surfaceEnd).sort((a,b)=>a-b);
@@ -26,10 +27,11 @@ export function plantRailSection(scene,route,profile,mayPlacePier){
    const u=-dz/flat,v=dx/flat,x=(a.x+b.x)/2,z=(a.z+b.z)/2,y=(a.rise+b.rise)/2;
    const dir=[dx,dy,dz],fit=profile.scaledTrack?.(s+(t-s)*(j+.5)/count)??1,detail=profile.miniatureAt?.(s+(t-s)*(j+.5)/count)??1;
    ball.push({at:[x,y+.186*detail,z],scale:[.91*fit,.09*detail,l+.035*detail],dir});
+   minGauge=Math.min(minGauge,.38*fit);maxGauge=Math.max(maxGauge,.38*fit);minBallast=Math.min(minBallast,.91*fit);maxBallast=Math.max(maxBallast,.91*fit);
    for(const sign of [-1,1])rails.push({at:[x+sign*u*.19*fit,y+.255*detail,z+sign*v*.19*fit],scale:[.035*fit,.057*detail,l+.025*detail],dir});
    if(y>.28&&!profile.groundedAt?.(s+(t-s)*(j+.5)/count)){
-    deck.push({at:[x,y+.054,z],scale:[1.08*fit,.209,l+.043],dir});
-    for(const sign of [-1,1])sides.push({at:[x+sign*u*.505*fit,y+.215,z+sign*v*.505*fit],scale:[.059,.172,l+.032],dir});
+    deck.push({at:[x,y+.054*detail,z],scale:[1.08*fit,.209*detail,l+.043*detail],dir});
+    for(const sign of [-1,1])sides.push({at:[x+sign*u*.505*fit,y+.215*detail,z+sign*v*.505*fit],scale:[.059*fit,.172*detail,l+.032*detail],dir});
    }
   }
  }
@@ -46,15 +48,16 @@ export function plantRailSection(scene,route,profile,mayPlacePier){
    const at=d+delta,a=profile.section(at);
    if(!a||a.rise<.32||Math.abs(at-riverMid)<.59||supportAt.some(v=>Math.abs(v-at)<.82)||!mayPlacePier(a.x,a.z,.34))continue;
    supportAt.push(at);
-   piers.push({at:[a.x,(a.rise+.043)/2-.07,a.z],scale:[.36,a.rise+.19,.39],yaw:a.heading});
-   piers.push({at:[a.x,a.rise-.075,a.z],scale:[.93,.15,.47],yaw:a.heading});
+   const fit=profile.scaledTrack?.(at)??1;
+   piers.push({at:[a.x,(a.rise+.043)/2-.07,a.z],scale:[.36*fit,a.rise+.19,.39*fit],yaw:a.heading});
+   piers.push({at:[a.x,a.rise-.075*fit,a.z],scale:[.93*fit,.15*fit,.47*fit],yaw:a.heading});
    break;
   }
  }
  batched(scene,ball,std('#77746b'));batched(scene,rails,std('#a4aaa8',.62));
  batched(scene,ties,std('#655e53'));batched(scene,deck,std('#bbb4a2'));
  batched(scene,sides,std('#c9c2ab'));batched(scene,piers,std('#aaa692'));
- return {ties:ties.length,piers:Math.floor(piers.length/2),linbianPiers:supportAt.filter(d=>d>=profile.rampStart&&d<=profile.rampEnd).length,otherPiers:supportAt.filter(d=>d<profile.rampStart||d>profile.rampEnd).length,deck:deck.length};
+ return {width:{minGauge,maxGauge,minBallast,maxBallast,segments:ball.length},ties:ties.length,piers:Math.floor(piers.length/2),linbianPiers:supportAt.filter(d=>d>=profile.rampStart&&d<=profile.rampEnd).length,otherPiers:supportAt.filter(d=>d<profile.rampStart||d>profile.rampEnd).length,deck:deck.length};
 }
 export function addLinbianStation(scene,profile){
  const g=new T.Group(),a=profile.section(profile.station);
@@ -168,19 +171,19 @@ export function addBridgeWaterStudy(scene,profile,onLand,clearBank=()=>true,road
 }
 
 // The verified short provincial-road bridge is a distinct structure from the railway.
-export function addLinbianRoadBridge(scene,span){
+export function addLinbianRoadBridge(scene,span,fit=1){
  const kerbs=[],spans=[],posts=[];
  for(let i=1;i<span.length;i++){
   const a=span[i-1],b=span[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
   if(l<.013)continue;
   const u=-dz/l,v=dx/l,x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
-  spans.push({at:[x,.46,z],scale:[1.16,.23,l+.018],dir:[dx,0,dz]});
-  for(const side of [-1,1])kerbs.push({at:[x+side*u*.535,.705,z+side*v*.535],scale:[.068,.129,l+.025],dir:[dx,0,dz]});
+  spans.push({at:[x,.46,z],scale:[1.16*fit,.23,l+.018],dir:[dx,0,dz]});
+  for(const side of [-1,1])kerbs.push({at:[x+side*u*.535*fit,.705,z+side*v*.535*fit],scale:[.068*fit,.129,l+.025],dir:[dx,0,dz]});
  }
  const a=span[0],b=span.at(-1),angle=Math.atan2(b[0]-a[0],b[1]-a[1]);
  for(const k of [.11,.89]){
   const x=(1-k)*a[0]+k*b[0],z=(1-k)*a[1]+k*b[1];
-  posts.push({at:[x,.23,z],scale:[.69,.56,.23],yaw:angle});
+  posts.push({at:[x,.23,z],scale:[.69*fit,.56,.23*fit],yaw:angle});
  }
  batched(scene,spans,std('#b8ad91'));batched(scene,kerbs,std('#eee0c2'));batched(scene,posts,std('#9e9984'));
  return spans.length;

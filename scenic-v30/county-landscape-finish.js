@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {continuousRoadRibbon,renderRoadLine} from './road-ribbon-topology.js?v=v527-global';
+import {continuousRoadRibbon,renderRoadLine} from './road-ribbon-topology.js?v=v537';
+import {ribbonWidthAudit} from './unified-transport-scale.js?v=v537';
 import {overpassShellSection} from './fangliao-overpass-profile.js?v=v526';
 
 // Style pass only. Use continuous world-space materials across township polygons.
@@ -96,7 +97,7 @@ export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{a
  const lerp=(a,b,t)=>a+(b-a)*t;
  for(const line of usable){
   const ribbon=continuousRoadRibbon(line,1.16,widthAt);
-  reports.push({segments:ribbon.segments.length,joins:ribbon.joins.length,omitted:ribbon.omitted,pinched:ribbon.pinched,recovered:ribbon.recovered,reversals:ribbon.reversals});
+  reports.push({segments:ribbon.segments.length,joins:ribbon.joins.length,omitted:ribbon.omitted,pinched:ribbon.pinched,recovered:ribbon.recovered,reversals:ribbon.reversals,width:ribbonWidthAudit(ribbon,line)});
   const joins=new Map(ribbon.joins.map(j=>[j.i,j]));
   const grade=line.map((p,i)=>elevate(line,p,i)),shell=line.map(p=>overpassShellSection(bridgeDeckAt(p)));
   const row=([a,b],i)=>{const p=line[i],half=Math.hypot(a[0]-b[0],a[1]-b[1])*.5,fit=Math.min(1,half/.58),lift=.35+.65*Math.min(1,Math.max(0,widthAt(line,p,i)));return {a,b,p,half,fit,lift,grade:grade[i],shell:shell[i]};};
@@ -141,7 +142,7 @@ export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{a
      }
     }
     const nearJunction=junctions.some(p=>Math.hypot(p[0]-a.p[0],p[1]-a.p[1])<.85||Math.hypot(p[0]-b.p[0],p[1]-b.p[1])<.85);
-    if(Math.min(a.fit,b.fit)>.20&&!nearJunction){
+    if(Math.min(a.fit,b.fit)>.08&&!nearJunction){
      quad(layers.edges,a,b,-.73,-.69,.090);quad(layers.edges,a,b,.69,.73,.090);
      const period=.92;
      for(let j=Math.floor(d/period);j*period<d+l;j++){

@@ -20,10 +20,10 @@ export function makeJialeshuiLedge(ring,project,estuary,landAt,{spacing=.24}={})
   const normal=[(q[1]-r[1])/d,(r[0]-q[0])/d];
   if(i)along+=Math.hypot(p[0]-line[i-1][0],p[1]-line[i-1][1]);
   const taper=smooth(i/7)*smooth((line.length-1-i)/7)*smooth((Math.hypot(p[0]-estuary[0],p[1]-estuary[1])-1.8)/1.2);
-  const relief=.94+.10*Math.sin(along*1.7)+.04*Math.cos(along*3.6);
+  // Keep visual rock shelf width stable; taper opacity at the mouth.
   const bands=[[-.18,.04],[.06,.03],[.49,-.05],[.58,-.26],[1.15,-.29],[1.23,-.52],[1.88,-.56],[2.14,-.74],[2.38,-.79]];
   const rows=bands.map(([offset,y])=>{
-   const span=offset<0?offset:offset*taper*relief;
+   const span=offset*.24;
    return [p[0]+normal[0]*span,mix(-.08,y,taper),p[1]+normal[1]*span];
   });
   return {p,along,taper,rows,wet:rows.slice(4).every(([x,,z])=>!landAt(x,z))};

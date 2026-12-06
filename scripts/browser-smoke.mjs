@@ -11,16 +11,17 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v536',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v537',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
    assert.equal(status.hillsideRail,'source-aligned');
-   assert.equal(status.transportWidthRevision,'v521-adjacent-segments');
+   assert.equal(status.transportWidthRevision,'v537-fixed-cross-sections');
    assert.equal(status.reliefSeamRevision,'v536-retained-coarse-edge-hengchun');const hs=JSON.parse(status.hengchunDsm);assert.equal(hs.cells,3000);assert.ok(hs.faces>0,JSON.stringify(hs));assert.equal(hs.sha256,'c6e957617efc58468a924156684114c836320b0e0d6f40356ec56f36a79d745b');
-   assert.equal(status.roadVisualScale,'0.64');
+   assert.equal(status.roadVisualScale,'0.15');const style=JSON.parse(status.transportScale);assert.equal(style.railScale,.10);
+   const trackWidth=JSON.parse(status.railWidthAudit);assert.ok(trackWidth.segments>0);assert.ok(Math.abs(trackWidth.minGauge-style.railGauge)<1e-9&&Math.abs(trackWidth.maxGauge-style.railGauge)<1e-9);assert.ok(Math.abs(trackWidth.minBallast-style.railBallastFull)<1e-9&&Math.abs(trackWidth.maxBallast-style.railBallastFull)<1e-9);
    assert.equal(status.fangliaoRoadSurface,'shared-ribbon');
-   const roadAudit=JSON.parse(status.roadRibbonAudit);assert.ok(roadAudit.length>=4);assert.ok(roadAudit.every(x=>x.omitted===0));
+   const roadAudit=JSON.parse(status.roadRibbonAudit);assert.ok(roadAudit.length>=4);assert.ok(roadAudit.every(x=>x.omitted===0&&x.width.invalid===0&&Math.abs(x.width.min-style.roadFull)<1e-8&&Math.abs(x.width.max-style.roadFull)<1e-8),JSON.stringify(roadAudit));
    const plotAudit=JSON.parse(status.plotWaterAudit);assert.ok(plotAudit.accepted>=12);assert.equal(plotAudit.unsafe,0);
    const neishi=JSON.parse(status.neishiRailBridge);assert.equal(neishi.active,true);assert.ok(neishi.sourceGap<.025&&neishi.waterGap<.025);assert.ok(neishi.rise>.28);
    assert.ok(await page.locator('#build-version').isVisible());
