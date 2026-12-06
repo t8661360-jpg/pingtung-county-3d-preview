@@ -1,3 +1,4 @@
+import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v547';
 import {LandmarkPassport} from './LandmarkPassport.js?v=v544';
 import {PingtungAmbientAudio} from './PingtungAmbientAudio.js?v=v546';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
@@ -121,7 +122,7 @@ try{
  r.domElement.setAttribute('aria-label','屏東縣立體場景（美術重製測試）');
  host.prepend(r.domElement);
  const cam=new T.PerspectiveCamera(40,1,.2,3500);
- sc.add(new T.HemisphereLight('#e6f4ff','#8b9d78',1.85));
+ const skyFill=new T.HemisphereLight('#e6f4ff','#8b9d78',1.85);sc.add(skyFill);
  const sun=new T.DirectionalLight('#ffe3bc',3.15);sun.position.set(-9,18,10);
  sun.castShadow=true;sun.shadow.mapSize.set(mobileArt?1024:1536,mobileArt?1024:1536);
  Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:100});
@@ -1323,7 +1324,7 @@ try{
   panel=mountAuditPanel(qaRoot,{pins:data.audit_pins,build:'v540',focus,canTeleport:canFocus,teleport:()=>teleportBtn.onclick(),
    onStateChange:state=>{qaPins.syncState(state);setData('qaActive',state.activePinId??'');setData('qaCategory',state.category);const entry=qaPins.entries.get(state.activePinId);setData('qaActiveColor',entry?.style.color??'');},
    onVisibilityChange:visible=>{qaPins.setVisible(visible);setData('qaPinsVisible',String(visible));}});
-  setData('qaPins',String(qaPins.entries.size));setData('qaPinsVisible','false');
+  setData('qaPins',String(qaPins.entries.size));setData('qaPinsVisible','false');const toggle=$('#v547-qa-toggle');if(toggle)toggle.disabled=false;
  }).catch(e=>{qaPins?.dispose();qaPins=null;console.warn('manual QA unavailable',e);qaRoot.hidden=true;});
 
  const passport=new LandmarkPassport({host,entries:placesV541.entries,visit:e=>{focusV541Place(e);teleportBtn.onclick();},canCapture:()=>!siteOpen&&host.dataset.previewStatus==='ready'&&!(look&&[detailName,nanwanName].includes(previewPointNames.get(look))),captureSceneFrame:()=>{r.render(sc,cam);return r.domElement;},locationLabel:()=>overview?'全縣鳥瞰':(look?previewPointNames.get(look)||townLabel(look):townLabel(pos))||'屏東幸福島'});
@@ -1337,13 +1338,15 @@ try{
  const ambientAudio=new PingtungAmbientAudio({camera:cam,groundAt:heightAt,waterAt,coverAt,waterLevel:-.73,onStatus:state=>{host.dataset.ambientAudio=state;if(audioStatus)audioStatus.textContent=audioLabels[state];if(state==='unsupported'||state==='error'){if(audioToggle)audioToggle.disabled=true;if(audioVolume)audioVolume.disabled=true;}}});
  if(audioToggle){audioToggle.checked=ambientAudio.enabled;audioToggle.addEventListener('change',()=>ambientAudio.setEnabled(audioToggle.checked,{gesture:true}));}
  if(audioVolume){audioVolume.value=String(Math.round(ambientAudio.volume*100));if(audioOutput)audioOutput.textContent=audioVolume.value+'%';audioVolume.addEventListener('input',()=>{ambientAudio.setVolume(Number(audioVolume.value)/100);if(audioOutput)audioOutput.textContent=audioVolume.value+'%';});}
+ const corridors=mountCountyCorridors({scene:sc,host,geo,heightAt,landAt,displayHeight,references:hengchunReferences});
+ const travel=mountTravelPolish({host,passport,ambientAudio,scene:sc,renderer:r,sun,skyFill,qaRoot,corridors,getLocation:()=>{const e=look&&landmarkFocusByPoint.get(look);if(e)return {...e,preview:true};if(!look&&!overview&&!ride&&lastSight)return {...lastSight,preview:false};return {name:overview?'屏東縣全覽':(look?previewPointNames.get(look)||townLabel(look):townLabel(pos))||'屏東幸福島',preview:Boolean(look||overview),description:ride?'目前正在遊戲渡輪航行。':'可由工具選擇鄉鎮或地標，查看縮景；傳送角色後再進行集章。'};}});
  // The remaster starts in the changed landscape, not the unchanged home view.
  // Start at the original player position (Pingtung by default), not a forced review camera.
  returnToPawn();
  requestAnimationFrame(function tick(ms){
   const dt=Math.min(.065,(ms-last)/1000);last=ms;
   ambientAudio.setScenePaused(siteOpen);
-  if(siteOpen){selfie.exit();tapStop();requestAnimationFrame(tick);return;}
+  if(siteOpen){travel.stopGuide();selfie.exit();tapStop();requestAnimationFrame(tick);return;}
   const startPos=pos;
   clock+=dt;if(!reduceMotion.matches)animateQing?.(clock);const away=browsing();bayEntry.hidden=away||!atBay();taiwuEntry.hidden=away||!atTaiwu();wanluanEntry.hidden=away||!atWanluan();victoryEntry.hidden=away||!atVictory();
   const venue=away?null:nearVenue();hengchunEntry.hidden=!venue;
@@ -1443,9 +1446,9 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   if(!selfie.active){if(performance.now()<cameraJumpUntil)cam.position.copy(targetCamera);else cam.position.lerp(targetCamera,(coastView||stationView||portalView||harborView)?.63:.2);}
   const selfiePose=selfie.pose(dt,moving||Boolean(look)||overview);if(selfiePose){cam.position.lerp(selfiePose.camera,reduceMotion.matches?1:.45);cam.lookAt(selfiePose.aim);}else cam.lookAt(...cameraTarget);
    host.dataset.cameraPosition=cam.position.toArray().map(x=>x.toFixed(2)).join(',');
-  const speech=globalThis.speechSynthesis;ambientAudio.setDucking(Boolean(speech?.speaking&&!speech.paused));ambientAudio.update(dt,{overview});
-  if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
-  sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.00085,.09);
+  const speech=globalThis.speechSynthesis;ambientAudio.setDucking(travel.isSpeaking()||Boolean(speech?.speaking&&!speech.paused));ambientAudio.update(dt,{overview});
+  if(!overview){sun.position.set(p[0]+travel.mood.sunOffset[0],focusHeight+travel.mood.sunOffset[1],p[1]+travel.mood.sunOffset[2]);sun.target.position.set(p[0],focusHeight,p[1]);}
+  sc.fog.density=T.MathUtils.lerp(sc.fog.density,(overview?.00032:.00085)*travel.mood.fogScale,.09);
   placesV541.update(clock,cam,r.domElement,activeId);
    finish.setSeconds(reduceMotion.matches?0:clock);
   const westNear=westShore.center&&Math.hypot(p[0]-westShore.center[0],p[1]-westShore.center[1])<56;
