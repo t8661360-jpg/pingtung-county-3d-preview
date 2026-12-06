@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {planCoverScenery} from './worldcover-v530-model.js?v=v530';
+import {planCoverScenery} from './worldcover-v530-model.js?v=v531';
 const palette={10:[126,183,119],20:[170,190,133],30:[180,201,133],40:[217,211,129],50:[210,186,158],60:[212,191,155],80:[181,191,180],90:[173,196,176]};
 export function coverTexture(c,geo){
  const rgba=new Uint8Array(c.grid.length*4);

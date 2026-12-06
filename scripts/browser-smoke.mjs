@@ -11,7 +11,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v530',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v531',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -28,6 +28,7 @@ try{
    assert.equal(status.marketReference,'120.44256,22.467916');
    assert.equal(JSON.parse(status.northRoadApproaches).length,2);
    assert.ok(Object.keys(JSON.parse(status.fittedBeachSections)).length===4);
+   const nw=JSON.parse(status.nanwanMainShore);assert.ok(nw.sections>=40&&nw.anchorOffset<.04,JSON.stringify(nw));
    assert.equal(await page.locator('#town option').count(),33);
    assert.ok(Number(status.mainlandRidgeTriangles)>0);
    assert.ok(Number(status.railSleepers)>0);
@@ -88,7 +89,7 @@ try{
    await page.screenshot({path:'audit-output/screens/'+label+'-fangliao-clean.png',timeout:30000});
    // Repeat named review views with identical camera settings in later revisions.
    // A screenshot is evidence, not automatic geographic or aesthetic approval.
-   for(const [id,name] of [['south-corridor-view','south-corridor'],['fangliao-overpass-view','fangliao-overpass'],['neishi-mouth-view','neishi-detail'],['inner-lion-foothills-view','neishi-foothills'],['southwest-shore-view','west-coast'],['donggang-market-view','donggang-market'],['donggang-estuary-view','donggang-estuary'],['baisha-coast-view','baisha-coast'],['dapeng-lagoon-view','dapeng-lagoon'],['dapeng-source-view','dapeng-official-bridge'],['offshore-admin-view','offshore-admin'],['qingzhou-swash-view','qingzhou'],['dawu-ridge-view','dawu-ridge'],['donggang-mid-river-view','donggang-river'],['linbian-river-view','linbian-mouth'],['gangkou-river-view','gangkou-mouth']]){
+   for(const [id,name] of [['south-corridor-view','south-corridor'],['fangliao-overpass-view','fangliao-overpass'],['neishi-mouth-view','neishi-detail'],['inner-lion-foothills-view','neishi-foothills'],['southwest-shore-view','west-coast'],['nanwan-main-view','nanwan-main'],['nanwan-swash-view','nanwan-detail'],['art-field-view','source-fields'],['art-forest-view','source-forest'],['donggang-market-view','donggang-market'],['donggang-estuary-view','donggang-estuary'],['baisha-coast-view','baisha-coast'],['dapeng-lagoon-view','dapeng-lagoon'],['dapeng-source-view','dapeng-official-bridge'],['offshore-admin-view','offshore-admin'],['qingzhou-swash-view','qingzhou'],['dawu-ridge-view','dawu-ridge'],['donggang-mid-river-view','donggang-river'],['linbian-river-view','linbian-mouth'],['gangkou-river-view','gangkou-mouth']]){
     if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools summary').click();
     await page.locator('#'+id).click();
     if(await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools summary').click();

@@ -22,6 +22,6 @@ test('new horizontal route nine from source graph, unresolved spans stay unpaint
  assert.equal(planSourceRoad([[0,0],[2,0]],{heightAt:x=>x*3,clear:()=>true}).shown,0);
 });
 test('both sides of each revised administrative boundary contain the same source vertices',()=>{
- for(const [ids,vertex] of [[['T02','T12'],'334.813,388.499'],[['T19','T03'],'246.911,508.839']]])for(const id of ids)assert.ok(countyTowns.find(t=>t.id===id).shape.includes(vertex));
+ for(const [ids,vertex] of [[['T02','T12'],'334.813,388.499'],[['T19','T03'],'246.911,508.839']])for(const id of ids)assert.ok(countyTowns.find(t=>t.id===id).shape.includes(vertex));
  assert.equal(countyTowns.length,33);
 });

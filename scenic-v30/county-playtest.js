@@ -1,8 +1,11 @@
 import {OFFSHORE_ADMIN,OFFSHORE_FOCUS,DAPENG_BRIDGE_REFERENCE} from './offshore-admin-reference.js?v=v529';
-import {loadWorldcover} from './worldcover-v530-model.js?v=v530';
-import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v530';
-import {TAI9_EAST} from './source-road-v530.js?v=v530';
-import {mountSourceRoads} from './source-road-v530-art.js?v=v530';
+import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
+import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
+import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
+import {makeRouteClearance} from './route-clearance-index.js?v=v531';
+import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v531';
+import {TAI9_EAST} from './source-road-v530.js?v=v531';
+import {mountSourceRoads} from './source-road-v530-art.js?v=v531';
 import {TAI24_SOURCE} from './tai24-source-reference.js?v=v528';
 import {NORTHERN_ROAD_EXTENSIONS} from './official-road-patches.js?v=v523-north-approaches';
 import {northernApproachProfile} from './northern-road-bridge-approaches.js?v=v523-north-approaches';
@@ -304,8 +307,7 @@ try{
   if(fit)clearPlatforms.push({name:d.name,...fit});
  }
  host.dataset.clearStationPlatforms=clearPlatforms.map(d=>d.name).join(',');
- const beachCounts=mountCountyBeaches(sc,modelBeaches,landAt,p=>hasClearFootprint(p,.03,routes));
- host.dataset.fittedBeachSections=JSON.stringify(beachCounts);
+ const beachCounts=mountCountyBeaches(sc,modelBeaches.filter(b=>b.name!=='墾丁南灣'),landAt,p=>hasClearFootprint(p,.03,routes));
  // An exact official point is intentionally not rendered as an invented port.
  const marketPoint=geo(...HUAQIAO_MARKET.at);
  const marketCanvas=document.createElement('canvas');marketCanvas.width=384;marketCanvas.height=112;
@@ -532,6 +534,9 @@ try{
   apronHeight=fangshanPortal.fittedShoulders(preRelief,landPilot.heightAt,finish.relief);
   host.dataset.fangshanLandTriangles=String(apronHeight.triangles??0);
  }
+ const beachRoadClear=makeRouteClearance([{points:railwayPoints,halfWidth:.48,buffer:.035},...roads.map((r,i)=>({points:finishedRoads[i],halfWidth:.58*roadVisual*(r.name.startsWith('台26線')?.63:1),buffer:.035})),{points:dryTail,halfWidth:.58*roadVisual*.63,buffer:.035}]);
+ const nanwan=mountNanwanShore(sc,drySurvey,geo,surveyLand,p=>beachRoadClear(p),heightAt);
+ beachCounts['墾丁南灣']=nanwan.sections;host.dataset.fittedBeachSections=JSON.stringify(beachCounts);host.dataset.nanwanMainShore=JSON.stringify(nanwan);
  if(southLand.faces.length){
   const geoSouth=new T.BufferGeometry();
   geoSouth.setAttribute('position',new T.BufferAttribute(southLand.vertices,3));
@@ -953,8 +958,9 @@ try{
  const referencePaths=[{name:'台24線',points:TAI24_SOURCE.points.map(p=>geo(...p))},{name:'台9線東段',points:TAI9_EAST.points.map(p=>geo(...p))}];
  const sourceRoadStats=mountSourceRoads(sc,referencePaths,{heightAt,clear:(x,z,r)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))});
  host.dataset.sourceRoadSurfaces=JSON.stringify(sourceRoadStats);
+ const coverRoadClear=makeRouteClearance([...protection,...referencePaths.map(p=>({points:p.points,halfWidth:.14,buffer:.14}))]);
  const coverArt=mountCoverScenery(sc,worldcover,{geo,heightAt,landAt,mobile:mobileArt,clear:(x,z,r)=>
-  hasClearFootprint([x,z],r+.10,protection)&&hasClearFootprint([x,z],r+.10,referencePaths.map(p=>({points:p.points,halfWidth:.14,buffer:.14})))&&
+  coverRoadClear([x,z],r+.10)&&
   dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&
   originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.12)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
  originalArt.footprints.push(...coverArt.footprints);
@@ -1198,6 +1204,7 @@ try{
   neishiDetail??=makeNeishiDetail(detailModel(geo,(x,z)=>townAt(x,z)!==null,(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z)),roads[arterial].points,surveyedRailwayPoints,creekModel));
   tapStop();$('#play-tools').open=false;modelPeek(geo(120.6430,22.3091),detailName,.78);
  };
+ $('#nanwan-main-view').onclick=()=>{if(ride||siteOpen)return;tapStop();$('#play-tools').open=false;modelPeek(geo(...NANWAN_REVIEW.center),'南灣主圖砂岸',.56);};
  $('#nanwan-swash-view').onclick=()=>{
   if(ride||siteOpen)return;
   const m=makeNanwanRelief();nanwanDetail??=makeNanwanReliefArt(m);
@@ -1298,7 +1305,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   const nudge=framing*(smallView?.50:.32);
   const arrivalFocus=arrivalSign?pos.map((x,i)=>T.MathUtils.lerp(x,arrivalSign.spot[i],nudge)):pos;
   const framedZoom=cameraZoom*(1+framing*(smallView?.82:.08));
-  const p=look??(overview?overviewOrigin:arrivalFocus),harborView=peekName==='枋寮漁港',slopeView=peekName==='加祿至內獅山坡',westView=peekName==='枋寮以南礫岸',coastView=peekName===QINGZHOU_MAIN.name||westView,portalView=peekName==='枋山站以東｜南迴線入山'&&fangshanPortal,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
+  const p=look??(overview?overviewOrigin:arrivalFocus),harborView=peekName==='枋寮漁港',slopeView=peekName==='加祿至內獅山坡',westView=peekName==='枋寮以南礫岸',coastView=peekName===QINGZHOU_MAIN.name||westView||peekName==='南灣主圖砂岸',portalView=peekName==='枋山站以東｜南迴線入山'&&fangshanPortal,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
   const h=(overview?555:harborView?6.8:slopeView?8.8:coastView?5.7:portalView?5.25:stationView?1.7:21)*framedZoom,back=(overview?272:harborView?1.28:slopeView?11:coastView?6.8:portalView?fangshanPortal.approach[1]:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
   const focusHeight=overview||portalView?0:heightAt(...p);
   const xOffset=(overview?38:harborView?-1.8:slopeView?-19:coastView?-9.2:portalView?fangshanPortal.approach[0]:stationView?fangliao.n[0]*6.8:12)*framedZoom;
