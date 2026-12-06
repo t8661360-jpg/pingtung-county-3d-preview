@@ -1,13 +1,17 @@
 import * as T from 'three';
+import {planWaterBanks} from './shore-transition-model.js?v=v532';
+import {inShape} from './waterfront-v524-model.js?v=v530';
 const mat=color=>new T.MeshStandardMaterial({color,roughness:.88});
-export function waterfrontMask(rings){
+export function waterfrontMask(rings,namespace='wf',resolution=2048){
+ if(!/^[a-z][a-z0-9]*$/.test(namespace))throw Error('invalid mask namespace');
  const all=rings.flat(),x=Math.min(...all.map(p=>p[0]))-.12,z=Math.min(...all.map(p=>p[1]))-.12,w=Math.max(...all.map(p=>p[0]))-x+.12,h=Math.max(...all.map(p=>p[1]))-z+.12;
- const cv=document.createElement('canvas');cv.width=cv.height=2048;const c=cv.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,2048,2048);c.fillStyle='#fff';
- for(const ring of rings){c.beginPath();ring.forEach(([a,b],i)=>c[i?'lineTo':'moveTo']((a-x)/w*2048,(b-z)/h*2048));c.closePath();c.fill();}
+ const cv=document.createElement('canvas');cv.width=cv.height=resolution;const c=cv.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,resolution,resolution);c.fillStyle='#fff';
+ for(const ring of rings){c.beginPath();ring.forEach(([a,b],i)=>c[i?'lineTo':'moveTo']((a-x)/w*resolution,(b-z)/h*resolution));c.closePath();c.fill();}
  const tex=new T.CanvasTexture(cv);tex.minFilter=tex.magFilter=T.NearestFilter;tex.generateMipmaps=false;
- return m=>{const old=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m);m.onBeforeCompile=function(s,r){old.call(this,s,r);s.uniforms.wfTex={value:tex};s.uniforms.wfBox={value:new T.Vector4(x,z,w,h)};
- s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 wfXZ;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nwfXZ=(modelMatrix*vec4(transformed,1.)).xz;');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 wfXZ;uniform sampler2D wfTex;uniform vec4 wfBox;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nvec2 wfUV=(wfXZ-wfBox.xy)/wfBox.zw;if(all(greaterThanEqual(wfUV,vec2(0.)))&&all(lessThanEqual(wfUV,vec2(1.)))&&texture2D(wfTex,vec2(wfUV.x,1.-wfUV.y)).r>.5)discard;');};m.customProgramCacheKey=()=>key()+'-wf524';m.needsUpdate=true;return m;};
+ return m=>{const old=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m);m.onBeforeCompile=function(s,r){old.call(this,s,r);s.uniforms[namespace+'Tex']={value:tex};s.uniforms[namespace+'Box']={value:new T.Vector4(x,z,w,h)};
+ const xy=namespace+'XZ',uv=namespace+'UV',tx=namespace+'Tex',box=namespace+'Box';
+ s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nvarying vec2 ${xy};`).replace('#include <worldpos_vertex>',`#include <worldpos_vertex>\n${xy}=(modelMatrix*vec4(transformed,1.)).xz;`);
+ s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec2 ${xy};uniform sampler2D ${tx};uniform vec4 ${box};`).replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>\nvec2 ${uv}=(${xy}-${box}.xy)/${box}.zw;if(all(greaterThanEqual(${uv},vec2(0.)))&&all(lessThanEqual(${uv},vec2(1.)))&&texture2D(${tx},vec2(${uv}.x,1.-${uv}.y)).r>.5)discard;`);};m.customProgramCacheKey=()=>key()+'-mask-'+namespace+'-'+resolution;m.needsUpdate=true;return m;};
 }
 const shape=r=>new T.Shape(r.map(([x,z])=>new T.Vector2(x,-z)));
 function flat(g,r,y,material,name){const geo=new T.ShapeGeometry(shape(r));geo.rotateX(-Math.PI/2);const m=new T.Mesh(geo,material);m.position.y=y;m.name=name;m.receiveShadow=true;g.add(m);}
@@ -26,7 +30,15 @@ export function mountWaterfront(scene,m,bay,geo){
  const stone=new T.MeshStandardMaterial({color:'#b4ae95',side:T.DoubleSide,roughness:.96});
  segmentedWall(g,m.coastWalls,-.73,stone,'雙港海岸外緣');
  segmentedWall(g,m.riverWalls,-.30,stone,'東港溪外緣');
- segmentedWall(g,m.lagoonWalls,-.73,stone,'潟湖外緣（排除連通水道）');
+ const banks=planWaterBanks(m.lagoonWalls,(x,z)=>inShape(m.lagoon,x,z)&&!inShape(m.sea,x,z),p=>!bay.withinDeck(...p),.22);
+ const bp=[],bc=[],bi=[],c0=new T.Color('#a5b47b'),c1=new T.Color('#c6bb95'),c2=new T.Color('#8eb8a9');
+ for(const {a,b,u,v} of banks.banks){
+  const o=bp.length/3;
+  for(const [p,y,c] of [[a,.005,c0],[b,.005,c0],[a.map((x,i)=>(x+u[i])*.5),-.28,c1],[b.map((x,i)=>(x+v[i])*.5),-.28,c1],[u,-.721,c2],[v,-.721,c2]]){bp.push(p[0],y,p[1]);bc.push(c.r,c.g,c.b);}
+  bi.push(o,o+2,o+1,o+1,o+2,o+3,o+2,o+4,o+3,o+3,o+4,o+5);
+ }
+ if(bi.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(bp,3));geo.setAttribute('color',new T.Float32BufferAttribute(bc,3));geo.setIndex(bi);geo.computeVertexNormals();const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.95}));mesh.name='大鵬灣來源岸線淺坡（高程示意）';mesh.receiveShadow=true;g.add(mesh);}
+ segmentedWall(g,banks.fallback,-.73,stone,'潟湖未核岸段保留外緣');
  const concrete=mat('#c5c0ad'),quay=mat('#d5c9aa'),deck=mat('#797f79'),red=mat('#a65b43');
  for(const line of m.breakwaters)for(let i=1;i<line.length;i++)beam(g,line[i-1],line[i],-.27,.055,.46,concrete);
  for(const r of m.piers)flat(g,r,.012,quay,'碼頭來源輪廓');
@@ -34,5 +46,5 @@ export function mountWaterfront(scene,m,bay,geo){
  // The actual mapped footprint replaces the invented rectangular market.
  const roof=new T.ExtrudeGeometry(shape(m.market),{depth:.10,bevelEnabled:false});roof.rotateX(-Math.PI/2);const building=new T.Mesh(roof,mat('#d8c3a0'));building.position.y=.012;g.add(building);flat(g,m.market,.12,mat('#9a6950'),'華僑市場屋頂縮景');
  sign(g,geo(120.43733,22.47047),'鹽埔漁港');sign(g,geo(120.4442,22.4669),'東港漁港');
- return {coast:m.coast.length,bridges:m.bridges.length,piers:m.piers.length,breakwaters:m.breakwaters.length,market:m.market.length};
+ return {coast:m.coast.length,bridges:m.bridges.length,piers:m.piers.length,breakwaters:m.breakwaters.length,market:m.market.length,lagoonSlopeEdges:banks.banks.length,lagoonFallbackEdges:banks.fallback.length};
 }

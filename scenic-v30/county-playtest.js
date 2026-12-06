@@ -3,7 +3,7 @@ import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
 import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
 import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
 import {makeRouteClearance} from './route-clearance-index.js?v=v531';
-import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v531';
+import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v532';
 import {TAI9_EAST} from './source-road-v530.js?v=v531';
 import {mountSourceRoads} from './source-road-v530-art.js?v=v531';
 import {TAI24_SOURCE} from './tai24-source-reference.js?v=v528';
@@ -16,7 +16,7 @@ import {mountLinbianRiver,makeLinbianMouthClip,clipLinbianOutlet} from './linbia
 import {overviewCenter,overviewFit} from './county-overview-fit.js?v=20261205-county-relief-fit';
 import {applyMapOrbit,wrapBearing} from './county-camera-orbit.js?v=20261205-camera-orbit';
 import {addFangshanRailEntry} from './fangshan-portal-art.js?v=v515-portal';
-import {addGangkouRiver} from './gangkou-river-art.js?v=v53';
+import {addGangkouRiver} from './gangkou-river-art.js?v=v532';
 import {addJialeshuiShore} from './jialeshui-shore-art.js?v=20261205-jialeshui-ledges';
 import {addSouthwestShore} from './southwest-shore-art.js?v=v5-shore-topology';
 import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-recessed-ridgeline';
@@ -42,7 +42,7 @@ import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js'
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v59-coast';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
-import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v530';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v532';
 import {mountMapGestures} from './map-gestures.js?v=20261205-camera-orbit';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
@@ -80,7 +80,7 @@ import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-m
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v517-water-mask';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
-import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v530';
+import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v532';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v530';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
 const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('#town');
@@ -131,10 +131,11 @@ try{
  const ground=new T.Mesh(new T.PlaneGeometry(2300,2300),finish.water);ground.rotation.x=-Math.PI/2;ground.position.y=-.73;sc.add(ground);
  // The original sandy beveled miniature base now follows the county's dissolved exterior.
  // Only Pingtung mainland and Xiaoliuqiu are outlined, never its inland boundaries.
+ const mainlandBaseMaterials=[];
  for(const ring of [mainlandShore,...COUNTY_SHORES.slice(1)]){
   const points=ring.map(([x,y])=>{const [wx,wz]=mapToWorld(x,y);return new T.Vector2(wx,-wz);});
-  const shore=new T.ExtrudeGeometry(new T.Shape(points),{depth:.58,steps:1,bevelEnabled:true,bevelThickness:.14,bevelSize:.14,bevelSegments:2});
-  shore.rotateX(-Math.PI/2);const baked=new T.Mesh(shore,ring===mainlandShore?clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip,harbor,harbor.visibleSea),gaoping.mouthClip),linbianMouthClip):mat('#f1ddab'));baked.position.y=-.755;baked.receiveShadow=true;if(ring===mainlandShore)clipWaterfront(baked.material);sc.add(baked);
+  const shore=new T.ExtrudeGeometry(new T.Shape(points),{depth:.75,steps:1,bevelEnabled:false});
+  shore.rotateX(-Math.PI/2);const baked=new T.Mesh(shore,ring===mainlandShore?clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip,harbor,harbor.visibleSea),gaoping.mouthClip),linbianMouthClip):mat('#f1ddab'));baked.position.y=-.755;baked.receiveShadow=true;if(ring===mainlandShore){clipWaterfront(baked.material);mainlandBaseMaterials.push(baked.material);}sc.add(baked);
   if(ring===mainlandShore)host.dataset.fangliaoBaseMasks=String(baked.material.userData.fangliaoMaskCount??0);
  }
  host.dataset.originalStyleRev=ORIGINAL_STYLE_REV;host.dataset.connectedLandmasses=String(COUNTY_SHORES.length);
@@ -608,7 +609,9 @@ try{
  host.dataset.linbianContinuousSections=String(linbianRiver.count);
  const laisheModel=makeLaisheRiver(geo,linbianWaterModel);
  const laishe=mountLinbianRiver(sc,laisheModel,landAt,hydroGround,{inland:true,name:'林邊溪｜來社溪支流'});host.dataset.laisheSections=String(laishe.count);host.dataset.linbianFlowProfile='natural-terrain';
- const gangkou=addGangkouRiver(sc,geo,landAt,(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),candidate?candidate.heightAt(x,z):0),{mobile:mobileArt});
+ const gangkou=addGangkouRiver(sc,geo,landAt,hydroGround,{mobile:mobileArt,shoreAt:(x,z)=>surveyLand(x,z)==='main',clear:p=>hasClearFootprint(p,.05,routes)});
+ if(gangkou.mouthRing.length){const clipMouth=waterfrontMask([gangkou.mouthRing],'gk',512);for(const m of [finish.plain,finish.relief,hinterland.material,...mainlandBaseMaterials])clipMouth(m);}
+ host.dataset.gangkouEstuary=JSON.stringify(gangkou.estuary);host.dataset.shoreBaseRevision='source-outline-no-seaward-bevel';
  host.dataset.gangkouRiverSamples=String(gangkou.samples);
  host.dataset.riverTopology=JSON.stringify({linbian:linbianRiver.topology,laishe:laishe.topology,gangkou:gangkou.topology});
 
