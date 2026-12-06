@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {planCoastalWaterCells} from './v549-visual-model.js?v=v549';
+import {planCoastalWaterCells} from './v549-visual-model.js?v=v551';
 // One draw batch per material. No independent loop, extra camera or projection.
 export function mountCoastalWaterArt(scene,cover,options){
  const plan=planCoastalWaterCells(cover,options),g=new T.Group();g.name='沿海水域分類縮景（非魚塭實測界址）';scene.add(g);
