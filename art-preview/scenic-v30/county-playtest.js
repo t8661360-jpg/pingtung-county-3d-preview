@@ -1,3 +1,8 @@
+import {mountAuditPanel} from './audit-inspector-panel.js?v=v540';
+import {AuditPins3DManager} from './AuditPins3D.js?v=v540';
+import {displayHeight} from './coastal-render-datum.js?v=v536';
+import {safeTeleport,townshipFocus} from './map-navigator.js?v=v539';
+import {PRIMARY_ROAD_SOURCE} from './primary-road-source-v539.js?v=v539';
 import {OFFSHORE_ADMIN,OFFSHORE_FOCUS,DAPENG_BRIDGE_REFERENCE} from './offshore-admin-reference.js?v=v529';
 import {loadHengchunDsm} from './hengchun-dsm-source.js?v=v536';
 import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
@@ -45,7 +50,7 @@ import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v538';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v537';
-import {mountMapGestures} from './map-gestures.js?v=20261205-camera-orbit';
+import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
 import {nearbyMainland} from './county-context-land.js';
@@ -117,7 +122,10 @@ try{
  sun.shadow.normalBias=.03;sc.add(sun,sun.target);
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.86});
  const illustrativeArt=new URLSearchParams(location.search).get('art')==='1';
- const [worldcover,hengchunDsm]=await Promise.all([loadWorldcover(),loadHengchunDsm()]);
+ const [worldcover,hengchunDsm,guideData]=await Promise.all([loadWorldcover(),loadHengchunDsm(),fetch(new URL('./pingtung-map-data.json?v=v539',import.meta.url)).then(r=>{if(!r.ok)throw Error('township guide unavailable');return r.json();}).catch(e=>{console.warn('guide fallback',e);return {townships:[]};})]);
+ const guideById=new Map(guideData.townships.map(t=>[t.modelId,t]));
+ const focusByTown=new Map(countyTowns.map(t=>[t.id,townshipFocus(t,guideById.get(t.id),{geo,townAt,landAt})]));
+ host.dataset.townshipAnchors=JSON.stringify([...focusByTown].map(([id,v])=>({id,source:v.source,point:v.point})));
  const finish=landscapeMaterials({decorativeFields:illustrativeArt,sourceCover:coverTexture(worldcover,geo)});
  host.dataset.landcoverSource='ESA-WorldCover-2021-v200';
  host.dataset.landscapeMode=illustrativeArt?'illustration':'geographic-review';
@@ -964,12 +972,19 @@ try{
  originalArt.footprints.push(...coverArt.footprints);
  host.dataset.coverScenery=JSON.stringify({fields:coverArt.fields,trees:coverArt.trees,buildings:coverArt.buildings,source:'2021-v200',status:'class-guided-miniatures'});
  host.dataset.dapengOutlet=JSON.stringify({coast:waterfront.coast.length,mouth:waterfront.mouth,bridgeVertices:bayLand.footprint.length,waterLevel:-.73});
- const route24Audit=new T.Group();route24Audit.name='台9、22、24、27、88官方平面參照（非橋隧高程）';route24Audit.visible=false;sc.add(route24Audit);
+ const route24Audit=new T.Group();route24Audit.name='台1、9、17、22、24、26、27、88平面參照（部分來源線段，非橋隧高程）';route24Audit.visible=false;sc.add(route24Audit);
  const route24=TAI24_SOURCE;
  const route24Points=route24.points.map(p=>geo(...p));
  const route24Line=new T.Line(new T.BufferGeometry().setFromPoints(route24Points.map(p=>new T.Vector3(p[0],heightAt(...p)+.30,p[1]))),new T.LineBasicMaterial({color:0x2e6485,depthTest:false,depthWrite:false}));route24Line.renderOrder=101;route24Audit.add(route24Line);
  const tail9=new T.Line(new T.BufferGeometry().setFromPoints(referencePaths[1].points.map(p=>new T.Vector3(p[0],heightAt(...p)+.30,p[1]))),new T.LineBasicMaterial({color:0x2e6485,depthTest:false,depthWrite:false}));tail9.renderOrder=101;route24Audit.add(tail9);
  for(const p of referencePaths.slice(2)){const line=new T.Line(new T.BufferGeometry().setFromPoints(p.points.map(q=>new T.Vector3(q[0],heightAt(...q)+.30,q[1]))),new T.LineBasicMaterial({color:p.route===88?0xb27b49:0x2e6485,depthTest:false,depthWrite:false}));line.renderOrder=101;route24Audit.add(line);}
+ // These are independent source components, not artificial continuous roads.
+ const primaryMat=new T.LineBasicMaterial({color:0x2e6485,depthTest:false,depthWrite:false});
+ for(const source of PRIMARY_ROAD_SOURCE)for(const component of source.parts){
+  const line=new T.Line(new T.BufferGeometry().setFromPoints(component.map(p=>{const q=geo(...p);return new T.Vector3(q[0],heightAt(...q)+.30,q[1]);})),primaryMat);
+  line.name=source.name+'｜部分官方平面線段';line.renderOrder=101;route24Audit.add(line);
+ }
+ host.dataset.primaryRoadReferences=JSON.stringify(PRIMARY_ROAD_SOURCE.map(({route,sourceEdges,components,vertices,status})=>({route,sourceEdges,components,vertices,status})));
  const route24Button=$('#tai24-reference');if(route24Button)route24Button.onclick=()=>{route24Audit.visible=!route24Audit.visible;route24Button.setAttribute('aria-pressed',String(route24Audit.visible));};
  host.dataset.tai24Source=JSON.stringify({points:route24.points.length,lengthM:route24.lengthM,status:route24.status});
  // Read-only offshore boundary layer; no extra connected landmass,
@@ -981,7 +996,7 @@ try{
  }
  const bridgeRef=geo(...DAPENG_BRIDGE_REFERENCE.point),bridgeMarker=new T.Group();bridgeMarker.visible=false;sc.add(bridgeMarker);
  const pin=new T.Mesh(new T.RingGeometry(.11,.18,24),new T.MeshBasicMaterial({color:0xe49a43,side:T.DoubleSide,depthTest:false,depthWrite:false}));pin.rotation.x=-Math.PI/2;pin.position.set(bridgeRef[0],1.2,bridgeRef[1]);bridgeMarker.add(pin);
- const offshoreButton=$('#offshore-admin-view');if(offshoreButton)offshoreButton.onclick=()=>{offshoreAudit.visible=true;$('#play-tools').open=false;modelPeek(geo(...OFFSHORE_FOCUS),'恆春南方離岸行政界線｜非登陸點',.15);};
+ const offshoreButton=$('#offshore-admin-view');if(offshoreButton)offshoreButton.onclick=()=>{offshoreAudit.visible=true;$('#play-tools').open=false;modelPeek(geo(...OFFSHORE_FOCUS),'七星岩｜恆春離岸行政界線（非登陸點）',.15);};
  const bridgeButton=$('#dapeng-source-view');if(bridgeButton)bridgeButton.onclick=()=>{bridgeMarker.visible=true;$('#play-tools').open=false;modelPeek(bridgeRef,'鵬灣跨海大橋｜來源輪廓與出海口，橋高示意',.48);};
  host.dataset.offshoreAdmin=JSON.stringify({count:OFFSHORE_ADMIN.rings.length,sourceAreaM2:OFFSHORE_ADMIN.sourceAreaM2,hotspotSamples:OFFSHORE_ADMIN.hotspotSamples,mode:OFFSHORE_ADMIN.status});
  host.dataset.dapengBridgeReference=JSON.stringify(DAPENG_BRIDGE_REFERENCE);
@@ -1096,10 +1111,12 @@ try{
   const dist=Math.max(1,Math.hypot(cam.position.x-origin[0],cam.position.z-origin[1]));
   const ux=(cam.position.z-origin[1])/dist,uz=-(cam.position.x-origin[0])/dist;
   const my=2*(alt+6)*Math.tan(cam.fov*Math.PI/360)/Math.max(1,r.domElement.clientHeight);
-  look=[clamp(origin[0]+(-dx*ux+dy*uz*1.20)*my,-510,510),clamp(origin[1]+(-dx*uz-dy*ux*1.20)*my,-630,630)];
+  selectedTown=null;look=[clamp(origin[0]+(-dx*ux+dy*uz*1.20)*my,-510,510),clamp(origin[1]+(-dx*uz-dy*ux*1.20)*my,-630,630)];
  }
- function tapView(clientX,clientY){
+ let qaPins=null;
+ function tapView(clientX,clientY,gesture={}){
   if(siteOpen||ride||performance.now()<cameraJumpUntil||(look&&[detailName,nanwanName].includes(previewPointNames.get(look))))return;
+  if(!bikeRide&&qaPins?.pick(clientX,clientY,(gesture.maxTravel??0)<5))return;
   const box=r.domElement.getBoundingClientRect();
   if(!box.width||!box.height)return;
   venueRay.setFromCamera({x:(clientX-box.x)/box.width*2-1,y:1-(clientY-box.y)/box.height*2},cam);
@@ -1150,15 +1167,32 @@ try{
   if(item?.model==='eluanbi'&&capeBird){$('#cape-bird-link').href=CAPE_BIRD_INFO.url;$('#cape-bird-link').title=CAPE_BIRD_INFO.note;}
  }
  const previewPointNames=new WeakMap();
- const peekBack=$('#peek-back'),place=$('#place');
- function returnToPawn(){look=null;overview=false;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;}
+ const peekBack=$('#peek-back'),place=$('#place'),teleportBtn=$('#teleport-to-view');
+ let selectedTown=null;
+ function returnToPawn(){selectedTown=null;look=null;overview=false;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;}
  function modelPeek(point,name,zoom){
-  look=[...point];previewPointNames.set(look,name);overview=false;cameraZoom=zoom;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;
+  selectedTown=null;look=[...point];previewPointNames.set(look,name);overview=false;cameraZoom=zoom;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;
  }
  function bindPeek(id,point,name,zoom){
   $(id).onclick=()=>modelPeek(point,name,zoom);
  }
- choice.onchange=()=>{const town=countyTowns.find(t=>t.id===choice.value);if(town)modelPeek(town.center,town.name,1);else returnToPawn();};
+ choice.onchange=()=>{const town=countyTowns.find(t=>t.id===choice.value);if(town){const focus=focusByTown.get(town.id);modelPeek(focus.point,town.name,focus.zoom);selectedTown=town.id;}else returnToPawn();};
+ // The regional buttons deliberately show verified-in-model township areas,
+ // not fabricated detailed landmarks or measured village entrances.
+ for(const id of ['T09','T11','T26','T27','T28','T29','T30','T31','T32','T33','T23','T24']){
+  const town=countyTowns.find(t=>t.id===id),button=$('#region-'+id);
+  if(town&&button)button.onclick=()=>{const focus=focusByTown.get(id);modelPeek(focus.point,town.name+'｜行政聚落縮景',focus.zoom);selectedTown=id;$('#play-tools').open=false;};
+ }
+ teleportBtn.onclick=()=>{
+  if(!look||overview||siteOpen||ride||bikeRide)return;
+  const name=previewPointNames.get(look)||'目前畫面中心';
+  if(name.includes('非登陸點')){tapNotice('離岸行政界線僅供參照，不可傳送。');return;}
+  const result=safeTeleport(look,{landAt,townAt,heightAt,requiredTown:selectedTown,maxRadius:8,clear:(x,z,r)=>clearVillage(x,z)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&
+   originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>f.radius+r+.12)&&
+   reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.12)});
+  if(!result){host.dataset.teleportResult='no-safe-ground';tapNotice('附近找不到符合陸地、坡度與障礙物條件的位置，角色維持原處。');return;}
+  tapStop();pos=[...result.point];host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.teleportResult=JSON.stringify(result);returnToPawn();$('#play-tools').open=false;tapNotice('已傳送至'+(townLabel(pos)||name)+'的遊戲陸地。');host.focus({preventScroll:true});
+ };
  $('#overview').onclick=()=>{overview=!overview;look=null;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
  $('#return-camera').onclick=returnToPawn;
  const artField=()=>modelPeek(landscapeMosaic.focus,illustrativeArt?'屏東平原｜田園縮景（美術示意）':'屏東平原｜2021土地覆蓋分類縮景',1.55);
@@ -1171,7 +1205,7 @@ try{
  if($('#dawu-ridge-view'))bindPeek('#dawu-ridge-view',geo(120.752,22.645),'北大武山西側山稜｜地形縮景',1.30);
  bindPeek('#pingtung-rail-view',[northStation.x-.55,northStation.z+.20],'屏東車站',.72);
  bindPeek('#chaozhou-rail-view',[northStation.chao.x-.65,northStation.chao.z+.12],'潮州高架站',.72);
- if(zhOld)bindPeek('#zhutian-heritage-view',[zhOld.x,zhOld.z],ZHUTIAN_HERITAGE.name,.67);
+ if(zhOld)bindPeek('#zhutian-heritage-view',[zhOld.x,zhOld.z],'竹田高架站與木造舊站｜縮景',.84);
  else $('#zhutian-heritage-view').hidden=true;
 
  if(fangliao)$('#fangliao-station-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(fangliao.pos,FANG_LIAO_STATION.name,mobileArt?.92:.72); };
@@ -1228,8 +1262,30 @@ try{
  function size(){const {width,height}=host.getBoundingClientRect();r.setSize(width,height,false);cam.aspect=width/height;cam.updateProjectionMatrix();}
  new ResizeObserver(size).observe(host);size();
  const coastalDisplay=mountCoastalDisplayDatum(sc);host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
+ // Mount optional QA only after the display-datum shader pass. Use the same
+ // CPU ground/water mask and exact known offshore reference, never highest-hit
+ // GPU displacement or a second projection.
+ const qaRoot=$('#county-qa-panel');
+ fetch(new URL('./audit-pins-v540.json?v=v540',import.meta.url)).then(r=>{if(!r.ok)throw Error('audit pins unavailable');return r.json();}).then(data=>{
+  if(data.audit_pins.length!==data.total_issues||new Set(data.audit_pins.map(p=>p.id)).size!==data.total_issues)throw Error('invalid audit pins');
+  const project=p=>p.id==='O-02'?gaoping.confluenceFocus:p.id==='C-05'?geo(...OFFSHORE_FOCUS):geo(p.lng,p.lat);
+  const canFocus=()=>!siteOpen&&!ride&&!bikeRide;
+  const focus=p=>{if(!canFocus())return false;tapStop();modelPeek(project(p),p.id+' '+p.title,p.cameraScale);$('#play-tools').open=false;return true;};
+  let panel;
+  const setData=(key,value)=>{if(host.dataset[key]!==value)host.dataset[key]=value;};
+  qaPins=new AuditPins3DManager({scene:sc,camera:cam,canvas:r.domElement,pins:data.audit_pins,project,groundY:heightAt,isWater:(x,z)=>!landAt(x,z)||plotWet(x,z),waterY:-.73,displayHeight,
+   select:p=>{if(!canFocus())return;panel?.selectPin(p.id);setData('qaPinPick',p.id);setData('qaPinPickCount',String(Number(host.dataset.qaPinPickCount||0)+1));},
+   onLayout:(ids,entries)=>{setData('qaVisiblePins',JSON.stringify(ids));const entry=entries.get(host.dataset.qaActive);const c=entry?.rect;setData('qaActiveRect',c?JSON.stringify([Math.round((c.left+c.right)/2),Math.round((c.top+c.bottom)/2)]):'');}
+  });
+  panel=mountAuditPanel(qaRoot,{pins:data.audit_pins,build:'v540',focus,canTeleport:canFocus,teleport:()=>teleportBtn.onclick(),
+   onStateChange:state=>{qaPins.syncState(state);setData('qaActive',state.activePinId??'');setData('qaCategory',state.category);const entry=qaPins.entries.get(state.activePinId);setData('qaActiveColor',entry?.style.color??'');},
+   onVisibilityChange:visible=>{qaPins.setVisible(visible);setData('qaPinsVisible',String(visible));}});
+  setData('qaPins',String(qaPins.entries.size));setData('qaPinsVisible','false');
+ }).catch(e=>{qaPins?.dispose();qaPins=null;console.warn('manual QA unavailable',e);qaRoot.hidden=true;});
+
  // The remaster starts in the changed landscape, not the unchanged home view.
- if($('#art-field-view'))modelPeek(geo(120.647,22.289),'屏南台1線與南迴鐵道｜地理校對候選',mobileArt?1.03:.84);
+ // Start at the original player position (Pingtung by default), not a forced review camera.
+ returnToPawn();
  requestAnimationFrame(function tick(ms){
   const dt=Math.min(.065,(ms-last)/1000);last=ms;
   if(siteOpen){tapStop();requestAnimationFrame(tick);return;}
@@ -1283,7 +1339,10 @@ try{
   }
   const previewMode=peekName?'named':away?'browse':'';
   if(host.dataset.cameraPreview!==previewMode){host.dataset.cameraPreview=previewMode;peekBack.hidden=!previewMode;}
-  if(peekName)txt(peekName===detailName?'台1線靠海，南迴鐵路靠山；兩座跨溪橋分開。拖曳旋轉，人物仍在原處。':peekName===nanwanName?'沿真實岸線縮景，台26在沙灘後方。拖曳可看不同角度，人物仍在原處。':'鏡頭預覽，人物仍在原處。');
+  const canTeleport=Boolean(look&&!overview&&!siteOpen&&!ride&&!bikeRide&&!peekName?.includes('非登陸點'));
+  teleportBtn.hidden=!look||overview;teleportBtn.disabled=!canTeleport;
+  const teleportLabel='傳送角色到'+(peekName?'「'+peekName+'」':'此視角');if(teleportBtn.textContent!==teleportLabel)teleportBtn.textContent=teleportLabel;
+  if(peekName)txt(clock<tapUntil?tapMessage:peekName===detailName?'台1線靠海，南迴鐵路靠山；兩座跨溪橋分開。拖曳旋轉，人物仍在原處。':peekName===nanwanName?'沿真實岸線縮景，台26在沙灘後方。拖曳可看不同角度，人物仍在原處。':'鏡頭預覽，人物仍在原處。');
   else if(away&&!ride&&clock>=tapUntil)txt('正在查看地圖；人物仍在'+(townLabel(pos)||'原處')+'。可按「回到人物」。');
   host.dataset.tapWalk=tapTarget?'moving':'ready';host.dataset.cameraZoom=cameraZoom.toFixed(3);showTown(peekName);showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:heightAt(...pos);pawn.position.set(pos[0],ride?0:(bikeRide?.mode==='scooter'?.47:bikeRide?.mode==='bicycle'?.64:.12)+capeHeight,pos[1]);
   const dx=pos[0]-startPos[0],dz=pos[1]-startPos[1],moving=Math.hypot(dx,dz)>.002&&!bikeRide;

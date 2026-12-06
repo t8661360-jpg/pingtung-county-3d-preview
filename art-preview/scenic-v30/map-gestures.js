@@ -1,10 +1,10 @@
 const thumb=7;
 export function mountMapGestures(canvas,{tap,pan,zoom,orbit,twist}){
- const pts=new Map();let pinch=false,drag=false,start=null,right=false;
+ const pts=new Map();let pinch=false,drag=false,start=null,right=false,maxTravel=0;
  const pair=()=>{const [a,b]=pts.values();return a&&b?{cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,gap:Math.hypot(b.x-a.x,b.y-a.y),heading:Math.atan2(b.y-a.y,b.x-a.x)}:null;};
  canvas.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button!==0&&!(e.button===2&&orbit))return;
-  if(!pts.size){start={x:e.clientX,y:e.clientY};pinch=false;drag=false;right=e.pointerType==='mouse'&&e.button===2;}
+  if(!pts.size){start={x:e.clientX,y:e.clientY};pinch=false;drag=false;maxTravel=0;right=e.pointerType==='mouse'&&e.button===2;}
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size>1)pinch=true;
   canvas.setPointerCapture(e.pointerId);
@@ -18,13 +18,15 @@ export function mountMapGestures(canvas,{tap,pan,zoom,orbit,twist}){
    zoom(old.gap/next.gap);
   }return;}
   if(pinch)return;
+  if(start)maxTravel=Math.max(maxTravel,Math.hypot(now.x-start.x,now.y-start.y));
   const movement=right&&orbit?orbit:pan;
   if(!drag&&start&&Math.hypot(now.x-start.x,now.y-start.y)>=thumb){drag=true;movement(now.x-start.x,now.y-start.y);}
   else if(drag)movement(now.x-before.x,now.y-before.y);
  });
  canvas.addEventListener('pointerup',e=>{
   if(!pts.delete(e.pointerId))return;
-  if(!pts.size&&!drag&&!pinch&&!right&&start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<thumb)tap(e.clientX,e.clientY);
+  if(start)maxTravel=Math.max(maxTravel,Math.hypot(e.clientX-start.x,e.clientY-start.y));
+  if(!pts.size&&!drag&&!pinch&&!right&&start&&maxTravel<thumb)tap(e.clientX,e.clientY,{maxTravel});
  });
  for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(pts.delete(e.pointerId))pinch=true;});
  if(orbit)canvas.addEventListener('contextmenu',e=>e.preventDefault());
