@@ -29,9 +29,9 @@ export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUnt
   const car=new THREE.Group();train.add(car);carriages.push(car);
   const isEngine=i===0,isTender=false;
   if(modern){
-   cube(car,.46,.42,.74,silver,0,.35,0);cube(car,.51,.085,.79,slate,0,.605,0);cube(car,.468,.09,.735,blue,0,.29,0);cube(car,.49,.045,.74,charcoal,0,.145,0);
-   for(const x of [-.237,.237]){for(const z of [-.22,0,.22])cube(car,.015,.145,.132,glass,x,.43,z);for(const z of [-.30,.30])cube(car,.016,.25,.035,blue,x,.36,z);}
-   if(i===0||i===4){const end=i===0?-1:1;cube(car,.40,.23,.024,blue,0,.42,end*.378);cube(car,.32,.13,.028,glass,0,.47,end*.394);for(const x of [-.13,.13])cube(car,.055,.052,.025,lamp,x,.28,end*.407);}
+   cube(car,.46,.42,.74,silver,0,.35,0);cube(car,.51,.085,.79,slate,0,.605,0);cube(car,.468,.09,.735,blue,0,.29,0);cube(car,.472,.026,.73,gold,0,.235,0);cube(car,.29,.045,.31,silver,0,.667,.05);for(const z of [-.05,.04,.13])cube(car,.20,.007,.022,charcoal,0,.692,z);cube(car,.49,.045,.74,charcoal,0,.145,0);
+   for(const x of [-.237,.237]){for(const z of [-.22,0,.22])cube(car,.015,.145,.132,glass,x,.43,z);for(const z of [-.30,.30]){cube(car,.016,.25,.085,blue,x,.36,z);cube(car,.019,.095,.049,glass,x,.43,z);}for(const z of [-.20,.20])cube(car,.018,.08,.10,charcoal,x,.17,z);}
+   if(i===0||i===4){const end=i===0?-1:1;cube(car,.40,.23,.024,blue,0,.42,end*.378);cube(car,.32,.13,.028,glass,0,.47,end*.394);cube(car,.32,.024,.031,gold,0,.35,end*.395);for(const x of [-.13,.13])cube(car,.055,.052,.025,lamp,x,.28,end*.407);}
   }else if(isEngine){
    cube(car,.46,.34,.7,charcoal,0,.34,0);
    const boiler=add(car,new THREE.CylinderGeometry(.20,.20,.58,12),charcoal,0,.44,-.08);boiler.rotation.x=Math.PI/2;

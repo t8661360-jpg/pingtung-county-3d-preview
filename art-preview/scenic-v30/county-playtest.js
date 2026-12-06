@@ -1,4 +1,5 @@
-import {mountTransportOverview} from './v548-transport-overview.js?v=v548';
+import {mountCoastalWaterArt} from './v549-coastal-water-art.js?v=v549';
+import {mountTransportOverview} from './v548-transport-overview.js?v=v549';
 import {viewportPixelRatio,cameraNear} from './v548-map-visibility-model.js?v=v548';
 import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v547';
 import {LandmarkPassport} from './LandmarkPassport.js?v=v544';
@@ -58,7 +59,7 @@ import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js'
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v538';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
-import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v548';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v549';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
@@ -66,7 +67,7 @@ import {nearbyMainland} from './county-context-land.js';
 import {VENUE_PINS} from './county-content.js';
 import {COUNTY_SHORES} from './county-v48-shore.js?v=v535';
 import {mountCoastalDisplayDatum} from './coastal-render-datum-art.js?v=v536';
-import {mountOriginalCountyTrain} from './county-v48-train.js?v=v548';
+import {mountOriginalCountyTrain} from './county-v48-train.js?v=v549';
 import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v528-compact';
 import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
 import {makeGangkouRiver} from './gangkou-river-model.js';
@@ -723,7 +724,7 @@ try{
  piece(.12,.075,.09,'#68a184', .95,.97,.76);
  host.dataset.countyFerryArt='rail-and-bridge-lights';
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
- const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.28)-.02),widthAt:()=>1,sizeAt:railArtScale,stations:railwayStations,modern:!illustrativeArt});host.dataset.trainArt=illustrativeArt?'v48-steam-5':'v548-modern-shuttle-5';
+ const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.28)-.02),widthAt:()=>1,sizeAt:railArtScale,stations:railwayStations,modern:!illustrativeArt});host.dataset.trainArt=illustrativeArt?'v48-steam-5':'v549-modern-shuttle-5';
  const closestLand=(p,id,requireTown=null)=>{
   for(let rad=0;rad<34;rad+=.35)for(let k=0;k<24;k++){const q=[p[0]+Math.cos(k*Math.PI/12)*rad,p[1]+Math.sin(k*Math.PI/12)*rad];if(landAt(...q)===id&&(!requireTown||townAt(...q)===requireTown))return q;}
   return null;
@@ -991,6 +992,8 @@ try{
   dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&
   originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.12)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
  originalArt.footprints.push(...coverArt.footprints);
+ const coastalWater=mountCoastalWaterArt(sc,worldcover,{geo,townAt,landAt,heightAt,mobile:mobileArt,targetTowns:countyTowns.filter(t=>['新園鄉','東港鎮','林邊鄉','佳冬鄉','枋寮鄉'].includes(t.name)).map(t=>t.id),clear:(x,z,r)=>coverRoadClear([x,z],r+.12)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.10)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.12)});
+ const {footprints:waterFootprints,...waterReceipt}=coastalWater;originalArt.footprints.push(...waterFootprints);host.dataset.coastalWaterArt=JSON.stringify(waterReceipt);
  host.dataset.coverScenery=JSON.stringify({fields:coverArt.fields,trees:coverArt.trees,buildings:coverArt.buildings,source:'2021-v200',status:'class-guided-miniatures'});
  host.dataset.dapengOutlet=JSON.stringify({coast:waterfront.coast.length,mouth:waterfront.mouth,bridgeVertices:bayLand.footprint.length,waterLevel:-.73});
  const route24Audit=new T.Group();route24Audit.name='台1、9、17、22、24、26、27、88平面參照（部分來源線段，非橋隧高程）';route24Audit.visible=false;sc.add(route24Audit);
@@ -1307,7 +1310,7 @@ try{
  $('#ferry').onclick=()=>{if(ride||bikeRide||siteOpen)return;const dock=nearestDock(pos);if(dock){ride={...dock,start:clock};tapStop();look=null;overview=false;cameraZoom=1;}};
  let lastSize=[0,0],resizeFrame=0;function size(){const {width,height}=host.getBoundingClientRect();const w=Math.round(width),h=Math.round(height);if(w<1||h<1)return;const dpr=viewportPixelRatio(w,h,devicePixelRatio||1,mobileArt);if(w===lastSize[0]&&h===lastSize[1]&&r.getPixelRatio()===dpr)return;lastSize=[w,h];if(r.getPixelRatio()!==dpr)r.setPixelRatio(dpr);host.dataset.viewportDpr=String(dpr);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
  new ResizeObserver(()=>{if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;size();});}).observe(host);size();
- const transportOverview=mountTransportOverview({scene:sc,host,roads:[...finishedRoads,dryTail],rail:portalIndex>=0?rail.points.slice(0,portalIndex+1):rail.points,reference:[...referencePaths.filter(p=>p.route===88),...hengchunSurfaces].map(p=>p.points),heightAt,toggle:$('#v548-transport-toggle')});
+ const transportOverview=mountTransportOverview({scene:sc,host,roads:[...finishedRoads,dryTail],rail:portalIndex>=0?rail.points.slice(0,portalIndex+1):rail.points,reference:[...referencePaths.filter(p=>p.route===88),...hengchunSurfaces].map(p=>p.points),heightAt,toggle:$('#v548-transport-toggle'),camera:cam,viewportHeight:()=>r.domElement.clientHeight});
  const coastalDisplay=mountCoastalDisplayDatum(sc);host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  // Mount optional QA only after the display-datum shader pass. Use the same
  // CPU ground/water mask and exact known offshore reference, never highest-hit
@@ -1414,7 +1417,7 @@ try{
 bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode==='scooter';if(bikeRide){const v=bikeRide.mode==='scooter'?scooterMesh:bikeMeshes;v.position.set(pos[0],capeHeight+.13,pos[1]);v.rotation.y=bikeRide.heading;}host.dataset.travelMode=bikeRide?.mode??'walk';host.dataset.walkHeight=String(capeHeight.toFixed(3));
   human.scale.setScalar(bikeRide?1:1.17);host.dataset.avatarScale=String(human.scale.x);
   const trainFrame=driveOriginalTrain(clock);
-  transportOverview.update(overview,trainFrame?.visible?sampleRoute(rail,Math.min(trainFrame.front,portalAt)):null);
+  transportOverview.update(overview,trainFrame?.visible?sampleRoute(rail,Math.min(trainFrame.front,portalAt)):null,trainFrame?.frontY);
   const near=cameraNear(overview);if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix();}
   if(trainFrame){
    const here=trainFrame.front>=linbian.riverStart&&trainFrame.front<=linbian.riverEnd;
