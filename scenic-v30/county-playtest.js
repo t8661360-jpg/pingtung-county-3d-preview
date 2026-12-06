@@ -1,4 +1,5 @@
 import {LandmarkPassport} from './LandmarkPassport.js?v=v544';
+import {PingtungAmbientAudio} from './PingtungAmbientAudio.js?v=v546';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
 import {mountV541Places} from './v541-place-art.js?v=v542';
 import {populateLandmarkMenu,fitLandmarkFront} from './LandmarkMenuAndLODSync.js?v=v542';
@@ -1315,11 +1316,21 @@ try{
 
  const passport=new LandmarkPassport({host,entries:placesV541.entries,visit:e=>{focusV541Place(e);teleportBtn.onclick();},canCapture:()=>!siteOpen&&host.dataset.previewStatus==='ready'&&!(look&&[detailName,nanwanName].includes(previewPointNames.get(look))),captureSceneFrame:()=>{r.render(sc,cam);return r.domElement;},locationLabel:()=>overview?'全縣鳥瞰':(look?previewPointNames.get(look)||townLabel(look):townLabel(pos))||'屏東幸福島'});
  const selfie=new SelfieFramingController({host,pawn,entries:placesV541.entries,position:()=>pos,heightAt,canEnter:()=>!siteOpen&&!ride&&!bikeRide&&Boolean(landAt(...pos)),prepare:()=>{tapStop();returnToPawn();},passport,limbs:()=>limbs,defaultAnchor:geo(120.7615,22.6265),reduceMotion:()=>reduceMotion.matches});
+ // Use the existing land and water masks and WorldCover classification, not GPU raycasts.
+ const audioOrigin=geo(120.30,22.90),audioLonStep=geo(121.30,22.90)[0]-audioOrigin[0],audioLatStep=geo(120.30,23.90)[1]-audioOrigin[1];
+ const coverAt=(x,z)=>worldcover.sample(120.30+(x-audioOrigin[0])/audioLonStep,22.90+(z-audioOrigin[1])/audioLatStep);
+ const waterAt=(x,z)=>{if(bayLand.water(x,z)||harbor.water(x,z)||waterfront.water(x,z))return 1;if(gaoping.inWater(x,z)||donggangMid.sample(x,z))return .28;const cover=coverAt(x,z);if(cover===80)return .8;if(townAt(x,z))return 0;return cover===0&&!landAt(x,z)?.65:0;};
+ const audioToggle=$('#chk-layer-ambient-audio'),audioVolume=$('#ambient-volume'),audioOutput=$('#ambient-volume-value'),audioStatus=$('#ambient-audio-status');
+ const audioLabels={playing:'環境音效播放中',muted:'環境音效已關閉',paused:'離開縣圖或背景頁面，暫停音效',waiting:'首次點擊或按鍵後啟用音效',unsupported:'瀏覽器不支援 Web Audio',error:'音效初始化失敗，仍可使用地圖'};
+ const ambientAudio=new PingtungAmbientAudio({camera:cam,groundAt:heightAt,waterAt,coverAt,waterLevel:-.73,onStatus:state=>{host.dataset.ambientAudio=state;if(audioStatus)audioStatus.textContent=audioLabels[state];if(state==='unsupported'||state==='error'){if(audioToggle)audioToggle.disabled=true;if(audioVolume)audioVolume.disabled=true;}}});
+ if(audioToggle){audioToggle.checked=ambientAudio.enabled;audioToggle.addEventListener('change',()=>ambientAudio.setEnabled(audioToggle.checked,{gesture:true}));}
+ if(audioVolume){audioVolume.value=String(Math.round(ambientAudio.volume*100));if(audioOutput)audioOutput.textContent=audioVolume.value+'%';audioVolume.addEventListener('input',()=>{ambientAudio.setVolume(Number(audioVolume.value)/100);if(audioOutput)audioOutput.textContent=audioVolume.value+'%';});}
  // The remaster starts in the changed landscape, not the unchanged home view.
  // Start at the original player position (Pingtung by default), not a forced review camera.
  returnToPawn();
  requestAnimationFrame(function tick(ms){
   const dt=Math.min(.065,(ms-last)/1000);last=ms;
+  ambientAudio.setScenePaused(siteOpen);
   if(siteOpen){selfie.exit();tapStop();requestAnimationFrame(tick);return;}
   const startPos=pos;
   clock+=dt;if(!reduceMotion.matches)animateQing?.(clock);const away=browsing();bayEntry.hidden=away||!atBay();taiwuEntry.hidden=away||!atTaiwu();wanluanEntry.hidden=away||!atWanluan();victoryEntry.hidden=away||!atVictory();
@@ -1422,6 +1433,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   if(!selfie.active){if(performance.now()<cameraJumpUntil)cam.position.copy(targetCamera);else cam.position.lerp(targetCamera,(coastView||stationView||portalView||harborView)?.63:.2);}
   const selfiePose=selfie.pose(dt,moving||Boolean(look)||overview);if(selfiePose){cam.position.lerp(selfiePose.camera,reduceMotion.matches?1:.45);cam.lookAt(selfiePose.aim);}else cam.lookAt(...cameraTarget);
    host.dataset.cameraPosition=cam.position.toArray().map(x=>x.toFixed(2)).join(',');
+  const speech=globalThis.speechSynthesis;ambientAudio.setDucking(Boolean(speech?.speaking&&!speech.paused));ambientAudio.update(dt,{overview});
   if(!overview){sun.position.set(p[0]-9,focusHeight+18,p[1]+10);sun.target.position.set(p[0],focusHeight,p[1]);}
   sc.fog.density=T.MathUtils.lerp(sc.fog.density,overview?.00032:.00085,.09);
   placesV541.update(clock,cam,r.domElement,activeId);

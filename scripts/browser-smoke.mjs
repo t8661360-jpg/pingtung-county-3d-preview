@@ -11,10 +11,21 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v545',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v546',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
+   assert.ok(['waiting','playing'].includes(status.ambientAudio),status.ambientAudio);
+   // Native audio unlock and controls in the actual drawer; leave muted for the rest of smoke.
+   const audioDrawer=page.locator('#play-tools');const wasOpen=await audioDrawer.evaluate(e=>e.open);
+   if(!wasOpen)await audioDrawer.locator('summary').click();
+   const audioToggle=page.locator('#chk-layer-ambient-audio');assert.ok(await audioToggle.isChecked());
+   await audioToggle.uncheck();await page.waitForFunction(()=>document.querySelector('#world').dataset.ambientAudio==='muted');
+   await audioToggle.check();await page.waitForFunction(()=>document.querySelector('#world').dataset.ambientAudio==='playing',null,{timeout:10000});
+   await page.locator('#ambient-volume').focus();await page.locator('#ambient-volume').press('Home');
+   assert.equal(await page.evaluate(()=>localStorage.getItem('pingtung_ambient_audio_volume_v1')),'0');
+   await audioToggle.uncheck();assert.equal(await page.evaluate(()=>localStorage.getItem('pingtung_ambient_audio_enabled_v1')),'false');
+   if(!wasOpen&&await audioDrawer.evaluate(e=>e.open))await audioDrawer.locator('summary').click();
    assert.equal(status.hillsideRail,'source-aligned');
    assert.equal(status.transportWidthRevision,'v537-fixed-cross-sections');
    assert.equal(status.reliefSeamRevision,'v536-retained-coarse-edge-hengchun');const hs=JSON.parse(status.hengchunDsm);assert.equal(hs.cells,3000);assert.ok(hs.faces>0,JSON.stringify(hs));assert.equal(hs.sha256,'c6e957617efc58468a924156684114c836320b0e0d6f40356ec56f36a79d745b');
