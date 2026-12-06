@@ -203,3 +203,8 @@
 
 ### V5.28 台24線官方來源與土地覆蓋候選（2026-12-06）
 - 使用 [國測中心國省道](https://data.gov.tw/dataset/73232) 1150409、[CI原始產出](https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/47582126992/artifacts/15958881995) 的 county-road-source-candidates.geojson，SHA-256 e47adf783033f5a09122594d1df7652a5d359fb56b8e34821d60efb5e9546e5b。EPSG:3826 路網節點0.01m精度、連續來源圖最遠端最短路徑47,271.52m，18m簡化後262點、沿簡化路徑約10m取樣最大最近原始來源距17.86m，轉WGS84六位小數。無補造線段；[公路局](https://www.thb.gov.tw/News.aspx?PageSize=200&n=455&page=1&sms=13741) 公告台24線屏東至阿禮47.473km。新增明確標示的平面來源參照，不冒稱橋梁、隧道、高程或實際通車路面。
+
+### V5.29 離岸行政界線與剩餘來源（2026-12-06）
+- 實讀 [國測中心行政界線](https://data.gov.tw/dataset/7441) TOWN_MOI_1120317，[原始產出15958881995](https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/47582126992/artifacts/15958881995) town-reference.geojson SHA-256 458cd92007309e21ba0d5f7ca89badd97bb3d0a3fc1e2139d2605a8d5d380484，T04八個小型次級多邊形位於120.826°E、21.758°N附近，原面積11286.65m²。EPSG:3826以3m簡化、WGS84七位小數輸出66點，簡化對稱差1206.17m²。資料為行政界線非潮汐岸線；僅獨立可見參照，不認定八個實體礁石、地形高度或可登陸地。
+- [大鵬灣國家風景區](https://www.dbnsa.gov.tw/zh-tw/attraction/AttractionPage?a=198) 跨海橋官方點120.45483,22.4492；[交通部觀光署](https://www.tad.gov.tw/m1.aspx?id=A12-00437&sNo=0001016)橋長579m、寬30m。兩官方座標並非工程端點；不據此拉長或改寫原橋。追加有界OSM水岸來源範圍120.447,22.443,120.465,22.456，ODbL，尚待取得與拓撲查核。
+- [ESA WorldCover 2021 v200](https://esa-worldcover.org/en/data-access)，[DOI](https://doi.org/10.5281/zenodo.7254221)，CC BY 4.0。源COG EPSG:4326、10m；候選格約308×333m，以實際原像元眾數聚合，保留來源雜湊、原始仿射轉換及類別統計。2021土地覆蓋不等於2026地籍、果園類型或建物精確輪廓。取得並驗證前不冒稱已導入。必要署名：© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium。

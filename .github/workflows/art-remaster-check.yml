@@ -52,11 +52,13 @@ jobs:
       - name: Retrieve bounded official data and land-use reference points
         run: python3 scripts/official-input-audit.py
       - name: Install GIS comparison dependencies
-        run: python3 -m pip install geopandas pyogrio shapely pyproj networkx scipy
+        run: python3 -m pip install geopandas pyogrio shapely pyproj networkx scipy rasterio
       - name: Compare official and model geometries in metres
         run: python3 scripts/official-gis-comparison.py
       - name: Extract connected official road candidate paths
         run: python3 scripts/official-road-candidates.py
+      - name: Verify remaining land-cover and Dapeng outlet source candidates
+        run: python3 scripts/remaining-source-audit.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,3 +1,4 @@
+import {OFFSHORE_ADMIN,OFFSHORE_FOCUS,DAPENG_BRIDGE_REFERENCE} from './offshore-admin-reference.js?v=v529';
 import {TAI24_SOURCE} from './tai24-source-reference.js?v=v528';
 import {NORTHERN_ROAD_EXTENSIONS} from './official-road-patches.js?v=v523-north-approaches';
 import {northernApproachProfile} from './northern-road-bridge-approaches.js?v=v523-north-approaches';
@@ -949,6 +950,19 @@ try{
  const route24Line=new T.Line(new T.BufferGeometry().setFromPoints(route24Points.map(p=>new T.Vector3(p[0],heightAt(...p)+.30,p[1]))),new T.LineBasicMaterial({color:0x2e6485,depthTest:false,depthWrite:false}));route24Line.renderOrder=101;route24Audit.add(route24Line);
  const route24Button=$('#tai24-reference');if(route24Button)route24Button.onclick=()=>{route24Audit.visible=!route24Audit.visible;route24Button.setAttribute('aria-pressed',String(route24Audit.visible));};
  host.dataset.tai24Source=JSON.stringify({points:route24.points.length,lengthM:route24.lengthM,status:route24.status});
+ // Read-only offshore boundary layer; no extra connected landmass,
+ // ferry stop, inferred rock heights, or new walking surface.
+ const offshoreAudit=new T.Group();offshoreAudit.name='恆春南方離岸行政界線（非潮汐岸線）';offshoreAudit.visible=false;sc.add(offshoreAudit);
+ for(const ring of OFFSHORE_ADMIN.rings){
+  const vertices=ring.map(p=>{const [x,z]=geo(...p);return new T.Vector3(x,-.66,z);});
+  const line=new T.Line(new T.BufferGeometry().setFromPoints(vertices),new T.LineBasicMaterial({color:0xf9d9a3,depthTest:false,depthWrite:false}));line.renderOrder=102;offshoreAudit.add(line);
+ }
+ const bridgeRef=geo(...DAPENG_BRIDGE_REFERENCE.point),bridgeMarker=new T.Group();bridgeMarker.visible=false;sc.add(bridgeMarker);
+ const pin=new T.Mesh(new T.RingGeometry(.11,.18,24),new T.MeshBasicMaterial({color:0xe49a43,side:T.DoubleSide,depthTest:false,depthWrite:false}));pin.rotation.x=-Math.PI/2;pin.position.set(bridgeRef[0],1.2,bridgeRef[1]);bridgeMarker.add(pin);
+ const offshoreButton=$('#offshore-admin-view');if(offshoreButton)offshoreButton.onclick=()=>{offshoreAudit.visible=true;$('#play-tools').open=false;modelPeek(geo(...OFFSHORE_FOCUS),'恆春南方離岸行政界線｜非登陸點',.15);};
+ const bridgeButton=$('#dapeng-source-view');if(bridgeButton)bridgeButton.onclick=()=>{bridgeMarker.visible=true;$('#play-tools').open=false;modelPeek(bridgeRef,'鵬灣跨海大橋｜官方定位，水道待核',.48);};
+ host.dataset.offshoreAdmin=JSON.stringify({count:OFFSHORE_ADMIN.rings.length,sourceAreaM2:OFFSHORE_ADMIN.sourceAreaM2,hotspotSamples:OFFSHORE_ADMIN.hotspotSamples,mode:OFFSHORE_ADMIN.status});
+ host.dataset.dapengBridgeReference=JSON.stringify(DAPENG_BRIDGE_REFERENCE);
  const auditLines=new T.Group();auditLines.name='地理校對參照線';auditLines.visible=false;sc.add(auditLines);
  const auditSouth=p=>p[1]>=geo(120.62,22.34)[1]&&p[1]<=geo(120.67,22.26)[1];
  function auditLine(points,color){const line=new T.Line(new T.BufferGeometry().setFromPoints(points.map(p=>new T.Vector3(p[0],heightAt(...p)+.72,p[1]))),new T.LineBasicMaterial({color,depthTest:false,depthWrite:false}));line.renderOrder=100;auditLines.add(line);}
