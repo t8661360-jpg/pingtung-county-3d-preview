@@ -1,3 +1,5 @@
+import {mountTransportOverview} from './v548-transport-overview.js?v=v548';
+import {viewportPixelRatio,cameraNear} from './v548-map-visibility-model.js?v=v548';
 import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v547';
 import {LandmarkPassport} from './LandmarkPassport.js?v=v544';
 import {PingtungAmbientAudio} from './PingtungAmbientAudio.js?v=v546';
@@ -16,7 +18,7 @@ import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
 import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
 import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
 import {makeRouteClearance} from './route-clearance-index.js?v=v531';
-import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v532';
+import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v548';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
 import {mountSourceRoads} from './source-road-v530-art.js?v=v533';
 import {EXTRA_PROVINCIAL} from './extra-provincial-source.js?v=v533';
@@ -56,7 +58,7 @@ import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js'
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v538';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
-import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v537';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v548';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
@@ -64,7 +66,7 @@ import {nearbyMainland} from './county-context-land.js';
 import {VENUE_PINS} from './county-content.js';
 import {COUNTY_SHORES} from './county-v48-shore.js?v=v535';
 import {mountCoastalDisplayDatum} from './coastal-render-datum-art.js?v=v536';
-import {mountOriginalCountyTrain} from './county-v48-train.js?v=v59-coast';
+import {mountOriginalCountyTrain} from './county-v48-train.js?v=v548';
 import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v528-compact';
 import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
 import {makeGangkouRiver} from './gangkou-river-model.js';
@@ -721,7 +723,7 @@ try{
  piece(.12,.075,.09,'#68a184', .95,.97,.76);
  host.dataset.countyFerryArt='rail-and-bridge-lights';
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
- const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.28)-.02),widthAt:()=>1,sizeAt:railArtScale,stations:railwayStations});host.dataset.trainArt='v48-steam-5';
+ const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.28)-.02),widthAt:()=>1,sizeAt:railArtScale,stations:railwayStations,modern:!illustrativeArt});host.dataset.trainArt=illustrativeArt?'v48-steam-5':'v548-modern-shuttle-5';
  const closestLand=(p,id,requireTown=null)=>{
   for(let rad=0;rad<34;rad+=.35)for(let k=0;k<24;k++){const q=[p[0]+Math.cos(k*Math.PI/12)*rad,p[1]+Math.sin(k*Math.PI/12)*rad];if(landAt(...q)===id&&(!requireTown||townAt(...q)===requireTown))return q;}
   return null;
@@ -1303,8 +1305,9 @@ try{
  }
  cycle.onclick=()=>rideOnRoad('bicycle');scooter.onclick=()=>rideOnRoad('scooter');
  $('#ferry').onclick=()=>{if(ride||bikeRide||siteOpen)return;const dock=nearestDock(pos);if(dock){ride={...dock,start:clock};tapStop();look=null;overview=false;cameraZoom=1;}};
- let lastSize=[0,0],resizeFrame=0;function size(){const {width,height}=host.getBoundingClientRect();const w=Math.round(width),h=Math.round(height);if(w<1||h<1||w===lastSize[0]&&h===lastSize[1])return;lastSize=[w,h];r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+ let lastSize=[0,0],resizeFrame=0;function size(){const {width,height}=host.getBoundingClientRect();const w=Math.round(width),h=Math.round(height);if(w<1||h<1)return;const dpr=viewportPixelRatio(w,h,devicePixelRatio||1,mobileArt);if(w===lastSize[0]&&h===lastSize[1]&&r.getPixelRatio()===dpr)return;lastSize=[w,h];if(r.getPixelRatio()!==dpr)r.setPixelRatio(dpr);host.dataset.viewportDpr=String(dpr);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
  new ResizeObserver(()=>{if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;size();});}).observe(host);size();
+ const transportOverview=mountTransportOverview({scene:sc,host,roads:[...finishedRoads,dryTail],rail:portalIndex>=0?rail.points.slice(0,portalIndex+1):rail.points,reference:[...referencePaths.filter(p=>p.route===88),...hengchunSurfaces].map(p=>p.points),heightAt,toggle:$('#v548-transport-toggle')});
  const coastalDisplay=mountCoastalDisplayDatum(sc);host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  // Mount optional QA only after the display-datum shader pass. Use the same
  // CPU ground/water mask and exact known offshore reference, never highest-hit
@@ -1411,6 +1414,8 @@ try{
 bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode==='scooter';if(bikeRide){const v=bikeRide.mode==='scooter'?scooterMesh:bikeMeshes;v.position.set(pos[0],capeHeight+.13,pos[1]);v.rotation.y=bikeRide.heading;}host.dataset.travelMode=bikeRide?.mode??'walk';host.dataset.walkHeight=String(capeHeight.toFixed(3));
   human.scale.setScalar(bikeRide?1:1.17);host.dataset.avatarScale=String(human.scale.x);
   const trainFrame=driveOriginalTrain(clock);
+  transportOverview.update(overview,trainFrame?.visible?sampleRoute(rail,Math.min(trainFrame.front,portalAt)):null);
+  const near=cameraNear(overview);if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix();}
   if(trainFrame){
    const here=trainFrame.front>=linbian.riverStart&&trainFrame.front<=linbian.riverEnd;
    host.dataset.linbianTrainCrossing=String(here);

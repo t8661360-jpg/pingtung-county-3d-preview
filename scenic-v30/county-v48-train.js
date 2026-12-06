@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {makeCountyShuttle} from './v541-train-motion.js';
 import {sampleRoute} from './county-world-model.js';
-export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUntil=Infinity,widthAt=()=>1,sizeAt=()=>1,stations=[]}={}) {
+export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUntil=Infinity,widthAt=()=>1,sizeAt=()=>1,stations=[],modern=false}={}) {
  const metal=new THREE.MeshStandardMaterial({color:0x536c71,metalness:.48,roughness:.43});
  const sleepers=new THREE.MeshStandardMaterial({color:0x9b775a,roughness:.91});
  const concrete=new THREE.MeshStandardMaterial({color:0xd8d4bf,roughness:.83});
@@ -12,6 +12,7 @@ export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUnt
  const teal=new THREE.MeshStandardMaterial({color:0x3d9a91,roughness:.55});
  const glass=new THREE.MeshStandardMaterial({color:0x84cbd7,metalness:.1,roughness:.28});
  const red=new THREE.MeshStandardMaterial({color:0xcf6c57,roughness:.7});
+ const blue=new THREE.MeshStandardMaterial({color:0x2563a6,roughness:.52}),silver=new THREE.MeshStandardMaterial({color:0xe1e8e6,roughness:.46,metalness:.20}),lamp=new THREE.MeshBasicMaterial({color:0xffedba});
  const stationWood=new THREE.MeshStandardMaterial({color:0x956a4e,roughness:.87});
  const slate=new THREE.MeshStandardMaterial({color:0x63778a,roughness:.78});
  const parkGreen=new THREE.MeshStandardMaterial({color:0x7ead83,roughness:.92});
@@ -27,7 +28,11 @@ export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUnt
  for(let i=0;i<5;i++){
   const car=new THREE.Group();train.add(car);carriages.push(car);
   const isEngine=i===0,isTender=false;
-  if(isEngine){
+  if(modern){
+   cube(car,.46,.42,.74,silver,0,.35,0);cube(car,.51,.085,.79,slate,0,.605,0);cube(car,.468,.09,.735,blue,0,.29,0);cube(car,.49,.045,.74,charcoal,0,.145,0);
+   for(const x of [-.237,.237]){for(const z of [-.22,0,.22])cube(car,.015,.145,.132,glass,x,.43,z);for(const z of [-.30,.30])cube(car,.016,.25,.035,blue,x,.36,z);}
+   if(i===0||i===4){const end=i===0?-1:1;cube(car,.40,.23,.024,blue,0,.42,end*.378);cube(car,.32,.13,.028,glass,0,.47,end*.394);for(const x of [-.13,.13])cube(car,.055,.052,.025,lamp,x,.28,end*.407);}
+  }else if(isEngine){
    cube(car,.46,.34,.7,charcoal,0,.34,0);
    const boiler=add(car,new THREE.CylinderGeometry(.20,.20,.58,12),charcoal,0,.44,-.08);boiler.rotation.x=Math.PI/2;
    cube(car,.46,.39,.23,teal,0,.49,.32);
@@ -47,7 +52,7 @@ export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUnt
    cube(car,.49,.045,.74,copper,0,.18,0);
   }
   for(const z of [-.25,.25])for(const x of [-.245,.245]){
-   const wheel=add(car,new THREE.CylinderGeometry(isEngine?.13:.09,isEngine?.13:.09,.05,12),charcoal,x,.14,z);
+   const wheel=add(car,new THREE.CylinderGeometry((isEngine&&!modern)?.13:.09,(isEngine&&!modern)?.13:.09,.05,12),charcoal,x,.14,z);
    wheel.rotation.z=Math.PI/2;wheels.push(wheel);
   }
   if(i<4)cube(car,.09,.055,.14,metal,0,.20,.44);
