@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {marketRoof} from './market-roof-v556.js?v=v556';
 import {planWaterBanks} from './shore-transition-model.js?v=v538';
 import {inShape} from './waterfront-v524-model.js?v=v530';
 const mat=color=>new T.MeshStandardMaterial({color,roughness:.88});
@@ -44,7 +45,11 @@ export function mountWaterfront(scene,m,bay,geo){
  for(const r of m.piers)flat(g,r,.012,quay,'碼頭來源輪廓');
  for(const b of m.bridges){for(let i=1;i<b.line.length;i++)beam(g,b.line[i-1],b.line[i],.10,.15,.08,deck);if(b.arch){const a=b.line[0],z=b.line.at(-1),dx=z[0]-a[0],dz=z[1]-a[1],l=Math.hypot(dx,dz)||1;for(const s of [-.055,.055]){const curve=new T.CatmullRomCurve3(Array.from({length:17},(_,i)=>{const t=i/16;return new T.Vector3(a[0]+dx*t-dz/l*s,.17+.28*Math.sin(Math.PI*t),a[1]+dz*t+dx/l*s);}));g.add(new T.Mesh(new T.TubeGeometry(curve,24,.014,6,false),red));}sign(g,[(a[0]+z[0])/2,(a[1]+z[1])/2],b.name);}}
  // The actual mapped footprint replaces the invented rectangular market.
- const roof=new T.ExtrudeGeometry(shape(m.market),{depth:.10,bevelEnabled:false});roof.rotateX(-Math.PI/2);const building=new T.Mesh(roof,mat('#d8c3a0'));building.position.y=.012;g.add(building);flat(g,m.market,.12,mat('#9a6950'),'華僑市場屋頂縮景');
+ const walls=new T.ExtrudeGeometry(shape(m.market),{depth:.10,bevelEnabled:false});walls.rotateX(-Math.PI/2);const building=new T.Mesh(walls,mat('#e6d5b6'));building.name='華僑市場來源建築輪廓（牆面示意）';building.position.y=.012;g.add(building);
+ const triangles=T.ShapeUtils.triangulateShape(m.market.map(p=>new T.Vector2(...p)),[]);
+ const roof=marketRoof(m.market,triangles);
+ const surface=(faces,color,name)=>{if(!faces.length)return;const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(faces.flat(2),3));q.computeVertexNormals();const mesh=new T.Mesh(q,new T.MeshStandardMaterial({color,roughness:.86,side:T.DoubleSide}));mesh.name=name;g.add(mesh);};
+ surface(roof.faces,'#557c7e','華僑市場雙坡屋頂（美術示意，來源輪廓內）');surface(roof.edgeFaces,'#d9c9a9','華僑市場山牆（美術示意）');
  sign(g,geo(120.43733,22.47047),'鹽埔漁港');sign(g,geo(120.4442,22.4669),'東港漁港');
- return {coast:m.coast.length,bridges:m.bridges.length,piers:m.piers.length,breakwaters:m.breakwaters.length,market:m.market.length,lagoonSlopeEdges:banks.banks.length,lagoonFallbackEdges:banks.fallback.length};
+ return {coast:m.coast.length,bridges:m.bridges.length,piers:m.piers.length,breakwaters:m.breakwaters.length,market:m.market.length,marketRoofFaces:roof.faces.length,marketRoofStyle:'footprint-clipped-gable-illustrative',marketCenter:roof.center,lagoonSlopeEdges:banks.banks.length,lagoonFallbackEdges:banks.fallback.length};
 }

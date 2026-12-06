@@ -23,8 +23,8 @@ import {makeRouteClearance} from './route-clearance-index.js?v=v531';
 import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v555';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
-import {mountSourceRoads} from './source-road-v530-art.js?v=v553';
-import {selectNationalSurfacePaths,summarizeNationalGround} from './national3-ground-v553.js?v=v553';
+import {mountSourceRoads} from './source-road-v530-art.js?v=v556';
+import {selectNationalSurfacePaths,summarizeNationalGround} from './national3-ground-v553.js?v=v556';
 import {EXTRA_PROVINCIAL} from './extra-provincial-source.js?v=v533';
 import {TAI24_SOURCE} from './tai24-source-reference.js?v=v528';
 import {NORTHERN_ROAD_EXTENSIONS} from './official-road-patches.js?v=v523-north-approaches';
@@ -101,7 +101,7 @@ import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-m
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v517-water-mask';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
-import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v538';
+import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v556';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v530';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
 const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('#town');
@@ -320,13 +320,13 @@ try{
  host.dataset.clearStationPlatforms=clearPlatforms.map(d=>d.name).join(',');
  const beachCounts=mountCountyBeaches(sc,modelBeaches.filter(b=>b.name!=='墾丁南灣'),landAt,p=>hasClearFootprint(p,.03,routes));
  // An exact official point is intentionally not rendered as an invented port.
- const marketPoint=geo(...HUAQIAO_MARKET.at);
+ const marketPoint=geo(...HUAQIAO_MARKET.at),marketCenter=waterfrontArt.marketCenter??marketPoint;
  const marketCanvas=document.createElement('canvas');marketCanvas.width=384;marketCanvas.height=112;
  const ink=marketCanvas.getContext('2d');ink.fillStyle='#fff0ce';ink.fillRect(0,0,384,112);ink.strokeStyle='#9d5942';ink.lineWidth=7;ink.strokeRect(4,4,376,104);
  ink.fillStyle='#314b40';ink.textAlign='center';ink.textBaseline='middle';ink.font='bold 44px system-ui,sans-serif';ink.fillText('華僑市場',192,39);ink.font='24px system-ui,sans-serif';ink.fillText('官方位置・來源縮景',192,83);
  const marketLabel=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(marketCanvas),depthWrite:false}));
- marketLabel.position.set(marketPoint[0],1.25,marketPoint[1]);marketLabel.scale.set(2.1,.6125,1);sc.add(marketLabel);
- const marketPin=new T.Mesh(new T.CylinderGeometry(.045,.045,.65,8),mat('#9d5942'));marketPin.position.set(marketPoint[0],.325,marketPoint[1]);sc.add(marketPin);
+ marketLabel.position.set(marketPoint[0],.55,marketPoint[1]);marketLabel.scale.set(1.05,.30625,1);sc.add(marketLabel);
+ const marketPin=new T.Mesh(new T.CylinderGeometry(.023,.023,.26,8),mat('#9d5942'));marketPin.position.set(marketPoint[0],.13,marketPoint[1]);sc.add(marketPin);
  host.dataset.marketReference='120.44256,22.467916';
  // The hand-built miniature uses the southern cape's round white tower and lantern silhouette.
  const tower=modelSights.find(d=>d.model==='eluanbi');
@@ -987,7 +987,7 @@ try{
  // Use actual existing visual widths, not the much larger gameplay collision
  // reserve. Never assume a crossing with existing roads is at grade.
  const existingRoadClear=makeRouteClearance([{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.04},...finishedRoads.map((points,i)=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04}]);
- const sourceRoadStats=mountSourceRoads(sc,[...referencePaths,...hengchunSurfaces],{heightAt,clear:(x,z,r)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>f.radius+r+.025)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.025)});
+ const sourceRoadStats=mountSourceRoads(sc,[...referencePaths,...hengchunSurfaces],{heightAt,refineClearance:2,clear:(x,z,r)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>f.radius+r+.025)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.025)});
  host.dataset.extraProvincial=JSON.stringify(EXTRA_PROVINCIAL.map(({name,route,lengthM,maxSampleDeviationM,points,status})=>({name,route,lengthM,maxSampleDeviationM,points:points.length,status})));
  host.dataset.sourceRoadSurfaces=JSON.stringify(sourceRoadStats.filter(v=>!hengchunReferences.some(h=>h.name===v.name)));
  host.dataset.hengchunRoadSurfaces=JSON.stringify(sourceRoadStats.filter(v=>hengchunReferences.some(h=>h.name===v.name)));
@@ -996,7 +996,7 @@ try{
  const nationalSelection=selectNationalSurfacePaths(NATIONAL3_EDGES,geo,TRANSPORT_STYLE.roadFull/2);
  const provincialClear=makeRouteClearance([...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:p.halfWidth,buffer:.04})));
  const acceptedNational=[];
- const nationalGround=mountSourceRoads(sc,nationalSelection.paths,{heightAt,maxGrade:.12,maxCrossSlope:.20,color:'#656b6b',meshName:'國道3號地表分類縮景（非實測標高）',onAccepted:s=>acceptedNational.push(s),clear:(x,z,r)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&provincialClear([x,z],r)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>f.radius+r+.025)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.025)});
+ const nationalGround=mountSourceRoads(sc,nationalSelection.paths,{heightAt,maxGrade:.12,maxCrossSlope:.20,refineClearance:2,color:'#656b6b',meshName:'國道3號地表分類縮景（非實測標高）',onAccepted:s=>acceptedNational.push(s),clear:(x,z,r)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&provincialClear([x,z],r)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>f.radius+r+.025)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.025)});
  host.dataset.national3Ground=JSON.stringify(summarizeNationalGround(nationalSelection,nationalGround));
  const coverRoadClear=makeRouteClearance([...protection,...acceptedNational,...[...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:.14,buffer:.14}))]);
  const coverArt=mountCoverScenery(sc,worldcover,{geo,heightAt,landAt,mobile:mobileArt,clear:(x,z,r)=>
@@ -1276,7 +1276,7 @@ try{
  $('#gaoping-mouth-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gaoping.mouthFocus,'高屏溪｜新園—林園河口',mobileArt?.83:.90);};
  $('#gaoping-bridges-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gaoping.focus,'高屏溪｜新舊鐵路橋',mobileArt?.67:.61);};
  $('#fangliao-harbor-view').onclick=()=>{$('#play-tools').open=false;modelPeek(harbor.center,'枋寮漁港',mobileArt?.67:.58);};
- $('#donggang-market-view').onclick=()=>{$('#play-tools').open=false;modelPeek(marketPoint,'東港華僑市場｜來源建築輪廓',.62);};
+ $('#donggang-market-view').onclick=()=>{$('#play-tools').open=false;modelPeek(marketCenter,'東港華僑市場｜來源建築輪廓',.82);};
  $('#donggang-estuary-view').onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.443,22.470),'東港溪下游與雙港｜來源水岸',mobileArt?.68:.60);};
  $('#baisha-coast-view').onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.385,22.352),'白沙觀光港與中澳沙灘｜縮景',mobileArt?.58:.52);};
  $('#dapeng-lagoon-view').onclick=()=>{$('#play-tools').open=false;modelPeek(bayLand.center,'大鵬灣潟湖與跨海大橋',mobileArt?1.1:.86);};
@@ -1447,9 +1447,10 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   const arrivalFocus=arrivalSign?pos.map((x,i)=>T.MathUtils.lerp(x,arrivalSign.spot[i],nudge)):pos;
   const framedZoom=cameraZoom*(1+framing*(smallView?.82:.08));
   const p=look??(overview?overviewOrigin:arrivalFocus),harborView=peekName==='枋寮漁港',slopeView=peekName==='加祿至內獅山坡',westView=peekName==='枋寮以南礫岸',coastView=peekName===QINGZHOU_MAIN.name||westView||peekName==='南灣主圖砂岸',portalView=peekName==='枋山站以東｜南迴線入山'&&fangshanPortal,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
-  const h=(overview?555:harborView?6.8:slopeView?8.8:coastView?5.7:portalView?5.25:stationView?1.7:21)*framedZoom,back=(overview?272:harborView?1.28:slopeView?11:coastView?6.8:portalView?fangshanPortal.approach[1]:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
+  const marketView=!overview&&peekName==='東港華僑市場｜來源建築輪廓';marketLabel.visible=!marketView;marketPin.visible=!marketView;host.dataset.marketCloseView=String(marketView);
+   const h=(overview?555:marketView?1.7:harborView?6.8:slopeView?8.8:coastView?5.7:portalView?5.25:stationView?1.7:21)*framedZoom,back=(overview?272:marketView?1.8:harborView?1.28:slopeView?11:coastView?6.8:portalView?fangshanPortal.approach[1]:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
   const focusHeight=overview||portalView?0:heightAt(...p);
-  const xOffset=(overview?38:harborView?-1.8:slopeView?-19:coastView?-9.2:portalView?fangshanPortal.approach[0]:stationView?fangliao.n[0]*6.8:12)*framedZoom;
+  const xOffset=(overview?38:marketView?.75:harborView?-1.8:slopeView?-19:coastView?-9.2:portalView?fangshanPortal.approach[0]:stationView?fangliao.n[0]*6.8:12)*framedZoom;
   let orientation=applyMapOrbit(xOffset,back,h,viewYaw,viewTilt);
   if(overview){
    const base=applyMapOrbit(38,272,555,viewYaw,viewTilt);
@@ -1457,7 +1458,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    orientation={x:orientation.x*fit,height:orientation.height*fit,z:orientation.z*fit};
    host.dataset.countyFit=fit.toFixed(4);
   }
-  let cameraTarget=[p[0],focusHeight+(stationView?.28:harborView?-.07:0),p[1]];
+  let cameraTarget=[p[0],focusHeight+(marketView?.09:stationView?.28:harborView?-.07:0),p[1]];
    let targetCamera=new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z);
    if(activeLandmark?.bounds&&!overview){
     const fit=fitLandmarkFront(activeLandmark.bounds,{fov:cam.fov,aspect:cam.aspect,yaw:activeLandmark.yaw??0,zoom:cameraZoom});

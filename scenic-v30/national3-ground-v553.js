@@ -13,5 +13,7 @@ export function selectNationalSurfacePaths(edges,geo,halfWidth){
 }
 export function summarizeNationalGround(selection,stats){
  const counts=stats.reduce((a,s)=>({shown:a.shown+s.shown,pending:a.pending+s.pending,acceptedEdges:a.acceptedEdges+Number(s.shown>0)}),{shown:0,pending:0,acceptedEdges:0});
- return {...counts,sourceEdges:selection.paths.length+selection.unknown+selection.invalid,surfaceCandidates:selection.paths.length,unknown:selection.unknown,invalid:selection.invalid,mode:'terrain-fit-miniature-not-engineering-grade'};
+ const lengths=stats.reduce((a,s)=>{for(const k of Object.keys(a))a[k]+=s[k]??0;return a;},{sourceLength:0,shownLength:0,pendingLength:0,recoveredLength:0,baseShown:0,basePending:0});
+ const reasons={};for(const s of stats)for(const [k,n] of Object.entries(s.reasons??{}))reasons[k]=(reasons[k]??0)+n;
+ return {...counts,...lengths,reasons,sourceEdges:selection.paths.length+selection.unknown+selection.invalid,surfaceCandidates:selection.paths.length,unknown:selection.unknown,invalid:selection.invalid,mode:'terrain-fit-miniature-not-engineering-grade'};
 }
