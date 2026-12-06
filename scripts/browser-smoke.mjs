@@ -11,7 +11,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v538',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v539',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -37,6 +37,16 @@ try{
    assert.ok(Number(status.railSleepers)>0);
    assert.equal(Number(status.railReferenceDeviation),0);
    if(touch){if(!await page.locator('body').evaluate(e=>e.classList.contains('preview-playing')))await page.locator('#start-preview').click();await page.waitForFunction(()=>document.body.classList.contains('preview-playing'));}
+   const primary=JSON.parse(status.primaryRoadReferences);assert.deepEqual(primary.map(r=>r.route),[1,17,26]);assert.equal(primary.reduce((n,r)=>n+r.sourceEdges,0),1677);
+   const anchors=JSON.parse(status.townshipAnchors);assert.equal(anchors.length,33);assert.equal(new Set(anchors.map(v=>v.id)).size,33);
+   await page.locator('#play-tools summary').click();await page.locator('#tai24-reference').click();assert.equal(await page.locator('#tai24-reference').getAttribute('aria-pressed'),'true');await page.locator('#tai24-reference').click();
+   await page.locator('#town').selectOption('T04');await page.waitForFunction(()=>document.querySelector('#place')?.textContent==='恆春鎮');
+   const before=await page.locator('#world').getAttribute('data-playtest-position');assert.ok(await page.locator('#teleport-to-view').isEnabled());
+   await page.locator('#play-tools summary').click();await page.locator('#teleport-to-view').click();
+   await page.waitForFunction(()=>Boolean(document.querySelector('#world').dataset.teleportResult));
+   const arrival=JSON.parse(await page.locator('#world').getAttribute('data-teleport-result'));assert.equal(arrival.town,'T04');assert.equal(arrival.land,'main');assert.notEqual(await page.locator('#world').getAttribute('data-playtest-position'),before);
+   await page.locator('#play-tools summary').click();await page.locator('#offshore-admin-view').click();await page.waitForFunction(()=>document.querySelector('#teleport-to-view')?.disabled===true);
+   await page.locator('#play-tools summary').click();await page.locator('#south-corridor-view').click();await page.waitForTimeout(800);
    await page.screenshot({path:'audit-output/screens/'+label+'-south.png',timeout:30000});
    assert.equal(status.coastalArtRevision,'v515-continuous-portal-liner');
    assert.equal(status.fangliaoMaskRevision,'v519-shared-basin-and-base-sea-cut');
