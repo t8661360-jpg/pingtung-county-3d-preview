@@ -12,7 +12,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v553',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v554',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -37,7 +37,7 @@ try{
    const roadAudit=JSON.parse(status.roadRibbonAudit);assert.ok(roadAudit.length>=4);assert.ok(roadAudit.every(x=>x.omitted===0&&x.width.invalid===0&&Math.abs(x.width.min-style.roadFull)<1e-8&&Math.abs(x.width.max-style.roadFull)<1e-8),JSON.stringify(roadAudit));
    const plotAudit=JSON.parse(status.plotWaterAudit);assert.ok(plotAudit.accepted>=12);assert.equal(plotAudit.unsafe,0);
    const neishi=JSON.parse(status.neishiRailBridge);assert.equal(neishi.active,true);assert.ok(neishi.sourceGap<.025&&neishi.waterGap<.025);assert.ok(neishi.rise>.28);
-   assert.ok(await page.locator('#build-version').isVisible());assert.match(await page.locator('#build-version').textContent(),/V5\.53/);await page.locator('#v553-hud-toggle').click();assert.equal(await page.locator('#v553-hud-toggle').getAttribute('aria-expanded'),'false');assert.ok(!(await page.locator('#build-version').isVisible()));assert.ok(await page.locator('#place').isVisible());await page.locator('#v553-hud-toggle').click();assert.ok(await page.locator('#build-version').isVisible());
+   const info=page.locator('#county-info'),infoToggle=page.locator('#county-info-toggle');assert.equal(await info.evaluate(e=>e.open),false);assert.ok(!(await page.locator('#build-version').isVisible()));assert.ok(!(await page.locator('#btn-hud-open-passport').isVisible()));const compactRect=await info.boundingBox();assert.ok(compactRect.width<=85&&compactRect.height<=46,JSON.stringify(compactRect));await infoToggle.click();assert.equal(await info.evaluate(e=>e.open),true);assert.match(await page.locator('#build-version').textContent(),/V5\.54/);assert.ok(await page.locator('#place').isVisible());await infoToggle.click();assert.ok(!(await page.locator('#place').isVisible()));await infoToggle.click();assert.ok(await page.locator('#btn-hud-open-passport').isVisible());
    assert.equal(await page.locator('[data-travel-group]').count(),5);const corridors=JSON.parse(status.countyCorridors);assert.equal(corridors.status,'approximate-not-drivable');assert.deepEqual(corridors.routes.map(r=>r.code),['200','200甲']);assert.ok(corridors.routes.every(r=>r.vertices>1));
    await page.locator('#v547-lighting').selectOption('sunset');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'sunset');await page.locator('#v547-lighting').selectOption('mist');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'mist');await page.locator('#v547-lighting').selectOption('sunny');
    await page.locator('#v547-guide-open').click();assert.ok(await page.locator('#v547-landmark-guide').isVisible());await page.locator('#v547-landmark-guide header button').click();
@@ -77,6 +77,7 @@ try{
    const before=await page.locator('#world').getAttribute('data-playtest-position');assert.ok(await page.locator('#teleport-to-view').isEnabled());
    await page.locator('#play-tools > summary').click();await page.locator('#teleport-to-view').click();
    await page.waitForFunction(()=>Boolean(document.querySelector('#world').dataset.teleportResult));
+   await infoToggle.click();assert.equal(await info.evaluate(e=>e.open),false);
    const arrival=JSON.parse(await page.locator('#world').getAttribute('data-teleport-result'));assert.equal(arrival.town,'T04');assert.equal(arrival.land,'main');await page.waitForFunction(old=>document.querySelector('#world').dataset.playtestPosition!==old,before);
    await page.locator('#play-tools > summary').click();await clickGrouped('offshore-admin-view');await page.waitForFunction(()=>document.querySelector('#teleport-to-view')?.disabled===true);
    await page.locator('#play-tools > summary').click();await clickGrouped('south-corridor-view');await page.waitForTimeout(800);
@@ -173,7 +174,7 @@ try{
    await page.locator('#play-tools > summary').click();
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-county.png',timeout:30000});
-   await page.locator('#v553-hud-toggle').click();await page.screenshot({path:'audit-output/screens/'+label+'-county-clean.png',timeout:30000});await page.locator('#v553-hud-toggle').click();
+   assert.equal(await info.evaluate(e=>e.open),false);await page.screenshot({path:'audit-output/screens/'+label+'-county-clean.png',timeout:30000});
    await page.locator('#play-tools > summary').click();
    await page.locator('#art-pawn-view').click();
    await page.locator('#play-tools > summary').click();
