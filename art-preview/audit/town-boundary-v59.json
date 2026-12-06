@@ -1,0 +1,680 @@
+{
+  "source": "NLSC TOWN_MOI_1120317.shp, from maps.nlsc.gov.tw download; supplementary Town_Majia_Sanhe excluded",
+  "sourceUrl": "https://data.gov.tw/dataset/7441",
+  "run": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/47575247102",
+  "metricCRS": "EPSG:3826",
+  "status": "comparison_computed_not_geometry_replaced",
+  "towns": [
+    {
+      "name": "屏東市",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 66.04643,
+      "symmetricDifferenceKm2": 0.27745,
+      "modelToOfficialBoundary": {
+        "samples": 408,
+        "medianM": 4.75,
+        "p95M": 17.38,
+        "maxM": 42.07,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 419,
+        "medianM": 5.02,
+        "p95M": 19.5,
+        "maxM": 42.44,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "潮州鎮",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 42.52536,
+      "symmetricDifferenceKm2": 0.21778,
+      "modelToOfficialBoundary": {
+        "samples": 352,
+        "medianM": 3.95,
+        "p95M": 17.61,
+        "maxM": 33.46,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 362,
+        "medianM": 4.11,
+        "p95M": 19.76,
+        "maxM": 102.73,
+        "over100M": 1
+      }
+    },
+    {
+      "name": "東港鎮",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 30.82337,
+      "symmetricDifferenceKm2": 0.15641,
+      "modelToOfficialBoundary": {
+        "samples": 268,
+        "medianM": 3.82,
+        "p95M": 17.01,
+        "maxM": 34.53,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 274,
+        "medianM": 4.06,
+        "p95M": 19.8,
+        "maxM": 103.22,
+        "over100M": 1
+      }
+    },
+    {
+      "name": "恆春鎮",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 140.96959,
+      "symmetricDifferenceKm2": 0.55025,
+      "modelToOfficialBoundary": {
+        "samples": 855,
+        "medianM": 4.6,
+        "p95M": 16.83,
+        "maxM": 38.87,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 891,
+        "medianM": 4.7,
+        "p95M": 21.04,
+        "maxM": 15692.75,
+        "over100M": 17
+      }
+    },
+    {
+      "name": "萬丹鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 59.27967,
+      "symmetricDifferenceKm2": 0.26137,
+      "modelToOfficialBoundary": {
+        "samples": 457,
+        "medianM": 4.22,
+        "p95M": 17.47,
+        "maxM": 41.97,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 465,
+        "medianM": 4.07,
+        "p95M": 16.8,
+        "maxM": 40.99,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "長治鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 45.79192,
+      "symmetricDifferenceKm2": 0.22018,
+      "modelToOfficialBoundary": {
+        "samples": 361,
+        "medianM": 3.9,
+        "p95M": 16.63,
+        "maxM": 38.12,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 372,
+        "medianM": 3.87,
+        "p95M": 23.15,
+        "maxM": 40.76,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "麟洛鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 13.90241,
+      "symmetricDifferenceKm2": 0.14809,
+      "modelToOfficialBoundary": {
+        "samples": 203,
+        "medianM": 4.5,
+        "p95M": 20.39,
+        "maxM": 30.87,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 213,
+        "medianM": 4.5,
+        "p95M": 23.67,
+        "maxM": 32.56,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "九如鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 43.1067,
+      "symmetricDifferenceKm2": 0.24132,
+      "modelToOfficialBoundary": {
+        "samples": 410,
+        "medianM": 4.21,
+        "p95M": 15.55,
+        "maxM": 31.85,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 419,
+        "medianM": 4.25,
+        "p95M": 17.61,
+        "maxM": 43.38,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "里港鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 69.7061,
+      "symmetricDifferenceKm2": 0.2461,
+      "modelToOfficialBoundary": {
+        "samples": 427,
+        "medianM": 4.15,
+        "p95M": 15.22,
+        "maxM": 32.1,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 433,
+        "medianM": 4.35,
+        "p95M": 15.42,
+        "maxM": 30.01,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "鹽埔鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 59.16624,
+      "symmetricDifferenceKm2": 0.21453,
+      "modelToOfficialBoundary": {
+        "samples": 393,
+        "medianM": 3.89,
+        "p95M": 15.07,
+        "maxM": 38.65,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 400,
+        "medianM": 4.06,
+        "p95M": 16.57,
+        "maxM": 44.36,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "高樹鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 94.22625,
+      "symmetricDifferenceKm2": 0.31932,
+      "modelToOfficialBoundary": {
+        "samples": 569,
+        "medianM": 3.62,
+        "p95M": 16.85,
+        "maxM": 34.88,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 580,
+        "medianM": 3.73,
+        "p95M": 17.15,
+        "maxM": 67.76,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "萬巒鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 60.84207,
+      "symmetricDifferenceKm2": 0.519,
+      "modelToOfficialBoundary": {
+        "samples": 619,
+        "medianM": 5.27,
+        "p95M": 23,
+        "maxM": 35.68,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 664,
+        "medianM": 5.45,
+        "p95M": 26.67,
+        "maxM": 104.22,
+        "over100M": 1
+      }
+    },
+    {
+      "name": "內埔鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 77.14469,
+      "symmetricDifferenceKm2": 0.29953,
+      "modelToOfficialBoundary": {
+        "samples": 482,
+        "medianM": 3.79,
+        "p95M": 20.16,
+        "maxM": 36.2,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 494,
+        "medianM": 3.74,
+        "p95M": 21.78,
+        "maxM": 72.05,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "竹田鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 29.63895,
+      "symmetricDifferenceKm2": 0.22901,
+      "modelToOfficialBoundary": {
+        "samples": 354,
+        "medianM": 4.11,
+        "p95M": 18.16,
+        "maxM": 29.67,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 361,
+        "medianM": 4.43,
+        "p95M": 20.74,
+        "maxM": 40.64,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "新埤鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 56.75691,
+      "symmetricDifferenceKm2": 0.33867,
+      "modelToOfficialBoundary": {
+        "samples": 466,
+        "medianM": 4.35,
+        "p95M": 18.44,
+        "maxM": 31.96,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 497,
+        "medianM": 4.71,
+        "p95M": 26.64,
+        "maxM": 77.33,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "枋寮鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 60.51574,
+      "symmetricDifferenceKm2": 0.4282,
+      "modelToOfficialBoundary": {
+        "samples": 516,
+        "medianM": 4.2,
+        "p95M": 21.03,
+        "maxM": 159.17,
+        "over100M": 6
+      },
+      "officialToModelBoundary": {
+        "samples": 535,
+        "medianM": 4.24,
+        "p95M": 24.75,
+        "maxM": 191.92,
+        "over100M": 6
+      }
+    },
+    {
+      "name": "新園鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 45.40527,
+      "symmetricDifferenceKm2": 0.13869,
+      "modelToOfficialBoundary": {
+        "samples": 328,
+        "medianM": 2.96,
+        "p95M": 11.87,
+        "maxM": 38.94,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 330,
+        "medianM": 2.83,
+        "p95M": 13.29,
+        "maxM": 29.99,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "崁頂鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 25.31462,
+      "symmetricDifferenceKm2": 0.18909,
+      "modelToOfficialBoundary": {
+        "samples": 261,
+        "medianM": 4.66,
+        "p95M": 20.54,
+        "maxM": 31.9,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 268,
+        "medianM": 4.65,
+        "p95M": 22.68,
+        "maxM": 38.41,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "林邊鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 17.07744,
+      "symmetricDifferenceKm2": 0.14232,
+      "modelToOfficialBoundary": {
+        "samples": 230,
+        "medianM": 4.86,
+        "p95M": 17.42,
+        "maxM": 34.54,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 236,
+        "medianM": 4.62,
+        "p95M": 20.22,
+        "maxM": 72.36,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "南州鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 18.79436,
+      "symmetricDifferenceKm2": 0.14775,
+      "modelToOfficialBoundary": {
+        "samples": 219,
+        "medianM": 4.83,
+        "p95M": 17.92,
+        "maxM": 45.21,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 225,
+        "medianM": 5.18,
+        "p95M": 19.59,
+        "maxM": 49.23,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "佳冬鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 32.32435,
+      "symmetricDifferenceKm2": 0.16572,
+      "modelToOfficialBoundary": {
+        "samples": 264,
+        "medianM": 4.65,
+        "p95M": 16.96,
+        "maxM": 23.8,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 269,
+        "medianM": 4.65,
+        "p95M": 18.44,
+        "maxM": 31.58,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "琉球鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 6.85563,
+      "symmetricDifferenceKm2": 0.0746,
+      "modelToOfficialBoundary": {
+        "samples": 118,
+        "medianM": 4.76,
+        "p95M": 16.6,
+        "maxM": 24.33,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 120,
+        "medianM": 4.91,
+        "p95M": 16.98,
+        "maxM": 26.21,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "車城鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 59.65206,
+      "symmetricDifferenceKm2": 0.38349,
+      "modelToOfficialBoundary": {
+        "samples": 600,
+        "medianM": 4.44,
+        "p95M": 17.97,
+        "maxM": 31.64,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 617,
+        "medianM": 4.57,
+        "p95M": 19.5,
+        "maxM": 81.99,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "滿州鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 149.09015,
+      "symmetricDifferenceKm2": 0.49076,
+      "modelToOfficialBoundary": {
+        "samples": 681,
+        "medianM": 4.88,
+        "p95M": 19.39,
+        "maxM": 36.66,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 710,
+        "medianM": 5.15,
+        "p95M": 21.4,
+        "maxM": 132.61,
+        "over100M": 1
+      }
+    },
+    {
+      "name": "枋山鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 18.07939,
+      "symmetricDifferenceKm2": 0.48109,
+      "modelToOfficialBoundary": {
+        "samples": 704,
+        "medianM": 4.55,
+        "p95M": 17.96,
+        "maxM": 39.39,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 729,
+        "medianM": 4.73,
+        "p95M": 20.57,
+        "maxM": 148.06,
+        "over100M": 1
+      }
+    },
+    {
+      "name": "三地門鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 185.90721,
+      "symmetricDifferenceKm2": 0.51436,
+      "modelToOfficialBoundary": {
+        "samples": 787,
+        "medianM": 4.54,
+        "p95M": 18.67,
+        "maxM": 47.2,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 802,
+        "medianM": 4.83,
+        "p95M": 19.1,
+        "maxM": 67.31,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "霧臺鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 304.67425,
+      "symmetricDifferenceKm2": 0.58838,
+      "modelToOfficialBoundary": {
+        "samples": 886,
+        "medianM": 4.87,
+        "p95M": 18.41,
+        "maxM": 34.85,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 897,
+        "medianM": 4.96,
+        "p95M": 18.93,
+        "maxM": 30.94,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "瑪家鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 61.67667,
+      "symmetricDifferenceKm2": 0.37597,
+      "modelToOfficialBoundary": {
+        "samples": 470,
+        "medianM": 5.49,
+        "p95M": 21.76,
+        "maxM": 32,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 488,
+        "medianM": 5.64,
+        "p95M": 22.93,
+        "maxM": 71.4,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "泰武鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 124.10549,
+      "symmetricDifferenceKm2": 0.5608,
+      "modelToOfficialBoundary": {
+        "samples": 683,
+        "medianM": 5.26,
+        "p95M": 19.88,
+        "maxM": 39.77,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 724,
+        "medianM": 6.02,
+        "p95M": 27.08,
+        "maxM": 110.21,
+        "over100M": 1
+      }
+    },
+    {
+      "name": "來義鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 162.27046,
+      "symmetricDifferenceKm2": 0.54546,
+      "modelToOfficialBoundary": {
+        "samples": 742,
+        "medianM": 4.9,
+        "p95M": 19.72,
+        "maxM": 35.36,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 778,
+        "medianM": 5.4,
+        "p95M": 22.77,
+        "maxM": 77.9,
+        "over100M": 0
+      }
+    },
+    {
+      "name": "春日鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 155.54796,
+      "symmetricDifferenceKm2": 0.48051,
+      "modelToOfficialBoundary": {
+        "samples": 690,
+        "medianM": 4.58,
+        "p95M": 19.14,
+        "maxM": 35.48,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 711,
+        "medianM": 5,
+        "p95M": 21.46,
+        "maxM": 114.4,
+        "over100M": 1
+      }
+    },
+    {
+      "name": "獅子鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 313.34751,
+      "symmetricDifferenceKm2": 0.84722,
+      "modelToOfficialBoundary": {
+        "samples": 1151,
+        "medianM": 5.11,
+        "p95M": 19.01,
+        "maxM": 34.75,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 1188,
+        "medianM": 5.43,
+        "p95M": 21.56,
+        "maxM": 116.6,
+        "over100M": 2
+      }
+    },
+    {
+      "name": "牡丹鄉",
+      "officialCoversGameCenter": true,
+      "officialAreaKm2": 174.47152,
+      "symmetricDifferenceKm2": 0.52114,
+      "modelToOfficialBoundary": {
+        "samples": 765,
+        "medianM": 5.1,
+        "p95M": 17.7,
+        "maxM": 35.65,
+        "over100M": 0
+      },
+      "officialToModelBoundary": {
+        "samples": 787,
+        "medianM": 5.09,
+        "p95M": 18.38,
+        "maxM": 55.51,
+        "over100M": 0
+      }
+    }
+  ],
+  "officialCount": 33,
+  "officialUnionAreaKm2": 2805.0368,
+  "countySymmetricDifferenceKm2": 2.2874,
+  "countyAdministrativeOuterBoundary": {
+    "samples": 3754,
+    "medianM": 4.21,
+    "p95M": 16.32,
+    "maxM": 156.46,
+    "over100M": 6
+  },
+  "boundaryNote": "official administrative polygons; not an independent tidal shoreline. Export is a reference, not a replacement of game collision data."
+}

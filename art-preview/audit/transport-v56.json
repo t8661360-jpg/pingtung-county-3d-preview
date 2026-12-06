@@ -1,0 +1,56 @@
+{
+  "source": "國土測繪中心 1150409 國省道及鐵路 SHP",
+  "sourceUrls": [
+    "https://data.gov.tw/dataset/73232",
+    "https://data.gov.tw/dataset/73220"
+  ],
+  "commit": "f9542a37e4acce5b141aac0c3f89af7fef9651b4",
+  "run": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/47573903631",
+  "metric": "existing model to nearest same-number source road, sample about 100 m, EPSG:3826",
+  "results": [
+    {
+      "route": "台1",
+      "beforeP95": 2645.54,
+      "afterP95": 10.81,
+      "maxM": 34.91,
+      "samples": 659,
+      "over100M": 0
+    },
+    {
+      "route": "台17",
+      "beforeP95": 1953.57,
+      "afterP95": 8.16,
+      "maxM": 30.72,
+      "samples": 200,
+      "over100M": 0
+    },
+    {
+      "route": "台26",
+      "afterP95": 11.19,
+      "maxM": 14.33,
+      "samples": 408,
+      "over100M": 0
+    },
+    {
+      "route": "台9西段",
+      "afterP95": 13.89,
+      "maxM": 17.12,
+      "samples": 54,
+      "over100M": 0
+    },
+    {
+      "route": "既有鐵路",
+      "afterP95": 13.41,
+      "maxM": 28.3,
+      "samples": 651,
+      "over100M": 0
+    }
+  ],
+  "limitations": [
+    "道路範圍為既有模型片段，起迄端點曾修正，並非完全相同取樣範圍或全長驗收",
+    "鐵路比對最近鐵路而非逐股道身分",
+    "行政界線已下載但33名稱解碼未成功",
+    "DTM索引已取得但原始圖幅尚未驗證",
+    "河川端點非ZIP，國土利用僅33點"
+  ]
+}

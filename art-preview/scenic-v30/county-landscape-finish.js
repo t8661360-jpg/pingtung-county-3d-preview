@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {roadRibbon} from './road-ribbon-topology.js?v=v5-catchup';
+import {continuousRoadRibbon,renderRoadLine} from './road-ribbon-topology.js?v=v527-global';
+import {overpassShellSection} from './fangliao-overpass-profile.js?v=v526';
 
 // Style pass only. Use continuous world-space materials across township polygons.
 // No terrain heights, real coordinates, route geometry, or walking masks are changed.
@@ -12,10 +13,10 @@ function finish(material,style,shaderCode,header=''){
    .replace('#include <common>','#include <common>\nvarying vec3 countyWorld;\n'+header)
    .replace('#include <color_fragment>','#include <color_fragment>\n'+shaderCode);
  };
- material.customProgramCacheKey=()=> 'county-landscape-'+style+'-v5-catchup';
+ material.customProgramCacheKey=()=> 'county-landscape-'+style+'-v522-waterfront';
  return material;
 }
-export function landscapeMaterials({decorativeFields=true}={}){
+export function landscapeMaterials({decorativeFields=true,sourceCover=null}={}){
  const waterTime={value:0};
  // Stable world-space value noise; all materials share one coordinate system.
  const noiseGLSL=`
@@ -55,15 +56,23 @@ export function landscapeMaterials({decorativeFields=true}={}){
  const water=finish(new T.MeshStandardMaterial({color:'#429eac',roughness:.42,metalness:.02}),'sea',`
    vec2 p=countyWorld.xz;
    float currents=artFbm(p*.025+vec2(countyWaterTime*.008,0.));
-   diffuseColor.rgb*=mix(vec3(.66,.88,1.04),vec3(1.22,1.12,.94),currents);
+   diffuseColor.rgb*=mix(vec3(.91,.97,1.02),vec3(1.06,1.045,.98),currents);
    float phase=p.x*.48+p.y*.26-countyWaterTime*.65+artFbm(p*.16)*5.;
    float crest=smoothstep(.86,.99,.5+.5*sin(phase));
    float broken=smoothstep(.49,.82,artNoise(p*.42+vec2(countyWaterTime*.035,0.)));
    float detail=1.-smoothstep(.5,2.,length(fwidth(p)));
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.88,.83),crest*broken*.14*detail);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.88,.83),crest*broken*.055*detail);
  `,noiseGLSL+'uniform float countyWaterTime;');
  const orig=water.onBeforeCompile;
  water.onBeforeCompile=shader=>{shader.uniforms.countyWaterTime=waterTime;orig(shader);};
+ if(sourceCover){
+  for(const material of [plain,relief]){
+   const prior=material.onBeforeCompile,key=material.customProgramCacheKey.bind(material);
+   material.onBeforeCompile=function(s,r){prior.call(this,s,r);s.uniforms.coverMap={value:sourceCover.texture};s.uniforms.coverClassMap={value:sourceCover.classTexture};s.uniforms.coverBounds={value:sourceCover.bounds};
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D coverMap;uniform sampler2D coverClassMap;uniform vec4 coverBounds;').replace('#include <color_fragment>',`#include <color_fragment>\n vec2 coverUV=(countyWorld.xz-coverBounds.xy)/coverBounds.zw;\n if(all(greaterThanEqual(coverUV,vec2(0.)))&&all(lessThanEqual(coverUV,vec2(1.)))){vec4 landCover=texture2D(coverMap,coverUV);diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.64),vec3(1.40),landCover.rgb),landCover.a*.84);\n vec3 lc=texture2D(coverClassMap,coverUV).rgb;\n float cropMask=smoothstep(.48,.94,lc.r);\n vec2 cropP=mat2(.95,-.312,.312,.95)*countyWorld.xz;\n float cropTone=artHash(floor(cropP/vec2(.75,.58))+23.);\n float cropDetail=1.-smoothstep(.025,.17,length(fwidth(cropP)));\n float cropRows=.5+.5*sin((cropTone>.5?cropP.x:cropP.y)*70.);\n diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*mix(vec3(.69,.81,.54),vec3(1.20,1.13,.76),cropTone),cropMask*.52);\n diffuseColor.rgb*=1.-cropMask*cropDetail*.13*cropRows;}`);
+   };material.customProgramCacheKey=()=>key()+'-worldcover-v532';material.needsUpdate=true;
+  }
+ }
  return {plain,relief,water,setSeconds:n=>{waterTime.value=Number.isFinite(n)?n:0;}};
 }
 export function addRailSleepers(scene,points){
@@ -81,24 +90,58 @@ export function addRailSleepers(scene,points){
  scene.add(mesh);
  return entries.length;
 }
-export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{arterial=false}={}){
- const usable=paths.map(line=>line.filter((p,i)=>!i||Math.hypot(p[0]-line[i-1][0],p[1]-line[i-1][1])>.008)).filter(x=>x.length>1);
- const layers={shoulder:{pos:[],indices:[]},asphalt:{pos:[],indices:[]},edges:{pos:[],indices:[]},center:{pos:[],indices:[]}};
+export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{arterial=false,bridgeDeckAt=()=>0,junctions=[]}={}){
+ const usable=paths.map(line=>renderRoadLine(line)).filter(x=>x.length>1),reports=[];
+ const layers={shoulder:{pos:[],indices:[]},asphalt:{pos:[],indices:[]},edges:{pos:[],indices:[]},center:{pos:[],indices:[]},bridgeStructure:{pos:[],indices:[]},bridgeGuards:{pos:[],indices:[]}};
  const lerp=(a,b,t)=>a+(b-a)*t;
  for(const line of usable){
-  const ribbon=roadRibbon(line,1.16,widthAt),valid=new Set();
-  for(let i=0;i<ribbon.faces.length;i+=6)valid.add(Math.floor(ribbon.faces[i+1]/2));
-  const rows=ribbon.pairs.map(([a,b],i)=>{const p=line[i],half=Math.hypot(a[0]-b[0],a[1]-b[1])*.5,fit=Math.min(1,half/.58),lift=.35+.65*fit;return {a,b,p,half,fit,lift,grade:elevate(line,p,i)};});
+  const ribbon=continuousRoadRibbon(line,1.16,widthAt);
+  reports.push({segments:ribbon.segments.length,joins:ribbon.joins.length,omitted:ribbon.omitted,pinched:ribbon.pinched,recovered:ribbon.recovered,reversals:ribbon.reversals});
+  const joins=new Map(ribbon.joins.map(j=>[j.i,j]));
+  const grade=line.map((p,i)=>elevate(line,p,i)),shell=line.map(p=>overpassShellSection(bridgeDeckAt(p)));
+  const row=([a,b],i)=>{const p=line[i],half=Math.hypot(a[0]-b[0],a[1]-b[1])*.5,fit=Math.min(1,half/.58),lift=.35+.65*Math.min(1,Math.max(0,widthAt(line,p,i)));return {a,b,p,half,fit,lift,grade:grade[i],shell:shell[i]};};
   const at=(r,k,y)=>[lerp(r.a[0],r.b[0],(1+k)/2),r.grade+y*r.lift,lerp(r.a[1],r.b[1],(1+k)/2)];
   const quad=(layer,a,b,l,r,y)=>{const o=layer.pos.length/3;layer.pos.push(...at(a,l,y),...at(a,r,y),...at(b,l,y),...at(b,r,y));layer.indices.push(o,o+2,o+1,o+1,o+2,o+3);};
+  const patch=(layer,a,b,k0,k1,y0,y1)=>{const o=layer.pos.length/3;layer.pos.push(...at(a,k0,a.shell[y0]),...at(a,k1,a.shell[y1]),...at(b,k0,b.shell[y0]),...at(b,k1,b.shell[y1]));layer.indices.push(o,o+2,o+1,o+1,o+2,o+3);};
   const mixRow=(a,b,t)=>({a:a.a.map((v,i)=>lerp(v,b.a[i],t)),b:a.b.map((v,i)=>lerp(v,b.b[i],t)),grade:lerp(a.grade,b.grade,t),lift:lerp(a.lift,b.lift,t)});
   let d=0;
-  for(let i=1;i<rows.length;i++){
-   const a=rows[i-1],b=rows[i],l=Math.hypot(b.p[0]-a.p[0],b.p[1]-a.p[1]);if(l<.008)continue;
-   if(valid.has(i)){
+  const joinLayer=(layer,a,b,k,y)=>{
+   // Both ends are centered on the same source vertex. Fill the outer bevel
+   // with a triangle; never draw a diagonal across a missing source segment.
+   const center=at(a,0,y),u=at(a,k,y),v=at(b,k,y);
+   const area=(u[0]-center[0])*(v[2]-center[2])-(u[2]-center[2])*(v[0]-center[0]);
+   if(Math.abs(area)<1e-10)return;
+   // Match the top-surface orientation for consistent lighting.
+   const o=layer.pos.length/3;layer.pos.push(...center,...u,...v);layer.indices.push(...(area<0?[o,o+1,o+2]:[o,o+2,o+1]));
+  };
+  for(const segment of ribbon.segments){
+   const i=segment.i,a=row(segment.a,i-1),b=row(segment.b,i),l=Math.hypot(b.p[0]-a.p[0],b.p[1]-a.p[1]);
+   const join=joins.get(i-1);
+   if(join){
+    const prev=row(join.a,i-1),next=row(join.b,i-1);
+    // Synchronize the corner elevation offset of the two cross-sections,
+    // while retaining their own road widths away from the join.
+    const jlift=Math.min(prev.lift,next.lift);
+    const left={...prev,lift:jlift},right={...next,lift:jlift};
+    for(const sign of [-1,1]){
+     joinLayer(layers.shoulder,left,right,sign,.061);
+     joinLayer(layers.asphalt,left,right,sign*.83,.082);
+    }
+   }
+   {
     quad(layers.shoulder,a,b,-1,1,.061);
     quad(layers.asphalt,a,b,-.83,.83,.082);
-    if(Math.min(a.fit,b.fit)>.20){
+    if(a.shell.weight>0||b.shell.weight>0){
+     patch(layers.bridgeStructure,a,b,-1,1,'bottom','bottom');
+     for(const side of [-1,1]){
+      patch(layers.bridgeStructure,a,b,side,side,'bottom','shoulder');
+      patch(layers.bridgeGuards,a,b,side*.91,side*.91,'shoulder','barrierTop');
+      patch(layers.bridgeGuards,a,b,side*.91,side*.99,'barrierTop','barrierTop');
+      patch(layers.bridgeGuards,a,b,side*.99,side*.99,'barrierTop','shoulder');
+     }
+    }
+    const nearJunction=junctions.some(p=>Math.hypot(p[0]-a.p[0],p[1]-a.p[1])<.85||Math.hypot(p[0]-b.p[0],p[1]-b.p[1])<.85);
+    if(Math.min(a.fit,b.fit)>.20&&!nearJunction){
      quad(layers.edges,a,b,-.73,-.69,.090);quad(layers.edges,a,b,.69,.73,.090);
      const period=.92;
      for(let j=Math.floor(d/period);j*period<d+l;j++){
@@ -110,12 +153,12 @@ export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{a
    d+=l;
   }
  }
- const colors={shoulder:'#98968a',asphalt:'#535b5d',edges:'#d8d9cf',center:'#d7bb72'};
+ const colors={shoulder:'#98968a',asphalt:'#535b5d',edges:'#d8d9cf',center:'#d7bb72',bridgeStructure:'#a49f8f',bridgeGuards:'#c5c0af'};
  for(const [name,{pos,indices}] of Object.entries(layers)){
   if(!indices.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(indices);g.computeVertexNormals();
   const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color:colors[name],roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));mesh.name='道路連續表面-'+name;mesh.receiveShadow=true;scene.add(mesh);
  }
- return 2;
+ return reports;
 }
 
 // Small pockets of landscaping, not a tree inventory. Test crown radius and

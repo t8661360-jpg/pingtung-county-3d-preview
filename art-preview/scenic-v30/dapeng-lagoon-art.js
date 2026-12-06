@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {WATER_LEVEL,isMouthSegment} from './dapeng-v530-source.js?v=v530';
 const color=(c)=>new T.Color(c);
 export function addDapengLagoon(scene,model){
  const group=new T.Group();group.name='大鵬灣主地圖：單口潟湖與跨海橋';scene.add(group);
@@ -26,10 +27,10 @@ export function addDapengLagoon(scene,model){
  };
  vat.customProgramCacheKey=()=> 'main-dapeng-water-v1';
  const body=new T.Mesh(basin,vat);
- body.position.y=.033;body.receiveShadow=true;group.add(body);
+ body.position.y=WATER_LEVEL;body.receiveShadow=true;group.add(body);
  // The natural reed / shallow shelf follows the interior shore; the entrance
  // throat is deliberately left clear rather than outlining it with foam.
- for(const [offset,tint,dy,alpha] of [[.18,'#d4e3b5',.047,.89],[.39,'#9bcfc1',.046,.79]]){
+ for(const [offset,tint,dy,alpha] of [[.06,'#c7d7ac',WATER_LEVEL+.012,.89],[.12,'#9bcfc1',WATER_LEVEL+.011,.79]]){
   const verts=[],faces=[];
   for(let i=0;i<ring.length;i++){
    const p=ring[i],prev=ring[(i+ring.length-1)%ring.length],next=ring[(i+1)%ring.length];
@@ -37,39 +38,33 @@ export function addDapengLagoon(scene,model){
    const candidate=[p[0]+nx*offset/length,p[1]+nz*offset/length],reverse=[p[0]-nx*offset/length,p[1]-nz*offset/length];
    const inshore=model.water(...candidate)?candidate:model.water(...reverse)?reverse:p;
    verts.push(p[0],dy,p[1],inshore[0],dy,inshore[1]);
-   if(i<ring.length-1&&i>2&&i<ring.length-5){const a=i*2;faces.push(a,a+1,a+2,a+1,a+3,a+2);}
+   if(i<ring.length-1&&!isMouthSegment(p,next,model.mouth)){const a=i*2;faces.push(a,a+1,a+2,a+1,a+3,a+2);}
   }
   const meshGeo=new T.BufferGeometry();meshGeo.setAttribute('position',new T.Float32BufferAttribute(verts,3));meshGeo.setIndex(faces);meshGeo.computeVertexNormals();
   const m=new T.Mesh(meshGeo,new T.MeshBasicMaterial({color:tint,side:T.DoubleSide,transparent:true,opacity:alpha,depthWrite:false}));group.add(m);
  }
- const line=new T.CatmullRomCurve3(model.deck.map(([x,z])=>new T.Vector3(x,model.deckY(x,z),z)));
- const stations=line.getPoints(22),lanes=[],ix=[],curbs=[[],[]];
- for(let k=0;k<stations.length;k++){
-  const p=stations[k],t=line.getTangent(k/(stations.length-1)),nx=-t.z,nz=t.x,d=Math.hypot(nx,nz)||1;
-  for(let sign of [-1,1]){
-   lanes.push(p.x+sign*nx/d*.30,p.y,p.z+sign*nz/d*.30);
-   curbs[(sign+1)/2].push(new T.Vector3(p.x+sign*nx/d*.29,p.y+.076,p.z+sign*nz/d*.29));
-  }
-  if(k<stations.length-1){const a=k*2;ix.push(a,a+2,a+1,a+1,a+2,a+3);}
- }
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(lanes,3));g.setIndex(ix);g.computeVertexNormals();
- group.add(new T.Mesh(g,new T.MeshStandardMaterial({color:'#9a9183',roughness:.86,side:T.DoubleSide})));
+ // Build the mapped bridge planform instead of the former oversized deck.
+ const bridgeShape=new T.Shape(model.footprint.map(([x,z])=>new T.Vector2(x,-z)));
+ const deckGeo=new T.ShapeGeometry(bridgeShape);deckGeo.rotateX(-Math.PI/2);
+ const pos=deckGeo.getAttribute('position');for(let i=0;i<pos.count;i++)pos.setY(i,model.gradeAt(pos.getX(i),pos.getZ(i)));
+ pos.needsUpdate=true;deckGeo.computeVertexNormals();
+ const bridgeMesh=new T.Mesh(deckGeo,new T.MeshStandardMaterial({color:'#797d75',roughness:.88,side:T.DoubleSide}));bridgeMesh.name='跨海大橋來源平面輪廓（橋高示意）';group.add(bridgeMesh);
  const steel=new T.MeshStandardMaterial({color:'#eeeccd',roughness:.62});
- const railOf=(points,r)=>{const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),Math.max(12,points.length+4),r,6,false),steel);m.castShadow=true;group.add(m);};
- curbs.forEach(p=>railOf(p,.032));
- // A single slanted mast and cable fan reflect the landmark's recognizable
- // asymmetry; elevations are miniature art, not a span or opening survey.
- const base=curbs[1][10],top=base.clone().add(new T.Vector3(.30,1.06,-.12));
- railOf([base,base.clone().lerp(top,.25),top],.071);
- for(const k of [3,6,13,16,19]){
-  const target=curbs[1][k];railOf([top.clone().lerp(base,.27+Math.abs(k-9)*.017),top.clone().lerp(target,.54),target],.012);
- }
+ const border=model.footprint.concat([model.footprint[0]]).map(([x,z])=>new T.Vector3(x,model.gradeAt(x,z)+.038,z));
+ const curb=new T.Line(new T.BufferGeometry().setFromPoints(border),new T.LineBasicMaterial({color:0xf1e4c8}));group.add(curb);
+ // Source coordinates anchor the recognizable silhouette; mast height and
+ // cable geometry are explicitly illustrative, not an engineering survey.
+ const a=model.deck[4],b=model.deck[5],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),px=a[0]+dx*.57,pz=a[1]+dz*.57,py=model.gradeAt(px,pz);
+ const mastBase=new T.Vector3(px-dz/l*.045,py,pz+dx/l*.045),top=mastBase.clone().add(new T.Vector3(dx/l*.11,.58,dz/l*.11));
+ const tube=(pts,r)=>group.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),12,r,6,false),steel));
+ tube([mastBase,mastBase.clone().lerp(top,.5),top],.024);
+ for(const t of [.34,.42,.69,.78]){const x=a[0]+dx*t,z=a[1]+dz*t;const q=new T.Vector3(x,model.gradeAt(x,z)+.03,z);tube([top,top.clone().lerp(q,.5),q],.006);}
  const marks=new Float32Array(56*6);let n=0;
  let rand=57;const next=()=>{rand=(rand*1664525+1013904223)>>>0;return rand/4294967296;};
  for(let j=0;j<220&&n<56;j++){
   const [west,north,east,south]=model.bounds,x=west+(east-west)*next(),z=north+(south-north)*next();
   if(!model.water(x,z)||edgeDistance(x,z)<.35||Math.hypot(x-model.deck[2][0],z-model.deck[2][1])<1)continue;
-  const len=.04+next()*.15;marks.set([x,.044,z,x+len,.044,z-.019],n*6);n++;
+  const len=.04+next()*.15;marks.set([x,WATER_LEVEL+.013,z,x+len,WATER_LEVEL+.013,z-.019],n*6);n++;
  }
  const r=new T.BufferGeometry();r.setAttribute('position',new T.Float32BufferAttribute(marks.slice(0,n*6),3));const glints=new T.LineSegments(r,new T.LineBasicMaterial({color:color('#d0ebe0'),transparent:true,opacity:.39}));group.add(glints);
  return {shoreVertices:ring.length,shadeCount:n};

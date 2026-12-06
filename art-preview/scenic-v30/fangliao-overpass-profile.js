@@ -23,3 +23,11 @@ export function makeFangliaoOverpass(span,road=span) {
  };
  return {u,n,length,point,at,height};
 }
+
+// The asphalt and shoulder are the only top surface. Structural depth and edge
+// barriers are expressed in the exact same road ribbon cross-section.
+export function overpassShellSection(grade){
+ const t=Math.max(0,Math.min(1,(grade-.035)/.28));
+ const weight=t*t*(3-2*t);
+ return {weight,shoulder:.061,bottom:.061-.18*weight,barrierTop:.061+.16*weight};
+}

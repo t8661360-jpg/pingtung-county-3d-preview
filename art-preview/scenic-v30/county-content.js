@@ -49,9 +49,10 @@ export const ROAD_SKETCH=[
 ];
 export const FERRY=[[120.444,22.466],[120.425,22.452],[120.398,22.410],[120.386,22.37],[120.389,22.353]];
 export const BEACHES=[
- {town:'T22',name:'中澳沙灘',points:[[120.39,22.351],[120.394,22.351],[120.398,22.349]],url:'https://www.dbnsa.gov.tw/zh-tw/attraction/AttractionPage?a=187'},
+ {town:'T22',name:'中澳沙灘',points:[[120.386292,22.3514458],[120.3876606,22.3509827],[120.3887006,22.3502214]],url:'https://www.dbnsa.gov.tw/attraction/AttractionPage?a=254'},
  {town:'T04',name:'墾丁南灣',points:[[120.758,21.964],[120.767,21.961],[120.776,21.957]],url:'https://www.wra.gov.tw/News_Content.aspx?n=3253&s=19361'},
- {town:'T04',name:'白沙灣',points:[[120.715,21.938],[120.72,21.934]],url:'https://www.wra.gov.tw/News_Content.aspx?n=3253&s=19361'}
+ {town:'T04',name:'白沙灣',points:[[120.7162433,21.9347331],[120.7173843,21.9342376],[120.7184316,21.93361]],url:'https://www.wra.gov.tw/News_Content.aspx?n=3253&s=19361'},
+ {town:'T22',name:'蛤板灣',points:[[120.3598455,22.3342701],[120.3601901,22.3345881],[120.3603869,22.3349821]],url:'https://www.dbnsa.gov.tw/zh-tw/attraction/AttractionPage?a=231'}
 ];
 export const SPECIES=[
  {town:'T29',name:'臺灣長鬃山羊',kind:'山林',note:'臺灣特有種。北大武山林域有紀錄。',at:[120.738,22.629],url:'https://kgonline.forest.gov.tw/introduction/index.php?parent_id=192'},

@@ -1,4 +1,5 @@
 import {measureRoute,sampleRoute,distanceToRoute} from './county-world-model.js';
+import {NEISHI_RAIL_CROSS} from './neishi-crossing-profile.js?v=v526';
 export const DETAIL_ORIGIN=[120.64220,22.30900];
 export const DETAIL_SCALE=6;
 export const DETAIL_EXTENT=19.5;
@@ -22,7 +23,7 @@ export function detailModel(geo,mainland,terrain,sourceRoad,sourceRail,creek){
  }
  const road=clip(sourceRoad),rail=clip(sourceRail);
  const creeks=creek.channels.map(({route})=>clip(route.points)).filter(a=>a.length>2);
- const roadCross=toLocal(geo(120.6406114,22.3095034)),railCross=toLocal(geo(120.6410801,22.3097217));
+ const roadCross=toLocal(geo(120.6406114,22.3095034)),railCross=toLocal(geo(...NEISHI_RAIL_CROSS));
  // Supersample the shared survey outline, not the coarse in-game silhouette.
  // Only this near-view is softened. The existing county / walk mask is untouched.
  const shoreStep=.38,shoreRows=[];
