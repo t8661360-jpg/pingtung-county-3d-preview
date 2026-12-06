@@ -1,9 +1,13 @@
 // Stylized sandstone on the existing county silhouette, not survey depths.
-export const JIALESHUI_ARC=[377,392];
+// Stable source coordinates, not array offsets (which shift with unrelated coast edits).
+export const JIALESHUI_ARC=Object.freeze({start:[569,926.8],end:[592.2,906.4]});
 const mix=(a,b,t)=>a+(b-a)*t,clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>(x=clamp(x),x*x*(3-2*x));
 export function makeJialeshuiLedge(ring,project,estuary,landAt,{spacing=.24}={}){
- const points=ring.slice(JIALESHUI_ARC[0],JIALESHUI_ARC[1]+1).map(p=>project(...p)),line=[];
+ const find=anchor=>ring.findIndex(p=>p[0]===anchor[0]&&p[1]===anchor[1]);
+ const start=find(JIALESHUI_ARC.start),end=find(JIALESHUI_ARC.end);
+ if(start<0||end<=start||end-start>150)return [];
+ const points=ring.slice(start,end+1).map(p=>project(...p)),line=[];
  for(let i=1;i<points.length;i++){
   const a=points[i-1],b=points[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/spacing));
   for(let j=0;j<n;j++)line.push([mix(a[0],b[0],j/n),mix(a[1],b[1],j/n)]);

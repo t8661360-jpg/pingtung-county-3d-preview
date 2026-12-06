@@ -10,7 +10,7 @@ from pyproj import CRS
 from shapely.geometry import box
 OUT=pathlib.Path("audit-output");OUT.mkdir(exist_ok=True)
 BBOX=(120.33,21.73,120.99,22.93)
-HOSTS={"copernicus-dem-30m.s3.amazonaws.com","download.geofabrik.de"}
+HOSTS={"copernicus-dem-30m.s3.amazonaws.com","download.geofabrik.de","download-ext.geofabrik.de","download-ext2.geofabrik.de","download-ext3.geofabrik.de"}
 def fetch(url,path,limit,seconds=220):
     def allowed(u):
         p=urllib.parse.urlsplit(u);return p.scheme=="https" and p.hostname in HOSTS
@@ -19,8 +19,9 @@ def fetch(url,path,limit,seconds=220):
     try:
         req=urllib.request.Request(url,headers={"User-Agent":"Pingtung geographic review; bounded public GIS source acquisition"})
         with urllib.request.urlopen(req,timeout=35) as r,path.open("wb") as o:
-            if not allowed(r.geturl()) or int(r.headers.get("Content-Length") or 0)>limit:raise ValueError("redirect or size bound")
-            receipt={"url":url,"etag":r.headers.get("ETag"),"lastModified":r.headers.get("Last-Modified")}
+            if not allowed(r.geturl()):raise ValueError("unapproved redirect host "+str(urllib.parse.urlsplit(r.geturl()).hostname))
+            if int(r.headers.get("Content-Length") or 0)>limit:raise ValueError("declared length exceeds "+str(limit))
+            receipt={"url":url,"finalUrl":r.geturl(),"etag":r.headers.get("ETag"),"lastModified":r.headers.get("Last-Modified")}
             while True:
                 if time.monotonic()-start>seconds:raise TimeoutError("transfer time bound")
                 chunk=r.read(1024*1024)
