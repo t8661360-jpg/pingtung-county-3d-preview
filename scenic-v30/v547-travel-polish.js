@@ -30,7 +30,7 @@ const MOODS={
 };
 const GROUPS=[
  ['townships','行政聚落（33鄉鎮）',[],true],
- ['coast','海岸與河口',['fangliao-harbor-view','gaoping-junction-view','gaoping-mouth-view','donggang-market-view','dapeng-lagoon-view','donggang-estuary-view','baisha-coast-view','southwest-shore-view','jialeshui-shore-view','gangkou-river-view','gangkou-bend-view','neishi-mouth-view','nanwan-main-view','nanwan-swash-view','linbian-river-view','qingzhou-swash-view']],
+ ['coast','海岸與河口',['fangliao-harbor-view','gaoping-junction-view','gaoping-mouth-view','donggang-market-view','dapeng-lagoon-view','donggang-estuary-view','mapped-ponds-view','baisha-coast-view','southwest-shore-view','jialeshui-shore-view','gangkou-river-view','gangkou-bend-view','neishi-mouth-view','nanwan-main-view','nanwan-swash-view','linbian-river-view','qingzhou-swash-view']],
  ['transport','鐵道與交通',['south-corridor-view','gaoping-bridges-view','fenggang-road-view','fangshan-rail-view','pingtung-rail-view','chaozhou-rail-view','zhutian-heritage-view','fangliao-overpass-view','fangliao-station-view','linbian-rail-view','donggang-mid-river-view']],
  ['nature','山林與離島',['inner-lion-foothills-view','linbian-upper-view','hengchun-dsm-view','dawu-ridge-view','art-field-view','art-forest-view','offshore-admin-view']],
 ];

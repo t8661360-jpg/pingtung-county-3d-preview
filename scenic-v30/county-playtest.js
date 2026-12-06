@@ -2,7 +2,7 @@ import {mountCoastalWaterArt} from './v549-coastal-water-art.js?v=v551';
 import {mountTransportOverview} from './v548-transport-overview.js?v=v552';
 import {NATIONAL3_EDGES,NATIONAL3_RECEIPT} from './national3-source-v552.js?v=v552';
 import {viewportPixelRatio,cameraNear} from './v548-map-visibility-model.js?v=v548';
-import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v547';
+import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v557';
 import {LandmarkPassport} from './LandmarkPassport.js?v=v544';
 import {PingtungAmbientAudio} from './PingtungAmbientAudio.js?v=v546';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
@@ -101,7 +101,8 @@ import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-m
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v517-water-mask';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
-import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v556';
+import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v557';
+import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v557';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v530';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
 const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('#town');
@@ -999,6 +1000,8 @@ try{
  const nationalGround=mountSourceRoads(sc,nationalSelection.paths,{heightAt,maxGrade:.12,maxCrossSlope:.20,refineClearance:2,color:'#656b6b',meshName:'國道3號地表分類縮景（非實測標高）',onAccepted:s=>acceptedNational.push(s),clear:(x,z,r)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&provincialClear([x,z],r)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>f.radius+r+.025)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.025)});
  host.dataset.national3Ground=JSON.stringify(summarizeNationalGround(nationalSelection,nationalGround));
  const coverRoadClear=makeRouteClearance([...protection,...acceptedNational,...[...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:.14,buffer:.14}))]);
+ const mappedWater=mountMappedPonds(sc,{geo,landAt,heightAt,clear:(x,z,r)=>coverRoadClear([x,z],r+.025)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.025)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.025)});
+ const {footprints:mappedFootprints,...mappedReceipt}=mappedWater;originalArt.footprints.push(...mappedFootprints);host.dataset.mappedPonds=JSON.stringify(mappedReceipt);
  const coverArt=mountCoverScenery(sc,worldcover,{geo,heightAt,landAt,mobile:mobileArt,clear:(x,z,r)=>
   coverRoadClear([x,z],r+.10)&&
   dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&
@@ -1277,6 +1280,7 @@ try{
  $('#gaoping-bridges-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gaoping.focus,'高屏溪｜新舊鐵路橋',mobileArt?.67:.61);};
  $('#fangliao-harbor-view').onclick=()=>{$('#play-tools').open=false;modelPeek(harbor.center,'枋寮漁港',mobileArt?.67:.58);};
  $('#donggang-market-view').onclick=()=>{$('#play-tools').open=false;modelPeek(marketCenter,'東港華僑市場｜來源建築輪廓',.82);};
+ $('#mapped-ponds-view').onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.434,22.482),'新園鹽埔｜OSM 養殖池輪廓縮景',.42);};
  $('#donggang-estuary-view').onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.443,22.470),'東港溪下游與雙港｜來源水岸',mobileArt?.68:.60);};
  $('#baisha-coast-view').onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.385,22.352),'白沙觀光港與中澳沙灘｜縮景',mobileArt?.58:.52);};
  $('#dapeng-lagoon-view').onclick=()=>{$('#play-tools').open=false;modelPeek(bayLand.center,'大鵬灣潟湖與跨海大橋',mobileArt?1.1:.86);};

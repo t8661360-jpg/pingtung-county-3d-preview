@@ -40,10 +40,27 @@ export function mountWaterfront(scene,m,bay,geo){
  }
  if(bi.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(bp,3));geo.setAttribute('color',new T.Float32BufferAttribute(bc,3));geo.setIndex(bi);geo.computeVertexNormals();const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.95}));mesh.name='大鵬灣來源岸線淺坡（高程示意）';mesh.receiveShadow=true;g.add(mesh);}
  segmentedWall(g,banks.fallback,-.73,stone,'潟湖未核岸段保留外緣');
- const concrete=mat('#c5c0ad'),quay=mat('#d5c9aa'),deck=mat('#797f79'),red=mat('#a65b43');
+ const concrete=mat('#c5c0ad'),quay=mat('#d5c9aa'),deck=mat('#797f79');
  for(const line of m.breakwaters)for(let i=1;i<line.length;i++)beam(g,line[i-1],line[i],-.27,.055,.46,concrete);
  for(const r of m.piers)flat(g,r,.012,quay,'碼頭來源輪廓');
- for(const b of m.bridges){for(let i=1;i<b.line.length;i++)beam(g,b.line[i-1],b.line[i],.10,.15,.08,deck);if(b.arch){const a=b.line[0],z=b.line.at(-1),dx=z[0]-a[0],dz=z[1]-a[1],l=Math.hypot(dx,dz)||1;for(const s of [-.055,.055]){const curve=new T.CatmullRomCurve3(Array.from({length:17},(_,i)=>{const t=i/16;return new T.Vector3(a[0]+dx*t-dz/l*s,.17+.28*Math.sin(Math.PI*t),a[1]+dz*t+dx/l*s);}));g.add(new T.Mesh(new T.TubeGeometry(curve,24,.014,6,false),red));}sign(g,[(a[0]+z[0])/2,(a[1]+z[1])/2],b.name);}}
+ // OSM way 1006222337 explicitly tags the Jinde bridge cable-stayed.
+ // Use its mapped deck outline; tower location/height and cable spans are illustrative.
+ const jindeFootprint=[[120.4466414,22.4691317],[120.4468979,22.4692653],[120.4465808,22.4700454],[120.4465202,22.4700324],[120.4454475,22.4725535],[120.445247,22.4725233],[120.4466041,22.4692998]].map(p=>geo(...p));
+ const cableMat=mat('#eadfbb'),mastMat=mat('#dfd6b8');
+ let jindeCables=0;
+ const connect=(a,b,r,material)=>{const d=b.clone().sub(a),l=d.length();if(l<.0001)return;const mesh=new T.Mesh(new T.CylinderGeometry(r,r,l,6),material);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());g.add(mesh);};
+ for(const b of m.bridges){
+  if(b.id!=='222746703'){for(let i=1;i<b.line.length;i++)beam(g,b.line[i-1],b.line[i],.10,.15,.08,deck);continue;}
+  flat(g,jindeFootprint,.14,deck,'進德大橋來源橋面輪廓（高程示意）');
+  const a=b.line[0],end=b.line.at(-1),dx=end[0]-a[0],dz=end[1]-a[1],l=Math.hypot(dx,dz)||1;
+  const point=(t,s=0,y=.14)=>new T.Vector3(a[0]+dx*t-dz/l*s,y,a[1]+dz*t+dx/l*s);
+  // The visual stays are on the existing mapped span, not new route geometry.
+  for(const s of [-.018,.018]){
+   const base=point(.53,s,.14),top=point(.53,s,.48);connect(base,top,.009,mastMat);
+   for(const t of [.12,.27,.40,.66,.79,.92]){connect(top,point(t,s,.145),.0026,cableMat);jindeCables++;}
+  }
+  sign(g,[(a[0]+end[0])/2,(a[1]+end[1])/2],b.name);
+ }
  // The actual mapped footprint replaces the invented rectangular market.
  const walls=new T.ExtrudeGeometry(shape(m.market),{depth:.10,bevelEnabled:false});walls.rotateX(-Math.PI/2);const building=new T.Mesh(walls,mat('#e6d5b6'));building.name='華僑市場來源建築輪廓（牆面示意）';building.position.y=.012;g.add(building);
  const triangles=T.ShapeUtils.triangulateShape(m.market.map(p=>new T.Vector2(...p)),[]);
@@ -51,5 +68,5 @@ export function mountWaterfront(scene,m,bay,geo){
  const surface=(faces,color,name)=>{if(!faces.length)return;const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(faces.flat(2),3));q.computeVertexNormals();const mesh=new T.Mesh(q,new T.MeshStandardMaterial({color,roughness:.86,side:T.DoubleSide}));mesh.name=name;g.add(mesh);};
  surface(roof.faces,'#557c7e','華僑市場雙坡屋頂（美術示意，來源輪廓內）');surface(roof.edgeFaces,'#d9c9a9','華僑市場山牆（美術示意）');
  sign(g,geo(120.43733,22.47047),'鹽埔漁港');sign(g,geo(120.4442,22.4669),'東港漁港');
- return {coast:m.coast.length,bridges:m.bridges.length,piers:m.piers.length,breakwaters:m.breakwaters.length,market:m.market.length,marketRoofFaces:roof.faces.length,marketRoofStyle:'footprint-clipped-gable-illustrative',marketCenter:roof.center,lagoonSlopeEdges:banks.banks.length,lagoonFallbackEdges:banks.fallback.length};
+ return {coast:m.coast.length,bridges:m.bridges.length,piers:m.piers.length,breakwaters:m.breakwaters.length,market:m.market.length,jindeBridgeStyle:'source-tagged-cable-stayed-illustrative',jindeFootprintVertices:jindeFootprint.length,jindeCables,marketRoofFaces:roof.faces.length,marketRoofStyle:'footprint-clipped-gable-illustrative',marketCenter:roof.center,lagoonSlopeEdges:banks.banks.length,lagoonFallbackEdges:banks.fallback.length};
 }
