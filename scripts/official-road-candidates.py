@@ -255,7 +255,58 @@ assert v549_route("3") is None
 assert v549_route("台88線")=="台88線"
 assert v549_bridge("高屏溪斜張橋")=="高屏溪斜張橋"
 assert v549_bridge("高屏溪鐵路橋") is None
-v549={"status":"source_candidates_only","source":"https://data.gov.tw/dataset/73232","metadata":metadata,"routes":{},"bridges":{},"ambiguousBare3":0,"conflictingClassRecords":0}
+# NLSC Taiwan EMAP specification 114.01.08, pp.3–4.
+# ROADCODE is three-digit main number + one suffix. ROADCLASS1 disambiguates.
+V549_FIELDS=("ROADNUM","ROADNUM1","ROADNUM2","ROADNAME","ROADALIAS","ROADCODE","ROADCLASS1","ROADCLASS2","ROADSTRUCT","ROADSEGID","BRITUNNAME","BRIDGENAME","BRIDGE_NAME","NAME","WIDTH","FNODE","TNODE","COUNTY","UPD_YYYYMM")
+def v549_classify(v):
+    cls=v.get("ROADCLASS1","").strip().upper()
+    raw=v.get("ROADCODE","").strip().upper()
+    raw=re.sub(r"\.0$","",raw)
+    code=raw.zfill(4) if raw.isdigit() else raw
+    explicit=v549_route(v.get("ROADNUM",""))
+    bycode=None
+    if code=="0030":
+        if cls in ("HW","HU"):bycode="國道3號"
+        elif cls in ("1W","1U"):bycode="台3線"
+    if code=="0880" and cls=="1E":bycode="台88線"
+    if explicit and bycode and explicit!=bycode:return set(),"conflict"
+    if explicit and cls:
+        valid={"國道3號":{"HW","HU"},"台3線":{"1W","1U"},"台88線":{"1E"}}
+        if cls not in valid[explicit]:return set(),"conflict"
+        expected="0880" if explicit=="台88線" else "0030"
+        if re.fullmatch(r"\d{3}[0-9A-Z]",code) and code!=expected:return set(),"conflict"
+    main=explicit or bycode
+    shared={v549_route(v.get(k,"")) for k in ("ROADNUM1","ROADNUM2")}
+    shared.discard(None)
+    if main:shared.add(main)
+    if shared:return shared,"explicit" if explicit else "class-code" if bycode else "shared"
+    if code in ("0003","0030","0088","0880") or v.get("ROADNUM","").strip() in ("3","88"):return set(),"ambiguous"
+    return set(),"unmatched"
+
+def v549_bridge_fields(v):
+    s=v.get("ROADSTRUCT","").strip()
+    if s.endswith(".0"):s=s[:-2]
+    structure={"0":"surface","1":"bridge","2":"tunnel","3":"ramp","4":"elevated","5":"ford","6":"underground"}.get(s,"unknown")
+    names={v549_bridge(v.get(k,"")) for k in ("BRITUNNAME","BRIDGENAME","BRIDGE_NAME")}
+    names.discard(None)
+    if not names and structure in ("bridge","elevated"):
+        names={v549_bridge(v.get(k,"")) for k in ("ROADNAME","ROADALIAS","NAME")}
+        names.discard(None)
+    if structure in ("surface","tunnel","ford","underground"):names=set()
+    return names,structure
+
+assert v549_classify({"ROADCLASS1":"HW","ROADCODE":"0030"})==({"國道3號"},"class-code")
+assert v549_classify({"ROADCLASS1":"1W","ROADCODE":"0030"})==({"台3線"},"class-code")
+assert v549_classify({"ROADCLASS1":"1E","ROADCODE":"0880"})==({"台88線"},"class-code")
+assert v549_classify({"ROADCLASS1":"1W","ROADNUM":"國3","ROADCODE":"0030"})==(set(),"conflict")
+assert v549_classify({"ROADCLASS1":"HW","ROADCODE":"003A"})==(set(),"unmatched")
+assert v549_classify({"ROADCODE":"0030"})==(set(),"ambiguous")
+assert v549_classify({"ROADCLASS1":"HU","ROADNUM":"國3","ROADCODE":"0030","ROADSTRUCT":"3"})==({"國道3號"},"explicit")
+assert v549_bridge_fields({"BRITUNNAME":"雙園大橋","ROADSTRUCT":"1"})==({"雙園大橋"},"bridge")
+assert v549_bridge_fields({"BRITUNNAME":"雙園大橋","ROADSTRUCT":"2"})==(set(),"tunnel")
+assert v549_bridge_fields({"ROADNAME":"高屏大橋","ROADSTRUCT":"3"})==(set(),"ramp")
+
+v549={"status":"source_candidates_only","source":"https://data.gov.tw/dataset/73232","metadata":metadata,"routes":{},"bridges":{},"ambiguousBare3":0,"conflictingClassRecords":0,"classificationReasons":{},"structureCounts":{}}
 try:
     focus=metric(box(120.30,22.36,120.91,22.96))
     classes=("國道3號","台3線","台88線")
@@ -266,18 +317,18 @@ try:
     for row,g in records:
         if g.is_empty or not g.intersects(focus):continue
         fields.update(str(k) for k in row)
-        values=[m["attr"](row,k) for k in ("ROADNUM","ROADNUM1","ROADNUM2","ROADNAME","ROADCODE","ROADCLASS","ROADTYPE","BRIDGENAME","BRIDGE_NAME","BRITUNNAME","NAME")]
-        codes={v for v in map(v549_route,values) if v}
-        names={v for v in map(v549_bridge,values) if v}
-        if not codes and any(re.fullmatch(r"0*3(?:\.0)?",v) for v in values):v549["ambiguousBare3"]+=1
-        if len(codes)>1:
-            v549["conflictingClassRecords"]+=1
-            codes=set()
+        v={k:m["attr"](row,k) for k in V549_FIELDS}
+        codes,reason=v549_classify(v)
+        names,structure=v549_bridge_fields(v)
+        if reason=="ambiguous":v549["ambiguousBare3"]+=1
+        if reason=="conflict":v549["conflictingClassRecords"]+=1
+        v549["classificationReasons"][reason]=v549["classificationReasons"].get(reason,0)+1
+        v549["structureCounts"][structure]=v549["structureCounts"].get(structure,0)+1
         for key in codes|names:
             for line in pieces(g.intersection(focus)):
                 if line.length<=.05:continue
                 counts[key].append(line.length)
-                features.append({"type":"Feature","properties":{"name":key,"status":"horizontal_source_only","sourceFields":{str(k):str(v) for k,v in row.items() if str(k).upper() in ("ROADNUM","ROADNUM1","ROADNUM2","ROADNAME","ROADCODE","ROADCLASS","ROADTYPE","BRIDGENAME","BRIDGE_NAME","BRITUNNAME","NAME")}},"geometry":mapping(transform(back,line))})
+                features.append({"type":"Feature","properties":{"name":key,"status":"horizontal_source_only","sourceFields":{k:s for k,s in v.items() if s},"structure":structure,"classification":reason},"geometry":mapping(transform(back,line))})
     v549["observedFields"]=sorted(fields)
     for group,keys in (("routes",classes),("bridges",bridges)):
         for k in keys:
