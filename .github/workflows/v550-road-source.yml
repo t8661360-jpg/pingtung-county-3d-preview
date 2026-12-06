@@ -1,0 +1,31 @@
+name: V5.50 independent road source review
+on:
+  push:
+    branches: [art-remaster]
+    paths:
+      - 'scripts/v550-road-source.py'
+      - '.github/workflows/v550-road-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v550-road-source-review
+  cancel-in-progress: false
+jobs:
+  road-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'art-remaster' }}
+          persist-credentials: false
+      - name: Install GIS dependencies
+        run: python3 -m pip install geopandas pyogrio shapely pyproj
+      - name: Extract official route and bridge source geometry
+        run: python3 scripts/v550-road-source.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v550-road-source
+          path: audit-output/v550-road-bridge-*
