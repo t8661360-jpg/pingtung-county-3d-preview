@@ -3,6 +3,8 @@
 // types are a stylized reading of the NLMA coastal inventory, not access data.
 export const SOUTHWEST_ARC={start:578,end:702};
 export const SEA_PLANE=-.73;
+// Consistent local visual scale for the same gravel shore type, not a measured beach width.
+export const GRAVEL_BAND_SCALE=.18;
 const mag=v=>Math.hypot(...v);
 const unit=v=>{const l=mag(v)||1;return v.map(x=>x/l);};
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -32,14 +34,14 @@ export function shoreSlices(ring,mapToWorld,{spacing=.46,mouths=[]}={}){
   const seam=smooth(i/9)*smooth((dense.length-1-i)/9);
   const gap=mouths.reduce((f,{at,radius})=>Math.min(f,smooth((mag([p[0]-at[0],p[1]-at[1]])-radius)/1.85)),1);
   const ends=seam*gap;
-  const relief=1+.1*Math.cos(d*.21)+.08*Math.sin(d*.69);
+  // Fade opacity near mouths/endpoints; no periodic width waves.
   const layout=[
    // Offsets are game units along the local shore normal, not chart depths.
    [-.16,.012,'bank'],[.07,.003,'dry'],[.56,-.035,'gravel'],
    [1.02,-.18,'gravel'],[1.76,-.42,'wet'],[2.70,-.68,'swash'],
    [3.7,-.76,'submerged'],[4.6,-.82,'submerged'],
   ];
-  const bands=layout.map(([r,y,kind])=>{const s=r*(r<=0?1:ends*relief);return {x:p[0]+normal[0]*s,z:p[1]+normal[1]*s,y:lerp(-.1,y,ends),kind};});
+  const bands=layout.map(([r,y,kind])=>{const s=r*GRAVEL_BAND_SCALE;return {x:p[0]+normal[0]*s,z:p[1]+normal[1]*s,y:lerp(-.1,y,ends),kind};});
   return {p,d,normal,ends,gap,bands};
  });
 }

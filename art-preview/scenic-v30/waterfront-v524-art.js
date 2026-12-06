@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {planWaterBanks} from './shore-transition-model.js?v=v532';
+import {planWaterBanks} from './shore-transition-model.js?v=v538';
 import {inShape} from './waterfront-v524-model.js?v=v530';
 const mat=color=>new T.MeshStandardMaterial({color,roughness:.88});
 export function waterfrontMask(rings,namespace='wf',resolution=2048){

@@ -19,14 +19,14 @@ import {overviewCenter,overviewFit} from './county-overview-fit.js?v=20261205-co
 import {applyMapOrbit,wrapBearing} from './county-camera-orbit.js?v=20261205-camera-orbit';
 import {addFangshanRailEntry} from './fangshan-portal-art.js?v=v515-portal';
 import {addGangkouRiver} from './gangkou-river-art.js?v=v532';
-import {addJialeshuiShore} from './jialeshui-shore-art.js?v=v536';
-import {addSouthwestShore} from './southwest-shore-art.js?v=v5-shore-topology';
+import {addJialeshuiShore} from './jialeshui-shore-art.js?v=v537';
+import {addSouthwestShore} from './southwest-shore-art.js?v=v537';
 import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-recessed-ridgeline';
 import {mountRidgeForest} from './ridge-forest-pilot.js?v=art-v4';
 import {mountLandscapeMosaic} from './county-landscape-mosaic.js?v=art-v4';
 import {pilotSurface} from './mainland-ridge-pilot.js?v=v536';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
-import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=v526';
+import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=v537';
 import {FANG_LIAO_STATION,fangliaoFrontage} from './fangliao-station-layout.js';
 import {addFangliaoStation} from './fangliao-station-art.js';
 import {QINGZHOU_MAIN,qingzhouShore} from './qingzhou-main-beach-layout.js';
@@ -42,9 +42,9 @@ import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=20261204-
 import {addPingtungNorthStations} from './pingtung-north-stations.js?v=20261204-chaozhou-station';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
-import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v59-coast';
+import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v538';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
-import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v532';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v537';
 import {mountMapGestures} from './map-gestures.js?v=20261205-camera-orbit';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
@@ -75,7 +75,7 @@ import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,d
 import {roundRoute} from './route-rounded-corners.js';
 import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
 import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';
-import {southCorridorWidths} from './south-corridor-widths.js?v=v521-adjacent-segments';
+import {TRANSPORT_STYLE,roadScale,railScale} from './unified-transport-scale.js?v=v537';
 import {insideSurveyShore,hillsideRail} from './south-hillside-rail.js?v=20261205-hillside-rail-r3';
 import {makeGaopingCrossing,bridgeGrade} from './gaoping-crossing-model.js?v=20261205-gaoping-trunk';
 import {addGaopingCrossing,clipGaopingMouth} from './gaoping-crossing-art.js?v=20261205-gaoping-trunk';
@@ -83,7 +83,7 @@ import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-m
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v517-water-mask';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
-import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v532';
+import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v538';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v530';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
 const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('#town');
@@ -220,7 +220,8 @@ try{
  const hillside=illustrativeArt?legacyHillside:hillsideRail(geo,surveyedRailwayPoints,surveyLand,{shift:0});
  const railwayPoints=illustrativeArt?hillside.points:surveyedRailwayPoints;
  host.dataset.hillsideRail=illustrativeArt?'illustrative-offset':'source-aligned';
- host.dataset.transportWidthRevision='v521-adjacent-segments';
+ host.dataset.transportWidthRevision='v537-fixed-cross-sections';
+ host.dataset.transportScale=JSON.stringify(TRANSPORT_STYLE);
  const routes=[{points:railwayPoints,halfWidth:.48,buffer:.55},...roads.map(x=>({points:x.points,halfWidth:.69,buffer:.55})),...dryEnd.map(points=>({points,halfWidth:.69,buffer:.55}))];
  const dryTail=dryEnd.length?[dryEnd[0][0],...dryEnd.map(a=>a[1])]:[];
  const fangliaoOverpass=makeFangliaoOverpass(FANG_LIAO_OVERPASS_W,roads[arterial].points);
@@ -228,15 +229,10 @@ try{
  const northRoadHeight=(x,z)=>Math.max(0,...northernApproaches.map(a=>a.height(x,z)));
  const bridgeRise=(x,z)=>Math.max(northRoadHeight(x,z),fangliaoOverpass.height([x,z]),projectedBridgeElevation([x,z],LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.57));
  const finishedRoads=roads.map(r=>densifyRoute(r.points));
- // Keep the game's raised bridge geometry as-is, but draw less oversized shoulders 
- // on the much tighter real-world turns from the south rail corridor onwards.
- const fullWidthEnd=geo(120.633,22.344)[1],southWidthStart=geo(120.633,22.324)[1];
- const coastRailWidths=southCorridorWidths(geo,railwayPoints,finishedRoads[arterial]);
- const roadVisual=illustrativeArt?1:.64;
- const bridgeScale=p=>roadVisual+(1-roadVisual)*T.MathUtils.smoothstep(bridgeRise(...p),.02,.33);
- const narrowed=(_,p)=>Math.min(bridgeScale(p)*(1-.29*T.MathUtils.smoothstep(p[1],fullWidthEnd,southWidthStart)),coastRailWidths.road(p));
- const coastalScale=(_,p)=>1-.37*T.MathUtils.smoothstep(p[1],fullWidthEnd,southWidthStart);
- const widthForRoad=(line,p,i)=>bridgeScale(p)*(line[0][1]>=geo(120.65,22.235)[1]?coastalScale(line,p,i):1);
+ // Width is a cartographic convention, not dependent on bridge, station,
+ // latitude, rail proximity or camera; preserve original source centerlines.
+ const roadVisual=TRANSPORT_STYLE.roadScale;
+ const narrowed=roadScale,widthForRoad=roadScale;
  const roadJunctions=[FENGGANG_MAIN_JUNCTION,geo(...SHUIDILIAO_JUNCTION),modelRoads.find(x=>x.name.startsWith('台26線')).points[0]];
  const arterialReport=addGroundedRoadFinish(sc,[finishedRoads[arterial]],(_,p)=>bridgeRise(...p),narrowed,{arterial:true,bridgeDeckAt:p=>fangliaoOverpass.height(p),junctions:roadJunctions});
  host.dataset.fangliaoRoadSurface=sc.getObjectByName('道路連續表面-bridgeStructure')?'shared-ribbon':'missing';
@@ -247,15 +243,15 @@ try{
  for(const a of northernApproaches)for(const [x,z,yaw] of a.span){
   const y=gaoping.surface(z),top=.47,h=top-y;
   if(h<.05)continue;
-  const pier=new T.Mesh(new T.BoxGeometry(.18,h,.20),mat('#b1ab99'));pier.position.set(x,y+h/2,z);pier.rotation.y=yaw;sc.add(pier);
-  const cap=new T.Mesh(new T.BoxGeometry(.57,.08,.22),mat('#c7c0ac'));cap.position.set(x,top-.04,z);cap.rotation.y=yaw;sc.add(cap);
+  const pier=new T.Mesh(new T.BoxGeometry(.18*roadVisual,h,.20*roadVisual),mat('#b1ab99'));pier.position.set(x,y+h/2,z);pier.rotation.y=yaw;sc.add(pier);
+  const cap=new T.Mesh(new T.BoxGeometry(.57*roadVisual,.08,.22*roadVisual),mat('#c7c0ac'));cap.position.set(x,top-.04,z);cap.rotation.y=yaw;sc.add(cap);
  }
  host.dataset.northRoadApproaches=JSON.stringify(northernApproaches.map(a=>({wetLength:a.wetLength,piers:a.span.length})));
  host.dataset.roadVisualScale=String(roadVisual);
- const overpassArt=mountFangliaoOverpass(sc,fangliaoOverpass,(p,r)=>hasClearFootprint(p,r,routes.slice(0,1)));
+ const overpassArt=mountFangliaoOverpass(sc,fangliaoOverpass,(p,r)=>hasClearFootprint(p,r,routes.slice(0,1)),roadVisual);
  host.dataset.fangliaoOverpassPosts=String(overpassArt.posts);
- host.dataset.linbianRoadBridge=String(addLinbianRoadBridge(sc,LINBIAN_ROAD_BRIDGE));
- host.dataset.donggangRoadBridge=String(addLinbianRoadBridge(sc,DONGGANG_PROVINCE1_BRIDGE));
+ host.dataset.linbianRoadBridge=String(addLinbianRoadBridge(sc,LINBIAN_ROAD_BRIDGE,roadVisual));
+ host.dataset.donggangRoadBridge=String(addLinbianRoadBridge(sc,DONGGANG_PROVINCE1_BRIDGE,roadVisual));
  host.dataset.dryCapeRoad=String(dryEnd.length);
  const rail=measureRoute(railwayPoints),linbian=buildLinbianRailProfile(rail,LINBIAN_TRACK),neishiBridge=makeNeishiRailBridge(geo,rail,creekModel);
  host.dataset.neishiRailBridge=JSON.stringify({active:neishiBridge.active,sourceGap:neishiBridge.sourceGap,waterGap:neishiBridge.waterGap,rise:neishiBridge.rise??0});
@@ -265,24 +261,14 @@ try{
  host.dataset.fangshanRailExtension=String(Boolean(fangshanPortal));
  const footingClear=routes.slice(1).map(p=>({...p,halfWidth:.58,buffer:.10}));
  const north=makeNorthRailProfile(rail,NORTH_RAIL_TRACK),gaopingGrade=bridgeGrade(geo,rail),hillGrade=d=>{if(!illustrativeArt)return 0;const p=sampleRoute(rail,d);return p?hillside.grade(p.x,p.z):0;},heightOnTrack=d=>Math.max(linbian.height(d),north.height(d),gaopingGrade.height(d),hillGrade(d),neishiBridge.height(d));
- const railArtScale=d=>{
-  const p=sampleRoute(rail,d);
-  const coast=illustrativeArt?1:p?coastRailWidths.rail([p.x,p.z]):1;
-  const portal=fangshanPortal?1-(1-fangshanPortal.miniatureScale)*T.MathUtils.smoothstep(d,portalAt-7,portalAt-1.2):1;
-  // Preserve station/bridge envelopes and train/track fit, reduce open ground scale.
-  const stationDistance=p?Math.min(...railwayStations.map(s=>Math.hypot(p.x-s.point[0],p.z-s.point[1]))):0;
-  const stationBlend=1-T.MathUtils.smoothstep(stationDistance,.6,2.1);
-  const raisedBlend=T.MathUtils.smoothstep(heightOnTrack(d),.10,.32);
-  const base=illustrativeArt?1:.72+.28*Math.max(stationBlend,raisedBlend);
-  return Math.min(base,coast,portal);
- };
- const combined={...linbian,miniatureAt:railArtScale,surfaceEnd:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.30)),otherAnchors:[...north.anchors,...gaopingGrade.anchors,...neishiBridge.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end],...neishiBridge.pierIntervals],scaledTrack:d=>{if(d<=gaopingGrade.end)return .75+.25*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end);return railArtScale(d);},groundedAt:d=>{const p=sampleRoute(rail,d);return p&&hillGrade(d)>.012&&creekModel.distanceTo([p.x,p.z])>.18;},section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
+ const railArtScale=railScale;
+ const combined={...linbian,miniatureAt:railArtScale,surfaceEnd:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.30)),otherAnchors:[...north.anchors,...gaopingGrade.anchors,...neishiBridge.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end],...neishiBridge.pierIntervals],scaledTrack:railArtScale,groundedAt:d=>{const p=sampleRoute(rail,d);return p&&hillGrade(d)>.012&&creekModel.distanceTo([p.x,p.z])>.18;},section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
  const northStation=addPingtungNorthStations(sc,north);
  host.dataset.pingtungStationHeight=northStation.rise.toFixed(3);host.dataset.chaozhouStationHeight=northStation.chao.rise.toFixed(3);
  const built=plantRailSection(sc,rail,combined,(x,z,r)=>(landAt(x,z)==='main'||gaoping.inWater(x,z))&&!donggangMid.sample(x,z,r+.08)&&creekModel.distanceTo([x,z])>r+.16&&hasClearFootprint([x,z],r+.08,footingClear));
  host.dataset.coastalArtRevision='v515-continuous-portal-liner';
  if(fangshanPortal)host.dataset.portalArt=JSON.stringify({opening:fangshanPortal.opening,crown:fangshanPortal.crown,scale:fangshanPortal.miniatureScale,coverDepth:fangshanPortal.coverDepth,linerStart:fangshanPortal.linerStart,linerEnd:fangshanPortal.linerEnd,linerSections:fangshanPortal.linerSectionCount});
- host.dataset.railSleepers=String(built.ties);host.dataset.linbianPiers=String(built.linbianPiers);host.dataset.pingtungPiers=String(built.otherPiers);
+ host.dataset.railWidthAudit=JSON.stringify(built.width);host.dataset.railSleepers=String(built.ties);host.dataset.linbianPiers=String(built.linbianPiers);host.dataset.pingtungPiers=String(built.otherPiers);
  host.dataset.linbianTrackHeight=linbian.height(linbian.station).toFixed(3);
  const linbianScene=addLinbianStation(sc,linbian);
  const zhSection=north.section(north.zhutian);
@@ -540,7 +526,7 @@ try{
   apronHeight=fangshanPortal.fittedShoulders(preRelief,landPilot.heightAt,finish.relief);
   host.dataset.fangshanLandTriangles=String(apronHeight.triangles??0);
  }
- const beachRoadClear=makeRouteClearance([{points:railwayPoints,halfWidth:.48,buffer:.035},...roads.map((r,i)=>({points:finishedRoads[i],halfWidth:.58*roadVisual*(r.name.startsWith('台26線')?.63:1),buffer:.035})),{points:dryTail,halfWidth:.58*roadVisual*.63,buffer:.035}]);
+ const beachRoadClear=makeRouteClearance([{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.035},...roads.map((r,i)=>({points:finishedRoads[i],halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.035})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.035}]);
  const nanwan=mountNanwanShore(sc,drySurvey,geo,surveyLand,p=>beachRoadClear(p),heightAt);
  beachCounts['墾丁南灣']=nanwan.sections;host.dataset.fittedBeachSections=JSON.stringify(beachCounts);host.dataset.nanwanMainShore=JSON.stringify(nanwan);
  if(southLand.faces.length){
@@ -720,7 +706,7 @@ try{
  piece(.12,.075,.09,'#68a184', .95,.97,.76);
  host.dataset.countyFerryArt='rail-and-bridge-lights';
  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
- const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.28)-.02),widthAt:d=>.80+.20*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end),sizeAt:railArtScale});host.dataset.trainArt='v48-steam-5';
+ const driveOriginalTrain=mountOriginalCountyTrain(sc,rail,heightOnTrack,{visibleUntil:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.28)-.02),widthAt:()=>1,sizeAt:railArtScale});host.dataset.trainArt='v48-steam-5';
  const closestLand=(p,id,requireTown=null)=>{
   for(let rad=0;rad<34;rad+=.35)for(let k=0;k<24;k++){const q=[p[0]+Math.cos(k*Math.PI/12)*rad,p[1]+Math.sin(k*Math.PI/12)*rad];if(landAt(...q)===id&&(!requireTown||townAt(...q)===requireTown))return q;}
   return null;
@@ -963,10 +949,10 @@ try{
  originalArt.footprints.push(...landscapeMosaic.footprints);
  host.dataset.artFields=String(landscapeMosaic.fields);host.dataset.artForest=String(landscapeMosaic.trees);
  // Audit lines expose the existing source-derived route and the displaced game route without moving the pawn or trains.
- const referencePaths=[{name:'台24線',points:TAI24_SOURCE.points.map(p=>geo(...p))},{name:'台9線東段',points:TAI9_EAST.points.map(p=>geo(...p))},...EXTRA_PROVINCIAL.map(v=>({...v,halfWidth:.075,points:v.points.map(p=>geo(...p))}))];
+ const referencePaths=[{name:'台24線',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:TAI24_SOURCE.points.map(p=>geo(...p))},{name:'台9線東段',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:TAI9_EAST.points.map(p=>geo(...p))},...EXTRA_PROVINCIAL.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:v.points.map(p=>geo(...p))}))];
  // Use actual existing visual widths, not the much larger gameplay collision
  // reserve. Never assume a crossing with existing roads is at grade.
- const existingRoadClear=makeRouteClearance([{points:railwayPoints,halfWidth:.48,buffer:.04},...finishedRoads.map((points,i)=>({points,halfWidth:.58*roadVisual*(roads[i].name.startsWith('台26線')?.63:1),buffer:.04})),{points:dryTail,halfWidth:.58*roadVisual*.63,buffer:.04}]);
+ const existingRoadClear=makeRouteClearance([{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.04},...finishedRoads.map((points,i)=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04}]);
  const sourceRoadStats=mountSourceRoads(sc,referencePaths,{heightAt,clear:(x,z,r)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>f.radius+r+.025)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.025)});
  host.dataset.extraProvincial=JSON.stringify(EXTRA_PROVINCIAL.map(({name,route,lengthM,maxSampleDeviationM,points,status})=>({name,route,lengthM,maxSampleDeviationM,points:points.length,status})));
  host.dataset.sourceRoadSurfaces=JSON.stringify(sourceRoadStats);

@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {makeJialeshuiLedge} from './jialeshui-shore-model.js?v=v536';
+import {makeJialeshuiLedge} from './jialeshui-shore-model.js?v=v537';
 export function addJialeshuiShore(scene,ring,project,estuary,landAt,mobile){
- const slices=makeJialeshuiLedge(ring,project,estuary,landAt,{spacing:mobile?.34:.22});
+ const slices=makeJialeshuiLedge(ring,project,estuary,landAt,{spacing:.22});
  const v=[],rgb=[],ix=[],wash=[],widx=[];
  const group=new T.Group(),tint=new T.Color(),silt=new T.Color('#a88e61');
  const shades=['#909a73','#706e5b','#9b8d71','#5f645c','#8d816f','#5b6862','#737c72','#517e7c','#548a88'];
@@ -13,7 +13,9 @@ export function addJialeshuiShore(scene,ring,project,estuary,landAt,mobile){
    tint.set(shades[j]).lerp(silt,.10*(1+Math.sin(s.along*4.4+j*.2)));
    rgb.push(tint.r,tint.g,tint.b,s.taper*(j===0?.56:j===8?0:.97));
    if(i&&j&&s.wet&&slices[i-1].wet&&s.taper>.07&&slices[i-1].taper>.07){
-    const n=i*rows+j,k=n-rows;ix.push(k-1,n-1,n,k-1,n,k);
+    const n=i*rows+j,k=n-rows,a=slices[i-1].rows[j-1],b=s.rows[j-1],c=s.rows[j],d=slices[i-1].rows[j];
+    const area=(a,b,c)=>(b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0]);
+    const x=area(a,b,c),y=area(a,c,d);if(x*y>0&&Math.abs(x)>1e-10&&Math.abs(y)>1e-10)ix.push(k-1,n-1,n,k-1,n,k);
    }
   }
  }

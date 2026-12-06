@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {shoreSlices,shoreOpacity,SEA_PLANE,stabilizeShoreSlices,shoreTopology} from './southwest-shore-profile.js?v=v5-shore-topology';
+import {shoreSlices,shoreOpacity,SEA_PLANE,stabilizeShoreSlices,shoreTopology} from './southwest-shore-profile.js?v=v537';
 const palette={
  bank:'#9eac82',dry:'#b4a48b',gravel:'#a8987f',wet:'#829186',swash:'#8ab6a9',submerged:'#8cbeb0'
 };
@@ -11,7 +11,7 @@ function pointAt(bands,u){
  return [T.MathUtils.lerp(a.x,b.x,f),T.MathUtils.lerp(a.y,b.y,f),T.MathUtils.lerp(a.z,b.z,f)];
 }
 export function addSouthwestShore(scene,ring,project,{mouths=[],mobile=false}={}){
- const raw=shoreSlices(ring,project,{mouths,spacing:mobile?.62:.38});
+ const raw=shoreSlices(ring,project,{mouths,spacing:.24});
  const slices=stabilizeShoreSlices(raw), topology=shoreTopology(slices), group=new T.Group();
  group.name='屏南砂礫岸坡與白浪';scene.add(group);
  const positions=[],colors=[],indices=topology.indices;

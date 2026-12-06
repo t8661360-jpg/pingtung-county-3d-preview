@@ -27,8 +27,8 @@ export function roadRibbon(line,width,widthAt=()=>1){
 }
 
 
-// Keep valid shared miters. Replace folded or severely pinched spans with
-// perpendicular cross-sections and a filled join. Do not alter centerlines.
+// Every segment uses its exact perpendicular cross-section; fill turns with
+// bounded bevel joins instead of width-amplifying miters. Keep legacy diagnostics.
 export function continuousRoadRibbon(line,width,widthAt=()=>1){
  const sizes=line.map((p,i)=>width*Math.max(0,widthAt(line,p,i))*.5);
  const old=roadRibbon(line,width,(_,p,i)=>sizes[i]*2/width);
@@ -42,12 +42,12 @@ export function continuousRoadRibbon(line,width,widthAt=()=>1){
   const fold=!valid.has(i),pinch=half(old.pairs[i-1])<sizes[i-1]*.45||half(old.pairs[i])<sizes[i]*.45;
   const fallback=fold||pinch,n=normal(a,b);
   if(fold)recovered++;if(pinch)pinched++;
-  const segment={i,a:fallback?pair(a,n,sizes[i-1]):old.pairs[i-1],b:fallback?pair(b,n,sizes[i]):old.pairs[i],fallback};
+  const segment={i,a:pair(a,n,sizes[i-1]),b:pair(b,n,sizes[i]),fallback};
   const previous=segments.at(-1);
   if(previous&&previous.i===i-1){
    const p=line[i-2],q=line[i],dot=(a[0]-p[0])*(q[0]-a[0])+(a[1]-p[1])*(q[1]-a[1]),den=Math.hypot(a[0]-p[0],a[1]-p[1])*length;
    if(den>0&&dot/den<-.995)reversals++;
-   if(previous.b!==segment.a)joins.push({i:i-1,a:previous.b,b:segment.a});
+   if(previous.b.some((p,k)=>Math.hypot(p[0]-segment.a[k][0],p[1]-segment.a[k][1])>1e-9))joins.push({i:i-1,a:previous.b,b:segment.a});
   }
   segments.push(segment);
  }
