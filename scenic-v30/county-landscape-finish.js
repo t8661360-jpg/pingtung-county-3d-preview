@@ -57,12 +57,12 @@ export function landscapeMaterials({decorativeFields=true,sourceCover=null}={}){
  const water=finish(new T.MeshStandardMaterial({color:'#429eac',roughness:.42,metalness:.02}),'sea',`
    vec2 p=countyWorld.xz;
    float currents=artFbm(p*.025+vec2(countyWaterTime*.008,0.));
-   diffuseColor.rgb*=mix(vec3(.91,.97,1.02),vec3(1.06,1.045,.98),currents);
+   diffuseColor.rgb*=mix(vec3(.69,.87,.96),vec3(1.10,1.13,1.05),currents);
    float phase=p.x*.48+p.y*.26-countyWaterTime*.65+artFbm(p*.16)*5.;
    float crest=smoothstep(.86,.99,.5+.5*sin(phase));
    float broken=smoothstep(.49,.82,artNoise(p*.42+vec2(countyWaterTime*.035,0.)));
    float detail=1.-smoothstep(.5,2.,length(fwidth(p)));
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.88,.83),crest*broken*.055*detail);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.88,.83),crest*broken*.095*detail);
  `,noiseGLSL+'uniform float countyWaterTime;');
  const orig=water.onBeforeCompile;
  water.onBeforeCompile=shader=>{shader.uniforms.countyWaterTime=waterTime;orig(shader);};
@@ -70,8 +70,8 @@ export function landscapeMaterials({decorativeFields=true,sourceCover=null}={}){
   for(const material of [plain,relief]){
    const prior=material.onBeforeCompile,key=material.customProgramCacheKey.bind(material);
    material.onBeforeCompile=function(s,r){prior.call(this,s,r);s.uniforms.coverMap={value:sourceCover.texture};s.uniforms.coverClassMap={value:sourceCover.classTexture};s.uniforms.coverBounds={value:sourceCover.bounds};
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D coverMap;uniform sampler2D coverClassMap;uniform vec4 coverBounds;').replace('#include <color_fragment>',`#include <color_fragment>\n vec2 coverUV=(countyWorld.xz-coverBounds.xy)/coverBounds.zw;\n if(all(greaterThanEqual(coverUV,vec2(0.)))&&all(lessThanEqual(coverUV,vec2(1.)))){vec4 landCover=texture2D(coverMap,coverUV);diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.64),vec3(1.40),landCover.rgb),landCover.a*.84);\n vec4 lc=texture2D(coverClassMap,coverUV);\n float cropMask=smoothstep(.48,.94,lc.r);\n vec2 cropP=mat2(.95,-.312,.312,.95)*countyWorld.xz;\n float cropTone=artHash(floor(cropP/vec2(.75,.58))+23.);\n float cropDetail=1.-smoothstep(.025,.17,length(fwidth(cropP)));\n float cropRows=.5+.5*sin((cropTone>.5?cropP.x:cropP.y)*70.);\n diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*mix(vec3(.69,.81,.54),vec3(1.20,1.13,.76),cropTone),cropMask*.52);\n diffuseColor.rgb*=1.-cropMask*cropDetail*.13*cropRows;\n float inlandWater=smoothstep(.55,.96,lc.a);\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.46,.47),inlandWater*.58);}`);
-   };material.customProgramCacheKey=()=>key()+'-worldcover-v548';material.needsUpdate=true;
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D coverMap;uniform sampler2D coverClassMap;uniform vec4 coverBounds;').replace('#include <color_fragment>',`#include <color_fragment>\n vec2 coverUV=(countyWorld.xz-coverBounds.xy)/coverBounds.zw;\n if(all(greaterThanEqual(coverUV,vec2(0.)))&&all(lessThanEqual(coverUV,vec2(1.)))){vec4 landCover=texture2D(coverMap,coverUV);diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.64),vec3(1.40),landCover.rgb),landCover.a*.84);\n vec4 lc=texture2D(coverClassMap,coverUV);\n float cropMask=smoothstep(.48,.94,lc.r);\n vec2 cropP=mat2(.95,-.312,.312,.95)*countyWorld.xz;\n float cropTone=artHash(floor(cropP/vec2(.75,.58))+23.);\n float cropDetail=1.-smoothstep(.025,.17,length(fwidth(cropP)));\n float cropRows=.5+.5*sin((cropTone>.5?cropP.x:cropP.y)*70.);\n vec2 cropTile=fract(cropP/vec2(.75,.58));\n float cropBank=1.-smoothstep(.018,.085,min(min(cropTile.x,1.-cropTile.x),min(cropTile.y,1.-cropTile.y)));\n diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*mix(vec3(.48,.77,.39),vec3(1.12,1.05,.62),cropTone),cropMask*.78);\n diffuseColor.rgb*=1.-cropMask*cropDetail*(.15*cropRows+.16*cropBank);\n float forestMask=smoothstep(.55,.94,lc.b);\n float grove=artFbm(countyWorld.xz*.65+31.);\n diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.66,.82,.68),vec3(1.04,1.12,.90),grove),forestMask*.78);\n float inlandWater=smoothstep(.55,.96,lc.a);\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.46,.47),inlandWater*.58);}`);
+   };material.customProgramCacheKey=()=>key()+'-worldcover-v553';material.needsUpdate=true;
   }
  }
  return {plain,relief,water,setSeconds:n=>{waterTime.value=Number.isFinite(n)?n:0;}};

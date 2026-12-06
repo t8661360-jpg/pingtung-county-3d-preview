@@ -12,7 +12,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v549',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v553',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -27,7 +27,7 @@ try{
    assert.equal(await page.evaluate(()=>localStorage.getItem('pingtung_ambient_audio_volume_v1')),'0');
    await audioToggle.uncheck();assert.equal(await page.evaluate(()=>localStorage.getItem('pingtung_ambient_audio_enabled_v1')),'false');
    if(!wasOpen&&await audioDrawer.evaluate(e=>e.open))await audioDrawer.locator(':scope > summary').click();
-   assert.equal(status.hillsideRail,'source-aligned');assert.equal(status.trainArt,'v549-modern-shuttle-5');const transport=JSON.parse(status.transportOverview);assert.equal(transport.mode,'overview-symbols-only');assert.ok(transport.roads.segments>0&&transport.rail.segments>0&&transport.reference.segments>0&&transport.reference.dashed);assert.ok(transport.reference.paths>=5,'all existing independent provincial references included');assert.equal(transport.national.paths,155);assert.ok(transport.national.segments>0&&transport.national.dashed);assert.equal(JSON.parse(status.national3Source).edges,155);assert.equal(status.transportOverviewVisible,'false');assert.ok(Number(status.viewportDpr)>0&&Number(status.viewportDpr)<=1.62);
+   assert.equal(status.hillsideRail,'source-aligned');assert.equal(status.trainArt,'v549-modern-shuttle-5');const transport=JSON.parse(status.transportOverview);assert.equal(transport.mode,'overview-symbols-only');assert.ok(transport.roads.segments>0&&transport.rail.segments>0&&transport.reference.segments>0&&transport.reference.dashed);assert.ok(transport.reference.paths>=5,'all existing independent provincial references included');assert.equal(transport.national.paths,155);assert.ok(transport.national.segments>0&&transport.national.dashed);assert.equal(JSON.parse(status.national3Source).edges,155);const ng=JSON.parse(status.national3Ground);assert.equal(ng.sourceEdges,155);assert.equal(ng.surfaceCandidates,62);assert.equal(ng.unknown,93);assert.equal(ng.invalid,0);assert.ok(ng.shown>0&&ng.acceptedEdges>0,JSON.stringify(ng));assert.equal(status.transportOverviewVisible,'false');assert.ok(Number(status.viewportDpr)>0&&Number(status.viewportDpr)<=1.62);
    await page.locator('#overview').evaluate(e=>e.click());await page.waitForFunction(()=>document.querySelector('#world').dataset.transportOverviewVisible==='true');await page.locator('#v548-transport-toggle').evaluate(e=>e.click());await page.waitForFunction(()=>document.querySelector('#world').dataset.transportOverviewVisible==='false');await page.locator('#v548-transport-toggle').evaluate(e=>e.click());await page.waitForFunction(()=>document.querySelector('#world').dataset.transportOverviewVisible==='true');await page.locator('#overview').evaluate(e=>e.click());await page.waitForFunction(()=>document.querySelector('#world').dataset.transportOverviewVisible==='false');
    assert.equal(status.transportWidthRevision,'v537-fixed-cross-sections');
    assert.equal(status.reliefSeamRevision,'v536-retained-coarse-edge-hengchun');const hs=JSON.parse(status.hengchunDsm);assert.equal(hs.cells,3000);assert.ok(hs.faces>0,JSON.stringify(hs));assert.equal(hs.sha256,'c6e957617efc58468a924156684114c836320b0e0d6f40356ec56f36a79d745b');
@@ -37,7 +37,7 @@ try{
    const roadAudit=JSON.parse(status.roadRibbonAudit);assert.ok(roadAudit.length>=4);assert.ok(roadAudit.every(x=>x.omitted===0&&x.width.invalid===0&&Math.abs(x.width.min-style.roadFull)<1e-8&&Math.abs(x.width.max-style.roadFull)<1e-8),JSON.stringify(roadAudit));
    const plotAudit=JSON.parse(status.plotWaterAudit);assert.ok(plotAudit.accepted>=12);assert.equal(plotAudit.unsafe,0);
    const neishi=JSON.parse(status.neishiRailBridge);assert.equal(neishi.active,true);assert.ok(neishi.sourceGap<.025&&neishi.waterGap<.025);assert.ok(neishi.rise>.28);
-   assert.ok(await page.locator('#build-version').isVisible());assert.match(await page.locator('#build-version').textContent(),/V5\.49/);
+   assert.ok(await page.locator('#build-version').isVisible());assert.match(await page.locator('#build-version').textContent(),/V5\.53/);await page.locator('#v553-hud-toggle').click();assert.equal(await page.locator('#v553-hud-toggle').getAttribute('aria-expanded'),'false');assert.ok(!(await page.locator('#build-version').isVisible()));assert.ok(await page.locator('#place').isVisible());await page.locator('#v553-hud-toggle').click();assert.ok(await page.locator('#build-version').isVisible());
    assert.equal(await page.locator('[data-travel-group]').count(),5);const corridors=JSON.parse(status.countyCorridors);assert.equal(corridors.status,'approximate-not-drivable');assert.deepEqual(corridors.routes.map(r=>r.code),['200','200甲']);assert.ok(corridors.routes.every(r=>r.vertices>1));
    await page.locator('#v547-lighting').selectOption('sunset');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'sunset');await page.locator('#v547-lighting').selectOption('mist');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'mist');await page.locator('#v547-lighting').selectOption('sunny');
    await page.locator('#v547-guide-open').click();assert.ok(await page.locator('#v547-landmark-guide').isVisible());await page.locator('#v547-landmark-guide header button').click();
@@ -173,6 +173,7 @@ try{
    await page.locator('#play-tools > summary').click();
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-county.png',timeout:30000});
+   await page.locator('#v553-hud-toggle').click();await page.screenshot({path:'audit-output/screens/'+label+'-county-clean.png',timeout:30000});await page.locator('#v553-hud-toggle').click();
    await page.locator('#play-tools > summary').click();
    await page.locator('#art-pawn-view').click();
    await page.locator('#play-tools > summary').click();
