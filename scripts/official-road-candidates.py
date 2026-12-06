@@ -231,3 +231,61 @@ except Exception as e:
     county_route_review["error"]=str(e)
 (OUT/"hengchun-county-road-review.json").write_text(json.dumps(county_route_review,ensure_ascii=False,indent=2),encoding="utf-8")
 print("HENGCHUN_COUNTY_ROADS "+json.dumps(county_route_review,ensure_ascii=False,separators=(",",":")))
+
+# V5.49: independent route-class and named bridge source receipts.
+# Do not identify national highway 3 from a bare numeric route number.
+def v549_route(value):
+    s=str(value or "").upper().replace("臺","台").replace(" ","")
+    match=re.fullmatch(r"(國道|國|FREEWAY|NATIONALHIGHWAY|省道|台省道|台|PROVINCIALHIGHWAY)0*(3|88)(?:\.0)?(?:號|線)?",s)
+    if not match:return None
+    family,number=match.groups()
+    if family in ("國道","國","FREEWAY","NATIONALHIGHWAY"):
+        return "國道3號" if number=="3" else None
+    return "台"+number+"線"
+
+def v549_bridge(value):
+    s=str(value or "").replace("臺","台").replace(" ","")
+    for names,canonical in [(("高屏溪斜張橋","高屏溪斜張大橋"),"高屏溪斜張橋"),(("高屏大橋",),"高屏大橋"),(("雙園大橋",),"雙園大橋"),(("里港大橋",),"里港大橋"),(("萬大大橋",),"萬大大橋")]:
+        if s in names:return canonical
+    return None
+
+assert v549_route("國道3號")=="國道3號"
+assert v549_route("台3線")=="台3線"
+assert v549_route("3") is None
+assert v549_route("台88線")=="台88線"
+assert v549_bridge("高屏溪斜張橋")=="高屏溪斜張橋"
+assert v549_bridge("高屏溪鐵路橋") is None
+v549={"status":"source_candidates_only","source":"https://data.gov.tw/dataset/73232","metadata":metadata,"routes":{},"bridges":{},"ambiguousBare3":0,"conflictingClassRecords":0}
+try:
+    focus=metric(box(120.30,22.36,120.91,22.96))
+    classes=("國道3號","台3線","台88線")
+    bridges=("高屏溪斜張橋","高屏大橋","雙園大橋","里港大橋","萬大大橋")
+    features=[]
+    counts={k:[] for k in (*classes,*bridges)}
+    fields=set()
+    for row,g in records:
+        if g.is_empty or not g.intersects(focus):continue
+        fields.update(str(k) for k in row)
+        values=[m["attr"](row,k) for k in ("ROADNUM","ROADNUM1","ROADNUM2","ROADNAME","ROADCODE","ROADCLASS","ROADTYPE","BRIDGENAME","BRIDGE_NAME","BRITUNNAME","NAME")]
+        codes={v for v in map(v549_route,values) if v}
+        names={v for v in map(v549_bridge,values) if v}
+        if not codes and any(re.fullmatch(r"0*3(?:\.0)?",v) for v in values):v549["ambiguousBare3"]+=1
+        if len(codes)>1:
+            v549["conflictingClassRecords"]+=1
+            codes=set()
+        for key in codes|names:
+            for line in pieces(g.intersection(focus)):
+                if line.length<=.05:continue
+                counts[key].append(line.length)
+                features.append({"type":"Feature","properties":{"name":key,"status":"horizontal_source_only","sourceFields":{str(k):str(v) for k,v in row.items() if str(k).upper() in ("ROADNUM","ROADNUM1","ROADNUM2","ROADNAME","ROADCODE","ROADCLASS","ROADTYPE","BRIDGENAME","BRIDGE_NAME","BRITUNNAME","NAME")}},"geometry":mapping(transform(back,line))})
+    v549["observedFields"]=sorted(fields)
+    for group,keys in (("routes",classes),("bridges",bridges)):
+        for k in keys:
+            v549[group][k]={"segments":len(counts[k]),"summedLengthM":round(sum(counts[k]),2),"status":"source_edges" if counts[k] else "unresolved"}
+    output=OUT/"v549-road-bridge-candidates.geojson"
+    output.write_text(json.dumps({"type":"FeatureCollection","features":features},ensure_ascii=False,separators=(",",":")),encoding="utf-8")
+    v549["sha256"]=hashlib.sha256(output.read_bytes()).hexdigest()
+except Exception as e:
+    v549["error"]=str(e)
+(OUT/"v549-road-bridge-review.json").write_text(json.dumps(v549,ensure_ascii=False,indent=2),encoding="utf-8")
+print("V549_ROAD_BRIDGE_REVIEW "+json.dumps(v549,ensure_ascii=False,separators=(",",":")))
