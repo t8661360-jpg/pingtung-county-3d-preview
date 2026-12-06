@@ -2,6 +2,7 @@
 import base64,hashlib,json,pathlib,tempfile,time,urllib.request,urllib.parse,zipfile,zlib,shutil
 from datetime import datetime,timezone
 from concurrent.futures import ThreadPoolExecutor
+import xml.etree.ElementTree as ET
 from contextlib import ExitStack
 import numpy as np,rasterio,geopandas as gpd
 from rasterio.merge import merge
@@ -10,7 +11,7 @@ from pyproj import CRS
 from shapely.geometry import box
 OUT=pathlib.Path("audit-output");OUT.mkdir(exist_ok=True)
 BBOX=(120.33,21.73,120.99,22.93)
-HOSTS={"copernicus-dem-30m.s3.amazonaws.com","download.geofabrik.de","download-ext.geofabrik.de","download-ext2.geofabrik.de","download-ext3.geofabrik.de"}
+HOSTS={"copernicus-dem-30m.s3.amazonaws.com","download.geofabrik.de","download-ext.geofabrik.de","download-ext2.geofabrik.de","download-ext3.geofabrik.de","api.openstreetmap.org"}
 def fetch(url,path,limit,seconds=220):
     def allowed(u):
         p=urllib.parse.urlsplit(u);return p.scheme=="https" and p.hostname in HOSTS
@@ -62,19 +63,27 @@ def elevation(tmp):
     print("COUNTY_DSM_RECEIPT "+json.dumps(report,ensure_ascii=False),flush=True);return report
 
 def vectors(tmp):
-    report={"source":"https://download.geofabrik.de/asia/taiwan.html","license":"https://www.openstreetmap.org/copyright","attribution":"© OpenStreetMap contributors; derived GIS database under ODbL 1.0","snapshot":"2026-11-30 dated archive","status":"not_verified","layers":[]}
+    report={"source":"https://download.geofabrik.de/asia/taiwan/","license":"https://www.openstreetmap.org/copyright","attribution":"© OpenStreetMap contributors; derived GIS database under ODbL 1.0","snapshot":"2026-11-30 dated archive","status":"not_verified","layers":[]}
     try:
         path=tmp/"taiwan.zip"
         failures=[]
-        for stamp in ("261130","261101"):
+        # The publisher's Taiwan directory lists historical files under
+        # /asia/taiwan/. The live shapefile is a sibling of taiwan.html.
+        # Keep HTTPS-only verification and the exact resolved source receipt.
+        candidates=[
+            ("2026-11-30 dated archive","https://download.geofabrik.de/asia/taiwan/taiwan-261130-free.shp.zip"),
+            ("publisher live archive; use Last-Modified/ETag","https://download.geofabrik.de/asia/taiwan-latest-free.shp.zip"),
+            ("2026-11-01 dated archive","https://download.geofabrik.de/asia/taiwan/taiwan-261101-free.shp.zip"),
+        ]
+        for label,url in candidates:
             try:
-                report.update(fetch(f"https://download.geofabrik.de/asia/taiwan-{stamp}-free.shp.zip",path,400*1024*1024,240))
-                report["snapshot"]="20"+stamp[:2]+"-"+stamp[2:4]+"-"+stamp[4:]+" dated archive"
+                report.update(fetch(url,path,400*1024*1024,240))
+                report["snapshot"]=label
                 break
             except Exception as e:
-                failures.append({"snapshot":stamp,"error":str(e)})
+                failures.append({"snapshot":label,"url":url,"error":str(e)})
         report["priorAttempts"]=failures
-        if not path.exists():raise ValueError("both dated secondary source archives unavailable")
+        if not path.exists():raise ValueError("all secondary source archives unavailable")
         with zipfile.ZipFile(path) as z:
             if sum(v.file_size for v in z.infolist())>3*1024**3:raise ValueError("archive expansion bound")
             lines={"LineString","MultiLineString"};polys={"Polygon","MultiPolygon"}
@@ -102,10 +111,56 @@ def vectors(tmp):
         report["status"]="source_candidates_received" if len(report["layers"])==6 and all(v["status"].startswith("received") for v in report["layers"]) else "partial_or_blocked"
     except Exception as e:report["error"]=str(e)
     print("COUNTY_OSM_RECEIPT "+json.dumps(report,ensure_ascii=False),flush=True);return report
+def coast_references(tmp):
+    """Small public OSM map requests for the unresolved shoreline review zones.
+    Preserve way/node IDs and version/timestamp, refuse incomplete ways. These
+    are secondary review data, not automatically installed or used as tides."""
+    areas={
+        "fangliao-harbor":(120.582,22.346,120.610,22.365),
+        "neishi-coast":(120.625,22.296,120.648,22.320),
+        "nanwan":(120.748,21.947,120.777,21.973),
+        "jialeshui":(120.839,21.979,120.860,22.002),
+    }
+    report={"source":"https://api.openstreetmap.org/api/0.6/map","license":"https://www.openstreetmap.org/copyright","attribution":"© OpenStreetMap contributors","crs":"EPSG:4326","areas":[],"status":"not_verified"}
+    for name,bounds in areas.items():
+        row={"name":name,"bbox":bounds,"status":"not_verified"}
+        path=tmp/(name+".osm")
+        try:
+            url="https://api.openstreetmap.org/api/0.6/map?bbox="+",".join(map(str,bounds))
+            row.update(fetch(url,path,24*1024*1024,65))
+            root=ET.parse(path).getroot()
+            if root.tag!="osm":raise ValueError("unexpected XML root")
+            nodes={v.attrib["id"]:[float(v.attrib["lon"]),float(v.attrib["lat"])] for v in root.findall("node")}
+            ways=[]
+            for w in root.findall("way"):
+                tags={v.attrib["k"]:v.attrib["v"] for v in w.findall("tag")}
+                relevant=tags.get("natural") in ("coastline","water","beach","bare_rock","wetland") or tags.get("waterway") in ("river","riverbank","stream","canal") or tags.get("man_made") in ("pier","breakwater","groyne","bridge") or "highway" in tags or "railway" in tags
+                if not relevant:continue
+                refs=[v.attrib["ref"] for v in w.findall("nd")]
+                if len(refs)<2 or not all(k in nodes for k in refs):continue
+                ways.append({"id":w.attrib["id"],"version":w.attrib.get("version"),"timestamp":w.attrib.get("timestamp"),"tags":tags,"nodes":refs,"coordinates":[nodes[k] for k in refs]})
+            coast=sum(w["tags"].get("natural")=="coastline" for w in ways)
+            if not coast:raise ValueError("no complete source coastline way")
+            counts={"coast":coast,"roads":sum("highway" in w["tags"] for w in ways),"rail":sum("railway" in w["tags"] for w in ways),"waterways":sum("waterway" in w["tags"] for w in ways)}
+            row.update(status="source_ways_received_not_scene_approved",counts=counts)
+            out=OUT/("shore-reference-"+name+".json")
+            out.write_text(json.dumps({"receipt":row,"ways":ways},ensure_ascii=False,separators=(",",":")),encoding="utf-8")
+            row["output"]=out.name;row["outputSha256"]=hashlib.sha256(out.read_bytes()).hexdigest()
+        except Exception as e:
+            row["error"]=str(e)
+        finally:
+            path.unlink(missing_ok=True)
+        report["areas"].append(row)
+        if "HTTP Error 429" in row.get("error",""):break
+        time.sleep(2)
+    report["status"]="source_candidates_received" if len(report["areas"])==len(areas) and all(v["status"].startswith("source_ways_received") for v in report["areas"]) else "partial_or_blocked"
+    print("COAST_REFERENCES "+json.dumps(report,ensure_ascii=False),flush=True)
+    return report
+
 if __name__=="__main__":
     with tempfile.TemporaryDirectory() as root:
-        root=pathlib.Path(root);(root/"dem").mkdir();(root/"osm").mkdir()
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            d=pool.submit(elevation,root/"dem");v=pool.submit(vectors,root/"osm")
-            report={"checkedAt":datetime.now(timezone.utc).isoformat(),"reviewBoundsWGS84":BBOX,"warning":"Bounding rectangle includes outside jurisdictions; candidate sources only, not approved game geometry.","elevation":d.result(),"vectors":v.result()}
+        root=pathlib.Path(root);(root/"dem").mkdir();(root/"osm").mkdir();(root/"coast").mkdir()
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            d=pool.submit(elevation,root/"dem");v=pool.submit(vectors,root/"osm");c=pool.submit(coast_references,root/"coast")
+            report={"checkedAt":datetime.now(timezone.utc).isoformat(),"reviewBoundsWGS84":BBOX,"warning":"Bounding rectangle includes outside jurisdictions; candidate sources only, not approved game geometry.","elevation":d.result(),"vectors":v.result(),"coastReferences":c.result()}
         (OUT/"county-full-source-receipts.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")

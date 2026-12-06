@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {buildContinuousRail} from './continuous-rail-ribbons.js?v=v538';
 const std=(color,roughness=.86)=>new T.MeshStandardMaterial({color,roughness});
 const place=new T.Object3D(),forward=new T.Vector3(0,0,1);
 function batched(scene,items,material){
@@ -12,29 +13,17 @@ function batched(scene,items,material){
  mesh.castShadow=true;mesh.receiveShadow=true;mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);return mesh;
 }
 export function plantRailSection(scene,route,profile,mayPlacePier){
- const ball=[],rails=[],ties=[],piers=[],deck=[],sides=[];
- let minGauge=Infinity,maxGauge=0,minBallast=Infinity,maxBallast=0;
+ const ties=[],piers=[],nodes=[];
  const surfaceEnd=Math.min(route.length,profile.surfaceEnd??route.length);
  const cut=Array.from(new Set([0,surfaceEnd,...route.prefix,profile.rampStart,profile.rampTop,profile.rampDown,profile.rampEnd,profile.riverStart,profile.riverEnd,...(profile.otherAnchors??[])]));
- const stops=cut.filter(d=>d<=surfaceEnd).sort((a,b)=>a-b);
+ const stops=cut.filter(d=>Number.isFinite(d)&&d>=0&&d<=surfaceEnd).sort((a,b)=>a-b);
+ function node(d){const q=profile.section(d);return q?{...q,d,fit:profile.scaledTrack?.(d)??1,detail:profile.miniatureAt?.(d)??1}:null;}
+ if(stops.length)nodes.push(node(stops[0]));
  for(let i=1;i<stops.length;i++){
-  const s=stops[i-1],t=stops[i],fine=Math.min(profile.scaledTrack?.(s)??1,profile.scaledTrack?.((s+t)/2)??1,profile.scaledTrack?.(t)??1)<.94;
-  const count=Math.max(1,Math.ceil((t-s)/(fine?.16:1.35)));
-  for(let j=0;j<count;j++){
-   const a=profile.section(s+(t-s)*j/count),b=profile.section(s+(t-s)*(j+1)/count);if(!a||!b)continue;
-   const dx=b.x-a.x,dz=b.z-a.z,dy=b.rise-a.rise,l=Math.hypot(dx,dz,dy),flat=Math.hypot(dx,dz);
-   if(l<.018||flat<.018)continue;
-   const u=-dz/flat,v=dx/flat,x=(a.x+b.x)/2,z=(a.z+b.z)/2,y=(a.rise+b.rise)/2;
-   const dir=[dx,dy,dz],fit=profile.scaledTrack?.(s+(t-s)*(j+.5)/count)??1,detail=profile.miniatureAt?.(s+(t-s)*(j+.5)/count)??1;
-   ball.push({at:[x,y+.186*detail,z],scale:[.91*fit,.09*detail,l+.035*detail],dir});
-   minGauge=Math.min(minGauge,.38*fit);maxGauge=Math.max(maxGauge,.38*fit);minBallast=Math.min(minBallast,.91*fit);maxBallast=Math.max(maxBallast,.91*fit);
-   for(const sign of [-1,1])rails.push({at:[x+sign*u*.19*fit,y+.255*detail,z+sign*v*.19*fit],scale:[.035*fit,.057*detail,l+.025*detail],dir});
-   if(y>.28&&!profile.groundedAt?.(s+(t-s)*(j+.5)/count)){
-    deck.push({at:[x,y+.054*detail,z],scale:[1.08*fit,.209*detail,l+.043*detail],dir});
-    for(const sign of [-1,1])sides.push({at:[x+sign*u*.505*fit,y+.215*detail,z+sign*v*.505*fit],scale:[.059*fit,.172*detail,l+.032*detail],dir});
-   }
-  }
+  const a=stops[i-1],b=stops[i],count=Math.max(1,Math.ceil((b-a)/.16));
+  for(let j=1;j<=count;j++)nodes.push(node(j===count?b:a+(b-a)*j/count));
  }
+ const continuous=buildContinuousRail(nodes,(d,y)=>y>.28&&!profile.groundedAt?.(d));
  for(let d=.42;d<surfaceEnd;){
   const q=profile.section(d),detail=profile.miniatureAt?.(d)??1,fit=profile.scaledTrack?.(d)??1;
   if(q)ties.push({at:[q.x,q.rise+.226*detail,q.z],scale:[.80*fit,.053*detail,.153*detail],yaw:q.heading});
@@ -54,10 +43,15 @@ export function plantRailSection(scene,route,profile,mayPlacePier){
    break;
   }
  }
- batched(scene,ball,std('#77746b'));batched(scene,rails,std('#a4aaa8',.62));
- batched(scene,ties,std('#655e53'));batched(scene,deck,std('#bbb4a2'));
- batched(scene,sides,std('#c9c2ab'));batched(scene,piers,std('#aaa692'));
- return {width:{minGauge,maxGauge,minBallast,maxBallast,segments:ball.length},ties:ties.length,piers:Math.floor(piers.length/2),linbianPiers:supportAt.filter(d=>d>=profile.rampStart&&d<=profile.rampEnd).length,otherPiers:supportAt.filter(d=>d<profile.rampStart||d>profile.rampEnd).length,deck:deck.length};
+ const colors={ballast:'#77746b',leftRail:'#a4aaa8',rightRail:'#a4aaa8',deck:'#bbb4a2',leftGuard:'#c9c2ab',rightGuard:'#c9c2ab'};
+ for(const [key,m] of Object.entries(continuous.meshes)){
+  if(!m.indices.length)continue;
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(m.vertices,3));geo.setIndex(m.indices);geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:colors[key],roughness:key.endsWith('Rail')?.62:.86,side:T.DoubleSide}));
+  mesh.name='連續固定鐵道-'+key;mesh.receiveShadow=true;scene.add(mesh);
+ }
+ batched(scene,ties,std('#655e53'));batched(scene,piers,std('#aaa692'));
+ return {width:continuous.width,ties:ties.length,piers:Math.floor(piers.length/2),linbianPiers:supportAt.filter(d=>d>=profile.rampStart&&d<=profile.rampEnd).length,otherPiers:supportAt.filter(d=>d<profile.rampStart||d>profile.rampEnd).length,deck:continuous.deck};
 }
 export function addLinbianStation(scene,profile){
  const g=new T.Group(),a=profile.section(profile.station);

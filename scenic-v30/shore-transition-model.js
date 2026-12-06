@@ -43,7 +43,9 @@ export function planWaterBanks(segments,wet,clear=()=>true,maxWidth=.22){
  for(const [k,{p,n,shortest}] of keys){
   const l=Math.hypot(...n);let q=p;
   if(l>1e-8)for(const scale of [1,.65,.35,.15]){
-   const w=Math.min(maxWidth,Math.max(.025,shortest*.72))*scale,candidate=p.map((x,i)=>x+n[i]/l*w);
+   // Source vertex spacing is not a physical bank width. Prefer one target
+   // independent of segmentation, reduce only if the water/bridge mask requires it.
+   const w=maxWidth*scale,candidate=p.map((x,i)=>x+n[i]/l*w);
    if([.25,.5,.75,1].every(t=>{const v=lerp(p,candidate,t);return wet(...v)&&clear(v)})){q=candidate;break;}
   }feet.set(k,q);
  }
