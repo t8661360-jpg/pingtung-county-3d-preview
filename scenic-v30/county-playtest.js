@@ -20,7 +20,8 @@ import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
 import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
 import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
 import {makeRouteClearance} from './route-clearance-index.js?v=v531';
-import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v548';
+import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v555';
+import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
 import {mountSourceRoads} from './source-road-v530-art.js?v=v553';
 import {selectNationalSurfacePaths,summarizeNationalGround} from './national3-ground-v553.js?v=v553';
@@ -936,6 +937,8 @@ try{
  host.dataset.hengchunVenue=String(Boolean(kitchen));
  const openOriginalInterior=mountInterior(), venueRay=new T.Raycaster();
  let tapTarget=null,routePoints=[],bikeTarget=null,tapMessage='',tapUntil=0,cameraZoom=1,cameraJumpUntil=0;
+ const viewLatch=createViewLatch();host.dataset.cameraRequest='0';host.dataset.cameraRendered='0';
+ function requestCameraJump(){cameraJumpUntil=performance.now()+550;host.dataset.cameraRequest=String(viewLatch.request());}
  const tapRing=new T.Mesh(new T.RingGeometry(.25,.36,32),new T.MeshBasicMaterial({color:0xffeb9c,side:T.DoubleSide,depthWrite:false,transparent:true,opacity:.95}));
  tapRing.rotation.x=-Math.PI/2;tapRing.visible=false;sc.add(tapRing);
  const tapStop=()=>{tapTarget=null;routePoints=[];bikeTarget=null;tapRing.visible=false;tapUntil=0;};
@@ -1003,7 +1006,7 @@ try{
  originalArt.footprints.push(...coverArt.footprints);
  const coastalWater=mountCoastalWaterArt(sc,worldcover,{geo,townAt,landAt,heightAt,mobile:mobileArt,targetTowns:countyTowns.filter(t=>['新園鄉','東港鎮','林邊鄉','佳冬鄉','枋寮鄉'].includes(t.name)).map(t=>t.id),clear:(x,z,r)=>coverRoadClear([x,z],r+.12)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.10)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.12)});
  const {footprints:waterFootprints,...waterReceipt}=coastalWater;originalArt.footprints.push(...waterFootprints);host.dataset.coastalWaterArt=JSON.stringify(waterReceipt);
- host.dataset.coverScenery=JSON.stringify({fields:coverArt.fields,trees:coverArt.trees,buildings:coverArt.buildings,source:'2021-v200',status:'class-guided-miniatures'});
+ host.dataset.coverScenery=JSON.stringify({fields:coverArt.fields,trees:coverArt.trees,buildings:coverArt.buildings,canopyStyle:coverArt.canopyStyle,source:'2021-v200',status:'class-guided-miniatures'});
  host.dataset.dapengOutlet=JSON.stringify({coast:waterfront.coast.length,mouth:waterfront.mouth,bridgeVertices:bayLand.footprint.length,waterLevel:-.73});
  const route24Audit=new T.Group();route24Audit.name='台1、9、17、22、24、26、27、88平面參照（部分來源線段，非橋隧高程）';route24Audit.visible=false;sc.add(route24Audit);
  const route24=TAI24_SOURCE;
@@ -1148,7 +1151,7 @@ try{
  }
  let qaPins=null;
  function tapView(clientX,clientY,gesture={}){
-  if(siteOpen||ride||performance.now()<cameraJumpUntil||(look&&[detailName,nanwanName].includes(previewPointNames.get(look))))return;
+  if(siteOpen||ride||viewLatch.pending()||performance.now()<cameraJumpUntil||(look&&[detailName,nanwanName].includes(previewPointNames.get(look))))return;
   if(!bikeRide&&qaPins?.pick(clientX,clientY,(gesture.maxTravel??0)<5))return;
   const box=r.domElement.getBoundingClientRect();
   if(!box.width||!box.height)return;
@@ -1213,11 +1216,11 @@ try{
   const label='傳送角色到'+(name?'「'+name+'」':'此視角');
   if(teleportBtn.textContent!==label)teleportBtn.textContent=label;
  }
- function returnToPawn(){selectedTown=null;look=null;overview=false;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;syncTeleportControl();}
+ function returnToPawn(){selectedTown=null;look=null;overview=false;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();requestCameraJump();syncTeleportControl();}
  function modelPeek(point,name,zoom,landmark=null){
   selectedTown=landmark?.town??null;look=[...point];previewPointNames.set(look,name);
   if(landmark)landmarkFocusByPoint.set(look,landmark);
-  overview=false;cameraZoom=zoom;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;syncTeleportControl();
+  overview=false;cameraZoom=zoom;viewYaw=0;viewTilt=0;syncOrbit();requestCameraJump();syncTeleportControl();
  }
  function focusV541Place(entry){
   if(siteOpen||ride||bikeRide)return;
@@ -1251,11 +1254,11 @@ try{
   if(!result){host.dataset.teleportResult='no-safe-ground';tapNotice('附近找不到符合陸地、坡度與障礙物條件的位置，角色維持原處。');return;}
   selfie?.exit();tapStop();pos=[...result.point];passport?.arrive(landmark,result);host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.teleportResult=JSON.stringify(result);returnToPawn();$('#play-tools').open=false;tapNotice('已傳送至'+(townLabel(pos)||name)+'的遊戲陸地。');host.focus({preventScroll:true});
  };
- $('#overview').onclick=()=>{overview=!overview;look=null;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
+ $('#overview').onclick=()=>{overview=!overview;look=null;cameraZoom=1;requestCameraJump();};
  $('#return-camera').onclick=returnToPawn;
  const artField=()=>modelPeek(landscapeMosaic.focus,illustrativeArt?'屏東平原｜田園縮景（美術示意）':'屏東平原｜2021土地覆蓋分類縮景',1.55);
  if($('#art-field-view'))$('#art-field-view').onclick=artField;
- if($('#art-county-view'))$('#art-county-view').onclick=()=>{overview=true;look=null;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;};
+ if($('#art-county-view'))$('#art-county-view').onclick=()=>{overview=true;look=null;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();requestCameraJump();};
  if($('#art-forest-view'))$('#art-forest-view').onclick=()=>modelPeek(geo(120.75,22.65),'北大武山區｜森林縮景（美術示意）',1.65);
  if($('#art-pawn-view'))$('#art-pawn-view').onclick=returnToPawn;
  peekBack.onclick=()=>{returnToPawn();host.focus({preventScroll:true});};
@@ -1286,7 +1289,7 @@ try{
  if(gangkou.riverBend)$('#gangkou-bend-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gangkou.riverBend,'港口溪滿州河灣',mobileArt?.95:.87);};
  bindPeek('#linbian-river-view',linbianRiver.mouth,'林邊溪出海口',.91);
  if($('#linbian-upper-view'))bindPeek('#linbian-upper-view',linbianRiver.upper,'林邊溪｜瓦魯斯溪',1.25);
- $('#civic-street-view').onclick=()=>{look=null;overview=false;cameraZoom=.68;cameraJumpUntil=performance.now()+550;};
+ $('#civic-street-view').onclick=()=>{look=null;overview=false;cameraZoom=.68;requestCameraJump();};
  $('#fangliao-overpass-view').onclick=()=>{ $('#play-tools').open=false;modelPeek(geo(120.60808,22.36),'枋寮陸橋',.89); };
  bindPeek('#fenggang-road-view',FENGGANG_MAIN_JUNCTION,'楓港道路',1.06);
  if(southLand.faces.length)bindPeek('#inner-lion-foothills-view',geo(120.670,22.3125),'加祿至內獅山坡',.93);
@@ -1461,7 +1464,8 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
     cameraTarget=fit.center;const o=applyMapOrbit(fit.x,fit.z,fit.height,viewYaw,viewTilt);
     targetCamera.set(cameraTarget[0]+o.x,cameraTarget[1]+o.height,cameraTarget[2]+o.z);
    }
-  if(!selfie.active){if(performance.now()<cameraJumpUntil)cam.position.copy(targetCamera);else cam.position.lerp(targetCamera,(coastView||stationView||portalView||harborView)?.63:.2);}
+  const cameraRevision=viewLatch.snapshot().requested;
+  if(!selfie.active){if(viewLatch.pending()||performance.now()<cameraJumpUntil)cam.position.copy(targetCamera);else cam.position.lerp(targetCamera,(coastView||stationView||portalView||harborView)?.63:.2);}
   const selfiePose=selfie.pose(dt,moving||Boolean(look)||overview);if(selfiePose){cam.position.lerp(selfiePose.camera,reduceMotion.matches?1:.45);cam.lookAt(selfiePose.aim);}else cam.lookAt(...cameraTarget);
    host.dataset.cameraPosition=cam.position.toArray().map(x=>x.toFixed(2)).join(',');
   const speech=globalThis.speechSynthesis;ambientAudio.setDucking(travel.isSpeaking()||Boolean(speech?.speaking&&!speech.paused));ambientAudio.update(dt,{overview});
@@ -1480,6 +1484,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   if(creekPreview)neishiDetail.render(r,cam.aspect,cameraZoom,mobileArt);
   else if(nanwanPreview)nanwanDetail.render(r,cam.aspect,cameraZoom,mobileArt,reduceMotion.matches?1.8:clock);
   else r.render(sc,cam);
+  if(!selfiePose&&!selfie.active&&viewLatch.pending()){const error=cam.position.distanceTo(targetCamera);host.dataset.cameraSettleError=String(error);host.dataset.cameraRendered=String(viewLatch.confirm(cameraRevision,error));}
    passport.update(dt,pos,townAt(...pos),!ride&&!siteOpen&&Boolean(landAt(...pos))&&!plotWet(...pos));selfie.afterRender();
   if(host.dataset.previewStatus!=='ready'){host.dataset.previewStatus='ready';host.dispatchEvent(new Event('county-preview-status'));}
   requestAnimationFrame(tick);

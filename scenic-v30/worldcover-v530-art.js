@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {planCoverScenery} from './worldcover-v530-model.js?v=v531';
+import {treeCanopyStyle} from './canopy-style-v555.js?v=v555';
 const palette={10:[126,183,119],20:[170,190,133],30:[180,201,133],40:[224,211,128],50:[210,186,158],60:[212,191,155],80:[87,160,164],90:[173,196,176]};
 export function coverTexture(c,geo){
  const rgba=new Uint8Array(c.grid.length*4),classes=new Uint8Array(c.grid.length*4);
@@ -21,15 +22,15 @@ export function mountCoverScenery(scene,cover,opts){
   fi.push(o,o+2,o+1,o+1,o+2,o+3);
  };
  for(const p of data.fields){
-  const w=.62+.15*p.tone,d=.57+.12*(1-p.tone),base=p.tone>.5?'#c4ad69':'#8baa61';
-  for(let j=0;j<2;j++)for(let k=0;k<2;k++)quad(p,w*(j/2-.5)+.014,d*(k/2-.5)+.014,w*((j+1)/2-.5)-.014,d*((k+1)/2-.5)-.014,(j+k)%2?base:(p.tone>.5?'#d2bd7a':'#759656'),.018);
-  for(let j=0;j<5;j++){const u=(j-2)*w*.16;for(let k=0;k<3;k++)quad(p,u-.014,d*(k/3-.5)*.87,u+.014,d*((k+1)/3-.5)*.87,p.tone>.5?'#d9bd75':'#617e4d',.027);}
+  const w=.62+.15*p.tone,d=.57+.12*(1-p.tone),base=p.tone>.5?'#bda064':'#75994e';
+  for(let j=0;j<2;j++)for(let k=0;k<2;k++)quad(p,w*(j/2-.5)+.014,d*(k/2-.5)+.014,w*((j+1)/2-.5)-.014,d*((k+1)/2-.5)-.014,(j+k)%2?base:(p.tone>.5?'#d1b875':'#638448'),.018);
+  for(let j=0;j<5;j++){const u=(j-2)*w*.16;for(let k=0;k<3;k++)quad(p,u-.014,d*(k/3-.5)*.87,u+.014,d*((k+1)/3-.5)*.87,p.tone>.5?'#e0c488':'#496c42',.027);}
  }
  if(fi.length){const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(fp,3));geometry.setAttribute('color',new T.Float32BufferAttribute(fc,3));geometry.setIndex(fi);geometry.computeVertexNormals();const fields=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));fields.name='農地分類貼地縮景';fields.receiveShadow=true;g.add(fields);}
- const stems=make(new T.CylinderGeometry(.055,.075,.44,6),data.trees.length,'森林分類樹幹'),crowns=make(new T.IcosahedronGeometry(1,1),data.trees.length*2,'森林分類樹冠');
- data.trees.forEach((p,i)=>{const s=.56+.32*p.tone;set(stems,i,p,s,s,s,p.y+.17*s,'#8e7253');set(crowns,i*2,p,.28*s,.30*s,.27*s,p.y+.37*s,p.tone>.5?'#527c4b':'#456b4b');set(crowns,i*2+1,{...p,x:p.x+.08*s,z:p.z-.04*s},.23*s,.23*s,.23*s,p.y+.51*s,'#769b60');});
+ const stems=make(new T.CylinderGeometry(.72,1,1,6),data.trees.length,'森林分類樹幹'),crowns=make(new T.IcosahedronGeometry(1,1),data.trees.length*2,'森林分類樹冠');
+ data.trees.forEach((p,i)=>{const {stem,crowns:parts}=treeCanopyStyle(p);set(stems,i,p,stem.radius,stem.height,stem.radius,p.y+stem.y,'#81674c');parts.forEach((c,k)=>set(crowns,i*2+k,{...p,x:p.x+c.dx,z:p.z+c.dz},c.rx,c.ry,c.rz,p.y+c.y,c.color,((p.i+p.j)%9)*.7));});
  const walls=make(new T.BoxGeometry(1,1,1),data.buildings.length*2,'建成區建築縮景'),roofs=make(new T.ConeGeometry(1,1,4),data.buildings.length*2,'建成區屋頂縮景');
  data.buildings.forEach((p,i)=>{for(let j=0;j<2;j++){const q={...p,x:p.x+(j-.5)*.26},h=.13+.18*p.tone;set(walls,i*2+j,q,.21,h,.25,p.y+h*.5,j?'#d2bd98':'#e0ceb0');set(roofs,i*2+j,q,.185,.095,.185,p.y+h+.048,p.tone>.5?'#a66d51':'#8c8d71',Math.PI/4);}});
  for(const m of [stems,crowns,walls,roofs])if(m){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();}
- return {fields:data.fields.length,trees:data.trees.length,buildings:data.buildings.length,footprints:[...data.buildings,...data.trees].map(p=>({x:p.x,z:p.z,radius:p.radius,kind:'cover-miniature'}))};
+ return {fields:data.fields.length,trees:data.trees.length,buildings:data.buildings.length,canopyStyle:'v555-bounded-two-layer',footprints:[...data.buildings,...data.trees].map(p=>({x:p.x,z:p.z,radius:p.radius,kind:'cover-miniature'}))};
 }

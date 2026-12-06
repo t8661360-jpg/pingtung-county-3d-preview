@@ -8,11 +8,13 @@ try{
  for(const [label,viewport,touch] of [['desktop',{width:1440,height:900},false],['mobile',{width:390,height:844},true]]){
   const context=await browser.newContext({viewport,hasTouch:touch,isMobile:touch,deviceScaleFactor:1});
   const page=await context.newPage(),errors=[];
+  const viewRevision=async()=>Number(await page.locator('#world').getAttribute('data-camera-request'));
+  const waitView=async(before)=>page.waitForFunction(previous=>{const d=document.querySelector('#world')?.dataset;return d&&Number(d.cameraRequest)>previous&&d.cameraRendered===d.cameraRequest&&Number(d.cameraSettleError)<=.02;},before,{timeout:30000});
   const clickGrouped=async id=>{const item=page.locator('#'+id);await item.evaluate(el=>{for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS'&&p.id!=='play-tools')p.open=true;});await item.click();};
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v554',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v555',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -37,7 +39,7 @@ try{
    const roadAudit=JSON.parse(status.roadRibbonAudit);assert.ok(roadAudit.length>=4);assert.ok(roadAudit.every(x=>x.omitted===0&&x.width.invalid===0&&Math.abs(x.width.min-style.roadFull)<1e-8&&Math.abs(x.width.max-style.roadFull)<1e-8),JSON.stringify(roadAudit));
    const plotAudit=JSON.parse(status.plotWaterAudit);assert.ok(plotAudit.accepted>=12);assert.equal(plotAudit.unsafe,0);
    const neishi=JSON.parse(status.neishiRailBridge);assert.equal(neishi.active,true);assert.ok(neishi.sourceGap<.025&&neishi.waterGap<.025);assert.ok(neishi.rise>.28);
-   const info=page.locator('#county-info'),infoToggle=page.locator('#county-info-toggle');assert.equal(await info.evaluate(e=>e.open),false);assert.ok(!(await page.locator('#build-version').isVisible()));assert.ok(!(await page.locator('#btn-hud-open-passport').isVisible()));const compactRect=await info.boundingBox();assert.ok(compactRect.width<=85&&compactRect.height<=46,JSON.stringify(compactRect));await infoToggle.click();assert.equal(await info.evaluate(e=>e.open),true);assert.match(await page.locator('#build-version').textContent(),/V5\.54/);assert.ok(await page.locator('#place').isVisible());await infoToggle.click();assert.ok(!(await page.locator('#place').isVisible()));await infoToggle.click();assert.ok(await page.locator('#btn-hud-open-passport').isVisible());
+   const info=page.locator('#county-info'),infoToggle=page.locator('#county-info-toggle');assert.equal(await info.evaluate(e=>e.open),false);assert.ok(!(await page.locator('#build-version').isVisible()));assert.ok(!(await page.locator('#btn-hud-open-passport').isVisible()));const compactRect=await info.boundingBox();assert.ok(compactRect.width<=85&&compactRect.height<=46,JSON.stringify(compactRect));await infoToggle.click();assert.equal(await info.evaluate(e=>e.open),true);assert.match(await page.locator('#build-version').textContent(),/V5\.55/);assert.ok(await page.locator('#place').isVisible());await infoToggle.click();assert.ok(!(await page.locator('#place').isVisible()));await infoToggle.click();assert.ok(await page.locator('#btn-hud-open-passport').isVisible());
    assert.equal(await page.locator('[data-travel-group]').count(),5);const corridors=JSON.parse(status.countyCorridors);assert.equal(corridors.status,'approximate-not-drivable');assert.deepEqual(corridors.routes.map(r=>r.code),['200','200甲']);assert.ok(corridors.routes.every(r=>r.vertices>1));
    await page.locator('#v547-lighting').selectOption('sunset');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'sunset');await page.locator('#v547-lighting').selectOption('mist');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'mist');await page.locator('#v547-lighting').selectOption('sunny');
    await page.locator('#v547-guide-open').click();assert.ok(await page.locator('#v547-landmark-guide').isVisible());await page.locator('#v547-landmark-guide header button').click();
@@ -115,7 +117,7 @@ try{
    assert.equal(Number(status.originalVenueCount),12,JSON.stringify(JSON.parse(status.venueLayouts)));
    assert.ok(JSON.parse(status.venueLayouts).every(v=>v.status==='placed'));
    assert.equal(JSON.parse(status.tai24Source).points,262);
-   assert.equal(status.landcoverSource,'ESA-WorldCover-2021-v200');const cover=JSON.parse(status.coverScenery);assert.ok(cover.fields>25&&cover.trees>100&&cover.buildings>25,JSON.stringify(cover));const waterArt=JSON.parse(status.coastalWaterArt);assert.equal(waterArt.status,'class-80-miniature-not-fishpond-boundary');assert.ok(waterArt.rendered<=waterArt.eligible&&waterArt.eligible<=waterArt.classified);assert.equal(waterArt.classified,waterArt.eligible+waterArt.rejected);assert.equal(waterArt.eligible,waterArt.rendered+waterArt.omittedByBudget);assert.equal(Object.values(waterArt.byTown).reduce((a,b)=>a+b,0),waterArt.rendered);assert.ok(waterArt.resized<=waterArt.rendered);
+   assert.equal(status.landcoverSource,'ESA-WorldCover-2021-v200');const cover=JSON.parse(status.coverScenery);assert.ok(cover.fields>25&&cover.trees>100&&cover.buildings>25,JSON.stringify(cover));assert.equal(cover.canopyStyle,'v555-bounded-two-layer');const waterArt=JSON.parse(status.coastalWaterArt);assert.equal(waterArt.status,'class-80-miniature-not-fishpond-boundary');assert.ok(waterArt.rendered<=waterArt.eligible&&waterArt.eligible<=waterArt.classified);assert.equal(waterArt.classified,waterArt.eligible+waterArt.rejected);assert.equal(waterArt.eligible,waterArt.rendered+waterArt.omittedByBudget);assert.equal(Object.values(waterArt.byTown).reduce((a,b)=>a+b,0),waterArt.rendered);assert.ok(waterArt.resized<=waterArt.rendered);
    const peninsula=JSON.parse(status.hengchunRoadReferences);assert.deepEqual(peninsula.parts.map(p=>p.component),[2,3]);assert.equal(peninsula.parts[1].vertices,59);assert.equal(peninsula.missingConnections.length,2);assert.deepEqual(peninsula.countyRoutes.map(p=>p.code),['200','200甲']);const peninsulaSurface=JSON.parse(status.hengchunRoadSurfaces);assert.equal(peninsulaSurface.length,2);assert.ok(peninsulaSurface.every(p=>p.shown+p.pending>0));
    const roadSources=JSON.parse(status.sourceRoadSurfaces);assert.equal(roadSources.length,4);assert.ok(roadSources.every(r=>r.shown>0));assert.ok(!roadSources.some(r=>r.name==='台88線'));const extra=JSON.parse(status.extraProvincial);assert.deepEqual(extra.map(r=>r.points),[30,87,27]);assert.ok(extra.every(r=>r.maxSampleDeviationM<12));
    assert.equal(JSON.parse(status.dapengOutlet).bridgeVertices,30);
@@ -164,15 +166,15 @@ try{
    // A screenshot is evidence, not automatic geographic or aesthetic approval.
    for(const [id,name] of [['south-corridor-view','south-corridor'],['fangliao-overpass-view','fangliao-overpass'],['neishi-mouth-view','neishi-detail'],['inner-lion-foothills-view','neishi-foothills'],['southwest-shore-view','west-coast'],['nanwan-main-view','nanwan-main'],['nanwan-swash-view','nanwan-detail'],['art-field-view','source-fields'],['art-forest-view','source-forest'],['donggang-market-view','donggang-market'],['donggang-estuary-view','donggang-estuary'],['baisha-coast-view','baisha-coast'],['dapeng-lagoon-view','dapeng-lagoon'],['dapeng-source-view','dapeng-official-bridge'],['offshore-admin-view','offshore-admin'],['qingzhou-swash-view','qingzhou'],['dawu-ridge-view','dawu-ridge'],['hengchun-dsm-view','hengchun-dsm'],['jialeshui-shore-view','jialeshui-source'],['donggang-mid-river-view','donggang-river'],['linbian-river-view','linbian-mouth'],['gangkou-river-view','gangkou-mouth']]){
     if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
-    await clickGrouped(id);
+    const previous=await viewRevision();await clickGrouped(id);
     if(await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
-    await page.waitForTimeout(800);
+    await waitView(previous);
     await page.screenshot({path:'audit-output/screens/'+label+'-'+name+'.png',timeout:30000});
    }
    if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
-   await page.locator('#art-county-view').click();
+   const previousCounty=await viewRevision();await page.locator('#art-county-view').click();
    await page.locator('#play-tools > summary').click();
-   await page.waitForTimeout(1200);
+   await waitView(previousCounty);
    await page.screenshot({path:'audit-output/screens/'+label+'-county.png',timeout:30000});
    assert.equal(await info.evaluate(e=>e.open),false);await page.screenshot({path:'audit-output/screens/'+label+'-county-clean.png',timeout:30000});
    await page.locator('#play-tools > summary').click();
@@ -186,12 +188,13 @@ try{
    assert.equal(towns.length,33);
    const townViews=[];
    for(const t of towns){
-    await page.locator('#town').evaluate((el,id)=>{el.value=id;el.dispatchEvent(new Event('change',{bubbles:true}));},t.id);
+    const previous=await viewRevision();await page.locator('#town').evaluate((el,id)=>{el.value=id;el.dispatchEvent(new Event('change',{bubbles:true}));},t.id);
+    await waitView(previous);
     await page.waitForFunction(name=>document.querySelector('#place')?.textContent===name,t.name,{timeout:10000});
     const focus=await page.locator('#world').getAttribute('data-camera-focus');
     const camera=await page.locator('#world').getAttribute('data-camera-position');
     assert.ok(focus&&camera);
-    townViews.push({...t,focus,camera});
+    townViews.push({...t,focus,camera,renderedRevision:await viewRevision()});
     if(touch)await page.screenshot({path:'audit-output/screens/town-'+t.id+'.png',timeout:30000});
    }
    writeFileSync('audit-output/towns-'+label+'.json',JSON.stringify(townViews,null,2));
