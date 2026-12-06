@@ -154,7 +154,7 @@ export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{a
    d+=l;
   }
  }
- const colors={shoulder:'#98968a',asphalt:'#535b5d',edges:'#d8d9cf',center:'#d7bb72',bridgeStructure:'#a49f8f',bridgeGuards:'#c5c0af'};
+ const colors={shoulder:'#b4aa96',asphalt:'#434d52',edges:'#f2f0de',center:'#f1ca67',bridgeStructure:'#a49f8f',bridgeGuards:'#c5c0af'};
  for(const [name,{pos,indices}] of Object.entries(layers)){
   if(!indices.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(indices);g.computeVertexNormals();
   const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color:colors[name],roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));mesh.name='道路連續表面-'+name;mesh.receiveShadow=true;scene.add(mesh);

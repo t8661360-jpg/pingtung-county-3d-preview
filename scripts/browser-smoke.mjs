@@ -12,7 +12,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v548',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v549',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -27,7 +27,7 @@ try{
    assert.equal(await page.evaluate(()=>localStorage.getItem('pingtung_ambient_audio_volume_v1')),'0');
    await audioToggle.uncheck();assert.equal(await page.evaluate(()=>localStorage.getItem('pingtung_ambient_audio_enabled_v1')),'false');
    if(!wasOpen&&await audioDrawer.evaluate(e=>e.open))await audioDrawer.locator(':scope > summary').click();
-   assert.equal(status.hillsideRail,'source-aligned');assert.equal(status.trainArt,'v548-modern-shuttle-5');const transport=JSON.parse(status.transportOverview);assert.equal(transport.mode,'overview-symbols-only');assert.ok(transport.roads.segments>0&&transport.rail.segments>0&&transport.reference.segments>0&&transport.reference.dashed);assert.equal(status.transportOverviewVisible,'false');assert.ok(Number(status.viewportDpr)>0&&Number(status.viewportDpr)<=1.62);
+   assert.equal(status.hillsideRail,'source-aligned');assert.equal(status.trainArt,'v549-modern-shuttle-5');const transport=JSON.parse(status.transportOverview);assert.equal(transport.mode,'overview-symbols-only');assert.ok(transport.roads.segments>0&&transport.rail.segments>0&&transport.reference.segments>0&&transport.reference.dashed);assert.equal(status.transportOverviewVisible,'false');assert.ok(Number(status.viewportDpr)>0&&Number(status.viewportDpr)<=1.62);
    await page.locator('#overview').evaluate(e=>e.click());await page.waitForFunction(()=>document.querySelector('#world').dataset.transportOverviewVisible==='true');await page.locator('#v548-transport-toggle').evaluate(e=>e.click());await page.waitForFunction(()=>document.querySelector('#world').dataset.transportOverviewVisible==='false');await page.locator('#v548-transport-toggle').evaluate(e=>e.click());await page.waitForFunction(()=>document.querySelector('#world').dataset.transportOverviewVisible==='true');await page.locator('#overview').evaluate(e=>e.click());await page.waitForFunction(()=>document.querySelector('#world').dataset.transportOverviewVisible==='false');
    assert.equal(status.transportWidthRevision,'v537-fixed-cross-sections');
    assert.equal(status.reliefSeamRevision,'v536-retained-coarse-edge-hengchun');const hs=JSON.parse(status.hengchunDsm);assert.equal(hs.cells,3000);assert.ok(hs.faces>0,JSON.stringify(hs));assert.equal(hs.sha256,'c6e957617efc58468a924156684114c836320b0e0d6f40356ec56f36a79d745b');
@@ -37,7 +37,7 @@ try{
    const roadAudit=JSON.parse(status.roadRibbonAudit);assert.ok(roadAudit.length>=4);assert.ok(roadAudit.every(x=>x.omitted===0&&x.width.invalid===0&&Math.abs(x.width.min-style.roadFull)<1e-8&&Math.abs(x.width.max-style.roadFull)<1e-8),JSON.stringify(roadAudit));
    const plotAudit=JSON.parse(status.plotWaterAudit);assert.ok(plotAudit.accepted>=12);assert.equal(plotAudit.unsafe,0);
    const neishi=JSON.parse(status.neishiRailBridge);assert.equal(neishi.active,true);assert.ok(neishi.sourceGap<.025&&neishi.waterGap<.025);assert.ok(neishi.rise>.28);
-   assert.ok(await page.locator('#build-version').isVisible());assert.match(await page.locator('#build-version').textContent(),/V5\.48/);
+   assert.ok(await page.locator('#build-version').isVisible());assert.match(await page.locator('#build-version').textContent(),/V5\.49/);
    assert.equal(await page.locator('[data-travel-group]').count(),5);const corridors=JSON.parse(status.countyCorridors);assert.equal(corridors.status,'approximate-not-drivable');assert.deepEqual(corridors.routes.map(r=>r.code),['200','200甲']);assert.ok(corridors.routes.every(r=>r.vertices>1));
    await page.locator('#v547-lighting').selectOption('sunset');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'sunset');await page.locator('#v547-lighting').selectOption('mist');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'mist');await page.locator('#v547-lighting').selectOption('sunny');
    await page.locator('#v547-guide-open').click();assert.ok(await page.locator('#v547-landmark-guide').isVisible());await page.locator('#v547-landmark-guide header button').click();
@@ -114,7 +114,7 @@ try{
    assert.equal(Number(status.originalVenueCount),12,JSON.stringify(JSON.parse(status.venueLayouts)));
    assert.ok(JSON.parse(status.venueLayouts).every(v=>v.status==='placed'));
    assert.equal(JSON.parse(status.tai24Source).points,262);
-   assert.equal(status.landcoverSource,'ESA-WorldCover-2021-v200');const cover=JSON.parse(status.coverScenery);assert.ok(cover.fields>25&&cover.trees>100&&cover.buildings>25,JSON.stringify(cover));
+   assert.equal(status.landcoverSource,'ESA-WorldCover-2021-v200');const cover=JSON.parse(status.coverScenery);assert.ok(cover.fields>25&&cover.trees>100&&cover.buildings>25,JSON.stringify(cover));const waterArt=JSON.parse(status.coastalWaterArt);assert.equal(waterArt.status,'class-80-miniature-not-fishpond-boundary');assert.ok(waterArt.rendered<=waterArt.eligible&&waterArt.eligible<=waterArt.classified);
    const peninsula=JSON.parse(status.hengchunRoadReferences);assert.deepEqual(peninsula.parts.map(p=>p.component),[2,3]);assert.equal(peninsula.parts[1].vertices,59);assert.equal(peninsula.missingConnections.length,2);assert.deepEqual(peninsula.countyRoutes.map(p=>p.code),['200','200甲']);const peninsulaSurface=JSON.parse(status.hengchunRoadSurfaces);assert.equal(peninsulaSurface.length,2);assert.ok(peninsulaSurface.every(p=>p.shown+p.pending>0));
    const roadSources=JSON.parse(status.sourceRoadSurfaces);assert.equal(roadSources.length,4);assert.ok(roadSources.every(r=>r.shown>0));assert.ok(!roadSources.some(r=>r.name==='台88線'));const extra=JSON.parse(status.extraProvincial);assert.deepEqual(extra.map(r=>r.points),[30,87,27]);assert.ok(extra.every(r=>r.maxSampleDeviationM<12));
    assert.equal(JSON.parse(status.dapengOutlet).bridgeVertices,30);
