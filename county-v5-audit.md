@@ -186,3 +186,7 @@
 ## V5.33 來源省道與地表安全（2026-12-06）
 - 基準main e2a05154（公開V5.17）、art-remaster 59f8a79f。V5.32 [CI 47599939798](https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/47599939798) regression 128/128通過，browser-smoke仍執行。實際重新下載、驗證SHA256、以Python/Shapely/pyproj/NetworkX計算國測原始線，新增台22/27的來源地表段及台88高架平面參照。來源、版本、誤差與範圍見county-map-sources.md。道路採樣同時驗證中心、兩側及縱橫坡，避讓既有道路/鐵路實際渲染包絡、河道、場館，不用假造匝道接通未驗證跨度。既有角色、碰撞、渡輪及場館布置不變；新增原始來源與道路寬度、拒繪測試。model.json修正已導入WorldCover的土地覆蓋狀態，額外列出新來源線而不混入既有可玩路徑。
 - 仍欠缺全縣DTM（本機DNS解析失敗、DTM公開API規格要求認證碼）、完整縣鄉道路與WRA向量、最新V5.32/33手機及實際視覺驗收；未發布候選或覆蓋正式首頁，不另開任務或重啟dot。不得宣稱全面完成。
+
+## V5.34 全盤缺陷追查：岸線與完整來源（2026-12-06）
+- 基準main e2a05154、art-remaster 71c4000f。V5.32 [CI 47599939798](https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/47599939798) 128/128及desktop/mobile成功，實際下載artifact 15967182295檢視手機專用與鄉鎮畫面。12社福場館、潟湖96淺坡/7保留岸段、港口溪切口28/18頂點、南灣57段/58橫斷面，但低平岸線仍呈高垂直岸壁，不能以數量當美術成功。V5.33 [CI 47600974704](https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/47600974704) regression 131/131成功，browser-smoke查閱時仍執行。
+- 滿州東岸局部距135.41m降至2.87m，保留33鄉鎮及2主要可玩陸塊；原港池不以行政多邊形強制覆蓋。共用戶外負高程視覺比例、保留正高程及平面位置和機制，新增地理共享邊與渲染投影測試；尚無新版目視。現有official-inputs一次性觸發完整候選圖資取得，不另建任務、排程、dot或自動發佈。來源取得/整合及視覺驗收均尚未完成；本機外部下載不通，保留正式首頁。

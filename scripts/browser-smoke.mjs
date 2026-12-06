@@ -11,7 +11,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v533',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v534',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -25,6 +25,7 @@ try{
    const neishi=JSON.parse(status.neishiRailBridge);assert.equal(neishi.active,true);assert.ok(neishi.sourceGap<.025&&neishi.waterGap<.025);assert.ok(neishi.rise>.28);
    assert.ok(await page.locator('#build-version').isVisible());
    assert.equal(status.waterfrontRevision,'v530-connected-outlet');const wf=JSON.parse(status.waterfrontGeometry);assert.equal(wf.bridges,5);assert.equal(wf.piers,2);assert.equal(wf.breakwaters,3);assert.equal(wf.market,9);assert.ok(wf.coast>140);assert.ok(wf.lagoonSlopeEdges>0);assert.ok(wf.lagoonFallbackEdges>=0);
+   const displayDatum=JSON.parse(status.coastalDisplayDatum);assert.equal(displayDatum.factor,.12);assert.ok(Math.abs(displayDatum.displaySeaY+.0876)<1e-8);assert.ok(displayDatum.materials>10);assert.equal(displayDatum.unsupported,0,JSON.stringify(displayDatum));
    assert.equal(status.shoreBaseRevision,'source-outline-no-seaward-bevel');const es=JSON.parse(status.gangkouEstuary);assert.ok(es.shoreDistance>0&&es.cutVertices>0,JSON.stringify(es));
    assert.equal(status.marketReference,'120.44256,22.467916');
    assert.equal(JSON.parse(status.northRoadApproaches).length,2);

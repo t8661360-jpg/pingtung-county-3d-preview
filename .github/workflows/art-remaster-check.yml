@@ -37,9 +37,9 @@ jobs:
           name: county-model-audit
           path: audit-output/model.json
   official-inputs:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, 'V5.3:') || contains(github.event.head_commit.message, 'V5.4:') || contains(github.event.head_commit.message, 'V5.5:') || contains(github.event.head_commit.message, 'V5.6:') || contains(github.event.head_commit.message, 'V5.7:') || contains(github.event.head_commit.message, 'V5.8:') || contains(github.event.head_commit.message, 'V5.9:')))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, 'V5.3:') || contains(github.event.head_commit.message, 'V5.4:') || contains(github.event.head_commit.message, 'V5.5:') || contains(github.event.head_commit.message, 'V5.6:') || contains(github.event.head_commit.message, 'V5.7:') || contains(github.event.head_commit.message, 'V5.8:') || contains(github.event.head_commit.message, 'V5.9:') || contains(github.event.head_commit.message, '[full-source-audit]')))
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,15 +51,22 @@ jobs:
       - name: Export model reference
         run: node --experimental-default-type=module scripts/county-model-audit.mjs
       - name: Retrieve bounded official data and land-use reference points
+        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[full-source-audit]')
         run: python3 scripts/official-input-audit.py
       - name: Install GIS comparison dependencies
         run: python3 -m pip install geopandas pyogrio shapely pyproj networkx scipy rasterio
       - name: Compare official and model geometries in metres
+        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[full-source-audit]')
         run: python3 scripts/official-gis-comparison.py
       - name: Extract connected official road candidate paths
+        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[full-source-audit]')
         run: python3 scripts/official-road-candidates.py
       - name: Verify remaining land-cover and Dapeng outlet source candidates
+        if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[full-source-audit]')
         run: python3 scripts/remaining-source-audit.py
+      - name: Acquire countywide DSM and secondary OSM candidates
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[full-source-audit]')
+        run: python3 scripts/county-full-source-audit.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
