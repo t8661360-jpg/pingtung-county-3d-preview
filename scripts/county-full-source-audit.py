@@ -42,7 +42,7 @@ def elevation(tmp):
                 tile=f"Copernicus_DSM_COG_10_N{lat:02d}_00_E120_00_DEM";path=tmp/(tile+".tif")
                 receipt=fetch(f"https://copernicus-dem-30m.s3.amazonaws.com/{tile}/{tile}.tif",path,150*1024*1024)
                 src=stack.enter_context(rasterio.open(path));crs=CRS.from_user_input(src.crs);horizontal=crs.sub_crs_list[0] if crs.is_compound else crs
-                if horizontal.to_epsg()!=4326 or src.count!=1 or src.width!=3600 or src.height!=3600 or not all(.00027<abs(v)<.00029 for v in src.res):raise ValueError("unexpected tile metadata")
+                if horizontal.to_epsg()!=4326 or src.count!=1 or src.width not in (3600,3601) or src.height not in (3600,3601) or not all(.00027<abs(v)<.00029 for v in src.res):raise ValueError("unexpected tile metadata")
                 receipt.update(crs=crs.to_string(),bounds=list(src.bounds),shape=[src.height,src.width],resolution=list(src.res),nodata=src.nodata,dtype=src.dtypes[0]);report["tiles"].append(receipt);ds.append(src)
             grids=[]
             for delta in (.003,.001):
@@ -63,7 +63,17 @@ def elevation(tmp):
 def vectors(tmp):
     report={"source":"https://download.geofabrik.de/asia/taiwan.html","license":"https://www.openstreetmap.org/copyright","attribution":"© OpenStreetMap contributors; derived GIS database under ODbL 1.0","snapshot":"2026-11-30 dated archive","status":"not_verified","layers":[]}
     try:
-        path=tmp/"taiwan.zip";report.update(fetch("https://download.geofabrik.de/asia/taiwan-261130-free.shp.zip",path,400*1024*1024,240))
+        path=tmp/"taiwan.zip"
+        failures=[]
+        for stamp in ("261130","261101"):
+            try:
+                report.update(fetch(f"https://download.geofabrik.de/asia/taiwan-{stamp}-free.shp.zip",path,400*1024*1024,240))
+                report["snapshot"]="20"+stamp[:2]+"-"+stamp[2:4]+"-"+stamp[4:]+" dated archive"
+                break
+            except Exception as e:
+                failures.append({"snapshot":stamp,"error":str(e)})
+        report["priorAttempts"]=failures
+        if not path.exists():raise ValueError("both dated secondary source archives unavailable")
         with zipfile.ZipFile(path) as z:
             if sum(v.file_size for v in z.infolist())>3*1024**3:raise ValueError("archive expansion bound")
             lines={"LineString","MultiLineString"};polys={"Polygon","MultiPolygon"}

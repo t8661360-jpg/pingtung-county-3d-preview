@@ -188,21 +188,27 @@ def towns(records):
         if is_pingtung(row):groups.setdefault(town_name(row),[]).append(g)
     expected={t["name"] for t in model["towns"]}
     if set(groups)!=expected:raise ValueError("town name mismatch; missing "+str(sorted(expected-set(groups))))
-    out=[];features=[];official_parts=[];game_parts=[];hotspot_features=[]
+    out=[];features=[];official_parts=[];game_parts=[];hotspot_features=[];admin_parts=[]
+    admin_by_id={t['id']:t for t in model.get('administrativeTowns',model['towns'])}
+    if set(admin_by_id)!={t['id'] for t in model['towns']}:raise ValueError('administrative/model town identity mismatch')
     for t in model["towns"]:
         official=unary_union([shapely.make_valid(g) for g in groups[t["name"]]])
         if official.is_empty or official.geom_type not in ("Polygon","MultiPolygon"):raise ValueError("nonpolygon town "+t["name"])
         game=Polygon()
         for ring in t["rings"]:
             game=game.symmetric_difference(shapely.make_valid(metric(Polygon(ring))))
-        official_parts.append(official);game_parts.append(game)
+        admin=Polygon()
+        for ring in admin_by_id[t['id']]['rings']:
+            admin=admin.symmetric_difference(shapely.make_valid(metric(Polygon(ring))))
+        official_parts.append(official);game_parts.append(game);admin_parts.append(admin)
         out.append({"name":t["name"],"officialCoversGameCenter":bool(official.covers(metric(Point(t["center"])))),"officialAreaKm2":round(official.area/1e6,5),"symmetricDifferenceKm2":round(game.symmetric_difference(official).area/1e6,5),"modelToOfficialBoundary":projected_boundary_distances(game.boundary,official.boundary),"officialToModelBoundary":projected_boundary_distances(official.boundary,game.boundary)})
         forward,pts=boundary_hotspots(game,official,t["name"],"modelToOfficial",from_metric)
         reverse,pts2=boundary_hotspots(official,game,t["name"],"officialToModel",from_metric)
         out[-1]["boundaryComponentDiagnostics"]={"modelToOfficial":forward,"officialToModel":reverse}
+        out[-1]["administrativeComparison"]={"symmetricDifferenceKm2":round(admin.symmetric_difference(official).area/1e6,5),"adminToOfficial":projected_boundary_distances(admin.boundary,official.boundary),"officialToAdmin":projected_boundary_distances(official.boundary,admin.boundary),"adminVsPlayableDifferenceM2":round(admin.symmetric_difference(game).area,2),"note":"Administrative polygon is not surveyed coast; playable harbor geometry retained separately."}
         hotspot_features.extend(pts+pts2)
         features.append({"type":"Feature","properties":{"id":t["id"],"name":t["name"],"source":"NLSC official administrative boundary, unmodified reference"},"geometry":mapping(transform(from_metric,official))})
-    union=unary_union(official_parts);game_union=unary_union(game_parts)
+    union=unary_union(official_parts);game_union=unary_union(game_parts);admin_union=unary_union(admin_parts)
     if sum(g.area for g in official_parts)-union.area>100:raise ValueError("official town polygons overlap by >100 sq m; inspect before export")
     county_forward,pts=boundary_hotspots(game_union,union,"county","modelToOfficial",from_metric)
     county_reverse,pts2=boundary_hotspots(union,game_union,"county","officialToModel",from_metric)
@@ -213,7 +219,7 @@ def towns(records):
     (OUT/"town-boundary-hotspots.geojson").write_text(json.dumps({"type":"FeatureCollection","features":hotspot_features},ensure_ascii=False,separators=(",",":")),encoding="utf-8")
     reference={"type":"FeatureCollection","features":features}
     (OUT/"town-reference.geojson").write_text(json.dumps(reference,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
-    return {"towns":out,"officialCount":len(groups),"officialUnionAreaKm2":round(union.area/1e6,4),"countySymmetricDifferenceKm2":round(game_union.symmetric_difference(union).area/1e6,4),"countyAdministrativeOuterBoundary":projected_boundary_distances(game_union.boundary,union.boundary),"countyOfficialToModelBoundary":projected_boundary_distances(union.boundary,game_union.boundary),"hotspotDiagnostics":{"sampleSpacingAtMostM":100,"thresholdM":100,"pointCount":len(hotspot_features),"file":"town-boundary-hotspots.geojson","countyModelToOfficial":county_forward,"countyOfficialToModel":county_reverse,"note":"largest/secondary polygon means area rank, not island identity; county and town samples are separate; legacy summary sampling retained for comparability."},"boundaryNote":"official administrative polygons; not an independent tidal shoreline. Export is a reference, not a replacement of game collision data."}
+    return {"towns":out,"officialCount":len(groups),"officialUnionAreaKm2":round(union.area/1e6,4),"countySymmetricDifferenceKm2":round(game_union.symmetric_difference(union).area/1e6,4),"administrativeSeparateComparison":{"symmetricDifferenceKm2":round(admin_union.symmetric_difference(union).area/1e6,4),"adminToOfficial":projected_boundary_distances(admin_union.boundary,union.boundary),"officialToAdmin":projected_boundary_distances(union.boundary,admin_union.boundary),"overlapM2":round(max(0,sum(g.area for g in admin_parts)-admin_union.area),3),"playableVsAdminDifferenceM2":round(game_union.symmetric_difference(admin_union).area,2)},"countyAdministrativeOuterBoundary":projected_boundary_distances(game_union.boundary,union.boundary),"countyOfficialToModelBoundary":projected_boundary_distances(union.boundary,game_union.boundary),"hotspotDiagnostics":{"sampleSpacingAtMostM":100,"thresholdM":100,"pointCount":len(hotspot_features),"file":"town-boundary-hotspots.geojson","countyModelToOfficial":county_forward,"countyOfficialToModel":county_reverse,"note":"largest/secondary polygon means area rank, not island identity; county and town samples are separate; legacy summary sampling retained for comparability."},"boundaryNote":"official administrative polygons; not an independent tidal shoreline. Export is a reference, not a replacement of game collision data."}
 def roads(records):
     out=[]
     for r in model["roads"]:
