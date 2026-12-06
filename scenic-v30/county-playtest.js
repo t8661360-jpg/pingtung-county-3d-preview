@@ -1,5 +1,6 @@
 import {mountCoastalWaterArt} from './v549-coastal-water-art.js?v=v551';
-import {mountTransportOverview} from './v548-transport-overview.js?v=v551';
+import {mountTransportOverview} from './v548-transport-overview.js?v=v552';
+import {NATIONAL3_EDGES,NATIONAL3_RECEIPT} from './national3-source-v552.js?v=v552';
 import {viewportPixelRatio,cameraNear} from './v548-map-visibility-model.js?v=v548';
 import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v547';
 import {LandmarkPassport} from './LandmarkPassport.js?v=v544';
@@ -1310,7 +1311,8 @@ try{
  $('#ferry').onclick=()=>{if(ride||bikeRide||siteOpen)return;const dock=nearestDock(pos);if(dock){ride={...dock,start:clock};tapStop();look=null;overview=false;cameraZoom=1;}};
  let lastSize=[0,0],resizeFrame=0;function size(){const {width,height}=host.getBoundingClientRect();const w=Math.round(width),h=Math.round(height);if(w<1||h<1)return;const dpr=viewportPixelRatio(w,h,devicePixelRatio||1,mobileArt);if(w===lastSize[0]&&h===lastSize[1]&&r.getPixelRatio()===dpr)return;lastSize=[w,h];if(r.getPixelRatio()!==dpr)r.setPixelRatio(dpr);host.dataset.viewportDpr=String(dpr);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
  new ResizeObserver(()=>{if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;size();});}).observe(host);size();
- const transportOverview=mountTransportOverview({scene:sc,host,roads:[...finishedRoads,dryTail],rail:portalIndex>=0?rail.points.slice(0,portalIndex+1):rail.points,reference:[...referencePaths,...hengchunSurfaces].map(p=>p.points),heightAt,toggle:$('#v548-transport-toggle'),camera:cam,viewportHeight:()=>r.domElement.clientHeight});
+ const transportOverview=mountTransportOverview({scene:sc,host,roads:[...finishedRoads,dryTail],rail:portalIndex>=0?rail.points.slice(0,portalIndex+1):rail.points,reference:[...referencePaths,...hengchunSurfaces].map(p=>p.points),national:NATIONAL3_EDGES.map(e=>e.points.map(p=>geo(...p))),heightAt,toggle:$('#v548-transport-toggle'),camera:cam,viewportHeight:()=>r.domElement.clientHeight});
+ host.dataset.national3Source=JSON.stringify(NATIONAL3_RECEIPT);
  const coastalDisplay=mountCoastalDisplayDatum(sc);host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  // Mount optional QA only after the display-datum shader pass. Use the same
  // CPU ground/water mask and exact known offshore reference, never highest-hit

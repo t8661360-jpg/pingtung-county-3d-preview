@@ -2,7 +2,7 @@ import {trainSymbolRadius} from './v549-visual-model.js?v=v549';
 import * as T from 'three';
 import {routeSymbolSegments} from './v548-map-visibility-model.js?v=v548';
 // Overview symbols are not road surfaces, bridges, track gauge or driving paths.
-export function mountTransportOverview({scene,host,roads,rail,reference,heightAt,toggle,camera,viewportHeight=()=>720}){
+export function mountTransportOverview({scene,host,roads,rail,reference,national=[],heightAt,toggle,camera,viewportHeight=()=>720}){
  const group=new T.Group();group.name='全覽交通圖示（非實際寬度／非導航）';group.visible=false;scene.add(group);
  const cache=new Map();
  const elevation=p=>{const k=p[0]+','+p[1];if(!cache.has(k))cache.set(k,heightAt(...p));return cache.get(k);};
@@ -29,7 +29,7 @@ export function mountTransportOverview({scene,host,roads,rail,reference,heightAt
   }
   return {segments:drawn,paths:paths.length,dashed};
  };
- const stats={roads:make(roads,1.75,0x465355,'既有道路全覽圖示',105),rail:make([rail],1.02,0x9a4f37,'既有鐵道全覽圖示',106),reference:make(reference,1.2,0xb58b37,'省道來源平面參考（虛線，未核高程）',104,true)};
+ const stats={national:make(national,1.48,0x315e88,'國道3號來源平面參照（非橋隧／通行路面）',103,true),roads:make(roads,1.75,0x465355,'既有道路全覽圖示',105),rail:make([rail],1.02,0x9a4f37,'既有鐵道全覽圖示',106),reference:make(reference,1.2,0xb58b37,'省道來源平面參考（虛線，未核高程）',104,true)};
  const marker=new T.Mesh(new T.CircleGeometry(1.55,24),new T.MeshBasicMaterial({color:0xf7cc63,side:T.DoubleSide,depthTest:false,depthWrite:false,transparent:true}));
  marker.name='列車位置圖示（非車體尺度）';marker.rotation.x=-Math.PI/2;marker.renderOrder=107;marker.visible=false;group.add(marker);
  const center=new T.Mesh(new T.CircleGeometry(.94,16),new T.MeshBasicMaterial({color:0x265b8e,side:T.DoubleSide,depthTest:false,depthWrite:false,transparent:true}));center.position.z=.01;center.renderOrder=108;marker.add(center);
