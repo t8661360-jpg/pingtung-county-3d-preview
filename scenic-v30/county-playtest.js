@@ -15,7 +15,7 @@ import {mountRidgeForest} from './ridge-forest-pilot.js?v=art-v4';
 import {mountLandscapeMosaic} from './county-landscape-mosaic.js?v=art-v4';
 import {pilotSurface} from './mainland-ridge-pilot.js?v=v521-shared-edge';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
-import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=20261205-hillside-rail-r3';
+import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=v526';
 import {FANG_LIAO_STATION,fangliaoFrontage} from './fangliao-station-layout.js';
 import {addFangliaoStation} from './fangliao-station-art.js';
 import {QINGZHOU_MAIN,qingzhouShore} from './qingzhou-main-beach-layout.js';
@@ -33,7 +33,7 @@ import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js'
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v59-coast';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
-import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v522-waterfront';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v526';
 import {mountMapGestures} from './map-gestures.js?v=20261205-camera-orbit';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
@@ -48,7 +48,8 @@ import {mountInterior} from './v48-art/interior.js?v=20261205-hengchun-food-stag
 
 import {makeTaiwuSurface} from './taiwu-relief-model.js';
 import {makeNeishiCreek} from './neishi-creek-model.js';
-import {detailModel} from './neishi-detail-model.js';
+import {makeNeishiRailBridge} from './neishi-crossing-profile.js?v=v526';
+import {detailModel} from './neishi-detail-model.js?v=v526';
 import {makeNeishiDetail} from './neishi-detail-art.js';
 import {makeNanwanRelief} from './nanwan-relief-model.js';
 import {makeNanwanReliefArt} from './nanwan-relief-art.js';
@@ -218,7 +219,8 @@ try{
  const narrowed=(_,p)=>Math.min(bridgeScale(p)*(1-.29*T.MathUtils.smoothstep(p[1],fullWidthEnd,southWidthStart)),coastRailWidths.road(p));
  const coastalScale=(_,p)=>1-.37*T.MathUtils.smoothstep(p[1],fullWidthEnd,southWidthStart);
  const widthForRoad=(line,p,i)=>bridgeScale(p)*(line[0][1]>=geo(120.65,22.235)[1]?coastalScale(line,p,i):1);
- addGroundedRoadFinish(sc,[finishedRoads[arterial]],(_,p)=>bridgeRise(...p),narrowed,{arterial:true});
+ addGroundedRoadFinish(sc,[finishedRoads[arterial]],(_,p)=>bridgeRise(...p),narrowed,{arterial:true,bridgeDeckAt:p=>fangliaoOverpass.height(p)});
+ host.dataset.fangliaoRoadSurface=sc.getObjectByName('道路連續表面-bridgeStructure')?'shared-ribbon':'missing';
  addGroundedRoadFinish(sc,[...finishedRoads.filter((_,i)=>i!==arterial),dryTail],(_,p)=>Math.max(northRoadHeight(...p),projectedBridgeElevation(p,LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation(p,DONGGANG_PROVINCE1_BRIDGE,.57)),widthForRoad);
  // Render compact bridge supports only on the source-derived wet span. This
  // is an approximate county-side bridge approach, not the complete structure.
@@ -235,13 +237,14 @@ try{
  host.dataset.linbianRoadBridge=String(addLinbianRoadBridge(sc,LINBIAN_ROAD_BRIDGE));
  host.dataset.donggangRoadBridge=String(addLinbianRoadBridge(sc,DONGGANG_PROVINCE1_BRIDGE));
  host.dataset.dryCapeRoad=String(dryEnd.length);
- const rail=measureRoute(railwayPoints),linbian=buildLinbianRailProfile(rail,LINBIAN_TRACK);
+ const rail=measureRoute(railwayPoints),linbian=buildLinbianRailProfile(rail,LINBIAN_TRACK),neishiBridge=makeNeishiRailBridge(geo,rail,creekModel);
+ host.dataset.neishiRailBridge=JSON.stringify({active:neishiBridge.active,sourceGap:neishiBridge.sourceGap,waterGap:neishiBridge.waterGap,rise:neishiBridge.rise??0});
  const portalIndex=rail.points.findIndex(p=>Math.hypot(p[0]-FANGSHAN_PORTAL_WORLD[0],p[1]-FANGSHAN_PORTAL_WORLD[1])<1e-8);
  const portalAt=portalIndex>=0?rail.prefix[portalIndex]:rail.length;
  const fangshanPortal=portalIndex>=0?addFangshanRailEntry(sc,rail,portalAt):null;
  host.dataset.fangshanRailExtension=String(Boolean(fangshanPortal));
  const footingClear=routes.slice(1).map(p=>({...p,halfWidth:.58,buffer:.10}));
- const north=makeNorthRailProfile(rail,NORTH_RAIL_TRACK),gaopingGrade=bridgeGrade(geo,rail),hillGrade=d=>{if(!illustrativeArt)return 0;const p=sampleRoute(rail,d);return p?hillside.grade(p.x,p.z):0;},heightOnTrack=d=>Math.max(linbian.height(d),north.height(d),gaopingGrade.height(d),hillGrade(d));
+ const north=makeNorthRailProfile(rail,NORTH_RAIL_TRACK),gaopingGrade=bridgeGrade(geo,rail),hillGrade=d=>{if(!illustrativeArt)return 0;const p=sampleRoute(rail,d);return p?hillside.grade(p.x,p.z):0;},heightOnTrack=d=>Math.max(linbian.height(d),north.height(d),gaopingGrade.height(d),hillGrade(d),neishiBridge.height(d));
  const railArtScale=d=>{
   const p=sampleRoute(rail,d);
   const coast=illustrativeArt?1:p?coastRailWidths.rail([p.x,p.z]):1;
@@ -253,10 +256,10 @@ try{
   const base=illustrativeArt?1:.72+.28*Math.max(stationBlend,raisedBlend);
   return Math.min(base,coast,portal);
  };
- const combined={...linbian,miniatureAt:railArtScale,surfaceEnd:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.30)),otherAnchors:[...north.anchors,...gaopingGrade.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end]],scaledTrack:d=>{if(d<=gaopingGrade.end)return .75+.25*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end);return railArtScale(d);},groundedAt:d=>{const p=sampleRoute(rail,d);return p&&hillGrade(d)>.012&&creekModel.distanceTo([p.x,p.z])>.18;},section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
+ const combined={...linbian,miniatureAt:railArtScale,surfaceEnd:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.30)),otherAnchors:[...north.anchors,...gaopingGrade.anchors,...neishiBridge.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end],...neishiBridge.pierIntervals],scaledTrack:d=>{if(d<=gaopingGrade.end)return .75+.25*T.MathUtils.smoothstep(d,gaopingGrade.right,gaopingGrade.end);return railArtScale(d);},groundedAt:d=>{const p=sampleRoute(rail,d);return p&&hillGrade(d)>.012&&creekModel.distanceTo([p.x,p.z])>.18;},section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
  const northStation=addPingtungNorthStations(sc,north);
  host.dataset.pingtungStationHeight=northStation.rise.toFixed(3);host.dataset.chaozhouStationHeight=northStation.chao.rise.toFixed(3);
- const built=plantRailSection(sc,rail,combined,(x,z,r)=>(landAt(x,z)==='main'||gaoping.inWater(x,z))&&!donggangMid.sample(x,z,r+.08)&&hasClearFootprint([x,z],r+.08,footingClear));
+ const built=plantRailSection(sc,rail,combined,(x,z,r)=>(landAt(x,z)==='main'||gaoping.inWater(x,z))&&!donggangMid.sample(x,z,r+.08)&&creekModel.distanceTo([x,z])>r+.16&&hasClearFootprint([x,z],r+.08,footingClear));
  host.dataset.coastalArtRevision='v515-continuous-portal-liner';
  if(fangshanPortal)host.dataset.portalArt=JSON.stringify({opening:fangshanPortal.opening,crown:fangshanPortal.crown,scale:fangshanPortal.miniatureScale,coverDepth:fangshanPortal.coverDepth,linerStart:fangshanPortal.linerStart,linerEnd:fangshanPortal.linerEnd,linerSections:fangshanPortal.linerSectionCount});
  host.dataset.railSleepers=String(built.ties);host.dataset.linbianPiers=String(built.linbianPiers);host.dataset.pingtungPiers=String(built.otherPiers);
@@ -560,6 +563,7 @@ try{
  const creekView=mountNeishiCreek(sc,creekModel,(x,z)=>townAt(x,z)!==null,(x,z)=>Math.max(southLand.heightAt(x,z),terrain.heightAt(x,z),fillBed(x,z)));
  host.dataset.neishiCreekBranches=String(creekView.branches);
  host.dataset.neishiCreekSamples=String(creekView.points);
+ if(neishiBridge.active){const [x,z]=neishiBridge.point;const surface=Math.max(southLand.heightAt(x,z),terrain.heightAt(x,z),fillBed(x,z))+.039;host.dataset.neishiNominalWaterClearance=String(neishiBridge.rise-.0505-surface);}
 
  // Leave conservative relief gaps along the published bridge cross-sections at
  // the named river systems. Bridge latitudes bound an artistic reserve, not

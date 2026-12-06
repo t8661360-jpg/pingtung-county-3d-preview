@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {roadRibbon} from './road-ribbon-topology.js?v=v5-catchup';
+import {overpassShellSection} from './fangliao-overpass-profile.js?v=v526';
 
 // Style pass only. Use continuous world-space materials across township polygons.
 // No terrain heights, real coordinates, route geometry, or walking masks are changed.
@@ -81,16 +82,17 @@ export function addRailSleepers(scene,points){
  scene.add(mesh);
  return entries.length;
 }
-export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{arterial=false}={}){
+export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{arterial=false,bridgeDeckAt=()=>0}={}){
  const usable=paths.map(line=>line.filter((p,i)=>!i||Math.hypot(p[0]-line[i-1][0],p[1]-line[i-1][1])>.008)).filter(x=>x.length>1);
- const layers={shoulder:{pos:[],indices:[]},asphalt:{pos:[],indices:[]},edges:{pos:[],indices:[]},center:{pos:[],indices:[]}};
+ const layers={shoulder:{pos:[],indices:[]},asphalt:{pos:[],indices:[]},edges:{pos:[],indices:[]},center:{pos:[],indices:[]},bridgeStructure:{pos:[],indices:[]},bridgeGuards:{pos:[],indices:[]}};
  const lerp=(a,b,t)=>a+(b-a)*t;
  for(const line of usable){
   const ribbon=roadRibbon(line,1.16,widthAt),valid=new Set();
   for(let i=0;i<ribbon.faces.length;i+=6)valid.add(Math.floor(ribbon.faces[i+1]/2));
-  const rows=ribbon.pairs.map(([a,b],i)=>{const p=line[i],half=Math.hypot(a[0]-b[0],a[1]-b[1])*.5,fit=Math.min(1,half/.58),lift=.35+.65*fit;return {a,b,p,half,fit,lift,grade:elevate(line,p,i)};});
+  const rows=ribbon.pairs.map(([a,b],i)=>{const p=line[i],half=Math.hypot(a[0]-b[0],a[1]-b[1])*.5,fit=Math.min(1,half/.58),lift=.35+.65*fit;return {a,b,p,half,fit,lift,grade:elevate(line,p,i),shell:overpassShellSection(bridgeDeckAt(p))};});
   const at=(r,k,y)=>[lerp(r.a[0],r.b[0],(1+k)/2),r.grade+y*r.lift,lerp(r.a[1],r.b[1],(1+k)/2)];
   const quad=(layer,a,b,l,r,y)=>{const o=layer.pos.length/3;layer.pos.push(...at(a,l,y),...at(a,r,y),...at(b,l,y),...at(b,r,y));layer.indices.push(o,o+2,o+1,o+1,o+2,o+3);};
+  const patch=(layer,a,b,k0,k1,y0,y1)=>{const o=layer.pos.length/3;layer.pos.push(...at(a,k0,a.shell[y0]),...at(a,k1,a.shell[y1]),...at(b,k0,b.shell[y0]),...at(b,k1,b.shell[y1]));layer.indices.push(o,o+2,o+1,o+1,o+2,o+3);};
   const mixRow=(a,b,t)=>({a:a.a.map((v,i)=>lerp(v,b.a[i],t)),b:a.b.map((v,i)=>lerp(v,b.b[i],t)),grade:lerp(a.grade,b.grade,t),lift:lerp(a.lift,b.lift,t)});
   let d=0;
   for(let i=1;i<rows.length;i++){
@@ -98,6 +100,15 @@ export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{a
    if(valid.has(i)){
     quad(layers.shoulder,a,b,-1,1,.061);
     quad(layers.asphalt,a,b,-.83,.83,.082);
+    if(a.shell.weight>0||b.shell.weight>0){
+     patch(layers.bridgeStructure,a,b,-1,1,'bottom','bottom');
+     for(const side of [-1,1]){
+      patch(layers.bridgeStructure,a,b,side,side,'bottom','shoulder');
+      patch(layers.bridgeGuards,a,b,side*.91,side*.91,'shoulder','barrierTop');
+      patch(layers.bridgeGuards,a,b,side*.91,side*.99,'barrierTop','barrierTop');
+      patch(layers.bridgeGuards,a,b,side*.99,side*.99,'barrierTop','shoulder');
+     }
+    }
     if(Math.min(a.fit,b.fit)>.20){
      quad(layers.edges,a,b,-.73,-.69,.090);quad(layers.edges,a,b,.69,.73,.090);
      const period=.92;
@@ -110,7 +121,7 @@ export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{a
    d+=l;
   }
  }
- const colors={shoulder:'#98968a',asphalt:'#535b5d',edges:'#d8d9cf',center:'#d7bb72'};
+ const colors={shoulder:'#98968a',asphalt:'#535b5d',edges:'#d8d9cf',center:'#d7bb72',bridgeStructure:'#a49f8f',bridgeGuards:'#c5c0af'};
  for(const [name,{pos,indices}] of Object.entries(layers)){
   if(!indices.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(indices);g.computeVertexNormals();
   const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color:colors[name],roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));mesh.name='道路連續表面-'+name;mesh.receiveShadow=true;scene.add(mesh);
