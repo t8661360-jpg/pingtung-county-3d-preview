@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {getVenueGuide} from './v48-art/venue-guide.js';
 import {hasClearFootprint} from './county-world-model.js';
+import {chooseVenueLayout} from './venue-compact-layout.js?v=v528';
 const R=[
 {id:'yanpu',name:'鹽埔區域',theme:'果園與山麓',districts:'鹽埔 高樹 里港 三地門 霧臺',phone:'08-793-0669',desc:'認識屏北活動空間與家庭支持服務。',x:0,z:-3.22,color:'#a6c776',venues:[['yanpu_hall','鹽埔社福館','鹽埔鄉勝利路193號','08-793-0669']]},
 {id:'pingtung',name:'屏東區域',theme:'城市與綠園',districts:'屏東 萬丹 長治 麟洛',phone:'08-738-5188',desc:'探索親子活動與身心障礙支持資源。',x:-.93,z:-1.61,color:'#d9c386',venues:[['pingtung_hall','屏東社福綜合館','屏東市華正路95號','08-738-5188'],['disability','身心障礙福利服務中心','屏東市建豐路180巷35號','08-737-8402'],['pingtung_elder','屏東縣老人文康中心','屏東市華正路97號','08-737-0359']]},
@@ -24,7 +25,7 @@ const VENUE_OFFSETS={
 };
 export const ORIGINAL_STYLE_REV='a41f12ba91838b7cfc317cc2b799aab98eb3bf74';
 export function mountOriginalTownArt(world,{centers,localities,routes,raster,heightAt,reserved=[],plotClear=()=>true}){
- const footprints=[],landmarks=[],siteSpots=[],used=[];
+ const footprints=[],landmarks=[],siteSpots=[],used=[],venueLayouts=[];
  const tier=2.25;
  const ringSamples=(x,z,r)=>Array.from({length:12},(_,k)=>[x+Math.cos(k*Math.PI/6)*r,z+Math.sin(k*Math.PI/6)*r]);
  const findPlot=(center,town,r,range)=>{
@@ -158,13 +159,10 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
  R.forEach((region,i)=>{
   const anchor=centers[region.id];if(!anchor)return;
   const [town,...center]=anchor;
-  const size=region.venues.length>1?4.9:3.65;
-  let unit=region.venues.length>1?tier:1.68;
-  let p=findPlot(center,town,size,town==='T22'?11:32);
-  // Real narrow coastal and island terrain receives the same objects uniformly
-  // scaled down; never relocate a welfare hall to a neighboring township.
-  if(!p&&region.venues.length===1){unit=1.02;p=findPlot(center,town,2.35,town==='T22'?18:35);}
-  if(!p)return;
+  const layout=chooseVenueLayout(findPlot,center,town,region.venues.length,region.id==='jiuru');
+  if(!layout){venueLayouts.push({region:region.id,town,status:'no-safe-plot'});return;}
+  const {point:p,unit,compact,radius}=layout;
+  venueLayouts.push({region:region.id,town,status:'placed',compact,unit,radius,point:p,offset:Math.hypot(p[0]-center[0],p[1]-center[1]),ids:region.venues.map(v=>v[0])});
   const district=new THREE.Group();district.position.set(p[0],heightAt(...p),p[1]);district.scale.setScalar(unit);world.add(district);
   // Original patio and buildings are unchanged apart from their county positions.
   const x=0,z=0;
@@ -172,7 +170,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
   cylinder(district,1.35,1.35,.065,32,m.pale,0,.01,0);
   cylinder(district,1.23,1.23,.065,32,i%2?m.green:m.grass,0,.055,0);
   // Trees live in the outer park belt; the central boulevard and entrances remain clear.
-  for(let j=0;j<7;j++){const a=j*2.39996+i,tx=Math.sin(a)*2.05,tz=Math.cos(a)*2.05;if(Math.abs(tx)<.6&&tz>0)continue;tree(district,tx,tz,.55+(j%2)*.12)}
+  if(!compact)for(let j=0;j<7;j++){const a=j*2.39996+i,tx=Math.sin(a)*2.05,tz=Math.cos(a)*2.05;if(Math.abs(tx)<.6&&tz>0)continue;if(plotClear(p[0]+tx*unit,p[1]+tz*unit,.34*unit))tree(district,tx,tz,.55+(j%2)*.12)}
   // No intersecting decorative cross-roads: the authoritative WALK_ROADS
   // network below renders collision-checked, island-bounded pedestrian streets.
   // Keep this civic plaza green and readable around welfare buildings.
@@ -270,5 +268,5 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
   }
   if(count>478)break;
  }
- return {landmarks,footprints,siteSpots,plots:used,artRev:ORIGINAL_STYLE_REV};
+ return {landmarks,footprints,siteSpots,plots:used,venueLayouts,artRev:ORIGINAL_STYLE_REV};
 }

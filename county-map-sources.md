@@ -200,3 +200,6 @@
 
 ### V5.27 全縣共用網格與淨空（2026-12-06）
 - 沿用 V5.21–26 已記錄的國測中心 [道路](https://data.gov.tw/dataset/73232)、[鐵路](https://data.gov.tw/dataset/73220)、EMAP/PHOTO2 及 V5.24 ODbL 水岸資料，沒有新增外部測量成果。修正遊戲網格三角面接合、道路路口標線、裝飾建物與砂帶淨空；不移動原道路鐵道線位，不改玩家碰撞。水系避讓使用現有來源衍生河道及示意寬度，並非洪水淹水範圍或實測岸線。
+
+### V5.28 台24線官方來源與土地覆蓋候選（2026-12-06）
+- 使用 [國測中心國省道](https://data.gov.tw/dataset/73232) 1150409、[CI原始產出](https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/47582126992/artifacts/15958881995) 的 county-road-source-candidates.geojson，SHA-256 e47adf783033f5a09122594d1df7652a5d359fb56b8e34821d60efb5e9546e5b。EPSG:3826 路網節點0.01m精度、連續來源圖最遠端最短路徑47,271.52m，18m簡化後262點、沿簡化路徑約10m取樣最大最近原始來源距17.86m，轉WGS84六位小數。無補造線段；[公路局](https://www.thb.gov.tw/News.aspx?PageSize=200&n=455&page=1&sms=13741) 公告台24線屏東至阿禮47.473km。新增明確標示的平面來源參照，不冒稱橋梁、隧道、高程或實際通車路面。

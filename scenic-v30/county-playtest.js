@@ -1,3 +1,4 @@
+import {TAI24_SOURCE} from './tai24-source-reference.js?v=v528';
 import {NORTHERN_ROAD_EXTENSIONS} from './official-road-patches.js?v=v523-north-approaches';
 import {northernApproachProfile} from './northern-road-bridge-approaches.js?v=v523-north-approaches';
 import {mountCountyBeaches} from './beach-shore-art.js?v=v527-global';
@@ -41,7 +42,7 @@ import {nearbyMainland} from './county-context-land.js';
 import {VENUE_PINS} from './county-content.js';
 import {COUNTY_SHORES} from './county-v48-shore.js';
 import {mountOriginalCountyTrain} from './county-v48-train.js?v=v59-coast';
-import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v527-water-clearance';
+import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v528-compact';
 import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
 import {makeGangkouRiver} from './gangkou-river-model.js';
 import {SHUIDILIAO_JUNCTION} from './official-road-patches.js?v=v523-north-approaches';
@@ -894,6 +895,7 @@ try{
  host.dataset.plotWaterAudit=JSON.stringify({accepted:originalArt.plots.length,rejected:rejectedWaterPlots,unsafe:originalArt.plots.filter(p=>!dryPlotFootprint(...p.point,p.radius,plotWet,hydroCorridors)).length});
  if(fangliao)originalArt.footprints.push(fangliao.footprint);
  if(landPilot)for(const n of [0,1.18,2.35])originalArt.footprints.push({x:fangshanPortal.point[0]+Math.sin(fangshanPortal.direction)*n,z:fangshanPortal.point[1]+Math.cos(fangshanPortal.direction)*n,radius:1.64});
+ host.dataset.venueLayouts=JSON.stringify(originalArt.venueLayouts);
  host.dataset.originalVenueCount=String(originalArt.landmarks.length);host.dataset.originalVenueIds=originalArt.landmarks.map(x=>x.id).join(',');
  host.dataset.originalTownCount=String(originalArt.siteSpots.length);
  const kitchen=originalArt.landmarks.find(v=>v.id==='hengchun_hall')?.point??null;
@@ -941,6 +943,12 @@ try{
  originalArt.footprints.push(...landscapeMosaic.footprints);
  host.dataset.artFields=String(landscapeMosaic.fields);host.dataset.artForest=String(landscapeMosaic.trees);
  // Audit lines expose the existing source-derived route and the displaced game route without moving the pawn or trains.
+ const route24Audit=new T.Group();route24Audit.name='台24線官方平面線位（非橋隧高程）';route24Audit.visible=false;sc.add(route24Audit);
+ const route24=TAI24_SOURCE;
+ const route24Points=route24.points.map(p=>geo(...p));
+ const route24Line=new T.Line(new T.BufferGeometry().setFromPoints(route24Points.map(p=>new T.Vector3(p[0],heightAt(...p)+.30,p[1]))),new T.LineBasicMaterial({color:0x2e6485,depthTest:false,depthWrite:false}));route24Line.renderOrder=101;route24Audit.add(route24Line);
+ const route24Button=$('#tai24-reference');if(route24Button)route24Button.onclick=()=>{route24Audit.visible=!route24Audit.visible;route24Button.setAttribute('aria-pressed',String(route24Audit.visible));};
+ host.dataset.tai24Source=JSON.stringify({points:route24.points.length,lengthM:route24.lengthM,status:route24.status});
  const auditLines=new T.Group();auditLines.name='地理校對參照線';auditLines.visible=false;sc.add(auditLines);
  const auditSouth=p=>p[1]>=geo(120.62,22.34)[1]&&p[1]<=geo(120.67,22.26)[1];
  function auditLine(points,color){const line=new T.Line(new T.BufferGeometry().setFromPoints(points.map(p=>new T.Vector3(p[0],heightAt(...p)+.72,p[1]))),new T.LineBasicMaterial({color,depthTest:false,depthWrite:false}));line.renderOrder=100;auditLines.add(line);}
