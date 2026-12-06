@@ -3,7 +3,7 @@ import {fangshanElevation} from './fangshan-elevation-field.js';
 import {linbianElevation} from './linbian-elevation-field.js?v=20261205-linbian-valleys';
 import {dawuHighlandElevation} from './dawu-highland-elevation-field.js?v=20261205-dawu-ridge-trial';
 const sm=(lo,hi,n)=>{const f=Math.max(0,Math.min(1,(n-lo)/(hi-lo)));return f*f*(3-2*f);};
-export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=()=>false){
+export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=()=>false,{hengchunField=null}={}){
  const terrainLand=(x,z)=>landAt(x,z)==='main'||context(x,z)>0;
  const {size:[w,h],transform:[x0,dx,,y0,,dy],b}=DEM_GRID;
  const raw=atob(b);
@@ -79,6 +79,7 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
   {name:'linbian',box:[120.633,22.618,120.747,22.504],field:linbianElevation,sub:4},
   {name:'dawu',box:[120.692,22.793,120.816,22.618],field:dawuHighlandElevation,sub:3}
  ];
+ if(hengchunField)specs.push({name:'hengchun',box:[120.742,22.038,120.858,21.942],field:hengchunField,sub:3});
  function localSurfaceEdge(x,z){
   // Match the source surface at real edges, not at the playable county line.
   let edge=0;
@@ -128,7 +129,7 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
    if(ok&&near>=.65){
     valid[k]=1;
     const e=sm(0,10,edge(i,j,fh,fw)),m=field(lon,lat,sourceHeight(lowC+j/sub,lowR+i/sub));
-    const geographicEdge=(name==='dawu'||name==='fangshan')?localSurfaceEdge(x,z):1;
+    const geographicEdge=(name==='dawu'||name==='fangshan'||name==='hengchun')?localSurfaceEdge(x,z):1;
     const boundary=boundaryAt(x,z,lowC+j/sub,lowR+i/sub);
     const genuine=m*.00331*sm(24,145,m)*roadGrade(x,z,near)*geographicEdge*boundary;
     y=coarseY+(genuine-coarseY)*e;
@@ -180,5 +181,5 @@ export function pilotSurface(project,landAt,corridors,rivers=()=>false,context=(
  };
  const regionalOwns=(x,z)=>playable(x,z)?Math.max(0,...meshes.map(m=>m.owns(x,z))):0;
  const count=name=>(meshes.find(m=>m.name===name)?.fFaces.length??0)/3;
- return {verts:allV,opacity:allO,faces:Uint32Array.from(kept),heightAt:localHeight,regionalFaces:count('fangshan'),linbianFaces:count('linbian'),dawuFaces:count('dawu'),regionalOwns,normalSeam};
+ return {verts:allV,opacity:allO,faces:Uint32Array.from(kept),heightAt:localHeight,regionalFaces:count('fangshan'),linbianFaces:count('linbian'),dawuFaces:count('dawu'),hengchunFaces:count('hengchun'),regionalOwns,normalSeam};
 }

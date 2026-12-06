@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {makeJialeshuiLedge} from './jialeshui-shore-model.js?v=20261205-jialeshui-ledges';
+import {makeJialeshuiLedge} from './jialeshui-shore-model.js?v=v536';
 export function addJialeshuiShore(scene,ring,project,estuary,landAt,mobile){
  const slices=makeJialeshuiLedge(ring,project,estuary,landAt,{spacing:mobile?.34:.22});
  const v=[],rgb=[],ix=[],wash=[],widx=[];
