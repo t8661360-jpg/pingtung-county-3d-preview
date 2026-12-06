@@ -4,8 +4,9 @@ import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
 import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
 import {makeRouteClearance} from './route-clearance-index.js?v=v531';
 import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v532';
-import {TAI9_EAST} from './source-road-v530.js?v=v531';
-import {mountSourceRoads} from './source-road-v530-art.js?v=v531';
+import {TAI9_EAST} from './source-road-v530.js?v=v533';
+import {mountSourceRoads} from './source-road-v530-art.js?v=v533';
+import {EXTRA_PROVINCIAL} from './extra-provincial-source.js?v=v533';
 import {TAI24_SOURCE} from './tai24-source-reference.js?v=v528';
 import {NORTHERN_ROAD_EXTENSIONS} from './official-road-patches.js?v=v523-north-approaches';
 import {northernApproachProfile} from './northern-road-bridge-approaches.js?v=v523-north-approaches';
@@ -958,8 +959,12 @@ try{
  originalArt.footprints.push(...landscapeMosaic.footprints);
  host.dataset.artFields=String(landscapeMosaic.fields);host.dataset.artForest=String(landscapeMosaic.trees);
  // Audit lines expose the existing source-derived route and the displaced game route without moving the pawn or trains.
- const referencePaths=[{name:'台24線',points:TAI24_SOURCE.points.map(p=>geo(...p))},{name:'台9線東段',points:TAI9_EAST.points.map(p=>geo(...p))}];
- const sourceRoadStats=mountSourceRoads(sc,referencePaths,{heightAt,clear:(x,z,r)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))});
+ const referencePaths=[{name:'台24線',points:TAI24_SOURCE.points.map(p=>geo(...p))},{name:'台9線東段',points:TAI9_EAST.points.map(p=>geo(...p))},...EXTRA_PROVINCIAL.map(v=>({...v,halfWidth:.075,points:v.points.map(p=>geo(...p))}))];
+ // Use actual existing visual widths, not the much larger gameplay collision
+ // reserve. Never assume a crossing with existing roads is at grade.
+ const existingRoadClear=makeRouteClearance([{points:railwayPoints,halfWidth:.48,buffer:.04},...finishedRoads.map((points,i)=>({points,halfWidth:.58*roadVisual*(roads[i].name.startsWith('台26線')?.63:1),buffer:.04})),{points:dryTail,halfWidth:.58*roadVisual*.63,buffer:.04}]);
+ const sourceRoadStats=mountSourceRoads(sc,referencePaths,{heightAt,clear:(x,z,r)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>f.radius+r+.025)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.025)});
+ host.dataset.extraProvincial=JSON.stringify(EXTRA_PROVINCIAL.map(({name,route,lengthM,maxSampleDeviationM,points,status})=>({name,route,lengthM,maxSampleDeviationM,points:points.length,status})));
  host.dataset.sourceRoadSurfaces=JSON.stringify(sourceRoadStats);
  const coverRoadClear=makeRouteClearance([...protection,...referencePaths.map(p=>({points:p.points,halfWidth:.14,buffer:.14}))]);
  const coverArt=mountCoverScenery(sc,worldcover,{geo,heightAt,landAt,mobile:mobileArt,clear:(x,z,r)=>
@@ -969,11 +974,12 @@ try{
  originalArt.footprints.push(...coverArt.footprints);
  host.dataset.coverScenery=JSON.stringify({fields:coverArt.fields,trees:coverArt.trees,buildings:coverArt.buildings,source:'2021-v200',status:'class-guided-miniatures'});
  host.dataset.dapengOutlet=JSON.stringify({coast:waterfront.coast.length,mouth:waterfront.mouth,bridgeVertices:bayLand.footprint.length,waterLevel:-.73});
- const route24Audit=new T.Group();route24Audit.name='台24線官方平面線位（非橋隧高程）';route24Audit.visible=false;sc.add(route24Audit);
+ const route24Audit=new T.Group();route24Audit.name='台9、22、24、27、88官方平面參照（非橋隧高程）';route24Audit.visible=false;sc.add(route24Audit);
  const route24=TAI24_SOURCE;
  const route24Points=route24.points.map(p=>geo(...p));
  const route24Line=new T.Line(new T.BufferGeometry().setFromPoints(route24Points.map(p=>new T.Vector3(p[0],heightAt(...p)+.30,p[1]))),new T.LineBasicMaterial({color:0x2e6485,depthTest:false,depthWrite:false}));route24Line.renderOrder=101;route24Audit.add(route24Line);
  const tail9=new T.Line(new T.BufferGeometry().setFromPoints(referencePaths[1].points.map(p=>new T.Vector3(p[0],heightAt(...p)+.30,p[1]))),new T.LineBasicMaterial({color:0x2e6485,depthTest:false,depthWrite:false}));tail9.renderOrder=101;route24Audit.add(tail9);
+ for(const p of referencePaths.slice(2)){const line=new T.Line(new T.BufferGeometry().setFromPoints(p.points.map(q=>new T.Vector3(q[0],heightAt(...q)+.30,q[1]))),new T.LineBasicMaterial({color:p.route===88?0xb27b49:0x2e6485,depthTest:false,depthWrite:false}));line.renderOrder=101;route24Audit.add(line);}
  const route24Button=$('#tai24-reference');if(route24Button)route24Button.onclick=()=>{route24Audit.visible=!route24Audit.visible;route24Button.setAttribute('aria-pressed',String(route24Audit.visible));};
  host.dataset.tai24Source=JSON.stringify({points:route24.points.length,lengthM:route24.lengthM,status:route24.status});
  // Read-only offshore boundary layer; no extra connected landmass,
@@ -1165,7 +1171,7 @@ try{
  choice.onchange=()=>{const town=countyTowns.find(t=>t.id===choice.value);if(town)modelPeek(town.center,town.name,1);else returnToPawn();};
  $('#overview').onclick=()=>{overview=!overview;look=null;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
  $('#return-camera').onclick=returnToPawn;
- const artField=()=>modelPeek(landscapeMosaic.focus,illustrativeArt?'屏東平原｜田園縮景（美術示意）':'屏東平原｜地理骨架（田區未校對）',1.55);
+ const artField=()=>modelPeek(landscapeMosaic.focus,illustrativeArt?'屏東平原｜田園縮景（美術示意）':'屏東平原｜2021土地覆蓋分類縮景',1.55);
  if($('#art-field-view'))$('#art-field-view').onclick=artField;
  if($('#art-county-view'))$('#art-county-view').onclick=()=>{overview=true;look=null;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();cameraJumpUntil=performance.now()+550;};
  if($('#art-forest-view'))$('#art-forest-view').onclick=()=>modelPeek(geo(120.75,22.65),'北大武山區｜森林縮景（美術示意）',1.65);
