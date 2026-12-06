@@ -66,8 +66,8 @@ import {addGaopingCrossing,clipGaopingMouth} from './gaoping-crossing-art.js?v=2
 import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-model.js';
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v517-water-mask';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v524';
-import {waterfrontModel} from './waterfront-v524-model.js?v=v524';
-import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v524';
+import {waterfrontModel} from './waterfront-v524-model.js?v=v525-union';
+import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v525-union';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v524';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
 const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('#town');

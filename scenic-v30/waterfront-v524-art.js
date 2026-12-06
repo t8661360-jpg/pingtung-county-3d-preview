@@ -13,13 +13,19 @@ const shape=r=>new T.Shape(r.map(([x,z])=>new T.Vector2(x,-z)));
 function flat(g,r,y,material,name){const geo=new T.ShapeGeometry(shape(r));geo.rotateX(-Math.PI/2);const m=new T.Mesh(geo,material);m.position.y=y;m.name=name;m.receiveShadow=true;g.add(m);}
 function beam(g,a,b,y,w,h,material){const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.001)return;const m=new T.Mesh(new T.BoxGeometry(w,h,l+.003),material);m.position.set((a[0]+b[0])/2,y,(a[1]+b[1])/2);m.rotation.y=Math.atan2(dx,dz);g.add(m);}
 function wall(g,ring,y,closed,material,skip=()=>false){const pos=[],ix=[];for(const [x,z] of ring)pos.push(x,.003,z,x,y,z);for(let i=0;i<ring.length-(closed?0:1);i++){const j=(i+1)%ring.length,a=ring[i],b=ring[j];if(skip((a[0]+b[0])/2,(a[1]+b[1])/2))continue;ix.push(i*2,j*2,i*2+1,i*2+1,j*2,j*2+1);}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(ix);geo.computeVertexNormals();g.add(new T.Mesh(geo,material));}
+function segmentedWall(g,segments,y,material,name){
+ const pos=[],ix=[];
+ for(const [a,b] of segments){const k=pos.length/3;pos.push(a[0],.003,a[1],a[0],y,a[1],b[0],.003,b[1],b[0],y,b[1]);ix.push(k,k+2,k+1,k+1,k+2,k+3);}
+ if(!ix.length)return;
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(ix);geo.computeVertexNormals();const mesh=new T.Mesh(geo,material);mesh.name=name;g.add(mesh);
+}
 function sign(g,p,name){const cv=document.createElement('canvas');cv.width=512;cv.height=112;const c=cv.getContext('2d');c.fillStyle='#f9efd5';c.fillRect(0,0,512,112);c.strokeStyle='#496e65';c.lineWidth=6;c.strokeRect(3,3,506,106);c.fillStyle='#344b42';c.font='bold 43px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(name,256,56,490);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tx,depthWrite:false}));s.position.set(p[0],.55,p[1]);s.scale.set(1.05,.23,1);g.add(s);}
 export function mountWaterfront(scene,m,bay,geo){
  const g=new T.Group();g.name='東港溪及雙港來源水岸';scene.add(g);
  flat(g,m.river.ring,-.30,mat('#4e9497'),'東港溪下游');
  const stone=new T.MeshStandardMaterial({color:'#b4ae95',side:T.DoubleSide,roughness:.96});
- wall(g,m.coast,-.73,false,stone,(x,z)=>m.water(x,z)&&m.river.bounds[0]<=x&&x<=m.river.bounds[2]&&m.river.bounds[1]<=z&&z<=m.river.bounds[3]);
- wall(g,m.river.ring,-.30,true,stone,(x,z)=>m.sea.bounds[0]<=x&&x<=m.sea.bounds[2]&&m.sea.bounds[1]<=z&&z<=m.sea.bounds[3]&&m.water(x,z)&&x<m.river.bounds[0]+.12);
+ segmentedWall(g,m.coastWalls,-.73,stone,'雙港海岸外緣');
+ segmentedWall(g,m.riverWalls,-.30,stone,'東港溪外緣');
  wall(g,bay.outline,-.15,true,stone);
  const concrete=mat('#c5c0ad'),quay=mat('#d5c9aa'),deck=mat('#797f79'),red=mat('#a65b43');
  for(const line of m.breakwaters)for(let i=1;i<line.length;i++)beam(g,line[i-1],line[i],-.27,.055,.46,concrete);
