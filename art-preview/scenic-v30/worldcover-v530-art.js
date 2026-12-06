@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {planCoverScenery} from './worldcover-v530-model.js?v=v531';
-const palette={10:[126,183,119],20:[170,190,133],30:[180,201,133],40:[217,211,129],50:[210,186,158],60:[212,191,155],80:[181,191,180],90:[173,196,176]};
+const palette={10:[126,183,119],20:[170,190,133],30:[180,201,133],40:[224,211,128],50:[210,186,158],60:[212,191,155],80:[87,160,164],90:[173,196,176]};
 export function coverTexture(c,geo){
  const rgba=new Uint8Array(c.grid.length*4),classes=new Uint8Array(c.grid.length*4);
- for(let i=0;i<c.grid.length;i++){const k=c.grid[i],v=palette[k]??[180,180,180];rgba.set([...v,k===0?0:255],i*4);classes.set([k===40?255:0,k===50?255:0,k===10?255:0,255],i*4);}
+ for(let i=0;i<c.grid.length;i++){const k=c.grid[i],v=palette[k]??[180,180,180];rgba.set([...v,k===0?0:255],i*4);classes.set([k===40?255:0,k===50?255:0,k===10?255:0,k===80?255:0],i*4);}
  const t=new T.DataTexture(rgba,c.w,c.h,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;
  const classTexture=new T.DataTexture(classes,c.w,c.h,T.RGBAFormat);classTexture.minFilter=classTexture.magFilter=T.LinearFilter;classTexture.generateMipmaps=false;classTexture.needsUpdate=true;
  const a=geo(c.west,c.north),b=geo(c.west+c.w*c.dx,c.north+c.h*c.dy);
@@ -21,8 +21,8 @@ export function mountCoverScenery(scene,cover,opts){
   fi.push(o,o+2,o+1,o+1,o+2,o+3);
  };
  for(const p of data.fields){
-  const w=.62+.15*p.tone,d=.57+.12*(1-p.tone),base=p.tone>.5?'#b8a768':'#89a761';
-  for(let j=0;j<2;j++)for(let k=0;k<2;k++)quad(p,w*(j/2-.5),d*(k/2-.5),w*((j+1)/2-.5),d*((k+1)/2-.5),base,.018);
+  const w=.62+.15*p.tone,d=.57+.12*(1-p.tone),base=p.tone>.5?'#c4ad69':'#8baa61';
+  for(let j=0;j<2;j++)for(let k=0;k<2;k++)quad(p,w*(j/2-.5)+.014,d*(k/2-.5)+.014,w*((j+1)/2-.5)-.014,d*((k+1)/2-.5)-.014,(j+k)%2?base:(p.tone>.5?'#d2bd7a':'#759656'),.018);
   for(let j=0;j<5;j++){const u=(j-2)*w*.16;for(let k=0;k<3;k++)quad(p,u-.014,d*(k/3-.5)*.87,u+.014,d*((k+1)/3-.5)*.87,p.tone>.5?'#d9bd75':'#617e4d',.027);}
  }
  if(fi.length){const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(fp,3));geometry.setAttribute('color',new T.Float32BufferAttribute(fc,3));geometry.setIndex(fi);geometry.computeVertexNormals();const fields=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));fields.name='農地分類貼地縮景';fields.receiveShadow=true;g.add(fields);}
