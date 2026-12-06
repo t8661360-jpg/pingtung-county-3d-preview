@@ -1,0 +1,94 @@
+import * as T from 'three';
+import {LandmarkLODManager} from './LandmarkLODManager.js?v=v542';
+import {PLACES,placeMiniature,riverBoundarySegments} from './v541-place-model.js';
+const gold='#d7ad55',red='#a84432',stone='#b9b3a2',wood='#825d3d',cream='#eee6d3',teal='#538c91';
+function buildModel(kind,g){
+ const mats=new Map();
+ const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.76}));return mats.get(c)};
+ const mesh=(geo,x,y,z,c)=>{const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);m.receiveShadow=true;g.add(m);return m};
+ const box=(w,h,d,x,y,z,c)=>mesh(new T.BoxGeometry(w,h,d),x,y,z,c);
+ const cyl=(r,h,x,y,z,c,n=12)=>mesh(new T.CylinderGeometry(r,r,h,n),x,y,z,c);
+ const roof=(w,d,y,z,c,rise=.32)=>{
+  const N=12,pos=[],idx=[];
+  for(let side=0;side<2;side++)for(let i=0;i<=N;i++)for(let j=0;j<=4;j++){
+   const u=i/N,v=j/4;pos.push((u-.5)*w*(.83+.17*v),y+rise*(1-v**1.6)+.13*(Math.abs(u-.5)*2)**5,z+(side?1:-1)*v*d*.5);
+  }
+  for(let side=0;side<2;side++)for(let i=0;i<N;i++)for(let j=0;j<4;j++){const k=side*(N+1)*5+i*5+j;if(side)idx.push(k,k+1,k+5,k+1,k+6,k+5);else idx.push(k,k+5,k+1,k+1,k+5,k+6)}
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();mesh(geo,0,0,0,c).material.side=T.DoubleSide;
+  box(w*.80,.065,.07,0,y+rise,z,gold);
+ };
+ const board=(title,sub,w,h,y,z,back=false)=>{
+  const cv=document.createElement('canvas');cv.width=768;cv.height=256;const ctx=cv.getContext('2d');
+  ctx.fillStyle='#254f50';ctx.fillRect(0,0,768,256);ctx.strokeStyle='#e9c779';ctx.lineWidth=10;ctx.strokeRect(8,8,752,240);
+  ctx.fillStyle='#fff5d8';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 74px system-ui';ctx.fillText(title,384,91,730);
+  ctx.font='bold 33px system-ui';ctx.fillStyle='#e9c779';ctx.fillText(sub,384,182,730);
+  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex}));m.position.set(0,y,z);if(back)m.rotation.y=Math.PI;g.add(m);
+ };
+ const anim=[];
+ if(kind==='welcome'){
+  box(1.88,.09,.62,0,.045,0,stone);
+  for(const x of [-.78,.78]){box(.27,.25,.31,x,.175,0,stone);box(.15,1.16,.19,x,.87,0,cream);box(.06,.96,.22,x+Math.sign(x)*.10,.85,0,teal)}
+  box(1.93,.53,.16,0,1.43,0,'#254f50');box(2.01,.07,.24,0,1.73,0,gold);
+  board('歡迎蒞臨屏東縣','WELCOME TO PINGTUNG · 遊戲設計',1.88,.48,1.43,.086);board('屏東感謝您','一路順風 · 遊戲設計',1.88,.48,1.43,-.086,true);
+ }else if(kind==='deck'){
+  box(2.10,.17,1.68,0,.20,0,wood);
+  for(let i=0;i<12;i++)box(.025,.015,1.62,-1+i*.18,.294,0,'#b79769');
+  for(const x of [-.94,.94])for(const z of [-.72,.72])box(.09,.77,.09,x,.66,z,wood);
+  box(1.94,.08,.08,0,.99,.75,wood);for(const x of [-.94,.94])box(.08,.08,1.5,x,.99,0,wood);
+  for(const x of [-.82,-.16])for(const z of [-.57,.12])box(.08,.90,.08,x,.74,z,wood);
+  box(.98,.10,.94,-.49,1.23,-.22,cream);cyl(.06,.55,.47,.57,.52,'#465858');box(.28,.15,.24,.47,.87,.52,teal);board('大尖山','遊戲觀景台',.85,.31,.72,.77);
+ }else if(kind==='park'){
+  box(3.0,.10,2.35,0,.05,0,'#d6cbb3');box(1.35,.025,.98,.60,.112,.55,teal);
+  for(const x of [-1.15,-.62,-.08])for(const z of [-.8,-.18,.4])box(.095,1.25,.095,x,.72,z,'#9e6448');
+  for(const x of [-1.15,-.62,-.08])box(.08,.10,1.36,x,1.35,-.2,'#9e6448');
+  for(const z of [-.8,-.18,.4])box(1.22,.10,.08,-.60,1.35,z,'#9e6448');
+  cyl(.13,1.83,-1.09,.99,.82,'#965942');box(1.31,.10,.83,.69,.91,-.61,cream);
+  for(const x of [.15,1.22])cyl(.055,.85,x,.50,-.61,cream);
+ }else if(kind==='museum'){
+  box(3.2,.10,2.14,0,.05,0,cream);box(1.86,.055,.82,0,.13,.53,'#8caeae');box(1.72,.02,.70,0,.165,.53,'#67b7bb');
+  for(const x of [-.87,.87]){
+   box(1.55,.81,.92,x,.51,-.53,'#80a8ae');for(let j=0;j<6;j++)box(.045,.8,.034,x-.63+j*.25,.51,-.053,cream);
+   const geo=new T.PlaneGeometry(1.65,1.03,20,6);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,.13*Math.sin(p.getX(i)*5)+.07*Math.cos(p.getZ(i)*4));
+   geo.computeVertexNormals();mesh(geo,x,.99,-.53,teal).material.side=T.DoubleSide;
+  }
+  for(const [x,z,s] of [[-.32,.53,1],[.37,.62,.61]]){
+   const body=mesh(new T.SphereGeometry(.24,16,10),x,.28,z,'#536a70');body.scale.set(.71*s,1.1*s,1.8*s);body.rotation.x=.45;
+   const tail=mesh(new T.SphereGeometry(.17,10,6),x,.24,z-.35*s,'#536a70');tail.scale.set(1.65*s,.19,.68*s);
+   for(const k of [-1,1]){const fin=mesh(new T.SphereGeometry(.12,8,6),x+k*.20*s,.24,z,'#536a70');fin.scale.set(1.7*s,.25,.58*s)}
+  }
+  for(const x of [-.67,.08,.66]){const jet=mesh(new T.CylinderGeometry(.018,.045,.34,8),x,.30,.77,'#d8f1ef');anim.push(t=>{const h=.15+.17*Math.abs(Math.sin(t*2.8+x*4));jet.scale.y=h/.34;jet.position.y=.17+h/2;});}
+ }else if(kind==='oldgate'){
+  const w=1.85,h=.96,rad=.39,s=.39;const shape=new T.Shape();
+  shape.moveTo(-w/2,0);shape.lineTo(-rad,0);shape.lineTo(-rad,s);shape.absarc(0,s,rad,Math.PI,0,true);shape.lineTo(rad,0);shape.lineTo(w/2,0);shape.lineTo(w/2,h);shape.lineTo(-w/2,h);shape.closePath();
+  const geo=new T.ExtrudeGeometry(shape,{depth:.72,bevelEnabled:false,curveSegments:20});geo.translate(0,0,-.36);mesh(geo,0,0,0,'#a5755b');
+  box(1.88,.12,.78,0,1.02,0,stone);for(const x of [-.8,-.48,-.16,.16,.48,.8])for(const z of [-.37,.37])box(.17,.14,.09,x,1.14,z,stone);
+  box(1.02,.47,.57,0,1.29,0,cream);for(const x of [-.51,.51])for(const z of [-.29,.29])cyl(.035,.5,x,1.28,z,red);
+  roof(1.30,.84,1.55,0,'#495958',.27);board('南門','明都門',.46,.20,.86,.375);
+ }else if(kind==='temple'){
+  box(2.9,.10,2.36,0,.05,0,stone);
+  for(const [i,z] of [[0,.42],[1,-.23],[2,-.88]]){
+   const h=.62+i*.39,w=2.05+i*.14;box(w,h,.66,0,.10+h/2,z,cream);for(let j=0;j<6;j++)cyl(.055,h,-w*.43+j*w*.172,.1+h/2,z+.34,red);
+   roof(w+.32,.95,h+.12,z,gold,.25);if(i)roof(w*.87,.75,h+.53,z,gold,.22);
+  }
+  board('福安宮','車城 · 遊戲縮景',.68,.28,.65,.77);
+  for(let i=0;i<3;i++){const r=.25-i*.04;cyl(r,.23,1.1,.23+i*.31,.72,red,8);mesh(new T.ConeGeometry(r*1.45,.19,8),1.1,.4+i*.31,.72,gold)}
+ }
+ return anim;
+}
+export function mountV541Places(scene,{geo,townAt,landAt,heightAt,clear,reserved,existing,shore,nearWater,reduceMotion}){
+ const group=new T.Group();group.name='V541地標與原創迎賓設施';scene.add(group);
+ const entries=[],animations=[],footprints=[];
+ for(const spec of PLACES){
+  const p=placeMiniature(spec,{geo,townAt,landAt,heightAt,clear:(x,z,r)=>clear(x,z,r)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
+  if(!p){entries.push({...spec,point:geo(...spec.at),placed:false});continue}
+  const target=new T.Group();target.name=spec.id;target.position.set(p.point[0],p.y,p.point[1]);target.rotation.y=spec.yaw;target.scale.setScalar(p.scale);group.add(target);
+  animations.push(...buildModel(spec.kind,target));const entry={...spec,...p,placed:true,target};entries.push(entry);reserved.push({point:p.point,radius:p.radius});footprints.push({x:p.point[0],z:p.point[1],radius:p.radius});
+ }
+ for(const e of existing){if(e.point)entries.push({...e,placed:Boolean(e.target)});}
+ const border=new T.Group();border.name='高屏溪附近既有行政外框（模型參考）';border.visible=false;group.add(border);
+ const segments=riverBoundarySegments(shore,{nearWater,minZ:geo(120.45,22.84)[1],maxZ:geo(120.43,22.49)[1]});
+ const coords=segments.flatMap(pair=>pair.map(p=>new T.Vector3(p[0],Math.max(0,heightAt(...p))+.10,p[1])));
+ if(coords.length)border.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(coords),new T.LineBasicMaterial({color:0xf0cc76,depthWrite:false})));
+ const lod=new LandmarkLODManager(scene,entries,{heightAt});
+ return {entries:lod.entries,footprints,border,segments:segments.length,lod,pick:ray=>lod.pick(ray),update(clock,camera,canvas,activeId){if(!reduceMotion())for(const a of animations)a(clock);lod.update(camera,canvas,activeId);}};
+}

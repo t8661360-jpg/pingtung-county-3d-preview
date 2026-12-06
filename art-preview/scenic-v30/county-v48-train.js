@@ -1,7 +1,8 @@
 // Exact V4.8 locomotive and passenger-car geometry, with a county-track adapter.
 import * as THREE from 'three';
+import {makeCountyShuttle} from './v541-train-motion.js';
 import {sampleRoute} from './county-world-model.js';
-export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUntil=Infinity,widthAt=()=>1,sizeAt=()=>1}={}) {
+export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUntil=Infinity,widthAt=()=>1,sizeAt=()=>1,stations=[]}={}) {
  const metal=new THREE.MeshStandardMaterial({color:0x536c71,metalness:.48,roughness:.43});
  const sleepers=new THREE.MeshStandardMaterial({color:0x9b775a,roughness:.91});
  const concrete=new THREE.MeshStandardMaterial({color:0xd8d4bf,roughness:.83});
@@ -53,17 +54,19 @@ export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUnt
  }
 
  for(const car of carriages)car.scale.setScalar(2.05);
- const gap=1.82,span=gap*4,travel=Math.max(0,route.length-span-2),one=travel/9,dwell=2.4,period=2*(one+dwell);
+ const gap=1.82,span=gap*4,travel=Math.max(0,route.length-span-2);
+ const schedule=makeCountyShuttle(route,stations,{start:1+span,end:1+span+travel,speed:2.65});
  return clock=>{
-  const time=clock%period,heading=time<one+dwell?1:-1;
-  const local=heading>0?time:time-(one+dwell),f=one>0?Math.min(1,local/one):0;
-  const front=heading>0?1+span+travel*f:1+travel*(1-f);
+  const pose=schedule?.pose(clock)??{at:1+span,direction:1,station:null,next:null};
+  const front=pose.at;
+  // Keep consist order and orientation fixed on the track, including reversals.
+  // Reversing the locomotive direction must not teleport the passenger cars.
   let at=front;
   for(const [i,car] of carriages.entries()){
-   if(i){const prior=at,first=prior-heading*gap*sizeAt(prior);at=prior-heading*gap*(sizeAt(prior)+sizeAt(first))*.5;}
+   if(i){const prior=at,first=prior-gap*sizeAt(prior);at=prior-gap*(sizeAt(prior)+sizeAt(first))*.5;}
    const p=sampleRoute(route,at);if(!p||at>visibleUntil){car.visible=false;continue;}
-   const fit=sizeAt(at);car.visible=true;car.scale.set(2.05*widthAt(at)*fit,2.05*fit,2.05*fit);car.position.set(p.x,.26*fit+trackRise(at),p.z);car.rotation.y=p.heading+(heading>0?Math.PI:0);
+   const fit=sizeAt(at);car.visible=true;car.scale.set(2.05*widthAt(at)*fit,2.05*fit,2.05*fit);car.position.set(p.x,.26*fit+trackRise(at),p.z);car.rotation.y=p.heading+Math.PI;
   }
-  return {front,frontY:.26*sizeAt(front)+trackRise(front),visible:carriages.some(c=>c.visible),direction:heading};
+  return {front,frontY:.26*sizeAt(front)+trackRise(front),visible:carriages.some(c=>c.visible),direction:pose.direction,station:pose.station,next:pose.next};
  };
 }
