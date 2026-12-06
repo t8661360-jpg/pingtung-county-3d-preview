@@ -157,13 +157,13 @@ try:
     payload=bounded_get(port_report["officialPortIndex"],2*1024*1024,hostset)
     index=json.loads(payload.decode("utf-8-sig"))
     port_report["officialIndexReceipt"]={"bytes":len(payload),"sha256":hashlib.sha256(payload).hexdigest()}
-    def records(obj):
+    def metadata_records(obj):
         if isinstance(obj,dict):
             if "FileName" in obj and "FileUrl" in obj:yield obj
-            for v in obj.values():yield from records(v)
+            for v in obj.values():yield from metadata_records(v)
         elif isinstance(obj,list):
-            for v in obj:yield from records(v)
-    entries=list(records(index));port_report["publishedFiles"]=entries[:20]
+            for v in obj:yield from metadata_records(v)
+    entries=list(metadata_records(index));port_report["publishedFiles"]=entries[:20]
     shp=[r for r in entries if "shp" in str(r["FileName"]).lower() and "114.06" in str(r["FileName"])]
     if len(shp)!=1:raise ValueError("unambiguous published SHP V114.06 not found")
     url=str(shp[0]["FileUrl"]);u=urllib.parse.urlsplit(url);url=urllib.parse.urlunsplit((u.scheme,u.netloc,urllib.parse.quote(urllib.parse.unquote(u.path),safe="/()"),urllib.parse.quote(u.query,safe="=&%+,:;/?"),""))
