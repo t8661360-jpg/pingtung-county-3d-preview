@@ -1,3 +1,6 @@
+import {mountAuditPanel} from './audit-inspector-panel.js?v=v540';
+import {AuditPins3DManager} from './AuditPins3D.js?v=v540';
+import {displayHeight} from './coastal-render-datum.js?v=v536';
 import {safeTeleport,townshipFocus} from './map-navigator.js?v=v539';
 import {PRIMARY_ROAD_SOURCE} from './primary-road-source-v539.js?v=v539';
 import {OFFSHORE_ADMIN,OFFSHORE_FOCUS,DAPENG_BRIDGE_REFERENCE} from './offshore-admin-reference.js?v=v529';
@@ -47,7 +50,7 @@ import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v538';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v537';
-import {mountMapGestures} from './map-gestures.js?v=20261205-camera-orbit';
+import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
 import {nearbyMainland} from './county-context-land.js';
@@ -1110,8 +1113,10 @@ try{
   const my=2*(alt+6)*Math.tan(cam.fov*Math.PI/360)/Math.max(1,r.domElement.clientHeight);
   selectedTown=null;look=[clamp(origin[0]+(-dx*ux+dy*uz*1.20)*my,-510,510),clamp(origin[1]+(-dx*uz-dy*ux*1.20)*my,-630,630)];
  }
- function tapView(clientX,clientY){
+ let qaPins=null;
+ function tapView(clientX,clientY,gesture={}){
   if(siteOpen||ride||performance.now()<cameraJumpUntil||(look&&[detailName,nanwanName].includes(previewPointNames.get(look))))return;
+  if(!bikeRide&&qaPins?.pick(clientX,clientY,(gesture.maxTravel??0)<5))return;
   const box=r.domElement.getBoundingClientRect();
   if(!box.width||!box.height)return;
   venueRay.setFromCamera({x:(clientX-box.x)/box.width*2-1,y:1-(clientY-box.y)/box.height*2},cam);
@@ -1186,7 +1191,7 @@ try{
    originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>f.radius+r+.12)&&
    reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.12)});
   if(!result){host.dataset.teleportResult='no-safe-ground';tapNotice('附近找不到符合陸地、坡度與障礙物條件的位置，角色維持原處。');return;}
-  tapStop();pos=[...result.point];host.dataset.teleportResult=JSON.stringify(result);returnToPawn();$('#play-tools').open=false;tapNotice('已傳送至'+(townLabel(pos)||name)+'的遊戲陸地。');host.focus({preventScroll:true});
+  tapStop();pos=[...result.point];host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.teleportResult=JSON.stringify(result);returnToPawn();$('#play-tools').open=false;tapNotice('已傳送至'+(townLabel(pos)||name)+'的遊戲陸地。');host.focus({preventScroll:true});
  };
  $('#overview').onclick=()=>{overview=!overview;look=null;cameraZoom=1;cameraJumpUntil=performance.now()+550;};
  $('#return-camera').onclick=returnToPawn;
@@ -1257,6 +1262,27 @@ try{
  function size(){const {width,height}=host.getBoundingClientRect();r.setSize(width,height,false);cam.aspect=width/height;cam.updateProjectionMatrix();}
  new ResizeObserver(size).observe(host);size();
  const coastalDisplay=mountCoastalDisplayDatum(sc);host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
+ // Mount optional QA only after the display-datum shader pass. Use the same
+ // CPU ground/water mask and exact known offshore reference, never highest-hit
+ // GPU displacement or a second projection.
+ const qaRoot=$('#county-qa-panel');
+ fetch(new URL('./audit-pins-v540.json?v=v540',import.meta.url)).then(r=>{if(!r.ok)throw Error('audit pins unavailable');return r.json();}).then(data=>{
+  if(data.audit_pins.length!==data.total_issues||new Set(data.audit_pins.map(p=>p.id)).size!==data.total_issues)throw Error('invalid audit pins');
+  const project=p=>p.id==='O-02'?gaoping.confluenceFocus:p.id==='C-05'?geo(...OFFSHORE_FOCUS):geo(p.lng,p.lat);
+  const canFocus=()=>!siteOpen&&!ride&&!bikeRide;
+  const focus=p=>{if(!canFocus())return false;tapStop();modelPeek(project(p),p.id+' '+p.title,p.cameraScale);$('#play-tools').open=false;return true;};
+  let panel;
+  const setData=(key,value)=>{if(host.dataset[key]!==value)host.dataset[key]=value;};
+  qaPins=new AuditPins3DManager({scene:sc,camera:cam,canvas:r.domElement,pins:data.audit_pins,project,groundY:heightAt,isWater:(x,z)=>!landAt(x,z)||plotWet(x,z),waterY:-.73,displayHeight,
+   select:p=>{if(!canFocus())return;panel?.selectPin(p.id);setData('qaPinPick',p.id);setData('qaPinPickCount',String(Number(host.dataset.qaPinPickCount||0)+1));},
+   onLayout:(ids,entries)=>{setData('qaVisiblePins',JSON.stringify(ids));const entry=entries.get(host.dataset.qaActive);const c=entry?.rect;setData('qaActiveRect',c?JSON.stringify([Math.round((c.left+c.right)/2),Math.round((c.top+c.bottom)/2)]):'');}
+  });
+  panel=mountAuditPanel(qaRoot,{pins:data.audit_pins,build:'v540',focus,canTeleport:canFocus,teleport:()=>teleportBtn.onclick(),
+   onStateChange:state=>{qaPins.syncState(state);setData('qaActive',state.activePinId??'');setData('qaCategory',state.category);const entry=qaPins.entries.get(state.activePinId);setData('qaActiveColor',entry?.style.color??'');},
+   onVisibilityChange:visible=>{qaPins.setVisible(visible);setData('qaPinsVisible',String(visible));}});
+  setData('qaPins',String(qaPins.entries.size));setData('qaPinsVisible','false');
+ }).catch(e=>{qaPins?.dispose();qaPins=null;console.warn('manual QA unavailable',e);qaRoot.hidden=true;});
+
  // The remaster starts in the changed landscape, not the unchanged home view.
  // Start at the original player position (Pingtung by default), not a forced review camera.
  returnToPawn();
