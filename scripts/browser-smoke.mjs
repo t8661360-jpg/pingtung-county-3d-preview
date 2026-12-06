@@ -8,24 +8,25 @@ try{
  for(const [label,viewport,touch] of [['desktop',{width:1440,height:900},false],['mobile',{width:390,height:844},true]]){
   const context=await browser.newContext({viewport,hasTouch:touch,isMobile:touch,deviceScaleFactor:1});
   const page=await context.newPage(),errors=[];
+  const clickGrouped=async id=>{const item=page.locator('#'+id);await item.evaluate(el=>{for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS'&&p.id!=='play-tools')p.open=true;});await item.click();};
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v546',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v547',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
    assert.ok(['waiting','playing'].includes(status.ambientAudio),status.ambientAudio);
    // Native audio unlock and controls in the actual drawer; leave muted for the rest of smoke.
    const audioDrawer=page.locator('#play-tools');const wasOpen=await audioDrawer.evaluate(e=>e.open);
-   if(!wasOpen)await audioDrawer.locator('summary').click();
+   if(!wasOpen)await audioDrawer.locator(':scope > summary').click();
    const audioToggle=page.locator('#chk-layer-ambient-audio');assert.ok(await audioToggle.isChecked());
    await audioToggle.uncheck();await page.waitForFunction(()=>document.querySelector('#world').dataset.ambientAudio==='muted');
    await audioToggle.check();await page.waitForFunction(()=>document.querySelector('#world').dataset.ambientAudio==='playing',null,{timeout:10000});
    await page.locator('#ambient-volume').focus();await page.locator('#ambient-volume').press('Home');
    assert.equal(await page.evaluate(()=>localStorage.getItem('pingtung_ambient_audio_volume_v1')),'0');
    await audioToggle.uncheck();assert.equal(await page.evaluate(()=>localStorage.getItem('pingtung_ambient_audio_enabled_v1')),'false');
-   if(!wasOpen&&await audioDrawer.evaluate(e=>e.open))await audioDrawer.locator('summary').click();
+   if(!wasOpen&&await audioDrawer.evaluate(e=>e.open))await audioDrawer.locator(':scope > summary').click();
    assert.equal(status.hillsideRail,'source-aligned');
    assert.equal(status.transportWidthRevision,'v537-fixed-cross-sections');
    assert.equal(status.reliefSeamRevision,'v536-retained-coarse-edge-hengchun');const hs=JSON.parse(status.hengchunDsm);assert.equal(hs.cells,3000);assert.ok(hs.faces>0,JSON.stringify(hs));assert.equal(hs.sha256,'c6e957617efc58468a924156684114c836320b0e0d6f40356ec56f36a79d745b');
@@ -35,7 +36,11 @@ try{
    const roadAudit=JSON.parse(status.roadRibbonAudit);assert.ok(roadAudit.length>=4);assert.ok(roadAudit.every(x=>x.omitted===0&&x.width.invalid===0&&Math.abs(x.width.min-style.roadFull)<1e-8&&Math.abs(x.width.max-style.roadFull)<1e-8),JSON.stringify(roadAudit));
    const plotAudit=JSON.parse(status.plotWaterAudit);assert.ok(plotAudit.accepted>=12);assert.equal(plotAudit.unsafe,0);
    const neishi=JSON.parse(status.neishiRailBridge);assert.equal(neishi.active,true);assert.ok(neishi.sourceGap<.025&&neishi.waterGap<.025);assert.ok(neishi.rise>.28);
-   assert.ok(await page.locator('#build-version').isVisible());
+   assert.ok(await page.locator('#build-version').isVisible());assert.match(await page.locator('#build-version').textContent(),/V5\.47/);
+   assert.equal(await page.locator('[data-travel-group]').count(),5);const corridors=JSON.parse(status.countyCorridors);assert.equal(corridors.status,'approximate-not-drivable');assert.deepEqual(corridors.routes.map(r=>r.code),['200','200甲']);assert.ok(corridors.routes.every(r=>r.vertices>1));
+   await page.locator('#v547-lighting').selectOption('sunset');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'sunset');await page.locator('#v547-lighting').selectOption('mist');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'mist');await page.locator('#v547-lighting').selectOption('sunny');
+   await page.locator('#v547-guide-open').click();assert.ok(await page.locator('#v547-landmark-guide').isVisible());await page.locator('#v547-landmark-guide header button').click();
+   await page.locator('#btn-hud-open-passport').click();assert.equal(await page.locator('#pt-passport-modal [data-stamp]').count(),12);await page.locator('#pt-passport-modal [data-close]').click();assert.ok(await page.locator('#btn-hud-selfie-mode').isVisible());
    assert.equal(status.waterfrontRevision,'v530-connected-outlet');const wf=JSON.parse(status.waterfrontGeometry);assert.equal(wf.bridges,5);assert.equal(wf.piers,2);assert.equal(wf.breakwaters,3);assert.equal(wf.market,9);assert.ok(wf.coast>140);assert.ok(wf.lagoonSlopeEdges>0);assert.ok(wf.lagoonFallbackEdges>=0);
    const displayDatum=JSON.parse(status.coastalDisplayDatum);assert.equal(displayDatum.factor,.12);assert.ok(Math.abs(displayDatum.displaySeaY+.0876)<1e-8);assert.ok(displayDatum.materials>10);assert.equal(displayDatum.unsupported,0,JSON.stringify(displayDatum));assert.ok(displayDatum.explicitWaterShaders>=2,JSON.stringify(displayDatum));
    assert.equal(status.shoreBaseRevision,'source-outline-no-seaward-bevel');const es=JSON.parse(status.gangkouEstuary);assert.ok(es.shoreDistance>0&&es.cutVertices>0,JSON.stringify(es));
@@ -56,7 +61,7 @@ try{
     for(const e of landmarks.filter(x=>x.hasModel))assert.ok(e.lowerBound>e.top&&e.y>e.lowerBound,JSON.stringify(e));
     assert.equal(await page.locator('#camera-preset-select optgroup[data-landmark-group="major-3d-landmarks"] option').count(),8);
     assert.equal(await page.locator('#camera-preset-select optgroup[data-landmark-group="welcome-gateways"] option').count(),4);
-    await page.locator('#play-tools summary').click();
+    await page.locator('#play-tools > summary').click();
     const focusLandmark=landmarks.find(e=>e.id==='eluanbi'&&e.hasModel)??landmarks.find(e=>e.hasModel);
     const beforeLandmark=await page.locator('#world').getAttribute('data-playtest-position');
     await page.locator('#camera-preset-select').selectOption(focusLandmark.id);
@@ -66,16 +71,16 @@ try{
     await page.screenshot({path:'audit-output/screens/'+label+'-v542-landmark.png'});
     const primary=JSON.parse(status.primaryRoadReferences);assert.deepEqual(primary.map(r=>r.route),[1,17,26]);assert.equal(primary.reduce((n,r)=>n+r.sourceEdges,0),1677);
    const anchors=JSON.parse(status.townshipAnchors);assert.equal(anchors.length,33);assert.equal(new Set(anchors.map(v=>v.id)).size,33);
-   await page.locator('#play-tools summary').click();await page.locator('#tai24-reference').click();assert.equal(await page.locator('#tai24-reference').getAttribute('aria-pressed'),'true');await page.locator('#tai24-reference').click();
+   await page.locator('#play-tools > summary').click();await clickGrouped('tai24-reference');assert.equal(await page.locator('#tai24-reference').getAttribute('aria-pressed'),'true');await clickGrouped('tai24-reference');
    await page.locator('#town').selectOption('T04');await page.waitForFunction(()=>document.querySelector('#place')?.textContent==='恆春鎮');
    const before=await page.locator('#world').getAttribute('data-playtest-position');assert.ok(await page.locator('#teleport-to-view').isEnabled());
-   await page.locator('#play-tools summary').click();await page.locator('#teleport-to-view').click();
+   await page.locator('#play-tools > summary').click();await page.locator('#teleport-to-view').click();
    await page.waitForFunction(()=>Boolean(document.querySelector('#world').dataset.teleportResult));
    const arrival=JSON.parse(await page.locator('#world').getAttribute('data-teleport-result'));assert.equal(arrival.town,'T04');assert.equal(arrival.land,'main');await page.waitForFunction(old=>document.querySelector('#world').dataset.playtestPosition!==old,before);
-   await page.locator('#play-tools summary').click();await page.locator('#offshore-admin-view').click();await page.waitForFunction(()=>document.querySelector('#teleport-to-view')?.disabled===true);
-   await page.locator('#play-tools summary').click();await page.locator('#south-corridor-view').click();await page.waitForTimeout(800);
+   await page.locator('#play-tools > summary').click();await clickGrouped('offshore-admin-view');await page.waitForFunction(()=>document.querySelector('#teleport-to-view')?.disabled===true);
+   await page.locator('#play-tools > summary').click();await clickGrouped('south-corridor-view');await page.waitForTimeout(800);
    await page.waitForFunction(()=>document.querySelector('#world').dataset.qaPins==='44',null,{timeout:30000});
-   const qa=page.locator('#county-qa-panel');await qa.locator('[data-toggle]').click();assert.equal(await qa.locator('[data-pin]').count(),44);
+   const qa=page.locator('#county-qa-panel');assert.ok(!(await qa.isVisible()),'QA hidden by default');if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();await page.locator('#v547-qa-toggle').check();await page.locator('#play-tools > summary').click();await qa.locator('[data-toggle]').click();assert.equal(await qa.locator('[data-pin]').count(),44);
    await qa.locator('[data-pins]').check();await page.waitForFunction(()=>document.querySelector('#world').dataset.qaPinsVisible==='true');
    await qa.locator('[data-filter]').selectOption('海岸線');assert.equal(await qa.locator('[data-pin]').count(),12);
    await qa.locator('[data-pin="C-05"]').click();assert.ok(await qa.locator('[data-teleport]').isDisabled());
@@ -96,8 +101,9 @@ try{
    await qa.locator('[data-toggle]').click();await qa.locator('[data-pins]').uncheck();
    await page.waitForFunction(()=>document.querySelector('#world').dataset.qaPinsVisible==='false');
    await qa.locator('[data-toggle]').click();
-   if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools summary').click();
-   await page.locator('#south-corridor-view').click();await page.waitForTimeout(800);
+   if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();await page.locator('#v547-qa-toggle').uncheck();assert.ok(!(await qa.isVisible()));
+   if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
+   await clickGrouped('south-corridor-view');await page.waitForTimeout(800);
    await page.screenshot({path:'audit-output/screens/'+label+'-south.png',timeout:30000});
    assert.equal(status.coastalArtRevision,'v515-continuous-portal-liner');
    assert.equal(status.fangliaoMaskRevision,'v519-shared-basin-and-base-sea-cut');
@@ -128,47 +134,47 @@ try{
    assert.ok(linerEnd>linerStart+2.5&&Number.isInteger(linerSections)&&linerSections>=7,'continuous sleeve section coverage');
    // Nominal model dimensions are not a mesh occlusion or survey test;
    // keep the same screenshot views for visual review.
-   await page.locator('#play-tools summary').click();
-   await page.locator('#fangshan-rail-view').click();
+   await page.locator('#play-tools > summary').click();
+   await clickGrouped('fangshan-rail-view');
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-fangshan-portal.png',timeout:30000});
-   await page.locator('#play-tools summary').click();
-   await page.locator('#audit-reference').click();
+   await page.locator('#play-tools > summary').click();
+   await clickGrouped('audit-reference');
    assert.equal(await page.locator('#audit-reference').getAttribute('aria-pressed'),'true');
    assert.equal(status.harborAuditHotspots,'12');
    assert.equal(status.harborAuditSource,'NLSC-TOWN-MOI-1120317-v513');
    assert.equal(Number(status.harborAuditMaxM),199.01);
-   await page.locator('#harbor-audit-reference').click();
+   await clickGrouped('harbor-audit-reference');
    assert.equal(await page.locator('#harbor-audit-reference').getAttribute('aria-pressed'),'true');
-   await page.locator('#fangliao-harbor-view').click();
+   await clickGrouped('fangliao-harbor-view');
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-fangliao-boundary.png',timeout:30000});
-   await page.locator('#play-tools summary').click();
-   await page.locator('#harbor-audit-reference').click();
+   await page.locator('#play-tools > summary').click();
+   await clickGrouped('harbor-audit-reference');
    assert.equal(await page.locator('#harbor-audit-reference').getAttribute('aria-pressed'),'false');
    // Compare clean water, not overprinted GIS reference lines, at the same camera.
-   await page.locator('#audit-reference').click();
+   await clickGrouped('audit-reference');
    assert.equal(await page.locator('#audit-reference').getAttribute('aria-pressed'),'false');
-   await page.locator('#fangliao-harbor-view').click();
+   await clickGrouped('fangliao-harbor-view');
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-fangliao-clean.png',timeout:30000});
    // Repeat named review views with identical camera settings in later revisions.
    // A screenshot is evidence, not automatic geographic or aesthetic approval.
    for(const [id,name] of [['south-corridor-view','south-corridor'],['fangliao-overpass-view','fangliao-overpass'],['neishi-mouth-view','neishi-detail'],['inner-lion-foothills-view','neishi-foothills'],['southwest-shore-view','west-coast'],['nanwan-main-view','nanwan-main'],['nanwan-swash-view','nanwan-detail'],['art-field-view','source-fields'],['art-forest-view','source-forest'],['donggang-market-view','donggang-market'],['donggang-estuary-view','donggang-estuary'],['baisha-coast-view','baisha-coast'],['dapeng-lagoon-view','dapeng-lagoon'],['dapeng-source-view','dapeng-official-bridge'],['offshore-admin-view','offshore-admin'],['qingzhou-swash-view','qingzhou'],['dawu-ridge-view','dawu-ridge'],['hengchun-dsm-view','hengchun-dsm'],['jialeshui-shore-view','jialeshui-source'],['donggang-mid-river-view','donggang-river'],['linbian-river-view','linbian-mouth'],['gangkou-river-view','gangkou-mouth']]){
-    if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools summary').click();
-    await page.locator('#'+id).click();
-    if(await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools summary').click();
+    if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
+    await clickGrouped(id);
+    if(await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
     await page.waitForTimeout(800);
     await page.screenshot({path:'audit-output/screens/'+label+'-'+name+'.png',timeout:30000});
    }
-   if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools summary').click();
+   if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
    await page.locator('#art-county-view').click();
-   await page.locator('#play-tools summary').click();
+   await page.locator('#play-tools > summary').click();
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-county.png',timeout:30000});
-   await page.locator('#play-tools summary').click();
+   await page.locator('#play-tools > summary').click();
    await page.locator('#art-pawn-view').click();
-   await page.locator('#play-tools summary').click();
+   await page.locator('#play-tools > summary').click();
    await page.waitForTimeout(700);
    assert.equal(await page.locator('#world').getAttribute('data-trip'),'on-foot');
    // All 33 towns, same named view in both viewport runs; on mobile retain
