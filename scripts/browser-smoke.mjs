@@ -19,6 +19,7 @@ try{
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
    const harborModels=JSON.parse(status.harborSourceBuildings);assert.equal(harborModels.length,3);assert.equal(new Set(harborModels.map(x=>x.id)).size,3);for(const x of harborModels){assert.ok(x.source&&x.sourceVertices>=4);if(x.placed){assert.equal(x.offset,0);assert.ok(x.foundationSamples>0&&x.cellSamples>0);}else assert.ok(x.reason);}const donggangDeck=JSON.parse(status.waterfrontGeometry).donggangBridgeFootprint;assert.equal(donggangDeck.id,'1080860702');assert.equal(donggangDeck.vertices,6);
+   const gate=JSON.parse(status.donggangGatewayPlacement);assert.deepEqual(gate.point,gate.anchor);if(gate.placed){assert.equal(gate.offset,0);assert.ok(gate.foundationSamples>0);}else assert.ok(gate.reason);assert.equal(status.donggangGateway,String(gate.placed));
    const bayArt=JSON.parse(status.dapengBridgeArt);assert.equal(bayArt.mastFeet,2);assert.equal(bayArt.cables,9);assert.ok(bayArt.deckSideFaces>0);assert.equal(bayArt.engineeringSurvey,false);
    const ecology=JSON.parse(status.ecology);assert.equal(ecology.mode,'regional-education-not-observation');assert.equal(ecology.models.length,3);assert.ok(ecology.models.every(e=>e.source&&e.region&&(e.placed||e.reason)));assert.equal(await page.locator('#county-ecology-select').count(),1);
    const foundation=JSON.parse(status.groundFoundationAudit);assert.ok(foundation.original.checked>=12&&foundation.classified.checked>0&&foundation.roadTriangles>0);assert.equal(foundation.original.unresolved,0);assert.equal(foundation.classified.unresolved,0);assert.ok(foundation.treeRoots.checked>100);assert.equal(foundation.treeRoots.checked,foundation.treeRoots.adjusted+foundation.treeRoots.unresolved);assert.equal(foundation.fixedLandmarks.length,4);for(const p of foundation.fixedLandmarks){if(p.placed){assert.deepEqual(p.point,p.anchor);assert.equal(p.offset,0);assert.ok(p.foundationSamples>0);}else assert.ok(p.reason);}const fixedEntries=JSON.parse(status.v541Places).filter(p=>['county-park','nmmba','south-gate','fuan'].includes(p.id));assert.equal(fixedEntries.length,4);for(const p of fixedEntries){assert.deepEqual(p.point,p.anchor);assert.ok(p.placed?p.offset===0&&p.placementMode==='fixed-source-anchor':p.placementMode==='source-reference-only');}
@@ -79,7 +80,19 @@ try{
     assert.equal(await page.locator('#world').getAttribute('data-playtest-position'),beforeLandmark);
     assert.ok(await page.locator('#teleport-to-view').isEnabled());
     await page.screenshot({path:'audit-output/screens/'+label+'-v542-landmark.png'});
-    const primary=JSON.parse(status.primaryRoadReferences);assert.deepEqual(primary.map(r=>r.route),[1,17,26]);assert.equal(primary.reduce((n,r)=>n+r.sourceEdges,0),1677);
+    const ecologyViews=[];
+   for(const e of ecology.models.filter(x=>x.placed)){
+    if(!await page.locator('#play-tools').evaluate(el=>el.open))await page.locator('#play-tools > summary').click();
+    const oldView=await viewRevision(),pawnBefore=await page.locator('#world').getAttribute('data-playtest-position');
+    await page.locator('#county-ecology-select').selectOption(e.id);await waitView(oldView);
+    await page.waitForFunction(id=>{const d=JSON.parse(document.querySelector('#world').dataset.ecologyFrame||'{}');return d.focus===id&&d.inFrame&&d.visibleIds.includes(id);},e.id,{timeout:30000});
+    assert.ok(await page.locator('#teleport-to-view').isDisabled());assert.equal(await page.locator('#world').getAttribute('data-playtest-position'),pawnBefore);
+    const frame=JSON.parse(await page.locator('#world').getAttribute('data-ecology-frame'));ecologyViews.push(frame);
+    await page.screenshot({path:'audit-output/screens/'+label+'-ecology-'+e.id+'.png',timeout:30000});
+   }
+   assert.equal(ecologyViews.length,ecology.models.filter(x=>x.placed).length);
+   if(await page.locator('#play-tools').evaluate(el=>el.open))await page.locator('#play-tools > summary').click();
+   const primary=JSON.parse(status.primaryRoadReferences);assert.deepEqual(primary.map(r=>r.route),[1,17,26]);assert.equal(primary.reduce((n,r)=>n+r.sourceEdges,0),1677);
    const anchors=JSON.parse(status.townshipAnchors);assert.equal(anchors.length,33);assert.equal(new Set(anchors.map(v=>v.id)).size,33);
    await page.locator('#play-tools > summary').click();await clickGrouped('tai24-reference');assert.equal(await page.locator('#tai24-reference').getAttribute('aria-pressed'),'true');await clickGrouped('tai24-reference');
    await page.locator('#town').selectOption('T04');await page.waitForFunction(()=>document.querySelector('#place')?.textContent==='恆春鎮');
@@ -210,7 +223,7 @@ try{
    writeFileSync('audit-output/towns-'+label+'.json',JSON.stringify(townViews,null,2));
    assert.equal(new Set(townViews.map(x=>x.focus)).size,33);
    assert.equal(errors.length,0,errors.join('\n'));
-   results.push({label,status:'passed',diagnostics:{...status,groundContactStart:groundStart,groundContactArrival:groundArrival}});
+   results.push({label,status:'passed',diagnostics:{...status,groundContactStart:groundStart,groundContactArrival:groundArrival,ecologyViews}});
   }catch(e){const diagnostics=await page.locator('#world').evaluate(e=>({...e.dataset})).catch(()=>({}));results.push({label,status:'failed',error:String(e),errors,diagnostics});await page.screenshot({path:'audit-output/screens/'+label+'-failure.png',timeout:10000}).catch(()=>{});}
   await context.close();
  }

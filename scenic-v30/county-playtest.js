@@ -5,7 +5,10 @@ import {viewportPixelRatio,cameraNear} from './v548-map-visibility-model.js?v=v5
 import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v557';
 import {LandmarkPassport} from './LandmarkPassport.js?v=v544';
 import {PingtungAmbientAudio} from './PingtungAmbientAudio.js?v=v562';
-import {mountCountyEcology} from './county-ecology-v562.js?v=v562';
+import {mountCountyEcology} from './county-ecology-v562.js?v=v564';
+import {planGateAtAnchor} from './landmark-focus-v564.js?v=v564';
+import {foundationSkirt} from './ground-contact-v560.js?v=v562';
+import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v562';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
 import {mountV541Places} from './v541-place-art.js?v=v562';
 import {populateLandmarkMenu,fitLandmarkFront} from './LandmarkMenuAndLODSync.js?v=v542';
@@ -406,19 +409,11 @@ try{
  }
  host.dataset.capeResidentBird=String(Boolean(capeBird));
  host.dataset.lighthouse=String(modelOnGround);
- // Ceremonial gateway: hand-built miniature with a walk-through middle bay.
+ // Source-anchored ceremonial gate is built after terrain and water/route masks exist.
  const gateway=modelSights.find(d=>d.model==='donggang-gate');
- let gateGround=false,gatePos=null,gateTarget=null;
- if(gateway){
-  let at=null;
-  const harborKeepout=[modelFerry[0],geo(120.43733,22.47047)];
-  candidates:for(let radius=0;radius<=7.5;radius+=.30)for(let k=0;k<24;k++){
-   const a=k*Math.PI/12,p=[gateway.point[0]+radius*Math.cos(a),gateway.point[1]+radius*Math.sin(a)];
-   if(harborKeepout.every(([x,z])=>Math.hypot(x-p[0],z-p[1])>=6.4)&&hasClearFootprint(p,2.25,routes)&&padSamples.every(([dx,dz])=>townAt(p[0]+dx*1.8,p[1]+dz*1.21)==='T03'&&!bayLand.water(p[0]+dx*2.06,p[1]+dz*1.47))){at=p;break candidates;}
-  }
-  if(at){
-   gateway.point=at;gatePos=at;
-   const g=new T.Group();g.position.set(at[0],0,at[1]);sc.add(g);gateTarget=g;
+ let gateGround=false,gatePos=null,gateTarget=null,gatePlacement={placed:false,reason:'not-evaluated'};
+ function makeDonglongGate(plan){
+   const g=new T.Group();g.name='東隆宮黃金牌樓（來源點位、造型示意）';g.position.set(plan.point[0],plan.y,plan.point[1]);g.scale.setScalar(plan.scale);sc.add(g);
    const add=(geometry,x,y,z,col)=>{const m=new T.Mesh(geometry,mat(col));m.position.set(x,y,z);g.add(m);return m;};
    add(new T.BoxGeometry(3.6,.12,2.42),0,.06,0,'#bb9671');
    for(const px of [-1.49,-.66,.66,1.49]){
@@ -436,10 +431,10 @@ try{
    }
    add(new T.BoxGeometry(.83,.24,.068),0,2.10,.351,'#664139');
    add(new T.BoxGeometry(.64,.07,.074),0,2.11,.387,'#edbe62');
-   gateGround=true;
-  }
+
+   const buffer={positions:[],indices:[]};appendSkirt(buffer,plan.foundation);mountSkirts(sc,buffer,new T.MeshStandardMaterial({color:'#bb9671',roughness:.94,side:T.DoubleSide}),'東隆宮牌樓原位地基');
+   return g;
  }
- host.dataset.donggangGateway=String(gateGround);
  // Two unoccupied courtyard miniatures, inspired by Qingdao Street's tile and brick palette.
  const village=modelSights.find(d=>d.model==='victory-village');
  let villagePos=null;
@@ -668,7 +663,7 @@ try{
  host.dataset.taiwuTriangles=String(terrain.faces.length/3);
  // Other monuments are lightweight markers, not claimed to reproduce actual buildings.
  for(const d of modelSights){
-  if(d.model==='zhutian-old-station'||(d.model==='eluanbi'&&modelOnGround)||(d.model==='donggang-gate'&&gateGround)||(d.model==='victory-village'&&villagePos))continue;
+  if(d.model==='zhutian-old-station'||(d.model==='eluanbi'&&modelOnGround)||d.model==='donggang-gate'||(d.model==='victory-village'&&villagePos))continue;
   const [x,z]=d.point;
   if(!landAt(x,z))continue;
   const pole=new T.Mesh(new T.CylinderGeometry(.09,.12,1.65,5),mat('#694e38'));
@@ -931,16 +926,20 @@ try{
  const marketAnchor=waterfront.market.reduce((a,p)=>[a[0]+p[0]/waterfront.market.length,a[1]+p[1]/waterfront.market.length],[0,0]),marketRadius=Math.max(...waterfront.market.map(p=>Math.hypot(p[0]-marketAnchor[0],p[1]-marketAnchor[1])));
  const harborSource=mountHarborBuildings(sc,{geo,heightAt,landAt,clear:(x,z,r)=>plotClear(x,z,r)&&harborBuildingClear([x,z],r)&&Math.hypot(x-marketAnchor[0],z-marketAnchor[1])>marketRadius+r+.008&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.008)});
  reserved.push(...harborSource.footprints);host.dataset.harborSourceBuildings=JSON.stringify(harborSource.receipt);
+ const gateAnchor=gateway?.point??geo(120.44852,22.46314);
+ gatePlacement=planGateAtAnchor(gateAnchor,{heightAt,landAt,townAt,skirt:foundationSkirt,clear:(x,z,r)=>plotClear(x,z,r)&&harborBuildingClear([x,z],r)&&Math.hypot(x-marketAnchor[0],z-marketAnchor[1])>marketRadius+r+.012&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.012)});
+ if(gatePlacement.placed){gatePos=gatePlacement.point;gateTarget=makeDonglongGate(gatePlacement);gateGround=true;reserved.push({point:gatePos,radius:gatePlacement.radius,kind:'source-point-gateway'});}
+ host.dataset.donggangGateway=String(gateGround);host.dataset.donggangGatewayPlacement=JSON.stringify(gateGround?{placed:true,anchor:gateAnchor,point:gatePos,offset:0,scale:gatePlacement.scale,foundationSamples:gatePlacement.foundation.samples,mode:gatePlacement.mode}:{placed:false,anchor:gateAnchor,point:gateAnchor,reason:gatePlacement.reason,mode:'source-reference-only'});
  const placesV541=mountV541Places(sc,{geo,townAt,landAt,heightAt,reserved,shore:mainlandShore.map(p=>mapToWorld(...p)),nearWater:(x,z)=>gaoping.inWater(x,z)||[[.4,0],[-.4,0],[0,.4],[0,-.4]].some(([dx,dz])=>gaoping.inWater(x+dx,z+dz)),reduceMotion:()=>reduceMotion.matches,
   clear:(x,z,r)=>plotClear(x,z,r)&&hasClearFootprint([x,z],r,routes)&&hasClearFootprint([x,z],r,v541RoadKeepout),
   clearFixed:(x,z,r)=>plotClear(x,z,r)&&hasClearFootprint([x,z],r,fixedVisualRoads)&&hasClearFootprint([x,z],r,v541RoadKeepout),
-  existing:[{id:'eluanbi',name:'鵝鑾鼻燈塔',town:'T04',point:towerPos??geo(120.85383,21.9015),target:towerTarget,yaw:0},{id:'donglong',name:'東港東隆宮黃金牌樓',town:'T03',point:gatePos??geo(120.44852,22.46314),target:gateTarget,yaw:0},{id:'vase-rock',name:'小琉球花瓶岩',town:'T22',point:vase??vaseRef,target:vaseTarget,yaw:.23,offshore:true},{id:'dajian-peak',name:'墾丁大尖山（岩峰參考）',town:'T04',point:geo(120.8065,21.9565),referenceLabel:true,source:'V5.40 QA M-05a'}]});
+  existing:[{id:'eluanbi',name:'鵝鑾鼻燈塔',town:'T04',point:towerPos??geo(120.85383,21.9015),target:towerTarget,yaw:0},{id:'donglong',name:'東港東隆宮黃金牌樓',town:'T03',point:gatePos??gateAnchor,anchor:gateAnchor,offset:gateGround?0:undefined,scale:gatePlacement.scale,placementMode:gateGround?'fixed-source-anchor':'source-reference-only',reason:gatePlacement.reason,referenceLabel:!gateGround,target:gateTarget,yaw:0},{id:'vase-rock',name:'小琉球花瓶岩',town:'T22',point:vase??vaseRef,target:vaseTarget,yaw:.23,offshore:true},{id:'dajian-peak',name:'墾丁大尖山（岩峰參考）',town:'T04',point:geo(120.8065,21.9565),referenceLabel:true,source:'V5.40 QA M-05a'}]});
  host.dataset.v541Places=JSON.stringify(placesV541.entries.map(({id,name,placed,point,anchor,offset,scale,placementMode,reason})=>({id,name,placed,point,anchor,offset,scale,placementMode,reason})));host.dataset.fixedLandmarkAudit=JSON.stringify(placesV541.fixedAudit);
  host.dataset.v541BoundaryEdges=String(placesV541.segments);
  host.dataset.landmarkLodAudit=JSON.stringify(placesV541.lod.audit());
  const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>plotWet(x,z)?null:townAt(x,z),heightAt,reserved,plotClear});
  host.dataset.plotWaterAudit=JSON.stringify({accepted:originalArt.plots.length,rejected:rejectedWaterPlots,unsafe:originalArt.plots.filter(p=>!dryPlotFootprint(...p.point,p.radius,plotWet,hydroCorridors)).length});
- originalArt.footprints.push(...placesV541.footprints);
+ originalArt.footprints.push(...placesV541.footprints,...harborSource.footprints.map(f=>({x:f.point[0],z:f.point[1],radius:f.radius})),...(gateGround?[{x:gatePos[0],z:gatePos[1],radius:gatePlacement.radius}]:[]));
  if(fangliao)originalArt.footprints.push(fangliao.footprint);
  if(landPilot)for(const n of [0,1.18,2.35])originalArt.footprints.push({x:fangshanPortal.point[0]+Math.sin(fangshanPortal.direction)*n,z:fangshanPortal.point[1]+Math.cos(fangshanPortal.direction)*n,radius:1.64});
  host.dataset.venueLayouts=JSON.stringify(originalArt.venueLayouts);
@@ -1379,7 +1378,7 @@ try{
  const ecoSelect=document.createElement('select');ecoSelect.id='county-ecology-select';ecoSelect.setAttribute('aria-label','區域生態教育縮景');ecoSelect.style.maxWidth='100%';const ecoBlank=document.createElement('option');ecoBlank.value='';ecoBlank.textContent='生態教育縮景（示意）';ecoSelect.append(ecoBlank);
  const ecoLink=document.createElement('a');ecoLink.hidden=true;ecoLink.target='_blank';ecoLink.rel='noopener noreferrer';ecoLink.textContent='生態資料來源';
  for(const e of ecology.entries){const o=document.createElement('option');o.value=e.id;o.textContent=e.source.name+'｜區域示意';ecoSelect.append(o);}
- ecoSelect.onchange=()=>{const e=ecology.entries.find(x=>x.id===ecoSelect.value);if(!e){ecoLink.hidden=true;return;}ecoLink.href=e.source.url;ecoLink.title=e.source.note;ecoLink.hidden=false;modelPeek(e.point,e.source.name+'｜生態教育示意',.65);};
+ ecoSelect.onchange=()=>{const e=ecology.entries.find(x=>x.id===ecoSelect.value);if(!e){ecoLink.hidden=true;return;}const focus=ecology.focus(e.id);if(!focus)return;ecoLink.href=e.source.url;ecoLink.title=e.source.note;ecoLink.hidden=false;tapStop();modelPeek(e.point,e.source.name+'｜生態教育示意（非登陸點）',.85,{...focus,name:e.source.name+'｜區域教育示意',description:e.source.note,source:e.source.url,placed:false});$('#play-tools').open=false;host.focus({preventScroll:true});};
  $('#play-tools .tool-panel').append(ecoSelect,ecoLink);
  let perfTick=0;
  const audioToggle=$('#chk-layer-ambient-audio'),audioVolume=$('#ambient-volume'),audioOutput=$('#ambient-volume-value'),audioStatus=$('#ambient-audio-status');
@@ -1516,7 +1515,8 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   if(!overview){sun.position.set(p[0]+travel.mood.sunOffset[0],focusHeight+travel.mood.sunOffset[1],p[1]+travel.mood.sunOffset[2]);sun.target.position.set(p[0],focusHeight,p[1]);}
   sc.fog.density=T.MathUtils.lerp(sc.fog.density,(overview?.00032:.00085)*travel.mood.fogScale,.09);
   placesV541.update(clock,cam,r.domElement,activeId);
-  const ecoVisible=ecology.update(clock,{overview,reduced:reduceMotion.matches,hidden:document.hidden});
+  const ecoVisible=ecology.update(clock,{overview,reduced:reduceMotion.matches,hidden:document.hidden,focusId:activeId});
+  host.dataset.ecologyFrame=JSON.stringify(ecology.frame(activeId));
    finish.setSeconds(reduceMotion.matches?0:clock);
   const westNear=westShore.center&&Math.hypot(p[0]-westShore.center[0],p[1]-westShore.center[1])<56;
   westShore.update(reduceMotion.matches?1.65:clock,Boolean(overview||westNear),Boolean(westNear&&!overview));

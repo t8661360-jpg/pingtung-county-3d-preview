@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {selectWaterDemo,selectLandDemo,detailVisible} from './county-world-v562-model.js?v=v562';
+import {ecologyFocusAllowed} from './landmark-focus-v564.js?v=v564';
 export const ECOLOGY_SOURCES=[{"id":"green-turtle","name":"綠蠵龜","scientific":"Chelonia mydas","region":"小琉球周邊海域","note":"依海洋保育署調查，小琉球是覓食及繁殖地區之一；保育類。畫面是虛構的區域教育示意，非實際個體位置、數量或產卵點。","url":"https://www.oca.gov.tw/ch/home.jsp?dataserno=202401260015&id=220&mcustomize=research_view.jsp&parentpath=0%2C2%2C219"},{"id":"sika-deer","name":"臺灣梅花鹿","region":"恆春半島","note":"墾丁國家公園長期復育並追蹤野放族群；遊戲模型不代表實際鹿群位置或當前數量。","url":"https://www.ktnp.gov.tw/News_Content4.aspx?n=5FFD3F069D988527&s=95AA9DEED59AFE8F&sms=5DFE1CEE0F8B6FFD"},{"id":"grey-faced-buzzard","name":"灰面鵟鷹","scientific":"Butastur indicus","region":"恆春半島上空","note":"秋季過境教育示意，不代表現時鳥況、繁殖地或夜棲座標。","url":"https://www.ktnp.gov.tw/cp.aspx?n=878A02401BC1B95E"}];
 const ballGeo=new T.SphereGeometry(1,14,10),tubeGeo=new T.CylinderGeometry(1,1,1,8);
 const colors=new Map(),mat=c=>{if(!colors.has(c))colors.set(c,new T.MeshStandardMaterial({color:c,roughness:.82}));return colors.get(c);};
@@ -32,12 +33,27 @@ export function mountCountyEcology(scene,{geo,openWater,landClear,heightAt,displ
  add('sika-deer',land?.point,g=>deer(g,land.point,(x,z)=>displayHeight(heightAt(x,z))),land);
  add('grey-faced-buzzard',raptorCenter,g=>raptor(g),{});
  let visible=0;
- return {receipt,entries:entries.map(({id,source,p})=>({id,source,point:p})),update(clock,{overview,reduced,hidden}){
-  visible=0;
-  for(const e of entries){const {id,p,g,parts,meta}=e,d=Math.hypot(camera.position.x-p[0],camera.position.z-p[1],camera.position.y-displayHeight(heightAt(...p)));g.visible=detailVisible(d,overview,hidden,mobile);if(!g.visible)continue;visible++;
-   if(id==='green-turtle'){const a=reduced?.7:clock*.26;g.position.set(p[0]+Math.cos(a)*meta.rx,displayHeight(waterY)+.016+(!reduced?.008*Math.sin(a*2):0),p[1]+Math.sin(a)*meta.rz);g.rotation.y=-Math.atan2(meta.rz*Math.cos(a),-meta.rx*Math.sin(a));parts.forEach((w,i)=>{w.rotation.x=(i?1:-1)*(reduced?0:Math.sin(clock*2.6)*.32);});}
-   else if(id==='sika-deer'){g.position.set(p[0],0,p[1]);}
-   else {const a=reduced?.8:clock*.12,x=p[0]+Math.cos(a)*1.45,z=p[1]+Math.sin(a)*1.45;g.position.set(x,Math.max(0,displayHeight(heightAt(x,z)))+.90,z);g.rotation.y=Math.PI/2-a;parts.forEach((w,i)=>w.rotation.z=(i?1:-1)*(reduced?.1:.13+Math.sin(clock*1.9)*.10));}
+ function pose(e,clock,fixed){
+  const {id,p,g,parts,meta}=e;
+  if(id==='green-turtle'){const a=fixed?.7:clock*.26;g.position.set(p[0]+Math.cos(a)*meta.rx,displayHeight(waterY)+.016+(!fixed?.008*Math.sin(a*2):0),p[1]+Math.sin(a)*meta.rz);g.rotation.y=-Math.atan2(meta.rz*Math.cos(a),-meta.rx*Math.sin(a));parts.forEach((w,i)=>{w.rotation.x=(i?1:-1)*(fixed?0:Math.sin(clock*2.6)*.32);});}
+  else if(id==='sika-deer'){g.position.set(p[0],0,p[1]);}
+  else {const a=fixed?.8:clock*.12,x=p[0]+Math.cos(a)*1.45,z=p[1]+Math.sin(a)*1.45;g.position.set(x,Math.max(0,displayHeight(heightAt(x,z)))+.90,z);g.rotation.y=Math.PI/2-a;parts.forEach((w,i)=>w.rotation.z=(i?1:-1)*(fixed?.1:.13+Math.sin(clock*1.9)*.10));}
+ }
+ const v=new T.Vector3(),box=new T.Box3();let focused=null;
+ return {receipt,entries:entries.map(({id,source,p})=>({id,source,point:p})),
+ focus(id){const e=entries.find(q=>q.id===id);if(!e)return null;pose(e,0,true);e.g.updateWorldMatrix(true,true);box.setFromObject(e.g,true);if(box.isEmpty())return null;
+  const bounds={min:box.min.toArray(),max:box.max.toArray()};if(![...bounds.min,...bounds.max].every(Number.isFinite))return null;
+  return {id:'eco-'+id,bounds,yaw:id==='grey-faced-buzzard'?.85:1.05};},
+ update(clock,{overview,reduced,hidden,focusId}){
+  visible=0;focused=null;
+  for(const e of entries){const {id,p,g}=e,d=Math.hypot(camera.position.x-p[0],camera.position.z-p[1],camera.position.y-displayHeight(heightAt(...p))),focus=focusId==='eco-'+id&&ecologyFocusAllowed(focusId,true,overview,hidden);
+   g.visible=focus||detailVisible(d,overview,hidden,mobile);if(!g.visible)continue;visible++;pose(e,clock,reduced||focus);if(focus)focused=e;
   }return visible;
+ },
+ frame(activeId){
+  const ids=entries.filter(e=>e.g.visible).map(e=>e.id);
+  if(!focused||activeId!=='eco-'+focused.id)return {focus:null,visibleIds:ids,inFrame:false};
+  camera.updateMatrixWorld();focused.g.updateWorldMatrix(true,true);box.setFromObject(focused.g,true);box.getCenter(v).project(camera);
+  return {focus:focused.id,visibleIds:ids,inFrame:!box.isEmpty()&&[v.x,v.y,v.z].every(Number.isFinite)&&Math.abs(v.x)<.95&&Math.abs(v.y)<.95&&Math.abs(v.z)<=1,mode:'actual-mesh-center-projection-not-pixel-segmentation'};
  }};
 }
