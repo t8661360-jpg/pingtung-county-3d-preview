@@ -1,0 +1,54 @@
+{
+  "version": "V5.58",
+  "candidate_sha": "f0b9b36daa5e2e468980d283211fa74ef4852a62",
+  "ci_run_id": 47721657697,
+  "browser_artifact_id": 16017833249,
+  "decision": "not-approved",
+  "review": {
+    "artifact_png_count": 95,
+    "inspected_desktop": 12,
+    "inspected_mobile": 12,
+    "desktop_webgl": "passed",
+    "mobile_webgl": "passed",
+    "mapped_pond_source": 249,
+    "mapped_pond_rendered": 213,
+    "mapped_pond_rejected": {
+      "clearance": 35,
+      "overlap": 1
+    },
+    "national3_surface_candidates": 62,
+    "national3_accepted_edges": 60,
+    "national3_pending_model_length": 27.6038473178089,
+    "market_label_obstruction": "improved"
+  },
+  "pending": [
+    {
+      "priority": "P1",
+      "item": "國省縣道路網、橋隧高程、道路鐵路視覺比例、河川完整性",
+      "status": "unresolved"
+    },
+    {
+      "priority": "P2",
+      "item": "東港鹽埔港區、華僑市場建築外觀、大鵬灣橋塔、水岸沙灘、養殖輪廓剩餘拒絕",
+      "status": "unresolved"
+    },
+    {
+      "priority": "P3",
+      "item": "森林群落密度、農田、城鎮建築與各鄉鎮景點",
+      "status": "unresolved",
+      "next_candidate": "66fc8047186863e27bfe951f90724b20b5c5a21e",
+      "next_change": "V5.59 source-class forest canopy surface material; not yet visually verified"
+    },
+    {
+      "priority": "P4",
+      "item": "海洋生物及在地野生保育動物，逐物種查證",
+      "status": "pending"
+    },
+    {
+      "priority": "P5",
+      "item": "光影、聲音、動態與手機效能",
+      "status": "pending"
+    }
+  ],
+  "notes": "24個重點畫面已檢視；其餘圖像未逐一審查。不將全域美術判定通過。公開版不變。"
+}

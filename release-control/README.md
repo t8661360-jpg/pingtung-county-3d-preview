@@ -3,3 +3,5 @@
 本機制不等於十分鐘 AI 修改：自動工作僅測試、比對收據、符合條件發布。持續地景深化及人工/AI逐圖視覺驗收仍須由有權限的工作會話完成。不得用 CI 綠燈冒充地理美術驗收。
 驗收合格後由審查者直接將 approved.json 更新為 decision=pass，填寫最新 art-remaster candidate_sha、同SHA push run_id、browser_artifact_id、reviewed_at ISO時間、review_notes及全部五個checks=true。不需使用者另行核准，但缺少或過時收據必須阻擋。具體核對33鄉鎮、道路鐵路、橋隧、水域、港口、大鵬灣、植被聚落及操作。
 發布僅替換 art-preview 靜態檔案；原首頁、其他專案、工作流程維持。候選程式不在有寫入權限的job執行；main及candidate變更則停止，使用正常fast-forward。因GITHUB_TOKEN push不觸發Pages，嘗試明確Pages build API，並以公開release-info.json相同SHA才算上線成功。Pages設定、權限及首個真實部署尚須驗證；若403或部署失敗，保留失敗收據，由連線的GitHub發布操作處理，不能宣稱上線。GitHub排程可能延後。未設第三方API金鑰，未修改dot或ChatGPT任務。
+
+全域維護依 [maintenance-spec.md](maintenance-spec.md) 執行；[latest-review.json](latest-review.json) 保存最新不合格項及證據，不作為批准文件。只有 approved.json 通過發布閘門才可發布。
