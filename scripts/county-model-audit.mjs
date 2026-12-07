@@ -15,6 +15,8 @@ import {distanceToRoute,measureRoute,sampleRoute} from '../scenic-v30/county-wor
 import {insideSurveyShore} from '../scenic-v30/south-hillside-rail.js';
 import {continuousRoadRibbon,renderRoadLine} from '../scenic-v30/road-ribbon-topology.js';
 import {densifyRoute} from '../scenic-v30/route-rounded-corners.js';
+import {hengchunRoadReferences,HENGCHUN_ROAD_RECEIPT} from '../scenic-v30/hengchun-road-reference.js';
+import {NATIONAL3_EDGES} from '../scenic-v30/national3-source-v552.js';
 const rings=shape=>(shape.match(/M[^Z]+Z/gi)||[]).map(s=>{const n=s.match(/-?\d+(?:\.\d+)?/g).map(Number);return Array.from({length:n.length/2},(_,i)=>n.slice(i*2,i*2+2));});
 const ll=([x,z])=>{const [a,b]=worldToMap(x,z);return [120.30+(a-88)/872,22.90-(b-66)/945];};
 const towns=countyTowns.map(t=>{const r=rings(t.id==='T16'?portTownOutline(t.shape,geo,worldToMap):t.shape);return {id:t.id,name:t.name,center:ll(t.center),rings:r.map(s=>s.map(p=>ll(mapToWorld(...p)))),centerInside:r.reduce((inside,ring)=>inside!==insideSurveyShore(worldToMap(...t.center),ring),false)};});
@@ -26,6 +28,9 @@ const lin=makeLinbianRiver(geo),lai=makeLaisheRiver(geo,lin),dong=makeDonggangMi
 const administrativeTowns=countyTowns.map(t=>({id:t.id,name:t.name,center:ll(t.center),rings:rings(t.shape).map(s=>s.map(p=>ll(mapToWorld(...p))))}));
 const report={administrativeTowns,administrativeBoundaryNote:'separate administrative reference; towns/shore retain playable waterfront outline, not an official tidal shoreline',status:'internal_model_audit_not_official_accuracy',projection:'game equirectangular; export WGS84 approximate',towns,shore:shore.map(r=>r.map(ll)),dem:{kind:'Copernicus DSM-derived',size:DEM_GRID.size,samples:h.length,min:Math.min(...h),max:Math.max(...h),invalid:h.filter(x=>x>5000).length},roads:modelRoads.map(r=>lineAudit(r.name,r.points)),rail:lineAudit('屏東線與南迴線遊戲路徑',railwayPoints),stations:railwayStations.map(s=>({...s,coordinate:ll(s.point),distanceToModelRail:distanceToRoute(s.point,railwayPoints)})),ferry:lineAudit('渡輪遊戲路徑',modelFerry),rivers:[{name:'高屏溪',banks:GAOPING_REGION_BANKS},{name:'東港溪局部',coordinates:dong.points.map(ll)},{name:'林邊溪',coordinates:lin.route.map(p=>ll([p.x,p.z]))},{name:'來社溪',coordinates:lai.route.map(p=>ll([p.x,p.z]))},{name:'港口溪',coordinates:gang.route.points.map(ll)}],landUse:{status:'illustrative_only',officialApi:'https://data.gov.tw/dataset/168062'}};
 report.additionalRoadSources=[{name:'台24線',...TAI24_SOURCE},{name:'台9線東段',...TAI9_EAST},...EXTRA_PROVINCIAL];
+report.supplementaryRoadSources=hengchunRoadReferences();
+report.supplementaryRoadSourceNote={missingConnections:HENGCHUN_ROAD_RECEIPT.missingConnections,countyRoutes:HENGCHUN_ROAD_RECEIPT.countyRoutes,note:'Independent horizontal source components, not certified connected driving routes. Include these in horizontal reference coverage comparisons, never count as completed pavement.'};
+report.nationalRoadSourceEdges=NATIONAL3_EDGES.map(e=>({sourceId:e.sourceId,structure:e.structure,points:e.points}));
 report.landUse={status:'source_cover_2021_miniature_not_parcels',source:'ESA WorldCover 2021 v200',width:WORLDCOVER.width,height:WORLDCOVER.height,gridSha256:WORLDCOVER.gridSha256,officialApi:'https://data.gov.tw/dataset/168062'};
 report.roadMesh=modelRoads.map(r=>{const line=renderRoadLine(densifyRoute(r.points));const m=continuousRoadRibbon(line,1.16,()=>.64);return {name:r.name,expected:line.length-1,actual:m.segments.length,joins:m.joins.length,pinched:m.pinched,legacyOmitted:m.legacyOmitted,omitted:m.omitted,reversals:m.reversals};});
 if(report.roadMesh.some(r=>r.expected!==r.actual||r.omitted))throw Error('road mesh segment loss');

@@ -1,0 +1,95 @@
+{
+  "candidate": "e9360d4ddd6c5d54341db591d4c614981540a134",
+  "modelRun": 47765247179,
+  "modelArtifact": 16036300432,
+  "modelJsonSHA256": "0dcd895394417ec138bff1826702c8114040287d5f20807f6bce9c954749dfbc",
+  "sourceRun": 47583169729,
+  "sourceArtifact": 15959815872,
+  "sourceFile": "county-road-source-candidates.geojson",
+  "sourceSHA256": "e47adf783033f5a09122594d1df7652a5d359fb56b8e34821d60efb5e9546e5b",
+  "source": "https://data.gov.tw/dataset/73232",
+  "sourceEdges": 2941,
+  "metricCRS": "EPSG:3826",
+  "method": "pyproj + Shapely: per-source-edge length outside union buffer of matching-route model references. Source lane lengths overlap, not unique road kilometres; archived source 200m administrative buffer. No proof of connected routing, paved surfaces, current access or elevations.",
+  "baselineScope": "model.json roads + additionalRoadSources; excludes supplementary Hengchun components and national source layer",
+  "routes": [
+    {
+      "route": 1,
+      "sourceEdges": 794,
+      "sourceLaneLengthM": 140825,
+      "outside50mLaneLengthM": 1042.4,
+      "outside100mLaneLengthM": 757.9,
+      "near100mPercent": 99.46
+    },
+    {
+      "route": 9,
+      "sourceEdges": 109,
+      "sourceLaneLengthM": 27611.2,
+      "outside50mLaneLengthM": 932,
+      "outside100mLaneLengthM": 614.9,
+      "near100mPercent": 97.77
+    },
+    {
+      "route": 17,
+      "sourceEdges": 308,
+      "sourceLaneLengthM": 44851.2,
+      "outside50mLaneLengthM": 328.3,
+      "outside100mLaneLengthM": 209.3,
+      "near100mPercent": 99.53
+    },
+    {
+      "route": 22,
+      "sourceEdges": 157,
+      "sourceLaneLengthM": 25223.8,
+      "outside50mLaneLengthM": 0,
+      "outside100mLaneLengthM": 0,
+      "near100mPercent": 100
+    },
+    {
+      "route": 24,
+      "sourceEdges": 279,
+      "sourceLaneLengthM": 47271.6,
+      "outside50mLaneLengthM": 0,
+      "outside100mLaneLengthM": 0,
+      "near100mPercent": 100
+    },
+    {
+      "route": 26,
+      "sourceEdges": 575,
+      "sourceLaneLengthM": 93056.4,
+      "outside50mLaneLengthM": 22695.4,
+      "outside100mLaneLengthM": 22550,
+      "near100mPercent": 75.77
+    },
+    {
+      "route": 27,
+      "sourceEdges": 684,
+      "sourceLaneLengthM": 77331.9,
+      "outside50mLaneLengthM": 39.7,
+      "outside100mLaneLengthM": 0,
+      "near100mPercent": 100
+    },
+    {
+      "route": 88,
+      "sourceEdges": 35,
+      "sourceLaneLengthM": 25747.5,
+      "outside50mLaneLengthM": 352.9,
+      "outside100mLaneLengthM": 176,
+      "near100mPercent": 99.32
+    }
+  ],
+  "tai26Supplemented": {
+    "westVertices": 53,
+    "eastVertices": 59,
+    "outside50mLaneLengthM": 2380.6,
+    "outside100mLaneLengthM": 2268.8,
+    "near100mPercent": 97.56,
+    "note": "Recalculated using exact existing hengchunRoadReferences west slice at model endpoint index 38 and independent east component. Does not create new connection. Original apparent 22.55km gap mostly due to incomplete audit export; remaining 2.27km summed source edges requires review."
+  },
+  "pending": [
+    "county/local roads not in this eight-route source",
+    "national road and railway independent coverage",
+    "actual rendered surface and grade/bridge/tunnel validation",
+    "full hydrography and coast/harbor visual review"
+  ]
+}

@@ -104,8 +104,9 @@ import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-m
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v517-water-mask';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
-import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v558';
+import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v564';
 import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
+import {mountHarborBuildings} from './harbor-source-v564-art.js?v=v564';
 import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v563';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v562';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
@@ -926,6 +927,10 @@ try{
  const plotClear=(x,z,r)=>{const ok=dryPlotFootprint(x,z,r,plotWet,hydroCorridors);if(!ok)rejectedWaterPlots++;return ok;};
  const v541RoadKeepout=PRIMARY_ROAD_SOURCE.flatMap(s=>s.parts.map(p=>({points:p.map(q=>geo(...q)),halfWidth:.17,buffer:.12})));
  const fixedVisualRoads=[{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.12},...finishedRoads.map(points=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.12})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.12}];
+ const harborBuildingClear=makeRouteClearance([...fixedVisualRoads.map(v=>({...v,buffer:.035})),...v541RoadKeepout.map(v=>({...v,halfWidth:.087,buffer:.025}))]);
+ const marketAnchor=waterfront.market.reduce((a,p)=>[a[0]+p[0]/waterfront.market.length,a[1]+p[1]/waterfront.market.length],[0,0]),marketRadius=Math.max(...waterfront.market.map(p=>Math.hypot(p[0]-marketAnchor[0],p[1]-marketAnchor[1])));
+ const harborSource=mountHarborBuildings(sc,{geo,heightAt,landAt,clear:(x,z,r)=>plotClear(x,z,r)&&harborBuildingClear([x,z],r)&&Math.hypot(x-marketAnchor[0],z-marketAnchor[1])>marketRadius+r+.008&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.008)});
+ reserved.push(...harborSource.footprints);host.dataset.harborSourceBuildings=JSON.stringify(harborSource.receipt);
  const placesV541=mountV541Places(sc,{geo,townAt,landAt,heightAt,reserved,shore:mainlandShore.map(p=>mapToWorld(...p)),nearWater:(x,z)=>gaoping.inWater(x,z)||[[.4,0],[-.4,0],[0,.4],[0,-.4]].some(([dx,dz])=>gaoping.inWater(x+dx,z+dz)),reduceMotion:()=>reduceMotion.matches,
   clear:(x,z,r)=>plotClear(x,z,r)&&hasClearFootprint([x,z],r,routes)&&hasClearFootprint([x,z],r,v541RoadKeepout),
   clearFixed:(x,z,r)=>plotClear(x,z,r)&&hasClearFootprint([x,z],r,fixedVisualRoads)&&hasClearFootprint([x,z],r,v541RoadKeepout),
