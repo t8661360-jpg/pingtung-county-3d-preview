@@ -1023,8 +1023,9 @@ try{
  // reserve. Never assume a crossing with existing roads is at grade.
  const existingRoadClear=makeRouteClearance([{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.04},...finishedRoads.map((points,i)=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04}]);
  const roadPlans=[];
+ const sourceClear=(x,z,r)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>f.radius+r+.025)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.025);
  const sourceClearanceClasses=(x,z,r)=>{const reasons=[];if(landAt(x,z)!=='main'||plotWet(x,z))reasons.push('water-or-outside-land');if(hydroCorridors.some(c=>c(x,z,r)))reasons.push('river-corridor');if(!existingRoadClear([x,z],r))reasons.push('existing-road-or-rail');if(originalArt.footprints.some(f=>Math.hypot(x-f.x,z-f.z)<=f.radius+r+.025))reasons.push('existing-object');if(reserved.some(f=>Math.hypot(x-f.point[0],z-f.point[1])<=f.radius+r+.025))reasons.push('reserved-site');return reasons;};
- const sourceRoadStats=mountSourceRoads(sc,[...referencePaths,...hengchunSurfaces],{heightAt,refineClearance:3,onPlan:p=>roadPlans.push(p),classifyClearance:sourceClearanceClasses,clear:(x,z,r)=>sourceClearanceClasses(x,z,r).length===0});
+ const sourceRoadStats=mountSourceRoads(sc,[...referencePaths,...hengchunSurfaces],{heightAt,refineClearance:3,onPlan:p=>roadPlans.push(p),classifyClearance:sourceClearanceClasses,clear:sourceClear});
  host.dataset.extraProvincial=JSON.stringify(EXTRA_PROVINCIAL.map(({name,route,lengthM,maxSampleDeviationM,points,status})=>({name,route,lengthM,maxSampleDeviationM,points:points.length,status})));
  host.dataset.sourceRoadSurfaces=JSON.stringify(sourceRoadStats.filter(v=>!hengchunReferences.some(h=>h.name===v.name)));
  host.dataset.hengchunRoadSurfaces=JSON.stringify(sourceRoadStats.filter(v=>hengchunReferences.some(h=>h.name===v.name)));
@@ -1034,7 +1035,7 @@ try{
  const provincialClear=makeRouteClearance([...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:p.halfWidth,buffer:.04})));
  const acceptedNational=[];
  const nationalClearanceClasses=(x,z,r)=>{const reasons=sourceClearanceClasses(x,z,r);if(!provincialClear([x,z],r))reasons.push('provincial-source');return reasons;};
- const nationalGround=mountSourceRoads(sc,nationalSelection.paths,{heightAt,maxGrade:.12,maxCrossSlope:.20,refineClearance:3,onPlan:p=>roadPlans.push(p),color:'#656b6b',meshName:'國道3號地表分類縮景（非實測標高）',onAccepted:s=>acceptedNational.push(s),classifyClearance:nationalClearanceClasses,clear:(x,z,r)=>nationalClearanceClasses(x,z,r).length===0});
+ const nationalGround=mountSourceRoads(sc,nationalSelection.paths,{heightAt,maxGrade:.12,maxCrossSlope:.20,refineClearance:3,onPlan:p=>roadPlans.push(p),color:'#656b6b',meshName:'國道3號地表分類縮景（非實測標高）',onAccepted:s=>acceptedNational.push(s),classifyClearance:nationalClearanceClasses,clear:(x,z,r)=>sourceClear(x,z,r)&&provincialClear([x,z],r)});
  host.dataset.national3Ground=JSON.stringify(summarizeNationalGround(nationalSelection,nationalGround));
  host.dataset.sourceRoadSurfaceDetail=JSON.stringify({mode:'source-strip-midpoint-drape-and-clearance-ledger',routes:[...sourceRoadStats,...nationalGround].map(({name,shown,pendingLength,drape,obstructions})=>({name,shown,pendingLength,drape,obstructions}))});
  const coverRoadClear=makeRouteClearance([...protection,...acceptedNational,...[...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:.14,buffer:.14}))]);

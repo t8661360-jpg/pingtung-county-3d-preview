@@ -5,6 +5,7 @@ export function settlementFacade(material){
   prior.call(this,shader,renderer);
   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 settlementLocal; varying vec3 settlementNormal;').replace('#include <begin_vertex>','#include <begin_vertex>\nsettlementLocal=position; settlementNormal=normal;');
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 settlementLocal; varying vec3 settlementNormal;').replace('#include <color_fragment>',`#include <color_fragment>
+   {
    vec3 n=normalize(settlementNormal);
    vec2 uv=vec2(abs(n.x)>.5?settlementLocal.z:settlementLocal.x,settlementLocal.y)+.5;
    float wall=1.-step(.5,abs(n.y));
@@ -19,6 +20,7 @@ export function settlementFacade(material){
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.30,.22),wall*frame*detail*.65);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.29,.29),wall*glass*detail*.90);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.24,.16),wall*door*detail*.78);
+   }
   `);
  };
  material.customProgramCacheKey=()=>key()+'-settlement-facade-v565b';
