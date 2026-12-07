@@ -25,7 +25,7 @@ import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
 import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
 import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
 import {makeRouteClearance} from './route-clearance-index.js?v=v531';
-import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v565b';
+import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v568';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
 import {mountSourceRoads} from './source-road-v530-art.js?v=v565b';
@@ -78,7 +78,7 @@ import * as T from 'three';
 import {nearbyMainland} from './county-context-land.js';
 import {VENUE_PINS} from './county-content.js';
 import {COUNTY_SHORES} from './county-v48-shore.js?v=v535';
-import {mountCoastalDisplayDatum} from './coastal-render-datum-art.js?v=v536';
+import {mountCoastalDisplayDatum} from './coastal-render-datum-art.js?v=v568';
 import {mountOriginalCountyTrain} from './county-v48-train.js?v=v565';
 import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v560';
 import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
@@ -1063,14 +1063,14 @@ try{
  const coverRoadClear=makeRouteClearance([...protection,...acceptedNational,...[...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:.14,buffer:.14}))]);
  const mappedWater=mountMappedPonds(sc,{geo,landAt,heightAt,clear:(x,z,r)=>coverRoadClear([x,z],r+.025)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.025)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.025)});
  const {footprints:mappedFootprints,setSeconds:setPondSeconds,...mappedReceipt}=mappedWater;originalArt.footprints.push(...mappedFootprints);host.dataset.mappedPonds=JSON.stringify(mappedReceipt);
- const coverArt=mountCoverScenery(sc,worldcover,{geo,heightAt,landAt,mobile:mobileArt,clear:(x,z,r)=>
+ const coverArt=mountCoverScenery(sc,worldcover,{geo,heightAt,landAt,townAt,mobile:mobileArt,clear:(x,z,r)=>
   coverRoadClear([x,z],r+.10)&&
   dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&
   originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.12)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
  originalArt.footprints.push(...coverArt.footprints);
  const coastalWater=mountCoastalWaterArt(sc,worldcover,{geo,townAt,landAt,heightAt,mobile:mobileArt,targetTowns:countyTowns.filter(t=>['新園鄉','東港鎮','林邊鄉','佳冬鄉','枋寮鄉'].includes(t.name)).map(t=>t.id),clear:(x,z,r)=>coverRoadClear([x,z],r+.12)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.10)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.12)});
  const {footprints:waterFootprints,...waterReceipt}=coastalWater;originalArt.footprints.push(...waterFootprints);host.dataset.coastalWaterArt=JSON.stringify(waterReceipt);
- host.dataset.coverScenery=JSON.stringify({fields:coverArt.fields,trees:coverArt.trees,buildings:coverArt.buildings,canopyStyle:coverArt.canopyStyle,facadeStyle:coverArt.facadeStyle,facadeBuildings:coverArt.facadeBuildings,forestSurface:'v559-class-gated-canopy-texture',source:'2021-v200',status:'class-guided-miniatures'});
+ host.dataset.coverScenery=JSON.stringify({fields:coverArt.fields,trees:coverArt.trees,buildings:coverArt.buildings,canopyStyle:coverArt.canopyStyle,facadeStyle:coverArt.facadeStyle,facadeBuildings:coverArt.facadeBuildings,regionalBuildings:coverArt.regionalBuildings,forestSurface:'v559-class-gated-canopy-texture',source:'2021-v200',status:'class-guided-miniatures'});
  host.dataset.dapengOutlet=JSON.stringify({coast:waterfront.coast.length,mouth:waterfront.mouth,bridgeVertices:bayLand.footprint.length,waterLevel:-.73});
  const route24Audit=new T.Group();route24Audit.name='台1、9、17、22、24、26、27、88平面參照（部分來源線段，非橋隧高程）';route24Audit.visible=false;sc.add(route24Audit);
  const route24=TAI24_SOURCE;

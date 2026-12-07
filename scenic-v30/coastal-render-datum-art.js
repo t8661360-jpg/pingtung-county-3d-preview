@@ -1,8 +1,9 @@
 import * as T from 'three';
 import {COAST_DISPLAY_FACTOR,displayHeight,compressCoastalShader,compressExplicitCoastalShader} from './coastal-render-datum.js?v=v536';
+import {patchCountyHeightFog} from './height-fog-v568.js?v=v568';
 // Apply to outdoor render materials only. Preserve source meshes and movement.
 export function mountCoastalDisplayDatum(scene){
- const done=new WeakSet(),depthByMaterial=new WeakMap();let materials=0,depthMaterials=0,unsupported=0,shadowUnsupported=0,explicitWaterShaders=0;const unsupportedMaterials=[];
+ const done=new WeakSet(),depthByMaterial=new WeakMap();let materials=0,heightFogMaterials=0,depthMaterials=0,unsupported=0,shadowUnsupported=0,explicitWaterShaders=0;const unsupportedMaterials=[];
  function patch(m,name=''){
   if(!m||done.has(m))return;
   done.add(m);
@@ -11,14 +12,15 @@ export function mountCoastalDisplayDatum(scene){
    if(rewritten!==null){m.vertexShader=rewritten;m.needsUpdate=true;materials++;explicitWaterShaders++;return;}
   }
   if(m.isShaderMaterial||m.isRawShaderMaterial||m.isSpriteMaterial){unsupported++;unsupportedMaterials.push({name,type:m.type,vertexHead:m.vertexShader?.slice(0,140)??null});return;}
-  const before=m.onBeforeCompile,key=m.customProgramCacheKey();
+  const before=m.onBeforeCompile,key=m.customProgramCacheKey(),heightFog=Boolean(m.isMeshStandardMaterial&&m.fog!==false);if(heightFog)heightFogMaterials++;
   m.onBeforeCompile=function(shader,renderer){
    before.call(this,shader,renderer);
    const v=compressCoastalShader(shader.vertexShader);
    if(v===null)throw Error('unexpected outdoor shader: '+this.type);
    shader.vertexShader=v;
+   if(heightFog){const air=patchCountyHeightFog(shader.vertexShader,shader.fragmentShader);if(!air)throw Error('height fog shader hook missing');shader.vertexShader=air.vertex;shader.fragmentShader=air.fragment;}
   };
-  m.customProgramCacheKey=()=>key+'-county-display-datum-v536-'+COAST_DISPLAY_FACTOR;m.needsUpdate=true;materials++;
+  m.customProgramCacheKey=()=>key+'-county-display-datum-v536-'+COAST_DISPLAY_FACTOR+(heightFog?'-height-fog-v568':'');m.needsUpdate=true;materials++;
  }
  scene.traverse(o=>{
   if(!o.material||!(o.isMesh||o.isLine||o.isPoints))return;
@@ -34,5 +36,5 @@ export function mountCoastalDisplayDatum(scene){
   }
   o.customDepthMaterial=depth;
  });
- return {factor:COAST_DISPLAY_FACTOR,originalSeaY:-.73,displaySeaY:displayHeight(-.73),materials,depthMaterials,unsupported,shadowUnsupported,explicitWaterShaders,unsupportedMaterials,mode:'visual-only-no-coordinate-change'};
+ return {factor:COAST_DISPLAY_FACTOR,originalSeaY:-.73,displaySeaY:displayHeight(-.73),materials,depthMaterials,unsupported,shadowUnsupported,explicitWaterShaders,unsupportedMaterials,heightFog:{mode:'bounded-display-space-altitude-haze',materials:heightFogMaterials,nearStart:55,farEnd:245,maxWeight:.34,retainsBuiltinFog:true},mode:'visual-only-no-coordinate-change'};
 }

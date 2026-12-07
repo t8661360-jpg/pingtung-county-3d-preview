@@ -729,7 +729,19 @@
         21.90221
       ],
       "type": "attraction",
-      "status": "user-supplied-unverified"
+      "status": "user-supplied-unverified",
+      "officialComparison": {
+        "point": [
+          120.85266666666666,
+          21.90225
+        ],
+        "source": "https://www.motcmpb.gov.tw/?NodeId=10132&SiteId=1",
+        "publishedPrecision": "decimal minutes, not surveyed building footprint",
+        "lightHeightAboveSeaM": 56.4,
+        "character": "white 1s on, 9s off",
+        "status": "official-reference-not-applied; actual tower anchor clearance and ground still pending",
+        "seedDistanceM": 5
+      }
     }
   ],
   "bridgeFacts": [
