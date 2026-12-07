@@ -1,0 +1,425 @@
+{
+  "date": "2026-12-07",
+  "origin": "使用者提供的V5.49全域缺失與美術要求",
+  "comparison": {
+    "publicOriginal": "V5.49 art-preview/",
+    "publicTest": "V5.65 art-preview-v565/",
+    "activeCandidate": {
+      "version": "V5.66",
+      "sha": "08c708b4c7d78d180479ec4458aa7fe3608294fc",
+      "run": 47776632437
+    },
+    "staged": {
+      "version": "V5.67",
+      "sha": "052d5b1e52f772b8b93cc887d4829fcad7437dd9",
+      "branch": "staging/v567-geography-art",
+      "state": "staged-not-ci-verified"
+    }
+  },
+  "sourcePolicy": "使用者提供之外觀與工程描述是待查要求，不是正式圖資。來源優先：官方工程／資料、具可追溯來源幾何、合法實景；有衝突標示。不得將資料不足、示意、平面參考當工程精度。",
+  "verifiedCorrections": [
+    {
+      "item": "國道3號",
+      "verified": "屏東及崁頂半套均為南出北入；官方僅證實特定高架段，不應假定全縣全程雙向分離高架。",
+      "sources": [
+        "https://www.freeway.gov.tw/Publish.aspx?cnid=1906&p=4622",
+        "https://www.freeway.gov.tw/Southern/Publish.aspx?cnid=1044&p=43967"
+      ]
+    },
+    {
+      "item": "高屏溪斜張橋",
+      "verified": "A型單塔183.5m，非對稱單面複合式，主橋510m，主跨330m側跨180m，紅索；塔腳實際位置仍需資料。",
+      "sources": [
+        "https://www.freeway.gov.tw/Southernarchives/publish.aspx?NID=3332&P=12890"
+      ]
+    },
+    {
+      "item": "谷川大橋",
+      "verified": "全長654m寬10m，主河道P3墩由基礎至橋面99m，河床至橋面約62m；不是P2，99m非可見淨高。",
+      "sources": [
+        "https://www.thb.gov.tw/News_Content_table.aspx?n=87&s=45610"
+      ]
+    },
+    {
+      "item": "進德大橋",
+      "verified": "公路局實景與施工實績為紅色分叉鋼拱，優先於OSM斜張標籤。V5.67只修外觀，不聲稱橋梁高程或結構測量。",
+      "sources": [
+        "https://www.thb.gov.tw/News_Photo_Content.aspx?n=193&s=1970",
+        "https://www.roosterlighting.com/tw/performance/detail/%E6%B2%B3%E6%BF%B1%E6%99%AF%E8%A7%80%E5%85%89%E9%9B%95%E8%A8%AD%E8%A8%88_%E7%92%80%E7%92%A8%E9%80%B2%E5%BE%B7%E6%A9%8B_%E5%BF%83%E9%86%89%E6%9D%B1%E6%B8%AF%E6%BA%AA"
+      ]
+    },
+    {
+      "item": "鵬灣跨海大橋",
+      "verified": "官方579m長、30m寬、71m橋高、單塔風帆斜張、75度開啟，唯一潮口。開橋互動待施工。",
+      "sources": [
+        "https://www.dbnsa.gov.tw/zh-TW/attraction/AttractionPage?a=198",
+        "https://www.dbnsa.gov.tw/zh-tw/PlanTrip/articles?a=566"
+      ]
+    }
+  ],
+  "sources": {
+    "國道交流道": "https://www.freeway.gov.tw/Publish.aspx?cnid=1906&p=4622",
+    "國道3號林邊高架": "https://www.freeway.gov.tw/Southern/Publish.aspx?cnid=1044&p=43967",
+    "國道高屏溪斜張橋": "https://www.freeway.gov.tw/Southernarchives/publish.aspx?NID=3332&P=12890",
+    "省道路線": "https://www.thb.gov.tw/News.aspx?PageSize=10&n=455&page=2&sms=13741",
+    "縣道路線": "https://www.thb.gov.tw/News.aspx?PageSize=200&n=107&page=1&sms=13789",
+    "NLSC道路": "https://data.gov.tw/dataset/73232",
+    "谷川大橋": "https://www.thb.gov.tw/News_Content_table.aspx?n=87&s=45610",
+    "進德大橋實景": "https://www.thb.gov.tw/News_Photo_Content.aspx?n=193&s=1970",
+    "進德大橋光雕施工實績": "https://www.roosterlighting.com/tw/performance/detail/%E6%B2%B3%E6%BF%B1%E6%99%AF%E8%A7%80%E5%85%89%E9%9B%95%E8%A8%AD%E8%A8%88_%E7%92%80%E7%92%A8%E9%80%B2%E5%BE%B7%E6%A9%8B_%E5%BF%83%E9%86%89%E6%9D%B1%E6%B8%AF%E6%BA%AA",
+    "鵬灣跨海大橋": "https://www.dbnsa.gov.tw/zh-TW/attraction/AttractionPage?a=198",
+    "大鵬灣FAQ": "https://www.dbnsa.gov.tw/zh-tw/PlanTrip/articles?a=566",
+    "東港大橋": "https://www.thb.gov.tw/News_Content_table.aspx?n=87&s=42407"
+  },
+  "groups": [
+    {
+      "id": "R01",
+      "priority": "P1",
+      "section": "一、道路系統",
+      "baseline": "V5.65/66已存在國3來源155段、62段地面候選、93段結構未知；台1、9、17、22、24、26、27、88及台26分離補段已有部分來源與實體面；不得將平面參考與路面覆蓋混為一談。台26已計入既有港仔旭海補段，未開闢處維持不連接。縣道200/200甲僅示意。",
+      "items": [
+        {
+          "id": "R01-01",
+          "name": "國道3號",
+          "status": "source-and-partial-surface",
+          "requirement": "高屏溪斜張橋、九如、屏東、長治、麟洛、竹田系統、崁頂、南州、林邊、大鵬灣端；依來源核對每處匝道、上下匝道方向與結構分段，屏東及崁頂均為半套；只在證實高架段建橋面、雙向車道、分隔、護欄、支柱及橋下綠帶。不得整條國3假設高架。"
+        },
+        {
+          "id": "R01-02",
+          "name": "台88快速公路",
+          "status": "partial-horizontal-source",
+          "requirement": "萬大大橋、萬丹交流道、竹田系統、竹田端；取得各主線及匝道來源與分層，證實實際高架、地面、匝道及匯流分流，不憑印象作雙層迴圈或十字平面交叉。"
+        },
+        {
+          "id": "R01-03",
+          "name": "台3線",
+          "status": "source-pending",
+          "requirement": "旗山/美濃至里港、九如、屏東；補正式線位及橋梁，不沿地標直線連接。"
+        },
+        {
+          "id": "R01-04",
+          "name": "台1、9、17、22、24、26、27",
+          "status": "partial-surface",
+          "requirement": "逐路段比對來源面與缺口；楓港台1/9/26分流、草埔森永隧道西口、雙流山谷；台26港口至港仔、旭海至南田禁止虛構連線；海岸護岸有依據才建。"
+        },
+        {
+          "id": "R01-05",
+          "name": "縣道185、187、189、199、199甲、200、200甲及鄉道",
+          "status": "source-pending",
+          "requirement": "依公路局起訖及正式道路中心線分段取得。185沿山、187水門東港、189屏東機場林邊、199壽卡車城、199甲舊牡丹旭海、200恆春港仔、200甲新庄港口。標線、彎曲、橋隧、實際中斷與層級；沒有來源不得把現有示意線轉實路。"
+        }
+      ],
+      "acceptance": "來源往模型與模型往來源兩向覆蓋、連通性、方向、上下層、交會、道路不穿模及實際近景。不得將來源線段數或總長視為通車率。"
+    },
+    {
+      "id": "R02",
+      "priority": "P2",
+      "section": "二、實景橋梁",
+      "baseline": "高屏新舊鐵橋、部分跨河橋、鵬灣橋與東港大橋已有示意；進德大橋先前錯採OSM斜張標籤，V5.67已獨立暫存紅色分叉單鋼拱修正。",
+      "items": [
+        {
+          "id": "R02-01",
+          "name": "高屏溪斜張橋",
+          "status": "source-pending",
+          "requirement": "官方主橋510m、A型單塔183.5m、主跨330m、側跨180m、紅色鋼纜、非對稱單塔單面複合式；另取塔腳及橋面實際來源位置，不照原清單白索或未核塔岸。"
+        },
+        {
+          "id": "R02-02",
+          "name": "下淡水溪舊鐵橋與高屏溪新鐵橋",
+          "status": "partial-art",
+          "requirement": "舊橋連續鋼桁架、歷史橋墩與現況斷裂不可接通；新鐵橋平行位置、混凝土梁、雙軌及門型電車線分別核實。"
+        },
+        {
+          "id": "R02-03",
+          "name": "里嶺、高屏、萬大、雙園、林邊溪、東港大橋",
+          "status": "partial-art",
+          "requirement": "分別查台22、台1、台88、台17及其他實際承載道路，來源橋面、墩位、護欄、引道、河面間隙；不套用同一橋型。"
+        },
+        {
+          "id": "R02-04",
+          "name": "山川琉璃吊橋及港口吊橋",
+          "status": "source-pending",
+          "requirement": "隘寮溪谷及港口溪河口；查照片、橋塔、主索、端點與實際開放狀態，顏色/塔數待查。"
+        },
+        {
+          "id": "R02-05",
+          "name": "進德大橋",
+          "status": "staged-awaiting-ci",
+          "requirement": "公路局照片支持紅色分叉鋼拱及垂直吊桿；V5.67保留7點來源橋面，實作單拱、4拱腳、13示意吊桿、28鋼構分段，橋面高程和主跨端點仍示意。"
+        }
+      ],
+      "acceptance": "每橋獨立證據，橋面連續、引道/支柱接合，來源座標與實景橋型、近景與遠景、不可穿水或飄浮；無工程資料不得聲稱實測。"
+    },
+    {
+      "id": "R03",
+      "priority": "P1",
+      "section": "三、台24及霧台谷川大橋",
+      "baseline": "台24已有來源線與部分實體地面路段；尚未建立經核實的谷川大橋立體結構。",
+      "items": [
+        {
+          "id": "R03-01",
+          "name": "台24登山路",
+          "status": "partial-surface",
+          "requirement": "水門、三地門大橋、三地門、檢查哨、谷川、神山、霧臺；依實際線位髮夾彎、坡度、擋土牆、護欄、明隧道，未核橋隧不能平面補齊。"
+        },
+        {
+          "id": "R03-02",
+          "name": "霧台谷川大橋",
+          "status": "source-pending",
+          "requirement": "公路局確認654m長、10m寬，主河道P3單墩由基礎至橋面99m，河床至橋面約62m、140m跨距；禁止錯用吊索、將99m當可見橋墩淨高或寫P2。取官方設計照片/結構和來源橋位再建箱梁漸深外型、高墩、V谷、礫石床、百合花/百步蛇/陶甕/鷹羽圖騰。舊橋殘墩需另核。"
+        },
+        {
+          "id": "R03-03",
+          "name": "神山及霧臺聚落",
+          "status": "source-pending",
+          "requirement": "依來源位置、等高線與實景呈現石板屋、岩板巷、教會立面；文化特徵不得當所有個別建物的真實外觀。"
+        }
+      ],
+      "acceptance": "山路不斜切、橋位與高差可靠、正確橋型、河谷地貌、山區近景。"
+    },
+    {
+      "id": "R04",
+      "priority": "P2",
+      "section": "四、大鵬灣",
+      "baseline": "已有來源潟湖/潮口輪廓、A形單塔斜張橋、青洲及灣區近景；橋面、高程仍示意，環灣與其他景點未全部核實。",
+      "items": [
+        {
+          "id": "R04-01",
+          "name": "鵬灣跨海大橋",
+          "status": "partial-art",
+          "requirement": "官方579m×30m、71m橋高、單塔非對稱單面風帆造型、75度單翼開啟；維持唯一潮口定位，依可驗證活動跨位置做獨立示意動畫，交通/渡輪互斥及近景光雕。"
+        },
+        {
+          "id": "R04-02",
+          "name": "環灣道路及南平半島",
+          "status": "source-pending",
+          "requirement": "核實環灣路線、自行車道、銜接國3端及台17；保持沙嘴、潟湖唯一出海口，不任意閉合不存在的道路。"
+        },
+        {
+          "id": "R04-03",
+          "name": "蚵殼島、青洲、濱灣碼頭、遊客中心、水上飛機觀景台",
+          "status": "source-pending",
+          "requirement": "各景點以官方座標與來源輪廓建模；蚵殼島獨立水域，青洲外海沙岸，濱灣之心、海之女神、遊艇/棧道/帆棚等依照片核實，不憑方位猜位置。官方FAQ蚵殼島115年10月起重開。"
+        },
+        {
+          "id": "R04-04",
+          "name": "賽車場、濕地群及落日灣",
+          "status": "source-pending",
+          "requirement": "賽道來源輪廓、濕地水系、棧道及內灣觀景設施，以實況與合法圖資核實，非虛構水面或賽道。"
+        },
+        {
+          "id": "R04-05",
+          "name": "東港與大鵬灣空間區隔",
+          "status": "partial-art",
+          "requirement": "東港溪河口與華僑市場、東琉線碼頭、進德大橋、鎮海公園、東隆宮、大鵬灣潮口分別定位；兩處東港港區建物V5.66具名待驗收。"
+        }
+      ],
+      "acceptance": "潮口與灣岸平面來源，環灣通行與標高分層、景點相互位置、開橋互動不致穿模。"
+    },
+    {
+      "id": "R05",
+      "priority": "P1",
+      "section": "五、鐵路系統",
+      "baseline": "V5.65已建北段7站、林邊及南段側式月台、連續縮景鐵道、枋山隧道西口示意與列車接觸；V5.66針對11筆底座及東港建物驗收中。",
+      "items": [
+        {
+          "id": "R05-01",
+          "name": "六塊厝、屏潮高架六站及竹田舊站",
+          "status": "partial-art",
+          "requirement": "六塊厝平面，屏東/歸來/麟洛/西勢/竹田/潮州各站站位、站體、雙軌與平面/高架切換需來源查核；屏東、潮州大型站，竹田木造舊站及驛園與新站分離。"
+        },
+        {
+          "id": "R05-02",
+          "name": "潮州車輛基地及陽光小站",
+          "status": "source-pending",
+          "requirement": "以實際基地邊界、股道及廠房輪廓建模，不用扇形假股道或泛用站房；航空近景。"
+        },
+        {
+          "id": "R05-03",
+          "name": "崁頂、南州、鎮安、林邊、佳冬、東海、枋寮",
+          "status": "partial-art",
+          "requirement": "依臺鐵資料逐站校核高架/平面、雙軌區、站房及月台，特別鎮安高架需查；枋寮陸橋、藍皮意象館及藝術村。"
+        },
+        {
+          "id": "R05-04",
+          "name": "加祿、內獅、枋山、枋野及中央隧道",
+          "status": "partial-art",
+          "requirement": "確認加祿貨場、內獅候車亭、枋山山腰、枋野號誌站及隧道名稱/口位，原有南迴入口保持，不捏造延伸到山內的通行路線。"
+        },
+        {
+          "id": "R05-05",
+          "name": "單雙軌與接觸網、列車",
+          "status": "partial-art",
+          "requirement": "正式軌道資料辨別雙軌、單軌、道碴、枕木、門型電桿、隔音牆、高架橋；同軌會車避讓，車輪接觸與支柱接地、坡度、橋隧；不得把單縮景線宣稱真實雙軌。"
+        }
+      ],
+      "acceptance": "站名、實際模型錨點、站房與月台高程、11筆具名接地、列車輪面及動態會車、橋隧與近景。"
+    },
+    {
+      "id": "R06",
+      "priority": "P3",
+      "section": "六、魚塭及農田",
+      "baseline": "V5.65公開預覽215/249處來源魚塭，另WorldCover分類農田/森林及建成區；34魚塭未呈現。",
+      "items": [
+        {
+          "id": "R06-01",
+          "name": "沿海魚塭",
+          "status": "partial-art",
+          "requirement": "東港、林邊、佳冬、枋寮依原始不規則或規則魚塭多邊形，不把全部改矩形。水面色階、窄土堤、水車及水花/工寮依來源或明示教育示意，乾池狀態不冒充即時。"
+        },
+        {
+          "id": "R06-02",
+          "name": "屏北農業",
+          "status": "source-pending",
+          "requirement": "里港、高樹、九如、鹽埔水田、芋頭、蜜棗木瓜網室、鳳梨田等分布須農業資料支持。"
+        },
+        {
+          "id": "R06-03",
+          "name": "屏中農業",
+          "status": "source-pending",
+          "requirement": "萬丹、內埔、萬巒、竹田、新埤稻田/紅豆、檳榔、香蕉。"
+        },
+        {
+          "id": "R06-04",
+          "name": "屏南及半島農業",
+          "status": "source-pending",
+          "requirement": "佳冬枋寮蓮霧與遮陰網、枋山芒果、車城恆春洋蔥、滿州牧草與草坡；作物種類及區域明示非地籍。"
+        }
+      ],
+      "acceptance": "保持來源魚塭原位及地形淨空、農業分類與來源範圍，細緻堤埂、材質與手機效能。"
+    },
+    {
+      "id": "R07",
+      "priority": "P0",
+      "section": "七、33鄉鎮及海岸邊界",
+      "baseline": "33鄉鎮導覽已存在，V5.67分五組暫存；33個近似聚落錨點不是公所門口，原始港界不是潮汐岸線。",
+      "items": [
+        {
+          "id": "R07-01",
+          "name": "全部33鄉鎮導覽",
+          "status": "staged-awaiting-ci",
+          "requirement": "屏北8、屏中7、屏南及沿海9、原鄉8、離島1，所有原ID與座標保留。手機及桌面逐一取景。"
+        },
+        {
+          "id": "R07-02",
+          "name": "33鄉鎮公所及聚落座標",
+          "status": "source-pending",
+          "requirement": "逐一取得政府機關或公所地址、公開可核地理點，與模型既有近似鏡頭區分。不得以多邊形質心冒充入口；山區聚落、無障礙傳送仍需安全點。"
+        },
+        {
+          "id": "R07-03",
+          "name": "港界及海岸線",
+          "status": "partial-art",
+          "requirement": "枋寮、東港鹽埔、海口、後壁湖、白沙尾港、突堤與航標；行政界線、實際海岸、潮位及港口範圍分層；可合法取得的近期海岸與防波堤圖資比對，不把行政界線當陸地。"
+        }
+      ],
+      "acceptance": "33唯一導覽點、公所來源、鄉鎮歸屬、海岸線來源與可見形狀、船線淨空。"
+    },
+    {
+      "id": "R08",
+      "priority": "P3",
+      "section": "八、核心景點與建築風格",
+      "baseline": "四來源景點原位、東隆宮、鵝鑾鼻、花瓶岩、勝利星村等已有示意/模型；不等同完整真實建物。",
+      "items": [
+        {
+          "id": "R08-01",
+          "name": "屏東市核心",
+          "status": "partial-art",
+          "requirement": "勝利星村黑瓦與庭院、縣民公園工業遺構/殺蛇溪、總圖千禧公園、體育館、社福館及萬年溪景觀橋，各自核對原始位置與輪廓。"
+        },
+        {
+          "id": "R08-02",
+          "name": "屏北及客庄原鄉",
+          "status": "source-pending",
+          "requirement": "六堆客家園區大傘架、萬金聖母聖殿雙鐘塔、林後四林森林園區與二峰圳意象、地方石板屋與聚落。"
+        },
+        {
+          "id": "R08-03",
+          "name": "東港及琉球",
+          "status": "partial-art",
+          "requirement": "東隆宮黃金牌樓/廟頂、白沙尾花瓶岩蘑菇珊瑚礁、烏鬼洞/落日亭、礁岸及港口位置。"
+        },
+        {
+          "id": "R08-04",
+          "name": "恆春半島",
+          "status": "partial-art",
+          "requirement": "福安宮、海生館、海口港看海美術館、恆春四門及東門城牆、大尖山、鵝鑾鼻燈塔與圍牆、船帆石、龍磐公園、牡丹水庫與大壩；既有模型深化辨識度，未有者先核來源。不得為外觀任意改高程。"
+        },
+        {
+          "id": "R08-05",
+          "name": "四類聚落美術",
+          "status": "partial-art",
+          "requirement": "市區透天與街區、客庄紅瓦三合院、原鄉石板屋、半島渡假白/鵝黃建物遮棚；分類示意與真實建物分層，保持無碰撞及合理比例。"
+        }
+      ],
+      "acceptance": "逐景點來源、實際模型錨點、輪廓、地方建築風格、近景與遠景、地基。"
+    },
+    {
+      "id": "R09",
+      "priority": "P0/P5",
+      "section": "九、全域技術及美術",
+      "baseline": "V5.65接地、道路9點網格、森林材質與門窗shader；V5.66精確底座；V5.67 QA預設隔離暫存。",
+      "items": [
+        {
+          "id": "R09-01",
+          "name": "DSM與DTM地形支撐",
+          "status": "partial-art",
+          "requirement": "區分DSM與裸地DEM，優先有依據之DTM；平原低通與道路廊帶平整須保留堤防、橋隧、河岸、微地形，局部受控平滑與高差差分，禁止全面壓平50m以下地區。裙邊只在正確支撐面，有來源限制。"
+        },
+        {
+          "id": "R09-02",
+          "name": "荒溪型河川",
+          "status": "partial-art",
+          "requirement": "高屏溪、隘寮溪、林邊溪灰白礫石寬河床、辮狀淺水與沙洲按來源水系及季節分層，不把全河改深藍或造假支流。"
+        },
+        {
+          "id": "R09-03",
+          "name": "QA疊圖隔離",
+          "status": "staged-awaiting-ci",
+          "requirement": "V5.67玩家預設關閉所有交通鳥瞰圖示、縣道示意、參照線、港界、離岸界線、橋定位標記及人工QA pins；僅主開關啟用後明確選擇，關閉主開關清除，截圖驗收。"
+        },
+        {
+          "id": "R09-04",
+          "name": "大氣、海岸及底座",
+          "status": "partial-art",
+          "requirement": "遠山高度霧、色彩層次、柔和逆光與陰影；珊瑚礁/礫岸依地質來源，泡沫與波浪依岸形，底座截面平滑且不改行政/海岸幾何。"
+        },
+        {
+          "id": "R09-05",
+          "name": "LOD及動態載具",
+          "status": "partial-art",
+          "requirement": "平滑近遠景、固定真實水平坐標；渡輪避開港區障礙、單軌會車調度、NPC/輪椅/車輛動態支撐；未測不能標通過。"
+        }
+      ],
+      "acceptance": "同一候選SHA桌面手機的乾淨畫面、顯示QA開關測試、地形差分與接地、載具防穿模、實機效能。"
+    },
+    {
+      "id": "R10",
+      "priority": "P0-P5",
+      "section": "十、優先順序及持續全域維護",
+      "baseline": "保留P0浮空等修復、P1地理及交通、P2橋河海岸、P3聚落農業、P4生態、P5聲光與效能。",
+      "items": [
+        {
+          "id": "R10-01",
+          "name": "P0骨架與既有缺失",
+          "status": "active",
+          "requirement": "11站底座、2港區建物具名驗收；道路及DSM源資料、玩家QA隔離、33鄉鎮位置。"
+        },
+        {
+          "id": "R10-02",
+          "name": "P1核心地標",
+          "status": "active",
+          "requirement": "三大指標橋梁、環灣、站體及潮州基地、半島地標、道路完整性；獨立來源、不可套用臆測。"
+        },
+        {
+          "id": "R10-03",
+          "name": "P2-P5美術及生態",
+          "status": "active",
+          "requirement": "來源魚塭、作物與文化建築、荒溪、浪花、森林、遠山、保育物種與教育近景、光影音效、動態與效能。保留原優先級，不因本次清單刪去物種與動態物件。"
+        }
+      ],
+      "acceptance": "以真實候選測試、實際截圖、來源與人工驗收標記逐項更新；不得因提交程式或自動測試通過就全項標完成。"
+    }
+  ],
+  "maintenance": "既有AI每小時深化讀取本文件與latest-review，按實際候選證據更新各ID，不建立重複排程。GitHub十分鐘流程只做可實行的測試及發布門檻；不可假稱自動取得所有圖資或不中斷AI改模。V5.66先完成完整CI；V5.67暫存避免取消驗收。"
+}

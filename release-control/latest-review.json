@@ -78,11 +78,19 @@
     "last_observed_scheduled_completion": "2026-12-06T18:58:56Z",
     "latest_observed_main_pages_run": 47775419805,
     "latest_observed_main_pages_result": "success for separate V5.65 public test path",
-    "notes": "Ten-minute schedule retained, original art-preview and approved.json unchanged. V5.66 regression passed, browser running; keep candidate pinned and recheck named station/harbor evidence; do not publish stable until complete approval. Public test preview V5.65 separately deployed.",
+    "notes": "Ten-minute schedule retained, original art-preview and approved.json unchanged. V5.66 regression passed, browser running; keep candidate pinned and recheck named station/harbor evidence; do not publish stable until complete approval. Public test preview V5.65 separately deployed. Full-scope-v567.json is the item-ID backlog for upcoming AI cycles. V5.67 staged without interrupting V5.66. Read current CI before integrating; source-backed route/bridge and aesthetic acceptance unchanged.",
     "latest_observed_maintenance_run": 47770471576,
     "latest_observed_maintenance_result": "success; publish skipped"
   },
-  "nextStagedCandidate": null,
+  "nextStagedCandidate": {
+    "version": "V5.67",
+    "branch": "staging/v567-geography-art",
+    "sha": "052d5b1e52f772b8b93cc887d4829fcad7437dd9",
+    "base": "08c708b4c7d78d180479ec4458aa7fe3608294fc",
+    "state": "staged-not-in-ci-or-published",
+    "checks": 9,
+    "notes": "33 existing township anchors grouped without geographic moves; master QA off hides all reference overlays; correct Jinde red forked single steel arch from Highway Bureau photo, retain original source bridge footprint. Actual browser visual result pending. Full user V5.49 audit mapped to current baseline and tracked in full-scope-v567.json; no unverified geometry built."
+  },
   "lastCompletedCandidate": {
     "version": "V5.65",
     "sha": "5e190edd978369a801b50b21697430264a2eecec",
@@ -136,5 +144,19 @@
     "publicBrowser": "not independently checked",
     "release_approved": false,
     "originalPreviewUnchanged": true
+  },
+  "fullScopeReview": {
+    "path": "release-control/full-scope-v567.json",
+    "source": "user supplied V5.49 audit",
+    "groups": 10,
+    "items": 43,
+    "state": "ongoing-not-complete",
+    "sourceCorrections": [
+      "國道3號",
+      "高屏溪斜張橋",
+      "谷川大橋",
+      "進德大橋",
+      "鵬灣跨海大橋"
+    ]
   }
 }
