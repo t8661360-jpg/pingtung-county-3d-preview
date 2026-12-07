@@ -99,7 +99,7 @@ jobs:
         env:
           CANDIDATE: ${{ needs.gate.outputs.candidate }}
         run: |
-          node --test ground-control/policy.test.mjs
+          node --test ground-control/policy.test.mjs ground-control/extended-support.test.mjs ground-control/targeted-site-review.test.mjs
           node ground-control/check.mjs
       - uses: actions/upload-artifact@v4
         if: always()

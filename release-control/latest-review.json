@@ -24,13 +24,13 @@
   "pending": [
     {
       "priority": "P0",
-      "item": "V5.64 756 original/classified foundation samples, 2600/1600 tree roots resolved; Donglong 194 foundation samples. V5.65 station/rail pier/wheelchair/train and road/quay contact pending full actual evidence. Moving NPCs, vehicle slopes and actual terrain remain pending.",
+      "item": "V5.65 station pads 52 checked, 11 named pad-clearance unresolved. V5.66 exact footprint/vertical rail separation and physical mainland support repair; all 11 targets require same-position receipts on both devices. Fangliao frontage and dynamic vehicle/NPC support remain separately pending.",
       "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P1",
-      "item": "V5.64 four original fixed-source landmarks plus Donglong and Yanpu Jinhai Temple placed at recorded anchors. Parking garage/security office remain unplaced due source-footprint clearance; classify exact constraints, preserve source footprints and do not fabricate relocation. Remaining station/landmark coordinates pending.",
-      "status": "unresolved"
+      "item": "V5.65 parking garage and security office unplaced. V5.66 replace false market enclosing-circle overlap with exact source polygon distance; retain water, transport and reserved-site checks. Both buildings and previously placed Yanpu Jinhai Temple must pass unchanged-source footprint evidence.",
+      "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P1",
@@ -44,7 +44,7 @@
     },
     {
       "priority": "P2",
-      "item": "V5.64 215/249 mapped ponds shown, 34 unresolved. Yanpu temple placed but two harbor buildings blocked. Angular shore and sparse port model still inadequate. V5.65 mapped quay side walls pending.",
+      "item": "V5.64 215/249 mapped ponds shown, 34 unresolved. Yanpu temple placed but two harbor buildings blocked. Angular shore and sparse port model still inadequate. V5.65 mapped quay side walls pending. V5.66 exact source harbor placement attempted; no new pond or coastline geometry.",
       "status": "candidate-change-awaiting-ci"
     },
     {
@@ -65,73 +65,76 @@
   ],
   "notes": "24個重點畫面已檢視；其餘圖像未逐一審查。不將全域美術判定通過。公開版不變。",
   "currentCandidate": {
-    "version": "V5.65",
-    "sha": "5e190edd978369a801b50b21697430264a2eecec",
-    "ci_run_id": 47771423563,
-    "regression": "pending",
-    "browser": "pending",
+    "version": "V5.66",
+    "sha": "08c708b4c7d78d180479ec4458aa7fe3608294fc",
+    "ci_run_id": 47776632437,
+    "regression": "passed",
+    "browser": "in_progress",
     "release": "not-approved",
-    "notes": "Promoted only after V5.64 CI completed successfully. Includes prior station/rail/wheelchair support and this round's accepted-road nine-sample drape, edge paint clipping and shallow sides, obstruction group length diagnostics, two source quay boundary side surfaces, classified generic building facade shader. 12 new precommit synthetic assertions (30 total across staged follow-ups); actual current CI and visual effect unknown."
+    "notes": "Targeted repair 11 named station pads and 2 source harbor buildings; exact polygon/capsule transport clearance and conservative rendered rail lower envelope, physical mainland vs administrative raster seams, exact market footprint. 11 synthetic geometry assertions passed. Parking building source ring is disjoint from market by .094707903 model units while old enclosing circle overlaps. Actual V5.66 site outcomes pending browser evidence."
   },
   "maintenance": {
     "last_observed_scheduled_run": 47688519394,
     "last_observed_scheduled_completion": "2026-12-06T18:58:56Z",
-    "latest_observed_main_pages_run": 47749337886,
-    "latest_observed_main_pages_result": "success",
-    "notes": "V5.64 completed successfully before V5.65 fast-forward promotion. No forced update or duplicate schedules. Ten-minute GitHub schedule retained; last observed cron run still 47688519394. Hourly AI task remains enabled based on prior readback. No public approval; candidate new evidence required.",
+    "latest_observed_main_pages_run": 47775419805,
+    "latest_observed_main_pages_result": "success for separate V5.65 public test path",
+    "notes": "Ten-minute schedule retained, original art-preview and approved.json unchanged. V5.66 regression passed, browser running; keep candidate pinned and recheck named station/harbor evidence; do not publish stable until complete approval. Public test preview V5.65 separately deployed.",
     "latest_observed_maintenance_run": 47770471576,
     "latest_observed_maintenance_result": "success; publish skipped"
   },
   "nextStagedCandidate": null,
   "lastCompletedCandidate": {
-    "version": "V5.64",
-    "sha": "9f6093698d4948edb1a7d4526eb0b0d7450a0785",
-    "ci_run_id": 47768780155,
-    "browser_artifact": 16038461623,
+    "version": "V5.65",
+    "sha": "5e190edd978369a801b50b21697430264a2eecec",
+    "ci_run_id": 47771423563,
+    "browser_artifact": 16039199883,
     "regression": "passed",
     "browser": "passed",
     "visualReview": {
-      "inspectedScreens": 14,
-      "desktop": 7,
-      "mobile": 7,
-      "totalArtifactScreens": 105,
-      "decision": "not-approved",
+      "decision": "public-test-preview-only; not-approved",
       "issues": [
-        "Harbor market and shore geometry remain simplified; visible angular banks and sparse small buildings",
-        "Two source harbor buildings rejected by footprint clearance",
-        "Ecology models visible in six dedicated views but low-detail stylized surfaces; left detail overlay occupies substantial screen area",
-        "Road gaps, remaining actual source geometry, bridge and terrain detail require review"
+        "11 named station pad-clearance failures",
+        "2 source harbor building placement failures",
+        "34 unresolved source pond candidates",
+        "road, geographic and visual fidelity incomplete"
       ]
     },
     "measurements": {
-      "originalFoundations": 54,
-      "classifiedFoundations": 702,
-      "unresolvedFoundations": 0,
-      "desktopTreeRoots": 2600,
-      "mobileTreeRoots": 1600,
-      "unresolvedTreeRoots": 0,
-      "exactAnchorLandmarks": 4,
-      "donglong": {
-        "placed": true,
-        "offset": 0,
-        "scale": 0.4,
-        "foundationSamples": 194
-      },
-      "harborBuildings": {
-        "placed": [
-          "鹽埔進海宮"
-        ],
-        "unresolved": [
-          "東港漁港立體停車場",
-          "東港漁港安檢所"
-        ],
-        "reason": "source-footprint-clearance"
-      },
+      "stationPadsChecked": 52,
+      "stationPadsUnresolved": 11,
+      "stationTargetNames": [
+        "屏東",
+        "歸來",
+        "麟洛",
+        "六塊厝",
+        "西勢",
+        "潮州",
+        "林邊",
+        "崁頂",
+        "佳冬",
+        "東海",
+        "加祿"
+      ],
+      "harborUnplaced": [
+        "東港漁港立體停車場",
+        "東港漁港安檢所"
+      ],
+      "harborPlaced": [
+        "鹽埔進海宮"
+      ],
       "mappedPonds": 215,
-      "mappedPondsSource": 249,
-      "ecologyViews": 6,
-      "ecologyModelsPlaced": 3,
-      "note": "Placement and algorithm receipts; not survey, engineering or full visual verification."
+      "mappedPondsSource": 249
     }
+  },
+  "publicTestPreview": {
+    "version": "V5.65",
+    "path": "art-preview-v565/",
+    "candidate_sha": "5e190edd978369a801b50b21697430264a2eecec",
+    "main_commit": "ec414c9bc54f15a392014ef1b7deeb0cdde17b26",
+    "pages_run": 47775419805,
+    "pages": "success",
+    "publicBrowser": "not independently checked",
+    "release_approved": false,
+    "originalPreviewUnchanged": true
   }
 }

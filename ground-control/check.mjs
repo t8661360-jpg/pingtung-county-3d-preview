@@ -1,9 +1,13 @@
 import {readFileSync,existsSync,mkdirSync,writeFileSync,appendFileSync} from 'node:fs';
 import {contactReview} from './policy.mjs';
+import {targetedSiteReview,STATIONS,BUILDINGS} from './targeted-site-review.mjs';
 const read=p=>{try{return p&&existsSync(p)?JSON.parse(readFileSync(p,'utf8')):null;}catch{return null;}};
 const source=read('location-audit-output/browser-source.json');
 const exact=source?.candidate===process.env.CANDIDATE&&/^[a-f0-9]{40}$/.test(source.candidate);
-const result=contactReview(exact?read(process.env.LOCATION_BROWSER_JSON):null);
+const receipt=exact?read(process.env.LOCATION_BROWSER_JSON):null;
+const result=contactReview(receipt);
+result.targetedSiteRepairs=targetedSiteReview(receipt,STATIONS,BUILDINGS);
+result.ready=result.ready&&result.targetedSiteRepairs.ready;
 mkdirSync('location-audit-output',{recursive:true});
 writeFileSync('location-audit-output/ground-contact-report.json',JSON.stringify({candidate:process.env.CANDIDATE,source:exact?source:null,...result},null,2));
 if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'ready='+String(result.ready)+'\n');
