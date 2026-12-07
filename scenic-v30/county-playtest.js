@@ -57,7 +57,8 @@ import {pilotSurface} from './mainland-ridge-pilot.js?v=v536';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
 import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=v537';
 import {FANG_LIAO_STATION,fangliaoFrontage} from './fangliao-station-layout.js';
-import {addFangliaoStation} from './fangliao-station-art.js';
+import {addFangliaoStation} from './fangliao-station-art.js?v=v578';
+import {fangliaoFoundationSpec} from './fangliao-foundation-v578.js?v=v578';
 import {QINGZHOU_MAIN,qingzhouShore} from './qingzhou-main-beach-layout.js';
 import {mountQingzhouMainBeach} from './qingzhou-main-beach.js';
 import {southFoothillSurface} from './south-foothill-surface.js?v=20261205-fangshan-shared-ridge';
@@ -669,10 +670,16 @@ try{
   stationReceipts.push({name:p?.name??'unknown',kind:p?.kind??'unknown',point:p?.point??null,padBottom:p?.bottom??null,padTop:p?.top??null,...evidence,installed,existingFoundation:existing});
   return fit;
  };
+ const frontageSpec=fangliaoFoundationSpec(fangliao);
+ const recordFrontage=()=>{
+  if(!frontageSpec){stationReceipts.push({name:'枋寮',kind:'frontage-foundation',status:'unresolved',reason:'frontage-model-or-base-unavailable',installed:false});return;}
+  recordStationPad(frontageSpec.pad);
+  Object.assign(stationReceipts.at(-1),{footprintMode:'actual-model-plaza-box-v578',modelOrigin:frontageSpec.origin,modelDimensions:frontageSpec.dimensions,onPlatform:frontageSpec.onPlatform});
+ };
  for(const p of [...northStation.supportPads,...linbianScene.supportPads])recordStationPad(p);
  for(const name of LEGACY_PLATFORM_NAMES)if(!clearPlatforms.some(d=>d.name===name))stationReceipts.push({name,kind:'side-platform',status:'unresolved',reason:'platform-layout-not-placed',installed:false});
  for(const d of clearPlatforms){
-  if(d.name==='枋寮'&&fangliao?.onPlatform){stationReceipts.push({name:d.name,kind:'side-platform',status:'existing-frontage',reason:'existing station frontage uses verified platform footprint; separate support check pending',installed:false});continue;}
+  if(d.name==='枋寮'&&fangliao?.onPlatform){recordFrontage();continue;}
   const base=Math.max(heightAt(...d.position),illustrativeArt?hillside.grade(...d.anchor):0);
   const footing=d.name==='內獅'?fitCountyPlatform(d,heightAt,base):null,top=footing?.top??base;
   // Keep previous platform level and the pre-existing Neishi apron, never
@@ -681,8 +688,10 @@ try{
   addClearStation(sc,d.name,d,top,footing?.ring);
   if(footing)host.dataset.neishiFoundation='terrain-fitted';
  }
+ if(!fangliao?.onPlatform)recordFrontage();
+ host.dataset.fangliaoFoundationAudit=JSON.stringify(stationReceipts.find(p=>p.name==='枋寮'&&p.kind==='frontage-foundation'));
  mountSkirts(sc,stationBuffer,new T.MeshStandardMaterial({color:'#b6ac93',roughness:.96,side:T.DoubleSide}),'車站地面支撐與月台原位地基');
- host.dataset.stationGroundAudit=JSON.stringify({mode:'existing-model-pads-natural-support',method:'exact-footprint-transport-and-physical-land-v566',checked:stationReceipts.length,installed:stationReceipts.filter(p=>p.installed).length,unresolved:stationReceipts.filter(p=>p.status==='unresolved').length,entries:stationReceipts,coveragePending:['actual station footprints and engineering elevations','rail bridge piers and elevated platform structural load','Fangliao frontage and Zhutian heritage','actual terrain triangle and visual review']});
+ host.dataset.stationGroundAudit=JSON.stringify({mode:'existing-model-pads-natural-support',method:'exact-footprint-transport-and-physical-land-v566',checked:stationReceipts.length,installed:stationReceipts.filter(p=>p.installed).length,unresolved:stationReceipts.filter(p=>p.status==='unresolved').length,entries:stationReceipts,coveragePending:['actual station footprints and engineering elevations','rail bridge piers and elevated platform structural load','Fangliao surveyed footprint and Zhutian heritage support','actual terrain triangle and visual review']});
  host.dataset.fangliaoFrontage=String(Boolean(fangliao));
  if(fangliao){
   addFangliaoStation(sc,fangliao);

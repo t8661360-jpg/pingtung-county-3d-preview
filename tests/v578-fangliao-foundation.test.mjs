@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fangliaoFoundationSpec} from '../scenic-v30/fangliao-foundation-v578.js';
+import {planStationPad} from '../scenic-v30/station-support-v565.js';
+import {foundationSkirt} from '../scenic-v30/ground-contact-v560.js';
+import {exactCellCover,footprintConflict} from '../scenic-v30/footprint-support-v566.js';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+test('shared existing plaza mesh footprint and dimensions are exact',()=>{
+ const fit={pos:[10,20],top:.12,bottom:.05,size:.5,theta:0};
+ const a=fangliaoFoundationSpec(fit);
+ near(a.local.height,.183);near(a.local.width,3.11);near(a.local.depth,1.232);
+ near(a.pad.top,.128);near(a.pad.bottom,.0365);
+ near(dist(a.pad.ring[0],a.pad.ring[1]),1.555);near(dist(a.pad.ring[1],a.pad.ring[2]),.616);
+ near(a.pad.point[0],10);near(a.pad.point[1],20.0125);
+ const b=fangliaoFoundationSpec({...fit,depthScale:.2,theta:Math.PI/2,onPlatform:true});
+ near(dist(b.pad.ring[1],b.pad.ring[2]),.2464);near(dist(b.pad.ring[0],b.pad.ring[1]),1.555);
+ near(b.pad.point[0],10.005);near(b.pad.point[1],20);assert.deepEqual(b.origin,fit.pos);assert.equal(b.onPlatform,true);
+ for(const bad of [null,{...fit,top:NaN},{...fit,depthScale:0},{...fit,top:-1}])assert.equal(fangliaoFoundationSpec(bad),null);
+});
+test('existing station planner accepts dry support and rejects unknown water and transport conflict',()=>{
+ const s=fangliaoFoundationSpec({pos:[0,0],top:0,bottom:0,size:.66,depthScale:.45,theta:.3,onPlatform:true});
+ assert.ok(s.pad.bottom<0&&s.pad.top>0);
+ const opts={groundAt:()=>0,landAt:()=> 'main',clear:()=>true,cover:exactCellCover,skirt:foundationSkirt,footprintCheck:p=>footprintConflict(p.ring,[],{top:p.top,allowElevated:false})};
+ const good=planStationPad(s.pad,opts);
+ assert.equal(good.status,'contact-or-embedded');assert.ok(good.foundationSamples>0&&good.geometry.ok);
+ assert.equal(planStationPad(s.pad,{...opts,landAt:()=>null}).status,'unresolved');
+ assert.equal(planStationPad(s.pad,{...opts,groundAt:()=>NaN}).status,'unresolved');
+ assert.equal(planStationPad(s.pad,{...opts,footprintCheck:()=>({ok:false,conflicts:['rail']})}).reason,'pad-transport-conflict');
+});
