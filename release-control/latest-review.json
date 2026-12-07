@@ -24,12 +24,12 @@
   "pending": [
     {
       "priority": "P0",
-      "item": "V5.66 actual desktop/mobile receipts 52 station pads checked, 0 unresolved; all 11 named failures resolved in model. 20/20 train wheel sample matches. Actual movement, all terrain and structure foundations remain separately pending; V5.67 must preserve.",
+      "item": "V5.66 actual desktop/mobile receipts 52 station pads checked, 0 unresolved; all 11 named failures resolved in model. 20/20 train wheel sample matches. Actual movement, all terrain and structure foundations remain separately pending; V5.67 must preserve. V5.68 staged sampled regional house support; separate rejected site counts, no arbitrary deep skirts. Full rendered and moving-object verification pending.",
       "status": "partially-verified"
     },
     {
       "priority": "P1",
-      "item": "V5.66 both previously blocked Donggang source buildings and Yanpu temple placed. V5.67 33-town grouped navigation and 56 supplied coordinate seed comparison; 14 township seeds differ >100m from existing approximate reference, independently verify office/source coordinates before moving. Preserve exact harbor source footprints.",
+      "item": "V5.66 both previously blocked Donggang source buildings and Yanpu temple placed. V5.67 33-town grouped navigation and 56 supplied coordinate seed comparison; 14 township seeds differ >100m from existing approximate reference, independently verify office/source coordinates before moving. Preserve exact harbor source footprints. Official Eluanbi lighthouse coordinate 120.8526667E,21.90225N, source https://www.motcmpb.gov.tw/?NodeId=10132&SiteId=1; actual rendered anchor discrepancy and physical footprint still pending. Do not relocate based solely on user seeds.",
       "status": "candidate-change-awaiting-ci"
     },
     {
@@ -49,8 +49,8 @@
     },
     {
       "priority": "P3",
-      "item": "V5.64 forest surface improved but settlements sparse and simplistic. V5.65 classified generic walls gain procedural window/door/trim with no new footprint; verify actual shader and visuals. Terrain, true field parcels and real facades pending.",
-      "status": "candidate-change-awaiting-ci"
+      "item": "V5.68 four illustrative regional styles across 33 existing township IDs, flat/gable/hip roofs, brick/slate seam textures and sampled foundations; existing class50 sites and house centers preserved where eligible, separate rejected-site accounting. Liudui and Wanjin source footprints and existing Eluanbi/Donglong visual detail remain pending. Actual 4-style screenshots and site coverage not verified.",
+      "status": "staged-awaiting-ci"
     },
     {
       "priority": "P4",
@@ -59,8 +59,8 @@
     },
     {
       "priority": "P5",
-      "item": "V5.65 preserve short-circuit clearance checks, bounded mesh detail and derivative-filtered facade shader. Actual GPU performance and sound/light quality not measured; UI overlay still substantial in ecology views. V5.67 developer-overlay master reset, animated source-pond material with reduced-motion and derivative fade. Shader compile, actual device FPS, draw calls and Safari remain pending.",
-      "status": "candidate-change-awaiting-ci"
+      "item": "V5.65 preserve short-circuit clearance checks, bounded mesh detail and derivative-filtered facade shader. Actual GPU performance and sound/light quality not measured; UI overlay still substantial in ecology views. V5.67 developer-overlay master reset, animated source-pond material with reduced-motion and derivative fade. Shader compile, actual device FPS, draw calls and Safari remain pending. V5.68 bounded distance/altitude haze added to existing outdoor standard materials while retaining fog and display datum. Confirm shader compile, near/far visuals, performance and Safari. Proposed GeoTIFF edge flood-fill does not prove true ocean and wetland classes; source distance field and river area masks not yet built.",
+      "status": "staged-awaiting-ci"
     }
   ],
   "notes": "24個重點畫面已檢視；其餘圖像未逐一審查。不將全域美術判定通過。公開版不變。",
@@ -68,8 +68,8 @@
     "version": "V5.67",
     "sha": "5020775d6246ba98158ff5e1c81cb2cb94487f7e",
     "ci_run_id": 47780621248,
-    "regression": "pending",
-    "browser": "pending",
+    "regression": "passed",
+    "browser": "in_progress",
     "release": "not-approved",
     "notes": "Includes previous clean QA defaults, 33-town grouping, Jinde red steel forked single arch; additional polygon-contained pond animation/reflections and comparison-only 33 township/23 landmark seeds with official bridge facts. 16 precommit synthetic/roster checks over two stages. Actual current CI and visual effect pending. No unverified coordinates, fixed-depth bridge geometry, invented road links, blanket terrain smoothing, multiple-train offset or guessed bascule pivot applied."
   },
@@ -78,11 +78,19 @@
     "last_observed_scheduled_completion": "2026-12-06T18:58:56Z",
     "latest_observed_main_pages_run": 47775419805,
     "latest_observed_main_pages_result": "success for separate V5.65 public test path",
-    "notes": "V5.66 full CI completed and actual receipts checked before V5.67 fast-forward. New full-scope backlog retained, source seed review linked. Ten-minute schedule and approved.json unchanged; do not certify remaining all-county geometry or artistic quality.",
+    "notes": "V5.67 regression passed and browser still running on exact candidate. V5.68 staged independently; promote only after current CI is complete, preserve source-based checks and existing cadence. Do not duplicate schedule, modify approval receipt, or publish unverified candidate.",
     "latest_observed_maintenance_run": 47770471576,
     "latest_observed_maintenance_result": "success; publish skipped"
   },
-  "nextStagedCandidate": null,
+  "nextStagedCandidate": {
+    "version": "V5.68",
+    "branch": "staging/v568-regional-art",
+    "sha": "7055ae7bedfd6791e614184724c42736c5c87517",
+    "base": "5020775d6246ba98158ff5e1c81cb2cb94487f7e",
+    "state": "staged-not-ci-verified",
+    "checks": 15,
+    "notes": "Four regional generic building styles on already-approved WorldCover class50 sites, same site and house centers; 25 roof-envelope samples plus wall-edge checks, terrain-fit foundations, reject and count unsafe sites. At most eight shared wall/roof instanced meshes and one foundation mesh, not total draw-call measurement. Bounded display-space height haze on outdoor standard materials. Maritime Port Bureau lighthouse coordinate and flash pattern recorded, seed difference ~5m; existing actual tower not yet relocated. Source mask/river/coast field and source footprint for Liudui/Wanjin pending. Preserve V5.67 validation and all previous verified station/harbor and pond results."
+  },
   "lastCompletedCandidate": {
     "version": "V5.66",
     "sha": "08c708b4c7d78d180479ec4458aa7fe3608294fc",

@@ -9,7 +9,12 @@
       "sha": "5020775d6246ba98158ff5e1c81cb2cb94487f7e",
       "run": 47780621248
     },
-    "staged": null,
+    "staged": {
+      "version": "V5.68",
+      "sha": "7055ae7bedfd6791e614184724c42736c5c87517",
+      "branch": "staging/v568-regional-art",
+      "state": "staged-not-ci-verified"
+    },
     "lastCompleted": {
       "version": "V5.66",
       "sha": "08c708b4c7d78d180479ec4458aa7fe3608294fc",
@@ -267,7 +272,7 @@
           "id": "R06-01",
           "name": "沿海魚塭",
           "status": "candidate-change-awaiting-ci",
-          "requirement": "東港、林邊、佳冬、枋寮依原始不規則或規則魚塭多邊形，不把全部改矩形。水面色階、窄土堤、水車及水花/工寮依來源或明示教育示意，乾池狀態不冒充即時。 V5.67 source-polygon contained ripple/reflection with no extra water mesh; retain 215 accepted source ponds and 34 pending; actual device validation."
+          "requirement": "東港、林邊、佳冬、枋寮依原始不規則或規則魚塭多邊形，不把全部改矩形。水面色階、窄土堤、水車及水花/工寮依來源或明示教育示意，乾池狀態不冒充即時。 V5.67 source-polygon contained ripple/reflection with no extra water mesh; retain 215 accepted source ponds and 34 pending; actual device validation. Do not infer aquaculture from WorldCover class80/90 and flood-fill alone; source-specific polygons retained."
         },
         {
           "id": "R06-02",
@@ -345,13 +350,13 @@
           "id": "R08-04",
           "name": "恆春半島",
           "status": "partial-art",
-          "requirement": "福安宮、海生館、海口港看海美術館、恆春四門及東門城牆、大尖山、鵝鑾鼻燈塔與圍牆、船帆石、龍磐公園、牡丹水庫與大壩；既有模型深化辨識度，未有者先核來源。不得為外觀任意改高程。"
+          "requirement": "福安宮、海生館、海口港看海美術館、恆春四門及東門城牆、大尖山、鵝鑾鼻燈塔與圍牆、船帆石、龍磐公園、牡丹水庫與大壩；既有模型深化辨識度，未有者先核來源。不得為外觀任意改高程。 Maritime Port Bureau official lighthouse coordinate now recorded; source-to-model anchor discrepancy and actual tower foundation still need audit."
         },
         {
           "id": "R08-05",
           "name": "四類聚落美術",
-          "status": "partial-art",
-          "requirement": "市區透天與街區、客庄紅瓦三合院、原鄉石板屋、半島渡假白/鵝黃建物遮棚；分類示意與真實建物分層，保持無碰撞及合理比例。"
+          "status": "staged-awaiting-ci",
+          "requirement": "市區透天與街區、客庄紅瓦三合院、原鄉石板屋、半島渡假白/鵝黃建物遮棚；分類示意與真實建物分層，保持無碰撞及合理比例。 V5.68 four regional meshes per style, actual footprint support samples and separate rejection ledger; actual screenshots pending."
         }
       ],
       "acceptance": "逐景點來源、實際模型錨點、輪廓、地方建築風格、近景與遠景、地基。"
@@ -383,8 +388,8 @@
         {
           "id": "R09-04",
           "name": "大氣、海岸及底座",
-          "status": "partial-art",
-          "requirement": "遠山高度霧、色彩層次、柔和逆光與陰影；珊瑚礁/礫岸依地質來源，泡沫與波浪依岸形，底座截面平滑且不改行政/海岸幾何。"
+          "status": "staged-awaiting-ci",
+          "requirement": "遠山高度霧、色彩層次、柔和逆光與陰影；珊瑚礁/礫岸依地質來源，泡沫與波浪依岸形，底座截面平滑且不改行政/海岸幾何。 V5.68 bounded display-height haze integrated; source shoreline field and full actual render pending."
         },
         {
           "id": "R09-05",
@@ -464,5 +469,35 @@
       }
     ],
     "constraints": "No blind copy of supplied fixed-scale bridge geometry, mixed engineering elevations, invented 65×45m pond parcels, uniform DSM flattening, reversed GLSL smoothstep, or unverified siding lateral offsets. Current train is one shuttle; do not claim multiple-train collision guarantee."
+  },
+  "additionalModules": {
+    "source": "user supplied two pasted texts on V5.66 M2-M4 including bridges/shaders/rail dispatcher and regional buildings/GeoTIFF masks/landmark pack",
+    "date": "2026-12-07",
+    "implementedStaged": [
+      "M3 four styles on existing class50 approved miniature sites, sampled footprint and terrain skirts",
+      "M4 distance- and elevation-dependent atmosphere integrated into existing outdoor material pipeline"
+    ],
+    "sourceFacts": [
+      {
+        "name": "鵝鑾鼻燈塔",
+        "point": [
+          120.85266666666666,
+          21.90225
+        ],
+        "lightHeightAboveSeaM": 56.4,
+        "flash": "白光10秒週期，明1秒暗9秒",
+        "source": "https://www.motcmpb.gov.tw/?NodeId=10132&SiteId=1",
+        "status": "official reference; model position/physical dimensions not yet verified"
+      }
+    ],
+    "pending": [
+      "high-resolution source shoreline distance field and independently mapped river-area masks",
+      "Liudui/Wanjin independent source footprints and geometry",
+      "existing lighthouse true model position, base and visual refinement",
+      "Donglong gate existing source-anchor retention and visual refinement",
+      "actual screenshot and shader compilation",
+      "desktop/mobile/Safari performance metrics"
+    ],
+    "constraints": "Do not copy center-height-only skirt, unrotated corner sample, fixed underground depth, unknown metre scaling, rectangular pond replacement, blanket wetlands-as-fishponds or edge-connected ocean flood-fill as verified geography. Never treat all homes as real buildings or all settlements as one cultural identity."
   }
 }
