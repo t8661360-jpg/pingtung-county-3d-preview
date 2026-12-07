@@ -1,0 +1,24 @@
+{
+  "version": "V5.65",
+  "channel": "public-test-preview",
+  "release_approved": false,
+  "candidate_sha": "5e190edd978369a801b50b21697430264a2eecec",
+  "ci_run_id": 47771423563,
+  "browser_artifact_id": 16039199883,
+  "desktop_automated": "passed",
+  "mobile_automated": "passed",
+  "visual_review": {
+    "desktop_sample_screens": 12,
+    "mobile_sample_screens": 12,
+    "decision": "preview-only; not full artistic/geographic acceptance"
+  },
+  "known_issues": [
+    "11 unresolved station support samples",
+    "2 mapped harbor buildings not placed",
+    "34 mapped pond candidates not rendered (including 1 overlap)",
+    "Road network gaps and 93 national structure-unknown source edges",
+    "Visual fidelity, bridge/river heights and actual device performance not fully validated"
+  ],
+  "original_public_path": "../art-preview/",
+  "note": "Only HTML preview label and limitations added; candidate scenic-v30, bay-demo and source documents reused by Git tree SHA. Existing art-preview and release approval unchanged. No formal navigation, engineering or land survey use."
+}
