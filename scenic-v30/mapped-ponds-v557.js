@@ -17,8 +17,9 @@ export function decodePonds(encoded){
  return out;
 }
 export const MAPPED_PONDS=decodePonds(POND_PACKED);
+import {polygonCellCover} from './continuity-v563.js?v=v563';
 export function planMappedPonds(ponds,{geo,landAt,heightAt,clear}){
- const out=[],rejected={overlap:0,invalid:0,clearance:0,terrain:0};
+ const out=[],rejected={overlap:0,invalid:0,clearance:0,terrain:0},clearanceAudit={circleAccepted:0,polygonRecovered:0,polygonRejected:0,cellSamples:0,budgetRejected:0};
  for(const pond of ponds){
   // One generalized source ring touches two others by <8 m²; do not double-render.
   if(pond.id===998672588){rejected.overlap++;continue;}
@@ -30,8 +31,9 @@ export function planMappedPonds(ponds,{geo,landAt,heightAt,clear}){
   for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length],n=Math.max(1,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.035));for(let k=0;k<n;k++){const t=k/n,p=[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];samples.push(p,[(p[0]+x)/2,(p[1]+z)/2]);}}
   const heights=samples.map(p=>heightAt(...p));
   if(!samples.every(p=>landAt(...p)==='main')||!heights.every(Number.isFinite)||Math.max(...heights)-Math.min(...heights)>.10){rejected.terrain++;continue;}
-  if(!clear(x,z,radius+.025)){rejected.clearance++;continue;}
+  if(clear(x,z,radius+.025))clearanceAudit.circleAccepted++;
+  else {const fit=polygonCellCover(ring,clear);clearanceAudit.cellSamples+=fit.samples;if(!fit.ok){clearanceAudit.polygonRejected++;if(fit.reason==='budget')clearanceAudit.budgetRejected++;rejected.clearance++;continue;}clearanceAudit.polygonRecovered++;}
   out.push({id:pond.id,ring,x,z,radius,y:Math.max(...heights)+.018});
  }
- return {ponds:out,source:ponds.length,rejected,rendered:out.length,mode:'osm-mapped-pond-outline-illustrative-surface'};
+ return {ponds:out,source:ponds.length,rejected,rendered:out.length,clearanceAudit,mode:'osm-mapped-pond-outline-illustrative-surface'};
 }

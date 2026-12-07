@@ -1,13 +1,15 @@
 import * as T from 'three';
 import {fitBeachShore,beachRows,BEACH_BANDS,beachPatchClear} from './beach-shore-model.js?v=v527-global';
-export function mountCountyBeaches(scene,beaches,landAt,clear){
+import {fitDryBeachRows} from './continuity-v563.js?v=v563';
+export function mountCountyBeaches(scene,beaches,landAt,clear,heightAt=()=>0){
  const vertices=[],rgba=[],faces=[],counts={};
  const ink=BEACH_BANDS.map(b=>new T.Color(b[2]));
  for(const {name,town,points} of beaches){
   const side=town==='T22'?'isle':'main';let count=0;
   for(const run of fitBeachShore(points,landAt,side,clear)){
    let last=null,previous=null;
-   for(const row of beachRows(run,landAt,side,clear)){
+   for(const raw of beachRows(run,landAt,side,clear)){
+    const row=fitDryBeachRows(raw,heightAt,landAt,side);
     if(!row){last=null;previous=null;continue;}
     const start=vertices.length/3;
     row.forEach(({point:[x,z],y,alpha},i)=>{vertices.push(x,y,z);rgba.push(ink[i].r,ink[i].g,ink[i].b,alpha);});

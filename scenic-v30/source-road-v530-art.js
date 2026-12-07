@@ -4,7 +4,7 @@ export function mountSourceRoads(scene,paths,opts){
  const vertices=[],indices=[],paint=[],paintIndices=[],stats=[];
  for(const {name,points,halfWidth=.11,status} of paths){
   if(status==='horizontal-reference-only')continue;
-  const result=planSourceRoad(points,{...opts,halfWidth});
+  const result=planSourceRoad(points,{...opts,halfWidth});opts.onPlan?.({name,result});
   if(opts.onAccepted)for(const s of result.segments)opts.onAccepted({points:[s.p,s.q],halfWidth,buffer:.04});
   for(const {p,q,nx,nz} of result.segments){
    const o=vertices.length/3;

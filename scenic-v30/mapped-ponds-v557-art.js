@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {MAPPED_PONDS,planMappedPonds} from './mapped-ponds-v557.js?v=v557';
+import {MAPPED_PONDS,planMappedPonds} from './mapped-ponds-v557.js?v=v563';
 export function mountMappedPonds(scene,opts){
  const p=planMappedPonds(MAPPED_PONDS,opts),positions=[],colors=[],indices=[],edges=[];
  const palette=['#428c90','#528f83','#367c86','#619d91'].map(x=>new T.Color(x));
@@ -15,5 +15,5 @@ export function mountMappedPonds(scene,opts){
   const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.02,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));mesh.name='OSM 養殖池來源輪廓縮景（非實測高程）';scene.add(mesh);
   const eg=new T.BufferGeometry();eg.setAttribute('position',new T.Float32BufferAttribute(edges,3));const edge=new T.LineSegments(eg,new T.LineBasicMaterial({color:0xb9b58e}));edge.name='養殖池來源邊緣';scene.add(edge);
  }
- return {source:p.source,rejected:p.rejected,rendered:p.rendered,mode:p.mode,footprints:p.ponds.map(q=>({x:q.x,z:q.z,radius:q.radius,kind:'mapped-pond'}))};
+ return {source:p.source,rejected:p.rejected,rendered:p.rendered,clearanceAudit:p.clearanceAudit,mode:p.mode,footprints:p.ponds.map(q=>({x:q.x,z:q.z,radius:q.radius,kind:'mapped-pond'}))};
 }
