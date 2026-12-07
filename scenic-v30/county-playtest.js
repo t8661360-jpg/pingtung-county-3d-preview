@@ -114,7 +114,7 @@ import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
 import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v567';
 import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
 import {mountHarborBuildings} from './harbor-source-v564-art.js?v=v566';
-import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v563';
+import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v567';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v562';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
 const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('#town');
@@ -1062,7 +1062,7 @@ try{
  host.dataset.sourceRoadSurfaceDetail=JSON.stringify({mode:'source-strip-midpoint-drape-and-clearance-ledger',routes:[...sourceRoadStats,...nationalGround].map(({name,shown,pendingLength,drape,obstructions})=>({name,shown,pendingLength,drape,obstructions}))});
  const coverRoadClear=makeRouteClearance([...protection,...acceptedNational,...[...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:.14,buffer:.14}))]);
  const mappedWater=mountMappedPonds(sc,{geo,landAt,heightAt,clear:(x,z,r)=>coverRoadClear([x,z],r+.025)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.025)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.025)});
- const {footprints:mappedFootprints,...mappedReceipt}=mappedWater;originalArt.footprints.push(...mappedFootprints);host.dataset.mappedPonds=JSON.stringify(mappedReceipt);
+ const {footprints:mappedFootprints,setSeconds:setPondSeconds,...mappedReceipt}=mappedWater;originalArt.footprints.push(...mappedFootprints);host.dataset.mappedPonds=JSON.stringify(mappedReceipt);
  const coverArt=mountCoverScenery(sc,worldcover,{geo,heightAt,landAt,mobile:mobileArt,clear:(x,z,r)=>
   coverRoadClear([x,z],r+.10)&&
   dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&
@@ -1577,7 +1577,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   placesV541.update(clock,cam,r.domElement,activeId);
   const ecoVisible=ecology.update(clock,{overview,reduced:reduceMotion.matches,hidden:document.hidden,focusId:activeId});
   host.dataset.ecologyFrame=JSON.stringify(ecology.frame(activeId));
-   finish.setSeconds(reduceMotion.matches?0:clock);
+   finish.setSeconds(reduceMotion.matches?0:clock);setPondSeconds(reduceMotion.matches?0:clock);
   const westNear=westShore.center&&Math.hypot(p[0]-westShore.center[0],p[1]-westShore.center[1])<56;
   westShore.update(reduceMotion.matches?1.65:clock,Boolean(overview||westNear),Boolean(westNear&&!overview));
   const eastNear=eastShore.center&&Math.hypot(p[0]-eastShore.center[0],p[1]-eastShore.center[1])<36;
