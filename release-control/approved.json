@@ -4,13 +4,14 @@
   "run_id": null,
   "browser_artifact_id": null,
   "reviewed_at": null,
-  "review_notes": "候選版仍待完整地物位置及視覺驗收，不發布。",
+  "review_notes": "V5.60 人物與建築接地、地物位置、實際美術仍待同SHA完整驗收。",
   "checks": {
     "desktop_visual": false,
     "mobile_visual": false,
     "geography": false,
     "no_regression": false,
     "source_limitations_disclosed": false,
-    "location_accuracy": false
+    "location_accuracy": false,
+    "ground_contact": false
   }
 }

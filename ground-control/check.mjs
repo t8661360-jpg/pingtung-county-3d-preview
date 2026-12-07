@@ -1,0 +1,11 @@
+import {readFileSync,existsSync,mkdirSync,writeFileSync,appendFileSync} from 'node:fs';
+import {contactReview} from './policy.mjs';
+const read=p=>{try{return p&&existsSync(p)?JSON.parse(readFileSync(p,'utf8')):null;}catch{return null;}};
+const source=read('location-audit-output/browser-source.json');
+const exact=source?.candidate===process.env.CANDIDATE&&/^[a-f0-9]{40}$/.test(source.candidate);
+const result=contactReview(exact?read(process.env.LOCATION_BROWSER_JSON):null);
+mkdirSync('location-audit-output',{recursive:true});
+writeFileSync('location-audit-output/ground-contact-report.json',JSON.stringify({candidate:process.env.CANDIDATE,source:exact?source:null,...result},null,2));
+if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'ready='+String(result.ready)+'\n');
+if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,'## 全域接地首輪巡檢\n'+JSON.stringify(result.results.map(({label,ready})=>({label,ready})))+'\n\n尚未涵蓋的接觸面仍須實際驗收，不以抽樣代替全圖。\n');
+console.log(JSON.stringify(result,null,2));
