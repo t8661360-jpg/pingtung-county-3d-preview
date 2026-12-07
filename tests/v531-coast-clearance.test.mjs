@@ -21,7 +21,7 @@ test('indexed route clearance agrees with original exact geometry',()=>{
  for(let i=0;i<1400;i++){const p=[Math.sin(i*2.12)*9,Math.cos(i*3.14)*9],r=(i%12)/13;assert.equal(fast(p,r),hasClearFootprint(p,r,routes));}
 });
 test('surface joins cannot bridge a rejected source interval',()=>{
- const data=planSourceRoad([[0,0],[1,0],[1,1]],{heightAt:()=>0,clear:()=>true});assert.ok(sourceRoadJoins(data.segments,()=>true).joins.length>=2);
+ const data=planSourceRoad([[0,0],[1,0],[1,1]],{heightAt:()=>0,clear:()=>true});const turn=sourceRoadJoins(data.segments,()=>true);assert.equal(turn.joins.length,1);assert.ok(turn.joins[0].slice(1).every(p=>p[0]>=1-1e-9&&p[1]<=1e-9),'only exterior gap needs a face');
  assert.ok(sourceRoadJoins(data.segments,()=>false).rejected>0);
  const gap=planSourceRoad([[0,0],[1,0],[1,1]],{heightAt:()=>0,clear:(x,z)=>x<.4||z>.6});assert.ok(gap.pending>0);assert.equal(gap.unresolved.length,gap.pending);assert.equal(sourceRoadJoins(gap.segments,()=>true).joins.length,0);
 });

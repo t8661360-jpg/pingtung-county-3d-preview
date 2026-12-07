@@ -3,7 +3,7 @@ import {planCoverScenery} from './worldcover-v530-model.js?v=v531';
 import {forestCanopyTile} from './forest-surface-v559.js?v=v559';
 import {foundationSkirt} from './ground-contact-v560.js?v=v560';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v560';
-import {treeRootFit} from './fixed-ground-v561.js?v=v561';
+import {fitGroundedStem,groundedAudit,recordRoot} from './grounded-vegetation-v574.js?v=v574';
 import {settlementFacade} from './settlement-facade-v565.js?v=v565b';
 import {REGIONS,SPECS,planRegionalSite,roofTriangles} from './regional-buildings-v568.js?v=v568';
 import {treeCanopyStyle} from './canopy-style-v555.js?v=v555';
@@ -35,11 +35,10 @@ export function mountCoverScenery(scene,cover,opts){
   for(let j=0;j<5;j++){const u=(j-2)*w*.16;for(let k=0;k<3;k++)quad(p,u-.014,d*(k/3-.5)*.87,u+.014,d*((k+1)/3-.5)*.87,p.tone>.5?'#e0c488':'#496c42',.027);}
  }
  if(fi.length){const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(fp,3));geometry.setAttribute('color',new T.Float32BufferAttribute(fc,3));geometry.setIndex(fi);geometry.computeVertexNormals();const fields=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));fields.name='農地分類貼地縮景';fields.receiveShadow=true;g.add(fields);}
- const stems=make(new T.CylinderGeometry(.72,1,1,6),data.trees.length,'森林分類樹幹'),crowns=make(new T.IcosahedronGeometry(1,1),data.trees.length*2,'森林分類樹冠');
- const rootAudit={checked:0,adjusted:0,unresolved:0,maxOriginalGap:0};
- data.trees.forEach((p,i)=>{const {stem,crowns:parts}=treeCanopyStyle(p),fit=treeRootFit(p,stem,opts.heightAt);rootAudit.checked++;
-  if(!fit)rootAudit.unresolved++;else{rootAudit.adjusted++;rootAudit.maxOriginalGap=Math.max(rootAudit.maxOriginalGap,fit.maxOriginalGap);}
-  set(stems,i,p,stem.radius,fit?.height??stem.height,stem.radius,fit?.centerY??(p.y+stem.y),'#81674c');parts.forEach((c,k)=>set(crowns,i*2+k,{...p,x:p.x+c.dx,z:p.z+c.dz},c.rx,c.ry,c.rz,p.y+c.y,c.color,((p.i+p.j)%9)*.7));});
+ const rootAudit=groundedAudit(),grounded=[];
+ for(const p of data.trees){const {stem,crowns:parts}=treeCanopyStyle(p),fit=fitGroundedStem({x:p.x,z:p.z,oldBottom:p.y+stem.y-stem.height/2,top:p.y+stem.y+stem.height/2,radius:stem.radius,heightAt:opts.heightAt,landAt:opts.landAt});if(recordRoot(rootAudit,fit))grounded.push({p,stem,parts,fit});}
+ const stems=make(new T.CylinderGeometry(.72,1,1,6),grounded.length,'森林分類樹幹'),crowns=make(new T.IcosahedronGeometry(1,1),grounded.length*2,'森林分類樹冠');
+ grounded.forEach(({p,stem,parts,fit},i)=>{set(stems,i,p,stem.radius,fit.height,stem.radius,fit.centerY,'#81674c');parts.forEach((c,k)=>set(crowns,i*2+k,{...p,x:p.x+c.dx,z:p.z+c.dz},c.rx,c.ry,c.rz,p.y+c.y,c.color,((p.i+p.j)%9)*.7));});
  const buckets=Object.fromEntries(Object.keys(REGIONS).map(k=>[k,[]])),accepted=[],rejectedReasons={},foundationBuffer={positions:[],indices:[]},foundationAudit={checked:0,filled:0,unresolved:0,intrusion:0,maxOriginalGap:0,samples:0};
  for(const p of data.buildings){const fit=planRegionalSite(p,{...opts,foundationSkirt});if(!fit.ok){rejectedReasons[fit.reason]=(rejectedReasons[fit.reason]??0)+1;continue;}accepted.push(p);buckets[fit.style].push(...fit.houses);for(const q of fit.houses){const f=q.foundation;foundationAudit.checked++;foundationAudit.samples+=q.samples;foundationAudit.maxOriginalGap=Math.max(foundationAudit.maxOriginalGap,f.maxGap);if(f.indices.length){appendSkirt(foundationBuffer,f);foundationAudit.filled++;}}}
  const meshes=[],styles={},roofGeometries={flat:new T.BoxGeometry(1,1,1).translate(0,.5,0)};
@@ -55,5 +54,5 @@ export function mountCoverScenery(scene,cover,opts){
  mountSkirts(g,foundationBuffer,new T.MeshStandardMaterial({color:'#b0a797',roughness:.94,side:T.DoubleSide}),'分類聚落依地形取樣基座');
  for(const m of [stems,crowns,...meshes])if(m){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();}
  const regionalBuildings={mode:'four-regional-style-groups-on-approved-classified-sites',styles,candidateSites:data.buildings.length,placedSites:accepted.length,rejectedSites:data.buildings.length-accepted.length,rejectedReasons,houseCount:foundationAudit.checked,instancedWallRoofMeshes:meshes.length,foundationMeshes:Number(foundationBuffer.indices.length>0),unchangedCenters:true,sampleModelOnly:true};
- return {fields:data.fields.length,trees:data.trees.length,buildings:accepted.length,foundationAudit,rootAudit,facadeStyle:'regional-v568-procedural-window-door-and-roof-forms',facadeBuildings:foundationAudit.checked,regionalBuildings,canopyStyle:'v555-bounded-two-layer',footprints:[...accepted,...data.trees].map(p=>({x:p.x,z:p.z,radius:p.radius,kind:'cover-miniature'}))};
+ return {fields:data.fields.length,trees:grounded.length,buildings:accepted.length,foundationAudit,rootAudit,facadeStyle:'regional-v568-procedural-window-door-and-roof-forms',facadeBuildings:foundationAudit.checked,regionalBuildings,canopyStyle:'v555-bounded-two-layer',footprints:[...accepted,...grounded.map(e=>e.p)].map(p=>({x:p.x,z:p.z,radius:p.radius,kind:'cover-miniature'}))};
 }

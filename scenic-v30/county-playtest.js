@@ -30,7 +30,7 @@ import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
 import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
 import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
 import {makeRouteClearance} from './route-clearance-index.js?v=v531';
-import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v568';
+import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v574';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
 import {mountSourceRoads} from './source-road-v530-art.js?v=v573';
@@ -51,7 +51,7 @@ import {addGangkouRiver} from './gangkou-river-art.js?v=v532';
 import {addJialeshuiShore} from './jialeshui-shore-art.js?v=v537';
 import {addSouthwestShore} from './southwest-shore-art.js?v=v537';
 import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-recessed-ridgeline';
-import {mountRidgeForest} from './ridge-forest-pilot.js?v=art-v4';
+import {mountRidgeForest} from './ridge-forest-pilot.js?v=v574';
 import {mountLandscapeMosaic} from './county-landscape-mosaic.js?v=art-v4';
 import {pilotSurface} from './mainland-ridge-pilot.js?v=v536';
 import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
@@ -1035,8 +1035,8 @@ try{
    !linbianWaterModel.sample(x,z,r+.12)&&!laisheModel.sample(x,z,r+.12)&&
    creekModel.channels.every(c=>distanceToRoute([x,z],c.route.points)>r+.45)&&
    originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.18)&&
-   reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.20));
-  originalArt.footprints.push(...trees);host.dataset.ridgeForest=String(trees.length);
+   reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.20),landAt);
+  originalArt.footprints.push(...trees);host.dataset.ridgeForest=String(trees.length);host.dataset.ridgeRootAudit=JSON.stringify(trees.audit);
  }
 
  const landscapeMosaic=illustrativeArt?mountLandscapeMosaic(sc,{geo,heightAt,landAt,mobile:mobileArt,clear:(x,z,r)=>

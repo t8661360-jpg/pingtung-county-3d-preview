@@ -1,6 +1,7 @@
 // Art-only woods for the Wutai shoulder pilot: not a claim about land cover or species.
 import * as T from 'three';
-export function mountRidgeForest(parent,center,heightAt,clear){
+import {fitGroundedStem,groundedAudit,recordRoot} from './grounded-vegetation-v574.js?v=v574';
+export function mountRidgeForest(parent,center,heightAt,clear,landAt){
  const trees=[];
  const x0=center[0],z0=center[1],hash=(x,z)=>{const n=Math.sin(x*127.1+z*311.7)*43758.5453;return n-Math.floor(n);};
  for(let i=-19;i<=21;i++)for(let j=-17;j<=15;j++){
@@ -26,17 +27,17 @@ export function mountRidgeForest(parent,center,heightAt,clear){
   [new T.IcosahedronGeometry(.23,1),'#6b9b66',.15,.64,-.06,.95,1.06,.90],
   [new T.IcosahedronGeometry(.19,1),'#89aa68',-.12,.72,.09,.91,.88,1.04]
  ];
+ const rootAudit=groundedAudit(),grounded=[];trees.forEach((d,i)=>{const breadth=.88+hash(i+17,i-3)*.22,stretch=.91+hash(i-9,i+2)*.25;const fit=fitGroundedStem({x:d.x,z:d.z,oldBottom:d.y+(.20-.24)*d.size*stretch,top:d.y+(.20+.24)*d.size*stretch,radius:.055*d.size*breadth,heightAt,landAt,maxExtension:.55});if(recordRoot(rootAudit,fit))grounded.push({...d,breadth,stretch,fit});});
  const t=new T.Object3D(),color=new T.Color();
  for(const [geo,base,x,y,z,sx,sy,sz] of specs){
-  if(!trees.length)break;
-  const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({color:'#ffffff',roughness:.94}),trees.length);
+  if(!grounded.length)break;
+  const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({color:'#ffffff',roughness:.94}),grounded.length);
   mesh.name='霧臺山坡｜多層闊葉林';mesh.receiveShadow=true;
-  trees.forEach((d,i)=>{
-   const angle=d.tone*Math.PI*2,c=Math.cos(angle),s=Math.sin(angle);
-   const breadth=.88+hash(i+17,i-3)*.22;
-   const stretch=.91+hash(i-9,i+2)*.25;
-   t.position.set(d.x+(x*c-z*s)*d.size,d.y+y*d.size*stretch,d.z+(x*s+z*c)*d.size);
-   t.scale.set(d.size*sx*breadth,d.size*sy*stretch,d.size*sz*breadth);
+  grounded.forEach((d,i)=>{
+   const angle=d.tone*Math.PI*2,c=Math.cos(angle),s=Math.sin(angle),{breadth,stretch,fit}=d;
+   const stem=geo===specs[0][0];
+   t.position.set(d.x+(x*c-z*s)*d.size,stem?fit.centerY:d.y+y*d.size*stretch,d.z+(x*s+z*c)*d.size);
+   t.scale.set(d.size*sx*breadth,stem?fit.height/.48:d.size*sy*stretch,d.size*sz*breadth);
    t.rotation.set(0,-angle,0);t.updateMatrix();
    mesh.setMatrixAt(i,t.matrix);
    color.set(base).multiplyScalar(.82+.29*d.tone);mesh.setColorAt(i,color);
@@ -45,5 +46,5 @@ export function mountRidgeForest(parent,center,heightAt,clear){
   if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
   mesh.computeBoundingSphere();parent.add(mesh);
  }
- return trees;
+ grounded.audit=rootAudit;return grounded;
 }
