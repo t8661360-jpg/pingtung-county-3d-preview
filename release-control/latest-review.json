@@ -34,8 +34,8 @@
     },
     {
       "priority": "P1",
-      "item": "National/provincial/county road and rail coverage, exact route connectivity, crossings/bridge/tunnel elevation and visual scale. No new road centerline in V5.62; preserve mapped geometry and explicit missing segments.",
-      "status": "unresolved"
+      "item": "V5.63 adds clearance-only depth 3 and length-partition gap ledger: aligned existing surface candidate is not proof of road identity, grade or continuity. Await actual rendered recovery lengths. National 93 unknown, county roads, full rail continuity remain unresolved.",
+      "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P2",
@@ -44,8 +44,8 @@
     },
     {
       "priority": "P2",
-      "item": "East Donggang/Yanpu ports, market geometry, beach shore, Dapeng water body, remaining pond rejects and all shoreline/river continuity. No new source polygon in V5.62.",
-      "status": "unresolved"
+      "item": "V5.63 unchanged source pond polygon cell clearance fallback and dry beach support; actual recovery counts pending. East Donggang/Yanpu ports, market, remaining bridges, full river and shoreline geometry unresolved.",
+      "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P3",
@@ -65,19 +65,21 @@
   ],
   "notes": "24個重點畫面已檢視；其餘圖像未逐一審查。不將全域美術判定通過。公開版不變。",
   "currentCandidate": {
-    "version": "V5.62",
-    "sha": "095b7420880fdeb325839fa9167e521fd9c46232",
-    "ci_run_id": 47764572494,
+    "version": "V5.63",
+    "sha": "e9360d4ddd6c5d54341db591d4c614981540a134",
+    "ci_run_id": 47765247179,
     "regression": "pending",
     "browser": "pending",
     "release": "not-approved",
-    "notes": "V5.60 regression/browser completed successfully; V5.61 regression completed successfully, browser in progress at last check. V5.62 actual commit addresses P0/P1 contact and fixed placement, P2 source-footprint Dapeng bridge superstructure, P3 field/urban shading, P4 three region-level illustrative species, P5 ocean-vs-inland audio, LOD and render counters. No new public preview."
+    "notes": "V5.61 regression passed, browser still running at last check. V5.62 pending run 47764572494 cancelled by newer V5.63 push; V5.63 contains those changes, not previously verified. V5.63 adds bounded source road clearance refinement and gap ledger, full polygon cell clearance fallback for unchanged mapped pond outlines, terrain-fit dry beach bands. Nine precommit synthetic assertions passed. Real rendered coverage/counts pending."
   },
   "maintenance": {
     "last_observed_scheduled_run": 47688519394,
     "last_observed_scheduled_completion": "2026-12-06T18:58:56Z",
     "latest_observed_main_pages_run": 47749337886,
     "latest_observed_main_pages_result": "success",
-    "notes": "Ten-minute cron active but sparse observed triggers. Initial combined workflow_run/push configuration failed before any jobs (run 47749764408); exact validation message unavailable. Remove potentially self-referential workflow_run trigger and distinguish main workflow name. Retain maintenance-file push, schedule and dispatch; preserve all release gates and concurrency. No AI editing agent configured."
+    "notes": "Keep existing ten-minute cron and maintenance-file push trigger. Last observed schedule remains sparse. Candidate concurrency serializes full renders but newer push supersedes pending runs; V5.62 cancelled, V5.63 pending behind V5.61. Do not count cancelled/pending as passed, and avoid unnecessary candidate pushes until evidence available. No AI editing agent configured.",
+    "latest_observed_maintenance_run": 47764732900,
+    "latest_observed_maintenance_result": "success; publication skipped"
   }
 }
