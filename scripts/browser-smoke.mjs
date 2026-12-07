@@ -14,7 +14,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v557',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v558',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -39,7 +39,7 @@ try{
    const roadAudit=JSON.parse(status.roadRibbonAudit);assert.ok(roadAudit.length>=4);assert.ok(roadAudit.every(x=>x.omitted===0&&x.width.invalid===0&&Math.abs(x.width.min-style.roadFull)<1e-8&&Math.abs(x.width.max-style.roadFull)<1e-8),JSON.stringify(roadAudit));
    const plotAudit=JSON.parse(status.plotWaterAudit);assert.ok(plotAudit.accepted>=12);assert.equal(plotAudit.unsafe,0);
    const neishi=JSON.parse(status.neishiRailBridge);assert.equal(neishi.active,true);assert.ok(neishi.sourceGap<.025&&neishi.waterGap<.025);assert.ok(neishi.rise>.28);
-   const info=page.locator('#county-info'),infoToggle=page.locator('#county-info-toggle');assert.equal(await info.evaluate(e=>e.open),false);assert.ok(!(await page.locator('#build-version').isVisible()));assert.ok(!(await page.locator('#btn-hud-open-passport').isVisible()));const compactRect=await info.boundingBox();assert.ok(compactRect.width<=85&&compactRect.height<=46,JSON.stringify(compactRect));await infoToggle.click();assert.equal(await info.evaluate(e=>e.open),true);assert.match(await page.locator('#build-version').textContent(),/V5\.57/);assert.ok(await page.locator('#place').isVisible());await infoToggle.click();assert.ok(!(await page.locator('#place').isVisible()));await infoToggle.click();assert.ok(await page.locator('#btn-hud-open-passport').isVisible());
+   const info=page.locator('#county-info'),infoToggle=page.locator('#county-info-toggle');assert.equal(await info.evaluate(e=>e.open),false);assert.ok(!(await page.locator('#build-version').isVisible()));assert.ok(!(await page.locator('#btn-hud-open-passport').isVisible()));const compactRect=await info.boundingBox();assert.ok(compactRect.width<=85&&compactRect.height<=46,JSON.stringify(compactRect));await infoToggle.click();assert.equal(await info.evaluate(e=>e.open),true);assert.match(await page.locator('#build-version').textContent(),/V5\.58/);assert.ok(await page.locator('#place').isVisible());await infoToggle.click();assert.ok(!(await page.locator('#place').isVisible()));await infoToggle.click();assert.ok(await page.locator('#btn-hud-open-passport').isVisible());
    assert.equal(await page.locator('[data-travel-group]').count(),5);const corridors=JSON.parse(status.countyCorridors);assert.equal(corridors.status,'approximate-not-drivable');assert.deepEqual(corridors.routes.map(r=>r.code),['200','200甲']);assert.ok(corridors.routes.every(r=>r.vertices>1));
    await page.locator('#v547-lighting').selectOption('sunset');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'sunset');await page.locator('#v547-lighting').selectOption('mist');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'mist');await page.locator('#v547-lighting').selectOption('sunny');
    await page.locator('#v547-guide-open').click();assert.ok(await page.locator('#v547-landmark-guide').isVisible());await page.locator('#v547-landmark-guide header button').click();
@@ -169,13 +169,14 @@ try{
     const previous=await viewRevision();await clickGrouped(id);
     if(await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
     await waitView(previous);
-    if(id==='donggang-market-view'){const d=await page.locator('#world').evaluate(e=>({...e.dataset}));assert.equal(d.marketCloseView,'true');const [x,z]=d.cameraFocus.split(',').map(Number),[cx,,cz]=d.cameraPosition.split(',').map(Number);assert.ok(Math.hypot(cx-x,cz-z)<3.5);}
+    if(id==='donggang-market-view'){const d=await page.locator('#world').evaluate(e=>({...e.dataset}));assert.equal(d.marketCloseView,'true');const labels=JSON.parse(d.coastalSceneLabels);assert.equal(labels.clean,true);assert.equal(labels.waterfront,0);assert.equal(labels.mainlandFerryMarkers,0);assert.equal(labels.market,false);const [x,z]=d.cameraFocus.split(',').map(Number),[cx,,cz]=d.cameraPosition.split(',').map(Number);assert.ok(Math.hypot(cx-x,cz-z)<3.5);}
+    if(['donggang-estuary-view','mapped-ponds-view','dapeng-lagoon-view'].includes(id)){const labels=JSON.parse(await page.locator('#world').getAttribute('data-coastal-scene-labels'));assert.equal(labels.clean,true);assert.equal(labels.waterfront,0);assert.equal(labels.mainlandFerryMarkers,0);assert.equal(labels.market,false);}
     await page.screenshot({path:'audit-output/screens/'+label+'-'+name+'.png',timeout:30000});
    }
    if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
    const previousCounty=await viewRevision();await page.locator('#art-county-view').click();
    await page.locator('#play-tools > summary').click();
-   await waitView(previousCounty);
+   await waitView(previousCounty);const restored=JSON.parse(await page.locator('#world').getAttribute('data-coastal-scene-labels'));assert.equal(restored.clean,false);assert.equal(restored.market,true);assert.ok(restored.waterfront>0);
    await page.screenshot({path:'audit-output/screens/'+label+'-county.png',timeout:30000});
    assert.equal(await info.evaluate(e=>e.open),false);await page.screenshot({path:'audit-output/screens/'+label+'-county-clean.png',timeout:30000});
    await page.locator('#play-tools > summary').click();

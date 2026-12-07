@@ -24,9 +24,9 @@ function segmentedWall(g,segments,y,material,name){
  if(!ix.length)return;
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(ix);geo.computeVertexNormals();const mesh=new T.Mesh(geo,material);mesh.name=name;g.add(mesh);
 }
-function sign(g,p,name){const cv=document.createElement('canvas');cv.width=512;cv.height=112;const c=cv.getContext('2d');c.fillStyle='#f9efd5';c.fillRect(0,0,512,112);c.strokeStyle='#496e65';c.lineWidth=6;c.strokeRect(3,3,506,106);c.fillStyle='#344b42';c.font='bold 43px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(name,256,56,490);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tx,depthWrite:false}));s.position.set(p[0],.55,p[1]);s.scale.set(1.05,.23,1);g.add(s);}
+function sign(g,p,name){const cv=document.createElement('canvas');cv.width=512;cv.height=112;const c=cv.getContext('2d');c.fillStyle='#f9efd5';c.fillRect(0,0,512,112);c.strokeStyle='#496e65';c.lineWidth=6;c.strokeRect(3,3,506,106);c.fillStyle='#344b42';c.font='bold 43px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(name,256,56,490);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tx,depthWrite:false}));s.position.set(p[0],.55,p[1]);s.scale.set(1.05,.23,1);g.add(s);return s;}
 export function mountWaterfront(scene,m,bay,geo){
- const g=new T.Group();g.name='東港溪及雙港來源水岸';scene.add(g);
+ const g=new T.Group(),labels=[];g.name='東港溪及雙港來源水岸';scene.add(g);
  flat(g,m.river.ring,-.30,mat('#4e9497'),'東港溪下游');
  const stone=new T.MeshStandardMaterial({color:'#b4ae95',side:T.DoubleSide,roughness:.96});
  segmentedWall(g,m.coastWalls,-.73,stone,'雙港海岸外緣');
@@ -59,7 +59,7 @@ export function mountWaterfront(scene,m,bay,geo){
    const base=point(.53,s,.14),top=point(.53,s,.48);connect(base,top,.009,mastMat);
    for(const t of [.12,.27,.40,.66,.79,.92]){connect(top,point(t,s,.145),.0026,cableMat);jindeCables++;}
   }
-  sign(g,[(a[0]+end[0])/2,(a[1]+end[1])/2],b.name);
+  labels.push(sign(g,[(a[0]+end[0])/2,(a[1]+end[1])/2],b.name));
  }
  // The actual mapped footprint replaces the invented rectangular market.
  const walls=new T.ExtrudeGeometry(shape(m.market),{depth:.10,bevelEnabled:false});walls.rotateX(-Math.PI/2);const building=new T.Mesh(walls,mat('#e6d5b6'));building.name='華僑市場來源建築輪廓（牆面示意）';building.position.y=.012;g.add(building);
@@ -67,6 +67,6 @@ export function mountWaterfront(scene,m,bay,geo){
  const roof=marketRoof(m.market,triangles);
  const surface=(faces,color,name)=>{if(!faces.length)return;const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(faces.flat(2),3));q.computeVertexNormals();const mesh=new T.Mesh(q,new T.MeshStandardMaterial({color,roughness:.86,side:T.DoubleSide}));mesh.name=name;g.add(mesh);};
  surface(roof.faces,'#557c7e','華僑市場雙坡屋頂（美術示意，來源輪廓內）');surface(roof.edgeFaces,'#d9c9a9','華僑市場山牆（美術示意）');
- sign(g,geo(120.43733,22.47047),'鹽埔漁港');sign(g,geo(120.4442,22.4669),'東港漁港');
- return {coast:m.coast.length,bridges:m.bridges.length,piers:m.piers.length,breakwaters:m.breakwaters.length,market:m.market.length,jindeBridgeStyle:'source-tagged-cable-stayed-illustrative',jindeFootprintVertices:jindeFootprint.length,jindeCables,marketRoofFaces:roof.faces.length,marketRoofStyle:'footprint-clipped-gable-illustrative',marketCenter:roof.center,lagoonSlopeEdges:banks.banks.length,lagoonFallbackEdges:banks.fallback.length};
+ labels.push(sign(g,geo(120.43733,22.47047),'鹽埔漁港'),sign(g,geo(120.4442,22.4669),'東港漁港'));
+ return {setLabelsVisible(visible){for(const label of labels)label.visible=Boolean(visible);return labels.filter(label=>label.visible).length;},labelCount:labels.length,coast:m.coast.length,bridges:m.bridges.length,piers:m.piers.length,breakwaters:m.breakwaters.length,market:m.market.length,jindeBridgeStyle:'source-tagged-cable-stayed-illustrative',jindeFootprintVertices:jindeFootprint.length,jindeCables,marketRoofFaces:roof.faces.length,marketRoofStyle:'footprint-clipped-gable-illustrative',marketCenter:roof.center,lagoonSlopeEdges:banks.banks.length,lagoonFallbackEdges:banks.fallback.length};
 }

@@ -101,7 +101,8 @@ import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-m
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v517-water-mask';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
-import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v557';
+import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v558';
+import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
 import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v557';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v530';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
@@ -864,7 +865,7 @@ try{
   g.fillStyle='#243e35';g.font='bold 44px system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(isBaisha?'白沙觀光港':isDafu?'大福漁港':harborNames[crossing.key][idx],128,51,229);
   const tex=new T.CanvasTexture(label);tex.colorSpace=T.SRGBColorSpace;
   const sign=new T.Sprite(new T.SpriteMaterial({map:tex}));sign.position.set(0,isBaisha?2.16:isDafu?2.21:2.5,0);sign.scale.set(isBaisha||isDafu?2.56:3.4,isBaisha||isDafu?.96:1.275,1);port.add(sign);
-  harborSigns.push({key:crossing.key,idx,sign,spot,baseX:sign.scale.x,baseY:sign.scale.y});
+  harborSigns.push({key:crossing.key,idx,sign,spot,marker:port,baseX:sign.scale.x,baseY:sign.scale.y});
   markerCount++;
  }
  host.dataset.harborMarkers=String(markerCount);
@@ -1451,7 +1452,11 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   const arrivalFocus=arrivalSign?pos.map((x,i)=>T.MathUtils.lerp(x,arrivalSign.spot[i],nudge)):pos;
   const framedZoom=cameraZoom*(1+framing*(smallView?.82:.08));
   const p=look??(overview?overviewOrigin:arrivalFocus),harborView=peekName==='枋寮漁港',slopeView=peekName==='加祿至內獅山坡',westView=peekName==='枋寮以南礫岸',coastView=peekName===QINGZHOU_MAIN.name||westView||peekName==='南灣主圖砂岸',portalView=peekName==='枋山站以東｜南迴線入山'&&fangshanPortal,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
-  const marketView=!overview&&peekName==='東港華僑市場｜來源建築輪廓';marketLabel.visible=!marketView;marketPin.visible=!marketView;host.dataset.marketCloseView=String(marketView);
+  const marketView=!overview&&peekName==='東港華僑市場｜來源建築輪廓';const cleanCoast=coastalSceneryMode(peekName,overview);marketLabel.visible=!cleanCoast;marketPin.visible=!cleanCoast;host.dataset.marketCloseView=String(marketView);
+  const shownWaterLabels=waterfrontArt.setLabelsVisible(!cleanCoast);
+  // These shelters are game markers, not surveyed port buildings. Keep ferry logic intact.
+  for(const h of harborSigns){const visible=!(cleanCoast&&h.idx===0);h.marker.visible=visible;h.sign.visible=visible;}
+  host.dataset.coastalSceneLabels=JSON.stringify({clean:cleanCoast,waterfront:shownWaterLabels,mainlandFerryMarkers:harborSigns.filter(h=>h.idx===0&&h.marker.visible).length,market:marketLabel.visible});
    const h=(overview?555:marketView?1.7:harborView?6.8:slopeView?8.8:coastView?5.7:portalView?5.25:stationView?1.7:21)*framedZoom,back=(overview?272:marketView?1.8:harborView?1.28:slopeView?11:coastView?6.8:portalView?fangshanPortal.approach[1]:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
   const focusHeight=overview||portalView?0:heightAt(...p);
   const xOffset=(overview?38:marketView?.75:harborView?-1.8:slopeView?-19:coastView?-9.2:portalView?fangshanPortal.approach[0]:stationView?fangliao.n[0]*6.8:12)*framedZoom;
