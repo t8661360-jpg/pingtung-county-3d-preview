@@ -24,112 +24,114 @@
   "pending": [
     {
       "priority": "P0",
-      "item": "V5.63 static walk zero gap, 758 foundation checks and 2600/1600 root samples resolved. V5.64 adds harbor and Donglong foundations. Actual placement, moving NPCs, wheelchairs/vehicles, stations, bridge supports and actual terrain pending. V5.65 staged station ground supports and static four-wheel wheelchair tests; actual integration/render evidence pending. Additional staged V5.65 rail pier supports and four analytical wheel tread samples per visible carriage; unresolved ground/waterline/cap collision, off-rail contacts and full moving wheelchair/vehicles still pending.",
+      "item": "V5.64 756 original/classified foundation samples, 2600/1600 tree roots resolved; Donglong 194 foundation samples. V5.65 station/rail pier/wheelchair/train and road/quay contact pending full actual evidence. Moving NPCs, vehicle slopes and actual terrain remain pending.",
       "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P1",
-      "item": "Four fixed landmarks zero offset; Donglong unplaced in V5.63. V5.64 source point and harbor outlines awaiting rendered evidence.",
-      "status": "candidate-change-awaiting-ci"
+      "item": "V5.64 four original fixed-source landmarks plus Donglong and Yanpu Jinhai Temple placed at recorded anchors. Parking garage/security office remain unplaced due source-footprint clearance; classify exact constraints, preserve source footprints and do not fabricate relocation. Remaining station/landmark coordinates pending.",
+      "status": "unresolved"
     },
     {
       "priority": "P1",
-      "item": "68 planned roads with 84.3049 model units unresolved and 93 unknown national edges. V5.64 export adds Hengchun components and national source edges. Tai26 reference proximity 97.56% not verified pavement. County/local road and rail coverage pending. Staged train wheel gauge and railhead contact corrected against actual ribbon geometry; no new roadway/rail centerlines.",
+      "item": "V5.65 nine-sample pavement mesh and clearance obstruction groups; preserve all source spans and unknown structure flags. National 93 unknown edges, residual length, county/local road and rail network completeness remain pending.",
       "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P2",
-      "item": "Dapeng illustrative A tower and nine stays verified by receipt; V5.64 Donggang source deck and approach fragments. Other bridges and rivers pending. V5.65 existing elevated rail pier anchors fitted to natural terrain or explicitly illustrative waterline; actual river bed, structural survey and road bridges still unresolved.",
+      "item": "V5.64 Donggang deck source outline and earlier Dapeng bridge rendered; visual fidelity and actual structural/river survey pending. V5.65 rail pier support, waterline-only quay side geometry and explicit unresolved spans.",
       "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P2",
-      "item": "215/249 ponds shown, 34 remaining (1 overlap,33 clearance). Harbor and shore visual quality inadequate. V5.64 harbor buildings awaiting evidence.",
+      "item": "V5.64 215/249 mapped ponds shown, 34 unresolved. Yanpu temple placed but two harbor buildings blocked. Angular shore and sparse port model still inadequate. V5.65 mapped quay side walls pending.",
       "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P3",
-      "item": "Forest texture improved, terrain and settlement art remain simplified. Need terrain, facade and parcel review.",
-      "status": "unresolved"
-    },
-    {
-      "priority": "P4",
-      "item": "Three illustrative regional ecology models placed in V5.63. V5.64 actual bounds camera and close-up screenshot tests.",
+      "item": "V5.64 forest surface improved but settlements sparse and simplistic. V5.65 classified generic walls gain procedural window/door/trim with no new footprint; verify actual shader and visuals. Terrain, true field parcels and real facades pending.",
       "status": "candidate-change-awaiting-ci"
     },
     {
+      "priority": "P4",
+      "item": "V5.64 turtle, deer, buzzard six close-up views inspected and visible; simplified art and overlay remain. Actual habitat/physical animation not certified; future refine materials, lighting and verified species sources.",
+      "status": "partially-verified"
+    },
+    {
       "priority": "P5",
-      "item": "Audio controls passed automated tests; sound quality, actual GPU FPS and light/shadow quality pending. V5.64 ecology camera focus tests.",
+      "item": "V5.65 preserve short-circuit clearance checks, bounded mesh detail and derivative-filtered facade shader. Actual GPU performance and sound/light quality not measured; UI overlay still substantial in ecology views.",
       "status": "candidate-change-awaiting-ci"
     }
   ],
   "notes": "24個重點畫面已檢視；其餘圖像未逐一審查。不將全域美術判定通過。公開版不變。",
   "currentCandidate": {
-    "version": "V5.64",
-    "sha": "9f6093698d4948edb1a7d4526eb0b0d7450a0785",
-    "ci_run_id": 47768780155,
-    "regression": "passed",
-    "browser": "in_progress",
+    "version": "V5.65",
+    "sha": "5e190edd978369a801b50b21697430264a2eecec",
+    "ci_run_id": 47771423563,
+    "regression": "pending",
+    "browser": "pending",
     "release": "not-approved",
-    "notes": "V5.63 completed before promotion. Integrated staged port building and bridge footprints and audit completeness, plus Donglong fixed-anchor foundation fit and ecology close-up camera with desktop/mobile screenshots. 14 synthetic checks across both commits. Placement and appearance pending."
+    "notes": "Promoted only after V5.64 CI completed successfully. Includes prior station/rail/wheelchair support and this round's accepted-road nine-sample drape, edge paint clipping and shallow sides, obstruction group length diagnostics, two source quay boundary side surfaces, classified generic building facade shader. 12 new precommit synthetic assertions (30 total across staged follow-ups); actual current CI and visual effect unknown."
   },
   "maintenance": {
     "last_observed_scheduled_run": 47688519394,
     "last_observed_scheduled_completion": "2026-12-06T18:58:56Z",
     "latest_observed_main_pages_run": 47749337886,
     "latest_observed_main_pages_result": "success",
-    "notes": "V5.64 browser-smoke still in progress (47768780155), regression passed; V5.65 independently staged at 5d8ece732398bf396446e62c5318b333c71d5ae7. Existing hourly AI task Automation_915fbb89935c8191ab17892e62d82a9f read back enabled, most recent completed 2026-12-07T07:00:49Z. Last observed GitHub cron run 47688519394 completed 2026-12-06T18:58:56Z; no proof of uninterrupted ten-minute execution. No duplicate schedules, preserve all approval conditions.",
-    "latest_observed_maintenance_run": 47769730605,
-    "latest_observed_maintenance_result": "success; public release unchanged"
+    "notes": "V5.64 completed successfully before V5.65 fast-forward promotion. No forced update or duplicate schedules. Ten-minute GitHub schedule retained; last observed cron run still 47688519394. Hourly AI task remains enabled based on prior readback. No public approval; candidate new evidence required.",
+    "latest_observed_maintenance_run": 47770471576,
+    "latest_observed_maintenance_result": "success; publish skipped"
   },
-  "nextStagedCandidate": {
-    "version": "V5.65",
-    "branch": "staging/v565-station-support",
-    "sha": "5d8ece732398bf396446e62c5318b333c71d5ae7",
-    "base": "9f6093698d4948edb1a7d4526eb0b0d7450a0785",
-    "state": "staged-not-in-ci-or-published",
-    "checks": 18,
-    "notes": "Includes prior station/side-platform and four-wheel wheelchair checks plus existing rail pier support fitting to natural land or visible Gaoping waterline, and train wheel axle width/railhead correction using rendered rail triangle lookup. 8 prior + 10 follow-up synthetic assertions. All stage integration/actual scene results pending; no surveyed pier or riverbed geometry, no new horizontal rail/road lines."
-  },
+  "nextStagedCandidate": null,
   "lastCompletedCandidate": {
-    "version": "V5.63",
-    "sha": "e9360d4ddd6c5d54341db591d4c614981540a134",
-    "ci_run_id": 47765247179,
-    "browser_artifact": 16037211258,
+    "version": "V5.64",
+    "sha": "9f6093698d4948edb1a7d4526eb0b0d7450a0785",
+    "ci_run_id": 47768780155,
+    "browser_artifact": 16038461623,
     "regression": "passed",
     "browser": "passed",
     "visualReview": {
-      "inspectedScreens": 24,
-      "desktop": 12,
-      "mobile": 12,
+      "inspectedScreens": 14,
+      "desktop": 7,
+      "mobile": 7,
+      "totalArtifactScreens": 105,
       "decision": "not-approved",
       "issues": [
-        "waterfront and market detail remain simplified",
-        "some coast right angles and limited beach",
-        "Donglong gate not placed",
-        "road gaps and tiny road symbols",
-        "ecology close-up not tested"
+        "Harbor market and shore geometry remain simplified; visible angular banks and sparse small buildings",
+        "Two source harbor buildings rejected by footprint clearance",
+        "Ecology models visible in six dedicated views but low-detail stylized surfaces; left detail overlay occupies substantial screen area",
+        "Road gaps, remaining actual source geometry, bridge and terrain detail require review"
       ]
     },
     "measurements": {
-      "staticWalkGap": 0,
       "originalFoundations": 54,
-      "classifiedFoundations": 704,
+      "classifiedFoundations": 702,
       "unresolvedFoundations": 0,
       "desktopTreeRoots": 2600,
       "mobileTreeRoots": 1600,
       "unresolvedTreeRoots": 0,
       "exactAnchorLandmarks": 4,
+      "donglong": {
+        "placed": true,
+        "offset": 0,
+        "scale": 0.4,
+        "foundationSamples": 194
+      },
+      "harborBuildings": {
+        "placed": [
+          "鹽埔進海宮"
+        ],
+        "unresolved": [
+          "東港漁港立體停車場",
+          "東港漁港安檢所"
+        ],
+        "reason": "source-footprint-clearance"
+      },
       "mappedPonds": 215,
       "mappedPondsSource": 249,
-      "roadSourceSurfaceLength": 765.5241359959326,
-      "roadSourceTotalLength": 849.8290483954918,
-      "roadPendingLength": 84.30491239955859,
-      "nationalSurfaceLength": 274.47450471977226,
-      "nationalSurfaceCandidateLength": 301.5066798180901,
-      "nationalUnknownEdges": 93,
+      "ecologyViews": 6,
       "ecologyModelsPlaced": 3,
-      "note": "Lengths in model units, not km; contact algorithm receipt, not full terrain/animation validation."
+      "note": "Placement and algorithm receipts; not survey, engineering or full visual verification."
     }
   }
 }
