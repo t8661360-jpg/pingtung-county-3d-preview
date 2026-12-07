@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import {makeCountyShuttle} from './v541-train-motion.js';
 import {sampleRoute} from './county-world-model.js';
-import {wheelLocalX,nominalTrainHeight,railWheelFit} from './rail-contact-v565.js?v=v565';
+import {wheelLocalX,nominalTrainHeight} from './rail-contact-v565.js?v=v565';
+import {treadPolygon,fitRailTreads,axleHeadingDelta,preferRailPose} from './rail-tread-v576.js?v=v576';
 export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUntil=Infinity,widthAt=()=>1,sizeAt=()=>1,stations=[],modern=false,railTop=()=>NaN}={}) {
  const metal=new THREE.MeshStandardMaterial({color:0x536c71,metalness:.48,roughness:.43});
  const sleepers=new THREE.MeshStandardMaterial({color:0x9b775a,roughness:.91});
@@ -54,7 +55,7 @@ export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUnt
   }
   for(const z of [-.25,.25])for(const x of [-.245,.245]){
    const wheel=add(car,new THREE.CylinderGeometry((isEngine&&!modern)?.13:.09,(isEngine&&!modern)?.13:.09,.05,12),charcoal,x,.14,z);
-   wheel.rotation.z=Math.PI/2;wheels.push(wheel);carWheels.push({mesh:wheel,side:Math.sign(x),radius:(isEngine&&!modern)?.13:.09});
+   wheel.rotation.z=Math.PI/2;wheels.push(wheel);carWheels.push({mesh:wheel,side:Math.sign(x),radius:(isEngine&&!modern)?.13:.09,tread:treadPolygon((isEngine&&!modern)?.13:.09,12)});
   }
   if(i<4)cube(car,.09,.055,.14,metal,0,.20,.44);
  }
@@ -74,11 +75,18 @@ export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUnt
    const fit=sizeAt(at),w=widthAt(at),set=wheelSets[i],radius=set[0].radius;car.visible=true;car.scale.set(2.05*w*fit,2.05*fit,2.05*fit);
    for(const entry of set)entry.mesh.position.x=wheelLocalX(entry.side,w);
    const axle=.25*2.05*fit,frontRise=trackRise(Math.min(route.length,at+axle)),backRise=trackRise(Math.max(0,at-axle)),pitch=Math.atan2(frontRise-backRise,2*axle);
-   car.position.set(p.x,nominalTrainHeight(trackRise(at),fit,radius),p.z);car.rotation.set(pitch,p.heading+Math.PI,0,'YXZ');car.updateWorldMatrix(true,false);
-   const points=set.map(({mesh,radius})=>{wheelVector.copy(mesh.position);car.localToWorld(wheelVector);return [wheelVector.x,wheelVector.y-radius*car.scale.y,wheelVector.z];});
-   const evidence=railWheelFit(points,railTop);if(evidence.status==='supported')car.position.y+=evidence.shift;
-   contact.push({car:i,...evidence});
+   car.position.set(p.x,nominalTrainHeight(trackRise(at),fit,radius),p.z);car.rotation.set(pitch,p.heading+Math.PI,0,'YXZ');
+   const assess=()=>{car.updateWorldMatrix(true,true);const groups=set.map(({mesh,tread})=>tread.map(q=>{wheelVector.set(...q).applyMatrix4(mesh.matrixWorld);return [wheelVector.x,wheelVector.y,wheelVector.z];}));return fitRailTreads(groups,railTop,{band:Math.min(.012,Math.max(.002,.025*fit))});};
+   let evidence=assess();const initialStatus=evidence.status,initialMatched=evidence.matched,initialMaxGap=evidence.maxGap??null;let yawCorrection=0;
+   if(evidence.status!=='supported'||evidence.maxGap>.002){
+    const back=sampleRoute(route,Math.max(0,at-axle)),forward=sampleRoute(route,Math.min(route.length,at+axle)),delta=axleHeadingDelta(p.heading,back,forward);
+    if(Math.abs(delta)>.001){car.rotation.set(pitch,p.heading+Math.PI+delta,0,'YXZ');const trial=assess();
+     if(preferRailPose(evidence,trial)){evidence=trial;yawCorrection=delta;}else{car.rotation.set(pitch,p.heading+Math.PI,0,'YXZ');car.updateWorldMatrix(true,true);}
+    }
+   }
+   if(evidence.status==='supported'){car.position.y+=evidence.shift;car.updateWorldMatrix(true,true);}
+   contact.push({car:i,...evidence,initialStatus,initialMatched,initialMaxGap,yawCorrection});
   }
-  return {front,frontY:carriages[0].visible?carriages[0].position.y:nominalTrainHeight(trackRise(front),sizeAt(front),modern?.09:.13),visible:carriages.some(c=>c.visible),direction:pose.direction,station:pose.station,next:pose.next,wheelContact:{mode:'rendered-railhead-analytical-tread-centres',cars:contact.length,wheels:contact.length*4,matched:contact.reduce((n,c)=>n+c.matched,0),unmatched:contact.reduce((n,c)=>n+c.unmatched,0),supportedCars:contact.filter(c=>c.status==='supported').length,unresolvedCars:contact.filter(c=>c.status!=='supported').length,entries:contact}};
+  return {front,frontY:carriages[0].visible?carriages[0].position.y:nominalTrainHeight(trackRise(front),sizeAt(front),modern?.09:.13),visible:carriages.some(c=>c.visible),direction:pose.direction,station:pose.station,next:pose.next,wheelContact:{mode:'rendered-railhead-faceted-tread-v576',cars:contact.length,wheels:contact.length*4,matched:contact.reduce((n,c)=>n+c.matched,0),unmatched:contact.reduce((n,c)=>n+c.unmatched,0),supportedCars:contact.filter(c=>c.status==='supported').length,unresolvedCars:contact.filter(c=>c.status!=='supported').length,entries:contact}};
  };
 }

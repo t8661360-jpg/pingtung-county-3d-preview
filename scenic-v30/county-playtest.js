@@ -84,7 +84,7 @@ import {nearbyMainland} from './county-context-land.js';
 import {VENUE_PINS} from './county-content.js';
 import {COUNTY_SHORES} from './county-v48-shore.js?v=v535';
 import {mountCoastalDisplayDatum} from './coastal-render-datum-art.js?v=v568';
-import {mountOriginalCountyTrain} from './county-v48-train.js?v=v565';
+import {mountOriginalCountyTrain} from './county-v48-train.js?v=v576';
 import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v560';
 import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
 import {makeGangkouRiver} from './gangkou-river-model.js';

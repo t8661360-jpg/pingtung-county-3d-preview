@@ -4,7 +4,7 @@ on:
     - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
   push:
-    branches: [art-remaster, staging/v571-scene-qa-lod, staging/v572-protected-plain-dsm, staging/v573-road-turn-support, staging/v574-contact-recovery, staging/v575-mobile-contact]
+    branches: [art-remaster, staging/v571-scene-qa-lod, staging/v572-protected-plain-dsm, staging/v573-road-turn-support, staging/v574-contact-recovery, staging/v575-mobile-contact, staging/v576-rail-tread-contact]
 permissions:
   contents: read
 concurrency:
