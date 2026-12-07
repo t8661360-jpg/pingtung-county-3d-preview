@@ -24,7 +24,7 @@
   "pending": [
     {
       "priority": "P0",
-      "item": "V5.63 static walk zero gap, 758 foundation checks and 2600/1600 root samples resolved. V5.64 adds harbor and Donglong foundations. Actual placement, moving NPCs, wheelchairs/vehicles, stations, bridge supports and actual terrain pending.",
+      "item": "V5.63 static walk zero gap, 758 foundation checks and 2600/1600 root samples resolved. V5.64 adds harbor and Donglong foundations. Actual placement, moving NPCs, wheelchairs/vehicles, stations, bridge supports and actual terrain pending. V5.65 staged station ground supports and static four-wheel wheelchair tests; actual integration/render evidence pending.",
       "status": "candidate-change-awaiting-ci"
     },
     {
@@ -68,8 +68,8 @@
     "version": "V5.64",
     "sha": "9f6093698d4948edb1a7d4526eb0b0d7450a0785",
     "ci_run_id": 47768780155,
-    "regression": "pending",
-    "browser": "pending",
+    "regression": "passed",
+    "browser": "in_progress",
     "release": "not-approved",
     "notes": "V5.63 completed before promotion. Integrated staged port building and bridge footprints and audit completeness, plus Donglong fixed-anchor foundation fit and ecology close-up camera with desktop/mobile screenshots. 14 synthetic checks across both commits. Placement and appearance pending."
   },
@@ -78,11 +78,19 @@
     "last_observed_scheduled_completion": "2026-12-06T18:58:56Z",
     "latest_observed_main_pages_run": 47749337886,
     "latest_observed_main_pages_result": "success",
-    "notes": "Ten-minute cron and maintenance-file push retained. V5.63 fully completed before V5.64 promotion. Existing hourly AI task previously re-enabled; verify actual runs. Do not push art-remaster while full browser evidence pending; stage new work independently. No release approval fabricated.",
-    "latest_observed_maintenance_run": 47765336788,
-    "latest_observed_maintenance_result": "success; publication skipped"
+    "notes": "Existing ten-minute cron and maintenance push retained. Latest observed scheduled run still 47688519394 (2026-12-06T18:58:56Z); scheduler sparse. Hourly AI task actually ran 2026-12-07T06:57:57Z to 07:00:49Z, then observed paused again; re-enabled with existing cadence and prompt; cause of pause unknown, no nonstop guarantee. V5.64 regression passed, browser in progress; V5.65 staged independently. Do not duplicate tasks or cancel current rendering.",
+    "latest_observed_maintenance_run": 47768935237,
+    "latest_observed_maintenance_result": "success; public release unchanged"
   },
-  "nextStagedCandidate": null,
+  "nextStagedCandidate": {
+    "version": "V5.65",
+    "branch": "staging/v565-station-support",
+    "sha": "55556dafeae72b143440d22d65a55770709987cc",
+    "base": "9f6093698d4948edb1a7d4526eb0b0d7450a0785",
+    "state": "staged-not-in-ci-or-published",
+    "checks": 8,
+    "notes": "Natural-terrain footing and actual original model support rectangle planning for seven north stations, Linbian ground foyer/stairs, nine legacy platform layout results; preserve original track and station height, record water/route clearance or excessive gap as unresolved. Existing Neishi apron preserved; Fangliao frontage, actual elevated structure/bridge piers pending. Four wheelchair wheels and static wardrobe/render receipt on both devices; movement not yet verified. Prioritize full V5.64 rendered evidence and resolve failures before non-force promotion."
+  },
   "lastCompletedCandidate": {
     "version": "V5.63",
     "sha": "e9360d4ddd6c5d54341db591d4c614981540a134",
