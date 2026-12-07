@@ -125,3 +125,43 @@ jobs:
         with:
           name: qa-perf-evidence
           path: qa-output/
+
+  terrain-source-assets:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'art-remaster' }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install GIS asset verification dependencies
+        run: python -m pip install numpy==2.2.6 rasterio==1.4.3 Pillow==11.3.0
+      - name: Retrieve pinned archive or allow exact raw tile reconstruction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if timeout 75 gh api repos/t8661360-jpg/pingtung-county-3d-preview/actions/artifacts/15967612938/zip > /tmp/pingtung-source.zip.tmp; then
+            mv /tmp/pingtung-source.zip.tmp /tmp/pingtung-source.zip
+          else
+            rm -f /tmp/pingtung-source.zip.tmp
+            echo "Archived source unavailable; only identical pinned raw tile/grid hashes accepted."
+          fi
+      - name: Build and round-trip verify native GIS rasters
+        run: |
+          node --experimental-default-type=module scripts/export-terrain-input-v569.mjs /tmp/terrain-input.json
+          python scripts/build-terrain-source-assets-v569.py --archive /tmp/pingtung-source.zip --inputs /tmp/terrain-input.json --out terrain-source-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terrain-source-assets
+          path: terrain-source-output/
+          retention-days: 14

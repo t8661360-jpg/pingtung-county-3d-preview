@@ -1,0 +1,6 @@
+import {createHash} from 'node:crypto';import {writeFileSync,readFileSync} from 'node:fs';import {inflateSync} from 'node:zlib';import assert from 'node:assert/strict';
+import {WORLDCOVER} from '../scenic-v30/worldcover-v530-data.js';
+import {POND_PACKED,POND_RECEIPT,MAPPED_PONDS} from '../scenic-v30/mapped-ponds-v557.js';
+const lock=JSON.parse(readFileSync('data/gis/sources.lock.json','utf8')),sha=b=>createHash('sha256').update(b).digest('hex');
+const cover=inflateSync(Buffer.from(WORLDCOVER.data,'base64'));assert.equal(sha(cover),lock.worldcover.gridSha256);assert.equal(cover.length,lock.worldcover.width*lock.worldcover.height);assert.deepEqual(WORLDCOVER.transform,lock.worldcover.transform);assert.equal(sha(Buffer.from(POND_PACKED,'base64')),lock.ponds.packedSHA256);assert.equal(POND_RECEIPT.packedSHA256,lock.ponds.packedSHA256);assert.equal(MAPPED_PONDS.length,lock.ponds.count);assert.equal(MAPPED_PONDS.reduce((n,p)=>n+p.ring.length,0),lock.ponds.vertices);assert.equal(new Set(MAPPED_PONDS.map(p=>p.id)).size,lock.ponds.count);
+writeFileSync(process.argv[2]??'terrain-input.json',JSON.stringify({worldcover:{grid:cover.toString('base64'),width:WORLDCOVER.width,height:WORLDCOVER.height,transform:WORLDCOVER.transform},ponds:MAPPED_PONDS}));console.log('Validated WorldCover grid and 249 source pond rings.');
