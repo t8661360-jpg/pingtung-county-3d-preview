@@ -1,3 +1,4 @@
+import {outsideTurnSign} from './road-turn-v573.js?v=v573';
 // NLSC ROAD 1150409, artifact 15958881995. EPSG:3826 graph path
 // 13,523.31 m, no artificial edge, 10m simplification, max 5m-sample source gap 9.78m.
 // The last source endpoint is in the county 200m extraction buffer, not a claim
@@ -45,7 +46,8 @@ export function sourceRoadJoins(segments,clear){
  for(let i=1;i<segments.length;i++){
   const a=segments[i-1],b=segments[i],p=b.p;
   if(Math.hypot(a.q[0]-p[0],a.q[1]-p[1])>1e-8)continue;
-  for(const sign of [-1,1]){
+  const outside=outsideTurnSign(a,b);if(!outside)continue;
+  for(const sign of [outside]){
    const aw=a.halfWidth??.11,bw=b.halfWidth??.11,u=[p[0]+sign*aw*a.nx,p[1]+sign*aw*a.nz],v=[p[0]+sign*bw*b.nx,p[1]+sign*bw*b.nz];
    const area=(u[0]-p[0])*(v[1]-p[1])-(u[1]-p[1])*(v[0]-p[0]);
    if(Math.abs(area)<1e-10)continue;
