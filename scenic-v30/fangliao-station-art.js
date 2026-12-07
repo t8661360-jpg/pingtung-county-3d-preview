@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {fangliaoFoundationSpec} from './fangliao-foundation-v578.js?v=v578';
 // Hand-built study based on the TaRail front photograph and station plan.
 // Palette and proportions are interpreted at miniature scale.
 export function addFangliaoStation(scene,fit){
@@ -8,8 +9,9 @@ export function addFangliaoStation(scene,fit){
  const mesh=(geo,x,y,z,k)=>{const m=new T.Mesh(geo,mats[k]);m.position.set(x,y,z);g.add(m);m.receiveShadow=true;return m;};
  const box=(x,y,z,w,h,d,k)=>mesh(new T.BoxGeometry(w,h,d),x,y,z,k);
  const cylinder=(x,y,z,r,t,h,k)=>mesh(new T.CylinderGeometry(r,t,h,10),x,y,z,k);
- const foundation=(fit.top-fit.bottom)/fit.size+.043;
- box(0,.016-foundation*.5,.025,3.11,foundation,1.232,'tile');
+ const slab=fangliaoFoundationSpec(fit)?.local;
+ if(!slab)throw Error('Invalid Fangliao plaza geometry');
+ box(slab.x,slab.y,slab.z,slab.width,slab.height,slab.depth,'tile');
  if(fit.onPlatform){box(0,.035,-.53,3.08,.029,.057,'sand');}
  box(0,.486,-.04,2.58,.89,.97,'cream');
  box(0,.969,-.04,2.73,.096,1.09,'darkBlue');
