@@ -24,12 +24,12 @@
   "pending": [
     {
       "priority": "P0",
-      "item": "V5.65 station pads 52 checked, 11 named pad-clearance unresolved. V5.66 exact footprint/vertical rail separation and physical mainland support repair; all 11 targets require same-position receipts on both devices. Fangliao frontage and dynamic vehicle/NPC support remain separately pending.",
-      "status": "candidate-change-awaiting-ci"
+      "item": "V5.66 actual desktop/mobile receipts 52 station pads checked, 0 unresolved; all 11 named failures resolved in model. 20/20 train wheel sample matches. Actual movement, all terrain and structure foundations remain separately pending; V5.67 must preserve.",
+      "status": "partially-verified"
     },
     {
       "priority": "P1",
-      "item": "V5.65 parking garage and security office unplaced. V5.66 replace false market enclosing-circle overlap with exact source polygon distance; retain water, transport and reserved-site checks. Both buildings and previously placed Yanpu Jinhai Temple must pass unchanged-source footprint evidence.",
+      "item": "V5.66 both previously blocked Donggang source buildings and Yanpu temple placed. V5.67 33-town grouped navigation and 56 supplied coordinate seed comparison; 14 township seeds differ >100m from existing approximate reference, independently verify office/source coordinates before moving. Preserve exact harbor source footprints.",
       "status": "candidate-change-awaiting-ci"
     },
     {
@@ -39,12 +39,12 @@
     },
     {
       "priority": "P2",
-      "item": "V5.64 Donggang deck source outline and earlier Dapeng bridge rendered; visual fidelity and actual structural/river survey pending. V5.65 rail pier support, waterline-only quay side geometry and explicit unresolved spans.",
+      "item": "V5.64 Donggang deck source outline and earlier Dapeng bridge rendered; visual fidelity and actual structural/river survey pending. V5.65 rail pier support, waterline-only quay side geometry and explicit unresolved spans. V5.67 Jinde red forked arch corrected; official three landmark bridge facts reconciled with supplied contradictory values. Gaoping and Guchuan actual bridge alignment/geometry and Dapeng pivot/control room remain unverified.",
       "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P2",
-      "item": "V5.64 215/249 mapped ponds shown, 34 unresolved. Yanpu temple placed but two harbor buildings blocked. Angular shore and sparse port model still inadequate. V5.65 mapped quay side walls pending. V5.66 exact source harbor placement attempted; no new pond or coastline geometry.",
+      "item": "V5.66 215/249 mapped ponds retained, 34 unresolved; two Donggang source buildings restored. V5.67 adds deterministic interior foam/ripples and Fresnel color to existing combined source pond mesh, no fake rectangular plots, dry-pond status or additional water mesh. Actual visual and performance review pending.",
       "status": "candidate-change-awaiting-ci"
     },
     {
@@ -59,79 +59,68 @@
     },
     {
       "priority": "P5",
-      "item": "V5.65 preserve short-circuit clearance checks, bounded mesh detail and derivative-filtered facade shader. Actual GPU performance and sound/light quality not measured; UI overlay still substantial in ecology views.",
+      "item": "V5.65 preserve short-circuit clearance checks, bounded mesh detail and derivative-filtered facade shader. Actual GPU performance and sound/light quality not measured; UI overlay still substantial in ecology views. V5.67 developer-overlay master reset, animated source-pond material with reduced-motion and derivative fade. Shader compile, actual device FPS, draw calls and Safari remain pending.",
       "status": "candidate-change-awaiting-ci"
     }
   ],
   "notes": "24個重點畫面已檢視；其餘圖像未逐一審查。不將全域美術判定通過。公開版不變。",
   "currentCandidate": {
-    "version": "V5.66",
-    "sha": "08c708b4c7d78d180479ec4458aa7fe3608294fc",
-    "ci_run_id": 47776632437,
-    "regression": "passed",
-    "browser": "in_progress",
+    "version": "V5.67",
+    "sha": "5020775d6246ba98158ff5e1c81cb2cb94487f7e",
+    "ci_run_id": 47780621248,
+    "regression": "pending",
+    "browser": "pending",
     "release": "not-approved",
-    "notes": "Targeted repair 11 named station pads and 2 source harbor buildings; exact polygon/capsule transport clearance and conservative rendered rail lower envelope, physical mainland vs administrative raster seams, exact market footprint. 11 synthetic geometry assertions passed. Parking building source ring is disjoint from market by .094707903 model units while old enclosing circle overlaps. Actual V5.66 site outcomes pending browser evidence."
+    "notes": "Includes previous clean QA defaults, 33-town grouping, Jinde red steel forked single arch; additional polygon-contained pond animation/reflections and comparison-only 33 township/23 landmark seeds with official bridge facts. 16 precommit synthetic/roster checks over two stages. Actual current CI and visual effect pending. No unverified coordinates, fixed-depth bridge geometry, invented road links, blanket terrain smoothing, multiple-train offset or guessed bascule pivot applied."
   },
   "maintenance": {
     "last_observed_scheduled_run": 47688519394,
     "last_observed_scheduled_completion": "2026-12-06T18:58:56Z",
     "latest_observed_main_pages_run": 47775419805,
     "latest_observed_main_pages_result": "success for separate V5.65 public test path",
-    "notes": "Ten-minute schedule retained, original art-preview and approved.json unchanged. V5.66 regression passed, browser running; keep candidate pinned and recheck named station/harbor evidence; do not publish stable until complete approval. Public test preview V5.65 separately deployed. Full-scope-v567.json is the item-ID backlog for upcoming AI cycles. V5.67 staged without interrupting V5.66. Read current CI before integrating; source-backed route/bridge and aesthetic acceptance unchanged.",
+    "notes": "V5.66 full CI completed and actual receipts checked before V5.67 fast-forward. New full-scope backlog retained, source seed review linked. Ten-minute schedule and approved.json unchanged; do not certify remaining all-county geometry or artistic quality.",
     "latest_observed_maintenance_run": 47770471576,
     "latest_observed_maintenance_result": "success; publish skipped"
   },
-  "nextStagedCandidate": {
-    "version": "V5.67",
-    "branch": "staging/v567-geography-art",
-    "sha": "052d5b1e52f772b8b93cc887d4829fcad7437dd9",
-    "base": "08c708b4c7d78d180479ec4458aa7fe3608294fc",
-    "state": "staged-not-in-ci-or-published",
-    "checks": 9,
-    "notes": "33 existing township anchors grouped without geographic moves; master QA off hides all reference overlays; correct Jinde red forked single steel arch from Highway Bureau photo, retain original source bridge footprint. Actual browser visual result pending. Full user V5.49 audit mapped to current baseline and tracked in full-scope-v567.json; no unverified geometry built."
-  },
+  "nextStagedCandidate": null,
   "lastCompletedCandidate": {
-    "version": "V5.65",
-    "sha": "5e190edd978369a801b50b21697430264a2eecec",
-    "ci_run_id": 47771423563,
-    "browser_artifact": 16039199883,
+    "version": "V5.66",
+    "sha": "08c708b4c7d78d180479ec4458aa7fe3608294fc",
+    "ci_run_id": 47776632437,
+    "browser_artifact": 16041484309,
     "regression": "passed",
     "browser": "passed",
     "visualReview": {
-      "decision": "public-test-preview-only; not-approved",
+      "inspectedDesktopScreens": 8,
+      "decision": "not-approved",
       "issues": [
-        "11 named station pad-clearance failures",
-        "2 source harbor building placement failures",
-        "34 unresolved source pond candidates",
-        "road, geographic and visual fidelity incomplete"
+        "Existing port, bridge and landscape geometry still simplified; source verification and actual close-up fidelity remain pending",
+        "V5.66 preview actual screenshots show source-mapped pond grid without detailed animation",
+        "Full dynamic contact and whole-county geospatial verification remain incomplete"
       ]
     },
     "measurements": {
       "stationPadsChecked": 52,
-      "stationPadsUnresolved": 11,
-      "stationTargetNames": [
-        "屏東",
-        "歸來",
-        "麟洛",
-        "六塊厝",
-        "西勢",
-        "潮州",
-        "林邊",
-        "崁頂",
-        "佳冬",
-        "東海",
-        "加祿"
-      ],
-      "harborUnplaced": [
-        "東港漁港立體停車場",
-        "東港漁港安檢所"
-      ],
+      "stationPadsUnresolved": 0,
       "harborPlaced": [
+        "東港漁港立體停車場",
+        "東港漁港安檢所",
         "鹽埔進海宮"
       ],
+      "harborUnplaced": [],
+      "railWheelSample": {
+        "cars": 5,
+        "matched": 20,
+        "unmatched": 0,
+        "unresolvedCars": 0
+      },
       "mappedPonds": 215,
-      "mappedPondsSource": 249
+      "mappedPondsSource": 249,
+      "devices": [
+        "desktop",
+        "mobile"
+      ],
+      "note": "Model-space and single-sample checks, not surveyed engineering, full dynamic clearance or aesthetic approval."
     }
   },
   "publicTestPreview": {

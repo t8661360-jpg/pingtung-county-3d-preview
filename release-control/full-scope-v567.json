@@ -5,15 +5,17 @@
     "publicOriginal": "V5.49 art-preview/",
     "publicTest": "V5.65 art-preview-v565/",
     "activeCandidate": {
+      "version": "V5.67",
+      "sha": "5020775d6246ba98158ff5e1c81cb2cb94487f7e",
+      "run": 47780621248
+    },
+    "staged": null,
+    "lastCompleted": {
       "version": "V5.66",
       "sha": "08c708b4c7d78d180479ec4458aa7fe3608294fc",
-      "run": 47776632437
-    },
-    "staged": {
-      "version": "V5.67",
-      "sha": "052d5b1e52f772b8b93cc887d4829fcad7437dd9",
-      "branch": "staging/v567-geography-art",
-      "state": "staged-not-ci-verified"
+      "run": 47776632437,
+      "stationUnresolved": 0,
+      "harborUnplaced": 0
     }
   },
   "sourcePolicy": "使用者提供之外觀與工程描述是待查要求，不是正式圖資。來源優先：官方工程／資料、具可追溯來源幾何、合法實景；有衝突標示。不得將資料不足、示意、平面參考當工程精度。",
@@ -144,7 +146,7 @@
         {
           "id": "R02-05",
           "name": "進德大橋",
-          "status": "staged-awaiting-ci",
+          "status": "candidate-change-awaiting-ci",
           "requirement": "公路局照片支持紅色分叉鋼拱及垂直吊桿；V5.67保留7點來源橋面，實作單拱、4拱腳、13示意吊桿、28鋼構分段，橋面高程和主跨端點仍示意。"
         }
       ],
@@ -264,8 +266,8 @@
         {
           "id": "R06-01",
           "name": "沿海魚塭",
-          "status": "partial-art",
-          "requirement": "東港、林邊、佳冬、枋寮依原始不規則或規則魚塭多邊形，不把全部改矩形。水面色階、窄土堤、水車及水花/工寮依來源或明示教育示意，乾池狀態不冒充即時。"
+          "status": "candidate-change-awaiting-ci",
+          "requirement": "東港、林邊、佳冬、枋寮依原始不規則或規則魚塭多邊形，不把全部改矩形。水面色階、窄土堤、水車及水花/工寮依來源或明示教育示意，乾池狀態不冒充即時。 V5.67 source-polygon contained ripple/reflection with no extra water mesh; retain 215 accepted source ponds and 34 pending; actual device validation."
         },
         {
           "id": "R06-02",
@@ -297,14 +299,14 @@
         {
           "id": "R07-01",
           "name": "全部33鄉鎮導覽",
-          "status": "staged-awaiting-ci",
+          "status": "candidate-change-awaiting-ci",
           "requirement": "屏北8、屏中7、屏南及沿海9、原鄉8、離島1，所有原ID與座標保留。手機及桌面逐一取景。"
         },
         {
           "id": "R07-02",
           "name": "33鄉鎮公所及聚落座標",
           "status": "source-pending",
-          "requirement": "逐一取得政府機關或公所地址、公開可核地理點，與模型既有近似鏡頭區分。不得以多邊形質心冒充入口；山區聚落、無障礙傳送仍需安全點。"
+          "requirement": "逐一取得政府機關或公所地址、公開可核地理點，與模型既有近似鏡頭區分。不得以多邊形質心冒充入口；山區聚落、無障礙傳送仍需安全點。 33 supplied seed anchors retained comparison-only; 14 differ >100m from prior guide, no accuracy verdict."
         },
         {
           "id": "R07-03",
@@ -375,7 +377,7 @@
         {
           "id": "R09-03",
           "name": "QA疊圖隔離",
-          "status": "staged-awaiting-ci",
+          "status": "candidate-change-awaiting-ci",
           "requirement": "V5.67玩家預設關閉所有交通鳥瞰圖示、縣道示意、參照線、港界、離岸界線、橋定位標記及人工QA pins；僅主開關啟用後明確選擇，關閉主開關清除，截圖驗收。"
         },
         {
@@ -421,5 +423,46 @@
       "acceptance": "以真實候選測試、實際截圖、來源與人工驗收標記逐項更新；不得因提交程式或自動測試通過就全項標完成。"
     }
   ],
-  "maintenance": "既有AI每小時深化讀取本文件與latest-review，按實際候選證據更新各ID，不建立重複排程。GitHub十分鐘流程只做可實行的測試及發布門檻；不可假稱自動取得所有圖資或不中斷AI改模。V5.66先完成完整CI；V5.67暫存避免取消驗收。"
+  "maintenance": "既有AI每小時深化讀取本文件與latest-review，按實際候選證據更新各ID，不建立重複排程。GitHub十分鐘流程只做可實行的測試及發布門檻；不可假稱自動取得所有圖資或不中斷AI改模。V5.66先完成完整CI；V5.67暫存避免取消驗收。",
+  "supplement": {
+    "date": "2026-12-07",
+    "source": "user provided V5.66 three module source and M1-M4 implementation spec",
+    "seedReview": "audit/v567-supplied-coordinate-review.json on art-remaster",
+    "integrationReview": "audit/v567-supplied-integration.md on art-remaster",
+    "milestones": [
+      {
+        "id": "M1",
+        "status": "partial",
+        "items": [
+          "33 grouped navigation, coordinate seed review, QA master separation",
+          "National/provincial/county source alignment, DSM/DTM grade protection pending"
+        ]
+      },
+      {
+        "id": "M2",
+        "status": "partial",
+        "items": [
+          "Official bridge facts and Jinde correction",
+          "Verified bridge tower/pier/hinge locations, opening deck traffic isolation, bay loop, depot and physical multi-track remain pending"
+        ]
+      },
+      {
+        "id": "M3",
+        "status": "partial",
+        "items": [
+          "33 township style seeds and 23 landmark candidates archived; 14 township differences >100m",
+          "Actual region-specific building geometry and independent coordinate verification pending"
+        ]
+      },
+      {
+        "id": "M4",
+        "status": "partial",
+        "items": [
+          "Source polygon pond ripple/reflection integrated, actual render pending",
+          "Source riverbed/shore distance field, height fog, smooth LOD, target FPS and device/browser tests pending"
+        ]
+      }
+    ],
+    "constraints": "No blind copy of supplied fixed-scale bridge geometry, mixed engineering elevations, invented 65×45m pond parcels, uniform DSM flattening, reversed GLSL smoothstep, or unverified siding lateral offsets. Current train is one shuttle; do not claim multiple-train collision guarantee."
+  }
 }
