@@ -84,7 +84,7 @@ import {nearbyMainland} from './county-context-land.js';
 import {VENUE_PINS} from './county-content.js';
 import {COUNTY_SHORES} from './county-v48-shore.js?v=v535';
 import {mountCoastalDisplayDatum} from './coastal-render-datum-art.js?v=v568';
-import {mountOriginalCountyTrain} from './county-v48-train.js?v=v576';
+import {mountOriginalCountyTrain} from './county-v48-train.js?v=v577';
 import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v560';
 import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
 import {makeGangkouRiver} from './gangkou-river-model.js';
@@ -1551,7 +1551,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    const here=trainFrame.front>=linbian.riverStart&&trainFrame.front<=linbian.riverEnd;
    host.dataset.linbianTrainCrossing=String(here);
    if(here){host.dataset.linbianObservedTrainHeight=trainFrame.frontY.toFixed(3);}
-   host.dataset.railTrainContact=JSON.stringify(trainFrame.wheelContact);host.dataset.v541TrainStation=trainFrame.station??'';host.dataset.v541TrainNext=trainFrame.next??'';
+   host.dataset.railTrainContact=JSON.stringify(trainFrame.wheelContact);if(!host.dataset.trainBodyBatching)host.dataset.trainBodyBatching=JSON.stringify(trainFrame.staticBodyBatching);host.dataset.v541TrainStation=trainFrame.station??'';host.dataset.v541TrainNext=trainFrame.next??'';
   }
   const cameraMode=overview?'overview':look?'town':'follow';
   if(host.dataset.cameraMode!==cameraMode){host.dataset.cameraMode=cameraMode;$('#overview').setAttribute('aria-pressed',String(overview));}

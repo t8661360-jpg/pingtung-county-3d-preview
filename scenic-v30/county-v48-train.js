@@ -4,6 +4,7 @@ import {makeCountyShuttle} from './v541-train-motion.js';
 import {sampleRoute} from './county-world-model.js';
 import {wheelLocalX,nominalTrainHeight} from './rail-contact-v565.js?v=v565';
 import {treadPolygon,fitRailTreads,axleHeadingDelta,preferRailPose} from './rail-tread-v576.js?v=v576';
+import {groupStaticBoxes,batchCounts} from './static-box-batches-v577.js?v=v577';
 export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUntil=Infinity,widthAt=()=>1,sizeAt=()=>1,stations=[],modern=false,railTop=()=>NaN}={}) {
  const metal=new THREE.MeshStandardMaterial({color:0x536c71,metalness:.48,roughness:.43});
  const sleepers=new THREE.MeshStandardMaterial({color:0x9b775a,roughness:.91});
@@ -19,7 +20,18 @@ export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUnt
  const slate=new THREE.MeshStandardMaterial({color:0x63778a,roughness:.78});
  const parkGreen=new THREE.MeshStandardMaterial({color:0x7ead83,roughness:.92});
  const add=(parent,geo,material,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);parent.add(m);return m};
- const cube=(p,w,h,d,m,x=0,y=0,z=0)=>add(p,new THREE.BoxGeometry(w,h,d),m,x,y,z);
+ const boxPlans=new Map(),unitBox=new THREE.BoxGeometry(1,1,1),stamp=new THREE.Object3D(),staticCounts=[];
+ const cube=(p,w,h,d,m,x=0,y=0,z=0)=>{if(!boxPlans.has(p))boxPlans.set(p,[]);boxPlans.get(p).push({material:m,size:[w,h,d],center:[x,y,z]});};
+ function mountCarBoxes(car){
+  const groups=groupStaticBoxes(boxPlans.get(car)??[]),stats=batchCounts(groups);
+  for(const {material,boxes} of groups){
+   if(boxes.length===1){const {size,center}=boxes[0],mesh=new THREE.Mesh(unitBox,material);mesh.position.set(...center);mesh.scale.set(...size);car.add(mesh);continue;}
+   const mesh=new THREE.InstancedMesh(unitBox,material,boxes.length);mesh.name='train-body-static-box-batch';
+   boxes.forEach(({size,center},i)=>{stamp.position.set(...center);stamp.scale.set(...size);stamp.updateMatrix();mesh.setMatrixAt(i,stamp.matrix);});
+   mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();car.add(mesh);
+  }
+  boxPlans.delete(car);staticCounts.push(stats);
+ }
  // Five-part steam consist: one steam locomotive and four passenger carriages.
  const train=new THREE.Group();world.add(train);
  const carriages=[],wheels=[],wheelSets=[],wheelVector=new THREE.Vector3();
@@ -58,8 +70,10 @@ export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUnt
    wheel.rotation.z=Math.PI/2;wheels.push(wheel);carWheels.push({mesh:wheel,side:Math.sign(x),radius:(isEngine&&!modern)?.13:.09,tread:treadPolygon((isEngine&&!modern)?.13:.09,12)});
   }
   if(i<4)cube(car,.09,.055,.14,metal,0,.20,.44);
+  mountCarBoxes(car);
  }
 
+ const staticBodyBatching={mode:'per-car-exact-material-local-boxes',carriages:staticCounts.length,entries:staticCounts,...Object.fromEntries(['boxes','batches','removedBoxMeshes','triangles','instances'].map(k=>[k,staticCounts.reduce((n,s)=>n+s[k],0)])),wheelMeshes:wheels.length,positionsUnchanged:true};
  for(const car of carriages)car.scale.setScalar(2.05);
  const gap=1.82,span=gap*4,travel=Math.max(0,route.length-span-2);
  const schedule=makeCountyShuttle(route,stations,{start:1+span,end:1+span+travel,speed:2.65});
@@ -87,6 +101,6 @@ export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUnt
    if(evidence.status==='supported'){car.position.y+=evidence.shift;car.updateWorldMatrix(true,true);}
    contact.push({car:i,...evidence,initialStatus,initialMatched,initialMaxGap,yawCorrection});
   }
-  return {front,frontY:carriages[0].visible?carriages[0].position.y:nominalTrainHeight(trackRise(front),sizeAt(front),modern?.09:.13),visible:carriages.some(c=>c.visible),direction:pose.direction,station:pose.station,next:pose.next,wheelContact:{mode:'rendered-railhead-faceted-tread-v576',cars:contact.length,wheels:contact.length*4,matched:contact.reduce((n,c)=>n+c.matched,0),unmatched:contact.reduce((n,c)=>n+c.unmatched,0),supportedCars:contact.filter(c=>c.status==='supported').length,unresolvedCars:contact.filter(c=>c.status!=='supported').length,entries:contact}};
+  return {front,staticBodyBatching,frontY:carriages[0].visible?carriages[0].position.y:nominalTrainHeight(trackRise(front),sizeAt(front),modern?.09:.13),visible:carriages.some(c=>c.visible),direction:pose.direction,station:pose.station,next:pose.next,wheelContact:{mode:'rendered-railhead-faceted-tread-v576',cars:contact.length,wheels:contact.length*4,matched:contact.reduce((n,c)=>n+c.matched,0),unmatched:contact.reduce((n,c)=>n+c.unmatched,0),supportedCars:contact.filter(c=>c.status==='supported').length,unresolvedCars:contact.filter(c=>c.status!=='supported').length,entries:contact}};
  };
 }
