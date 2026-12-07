@@ -24,79 +24,104 @@
   "pending": [
     {
       "priority": "P0",
-      "item": "V5.62 validate maxGap, tree roots and four fixed landmark foundations. Wheelchair, vehicles, NPCs, other building/bridge/station and actual terrain triangles still pending.",
+      "item": "V5.63 static walk zero gap, 758 foundation checks and 2600/1600 root samples resolved. V5.64 adds harbor and Donglong foundations. Actual placement, moving NPCs, wheelchairs/vehicles, stations, bridge supports and actual terrain pending.",
       "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P1",
-      "item": "Four source anchors fixed and actual rendered route clearance applied. Donglong arch, all other landmarks, station/building and bridge coordinates remain unresolved.",
+      "item": "Four fixed landmarks zero offset; Donglong unplaced in V5.63. V5.64 source point and harbor outlines awaiting rendered evidence.",
       "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P1",
-      "item": "V5.63 adds clearance-only depth 3 and length-partition gap ledger: aligned existing surface candidate is not proof of road identity, grade or continuity. Await actual rendered recovery lengths. National 93 unknown, county roads, full rail continuity remain unresolved.",
+      "item": "68 planned roads with 84.3049 model units unresolved and 93 unknown national edges. V5.64 export adds Hengchun components and national source edges. Tai26 reference proximity 97.56% not verified pavement. County/local road and rail coverage pending.",
       "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P2",
-      "item": "Dapeng single tower and cable fan/source footprint sides updated; actual opening deck, remaining bridge shapes, piers and rivers pending.",
+      "item": "Dapeng illustrative A tower and nine stays verified by receipt; V5.64 Donggang source deck and approach fragments. Other bridges and rivers pending.",
       "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P2",
-      "item": "V5.63 unchanged source pond polygon cell clearance fallback and dry beach support; actual recovery counts pending. East Donggang/Yanpu ports, market, remaining bridges, full river and shoreline geometry unresolved.",
+      "item": "215/249 ponds shown, 34 remaining (1 overlap,33 clearance). Harbor and shore visual quality inadequate. V5.64 harbor buildings awaiting evidence.",
       "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P3",
-      "item": "Farm stripe antialias and class-50 urban shading added; verify earlier forest canopy and root support; true terrain, field parcels, buildings, local landmark likeness remain incomplete.",
-      "status": "candidate-change-awaiting-ci"
+      "item": "Forest texture improved, terrain and settlement art remain simplified. Need terrain, facade and parcel review.",
+      "status": "unresolved"
     },
     {
       "priority": "P4",
-      "item": "Three source-backed regional educational models; safe placement and actual rendering pending. More species, current local protection status, habitats and art need separate review.",
+      "item": "Three illustrative regional ecology models placed in V5.63. V5.64 actual bounds camera and close-up screenshot tests.",
       "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P5",
-      "item": "Separate ocean sound from inland water, distance cull ecology, render budget counters; visual quality, real device performance and sound listening remain pending.",
+      "item": "Audio controls passed automated tests; sound quality, actual GPU FPS and light/shadow quality pending. V5.64 ecology camera focus tests.",
       "status": "candidate-change-awaiting-ci"
     }
   ],
   "notes": "24個重點畫面已檢視；其餘圖像未逐一審查。不將全域美術判定通過。公開版不變。",
   "currentCandidate": {
-    "version": "V5.63",
-    "sha": "e9360d4ddd6c5d54341db591d4c614981540a134",
-    "ci_run_id": 47765247179,
-    "regression": "passed",
-    "browser": "in_progress",
+    "version": "V5.64",
+    "sha": "9f6093698d4948edb1a7d4526eb0b0d7450a0785",
+    "ci_run_id": 47768780155,
+    "regression": "pending",
+    "browser": "pending",
     "release": "not-approved",
-    "notes": "V5.61 regression passed, browser still running at last check. V5.62 pending run 47764572494 cancelled by newer V5.63 push; V5.63 contains those changes, not previously verified. V5.63 adds bounded source road clearance refinement and gap ledger, full polygon cell clearance fallback for unchanged mapped pond outlines, terrain-fit dry beach bands. Nine precommit synthetic assertions passed. Real rendered coverage/counts pending.",
-    "locationSample": {
-      "points": 26,
-      "lines": 22,
-      "withinThreshold": 48,
-      "missingRuntimeReceipts": 12,
-      "reportRun": 47765336788,
-      "artifact": 16035768513
-    }
+    "notes": "V5.63 completed before promotion. Integrated staged port building and bridge footprints and audit completeness, plus Donglong fixed-anchor foundation fit and ecology close-up camera with desktop/mobile screenshots. 14 synthetic checks across both commits. Placement and appearance pending."
   },
   "maintenance": {
     "last_observed_scheduled_run": 47688519394,
     "last_observed_scheduled_completion": "2026-12-06T18:58:56Z",
     "latest_observed_main_pages_run": 47749337886,
     "latest_observed_main_pages_result": "success",
-    "notes": "V5.63 regression passed, browser running. V5.61/V5.62 cancelled. Keep art-remaster unchanged until current evidence; V5.64 in independent staging branch. Existing cron unchanged; no autonomous AI agent configured.",
+    "notes": "Ten-minute cron and maintenance-file push retained. V5.63 fully completed before V5.64 promotion. Existing hourly AI task previously re-enabled; verify actual runs. Do not push art-remaster while full browser evidence pending; stage new work independently. No release approval fabricated.",
     "latest_observed_maintenance_run": 47765336788,
     "latest_observed_maintenance_result": "success; publication skipped"
   },
-  "nextStagedCandidate": {
-    "version": "V5.64",
-    "branch": "staging/v564-harbor-source",
-    "sha": "86c52124481f325e01c9040eaf18647f12ec5b69",
-    "base": "e9360d4ddd6c5d54341db591d4c614981540a134",
-    "state": "staged-not-in-ci-or-published",
-    "checks": 7,
-    "notes": "Actual archived GIS comparison across 2941 independent NLSC edges, source 15959815872 and candidate model 16036300432. Corrected Tai26 reference proximity from 75.77% incomplete baseline to 97.56% with existing Hengchun supplement, 2268.8m summed lane-edge length outside 100m. Added audit export and 4 source harbor footprint models (3 public building footprints and Donggang bridge), pending actual render. Preserve V5.63 active CI; integrate only after exact head and evidence check."
+  "nextStagedCandidate": null,
+  "lastCompletedCandidate": {
+    "version": "V5.63",
+    "sha": "e9360d4ddd6c5d54341db591d4c614981540a134",
+    "ci_run_id": 47765247179,
+    "browser_artifact": 16037211258,
+    "regression": "passed",
+    "browser": "passed",
+    "visualReview": {
+      "inspectedScreens": 24,
+      "desktop": 12,
+      "mobile": 12,
+      "decision": "not-approved",
+      "issues": [
+        "waterfront and market detail remain simplified",
+        "some coast right angles and limited beach",
+        "Donglong gate not placed",
+        "road gaps and tiny road symbols",
+        "ecology close-up not tested"
+      ]
+    },
+    "measurements": {
+      "staticWalkGap": 0,
+      "originalFoundations": 54,
+      "classifiedFoundations": 704,
+      "unresolvedFoundations": 0,
+      "desktopTreeRoots": 2600,
+      "mobileTreeRoots": 1600,
+      "unresolvedTreeRoots": 0,
+      "exactAnchorLandmarks": 4,
+      "mappedPonds": 215,
+      "mappedPondsSource": 249,
+      "roadSourceSurfaceLength": 765.5241359959326,
+      "roadSourceTotalLength": 849.8290483954918,
+      "roadPendingLength": 84.30491239955859,
+      "nationalSurfaceLength": 274.47450471977226,
+      "nationalSurfaceCandidateLength": 301.5066798180901,
+      "nationalUnknownEdges": 93,
+      "ecologyModelsPlaced": 3,
+      "note": "Lengths in model units, not km; contact algorithm receipt, not full terrain/animation validation."
+    }
   }
 }
