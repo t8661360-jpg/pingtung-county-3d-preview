@@ -81,7 +81,7 @@ def build(archive,inputs,out):
     else:
         grids=rebuild_exact();origin="reconstructed-from-pinned-source-tiles-with-identical-grid-hashes"
     out.mkdir(parents=True,exist_ok=True)
-    manifest={"version":"V5.69","status":"source-assets-only-not-installed","crs":LOCK["crs"],"origin":origin,"elevationSource":LOCK["elevation"],"elevationAssets":[],"pending":LOCK["pending"]}
+    manifest={"version":"V5.70","status":"source-assets-only-not-installed","crs":LOCK["crs"],"origin":origin,"elevationSource":LOCK["elevation"],"elevationAssets":[],"pending":LOCK["pending"]}
     for spec in LOCK["elevation"]["grids"]:
         h,valid=grid_check(grids[spec["file"]],spec)
         v=h.astype(np.int32)+32768
@@ -91,11 +91,21 @@ def build(archive,inputs,out):
         png=save_verified(image,out/(stem+"-terrarium.png"))
         webp=save_verified(image,out/(stem+"-terrarium.webp"),lossless=True,exact=True)
         mask=save_verified(Image.fromarray(valid.astype(np.uint8)*255,"L"),out/(stem+"-valid.png"))
+        # Browser-friendly lossless unsigned encoding: original int16 + 32768, 0 = nodata.
+        # Force little-endian bytes; never depend on host byte order or texture decoding.
+        binary_path=out/(stem+"-u16.bin")
+        binary_raw=v.astype("<u2").tobytes(order="C")
+        binary_path.write_bytes(binary_raw)
+        readback=binary_path.read_bytes()
+        decoded=np.frombuffer(readback,dtype="<u2").astype(np.int32).reshape(h.shape)-32768
+        require(np.array_equal(decoded,h),"binary elevation roundtrip mismatch")
+        binary={"file":binary_path.name,"sha256":sha(readback),"bytes":len(readback),"encoding":"uint16le-offset-metres","offsetMeters":-32768,"stepMeters":1,"noDataCode":0}
+
         for f in [png,webp]:
             with Image.open(out/f["file"]) as im:
                 d=np.asarray(im.convert("RGB"),dtype=np.int32)
                 require(np.array_equal(d[:,:,0]*256+d[:,:,1]-32768,h),"decoded elevations differ")
-        manifest["elevationAssets"].append({**spec,"encoding":"terrarium-integer-metres-with-separate-validity-mask","png":png,"losslessWebP":webp,"validity":mask,"maximumEncodingErrorM":0})
+        manifest["elevationAssets"].append({**spec,"encoding":"terrarium-integer-metres-with-separate-validity-mask","png":png,"losslessWebP":webp,"validity":mask,"binary":binary,"maximumEncodingErrorM":0})
     source=json.loads(inputs.read_text(encoding="utf-8"))
     cover=source["worldcover"];spec=LOCK["worldcover"];raw=base64.b64decode(cover["grid"],validate=True)
     require(sha(raw)==spec["gridSha256"] and len(raw)==spec["width"]*spec["height"] and cover["transform"]==spec["transform"],"WorldCover source mismatch")
