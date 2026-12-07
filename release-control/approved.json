@@ -1,0 +1,15 @@
+{
+  "decision": "pending",
+  "candidate_sha": null,
+  "run_id": null,
+  "browser_artifact_id": null,
+  "reviewed_at": null,
+  "review_notes": "V5.58 尚無完整新版視覺驗收，不發布。",
+  "checks": {
+    "desktop_visual": false,
+    "mobile_visual": false,
+    "geography": false,
+    "no_regression": false,
+    "source_limitations_disclosed": false
+  }
+}

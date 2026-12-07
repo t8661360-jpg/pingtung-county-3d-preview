@@ -1,30 +1,74 @@
 name: Art remaster checks
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
-  push:
-    branches: [art-remaster]
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: art-remaster-checks
+  group: county-maintenance-main
   cancel-in-progress: false
 jobs:
+  gate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      candidate: ${{ steps.check.outputs.candidate }}
+      ready: ${{ steps.check.outputs.ready }}
+      run_id: ${{ steps.check.outputs.run_id }}
+      artifact_id: ${{ steps.check.outputs.artifact_id }}
+      expected_main: ${{ steps.check.outputs.expected_main }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test release-control/policy.test.mjs
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node release-control/check.mjs
   regression:
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: art-remaster
+          ref: ${{ needs.gate.outputs.candidate }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate JavaScript syntax
+      - name: Validate exact candidate
         run: |
           git rev-parse HEAD
           find scenic-v30 -maxdepth 1 -name '*.js' -print0 | xargs -0 -r -n1 node --experimental-default-type=module --check
-      - name: Run existing map regression tests
-        run: node --experimental-default-type=module --test tests/*.test.mjs test-southwest-shore-pilot.cjs
+          find tests scripts -name '*.mjs' -print0 | xargs -0 -r -n1 node --check
+          node --experimental-default-type=module --test tests/*.test.mjs test-southwest-shore-pilot.cjs
+  publish:
+    needs: [gate, regression]
+    if: needs.gate.outputs.ready == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      pages: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.gate.outputs.expected_main }}
+      - name: Publish exactly the reviewed static preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ needs.gate.outputs.candidate }}
+          EXPECTED_MAIN: ${{ needs.gate.outputs.expected_main }}
+          RUN_ID: ${{ needs.gate.outputs.run_id }}
+          ARTIFACT_ID: ${{ needs.gate.outputs.artifact_id }}
+        run: bash release-control/publish.sh
