@@ -8,11 +8,12 @@ export function makeAuditReport(pins,review,build,now=new Date().toISOString()){
  for(const p of results)summary[p.status]++;
  return {version:'V5.40-QA',build,exportedAt:now,scope:'manual-model-review-not-survey',summary,results};
 }
-export function mountAuditPanel(root,{pins,focus,teleport,canTeleport,build,onStateChange=()=>{},onVisibilityChange=()=>{}}){
+export function mountAuditPanel(root,{pins,focus,teleport,canTeleport,build,storage,onStateChange=()=>{},onVisibilityChange=()=>{}}){
+ if(storage===undefined){try{storage=globalThis.localStorage;}catch{storage=null;}}
  const q=s=>root.querySelector(s),key='pingtung-manual-qa:'+build;
- let state={};try{state=normalizeReview(pins,JSON.parse(localStorage.getItem(key)||'{}'));}catch{}
+ let state={};try{state=normalizeReview(pins,JSON.parse(storage.getItem(key)||'{}'));}catch{}
  let cat='ALL',active=null;
- const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));q('[data-storage]').textContent='本機紀錄已儲存';}catch{q('[data-storage]').textContent='本機儲存不可用；請匯出 JSON。';}};
+ const save=()=>{try{storage.setItem(key,JSON.stringify(state));q('[data-storage]').textContent='本機紀錄已儲存';}catch{q('[data-storage]').textContent='本機儲存不可用；請匯出 JSON。';}};
  const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
  const filtered=()=>pins.filter(p=>cat==='ALL'||p.category===cat);
  const list=q('[data-list]'),detail=q('[data-detail]'),status=q('[data-status]'),note=q('[data-note]'),go=q('[data-teleport]');

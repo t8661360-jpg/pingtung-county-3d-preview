@@ -1,0 +1,18 @@
+import {chromium} from 'playwright';import assert from 'node:assert/strict';import {mkdirSync,writeFileSync} from 'node:fs';
+mkdirSync('qa-output',{recursive:true});const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});let result={status:'failed'},page;
+try{
+ const context=await browser.newContext({viewport:{width:1280,height:800},deviceScaleFactor:1});page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+ const sentinels={pingtung_happiness_island_passport_v1:JSON.stringify({eluanbi:{collectedAt:'2026-01-01T00:00:00Z'}}),pingtung_passport_traveler_name_v1:'PLAYER-SENTINEL',pingtung_passport_live_photo_v1:'PLAYER-PHOTO-SENTINEL','pingtung-county-avatar-v48':'PLAYER-AVATAR-SENTINEL',pingtung_ambient_audio_volume_v1:'0.87',pingtung_ambient_audio_enabled_v1:'true','pingtung-manual-qa:v540':'PLAYER-QA-SENTINEL'};
+ await page.addInitScript(s=>{for(const [k,v] of Object.entries(s))localStorage.setItem(k,v);},sentinels);
+ await page.goto('http://127.0.0.1:8765/?mode=qa&v=v569',{waitUntil:'domcontentloaded',timeout:30000});await page.waitForFunction(()=>document.querySelector('#world')?.dataset.previewStatus==='ready',null,{timeout:150000});
+ const world=page.locator('#world');assert.equal(await world.getAttribute('data-session-mode'),'qa');assert.equal(await world.getAttribute('data-session-storage-mode'),'memory-only-qa');
+ assert.equal(await world.getAttribute('data-passport-count'),'0');assert.equal(await page.locator('#county-qa-isolation').count(),1);
+ await page.locator('#county-info-toggle').click();await page.locator('#btn-hud-open-passport').click();page.once('dialog',d=>d.accept());await page.locator('#pt-passport-modal [data-reset]').click();await page.locator('#pt-passport-modal [data-close]').click();
+ await page.locator('#ambient-volume').evaluate(e=>{e.value='23';e.dispatchEvent(new Event('input',{bubbles:true}));});await page.locator('#chk-layer-ambient-audio').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change',{bubbles:true}));});
+ const unchanged=await page.evaluate(s=>Object.fromEntries(Object.keys(s).map(k=>[k,localStorage.getItem(k)])),sentinels);assert.deepEqual(unchanged,sentinels);
+ await page.waitForFunction(()=>{const s=document.querySelector('#world')?.dataset.renderPerformance;return s&&JSON.parse(s).samples>=1;},null,{timeout:60000});
+ const perf=JSON.parse(await world.getAttribute('data-render-performance'));assert.equal(perf.mode,'actual-render-frame-wall-clock');assert.ok(perf.fps>0&&perf.averageFrameMs>0&&Math.abs(perf.fps*perf.averageFrameMs-1000)<1e-6);assert.ok(perf.drawCalls>0);
+ await page.locator('#county-qa-isolation summary').click();await page.locator('#county-qa-isolation [data-tier="LOW_MOBILE"]').click();await page.waitForFunction(()=>document.querySelector('#world').dataset.qualityTier==='LOW_MOBILE',null,{timeout:60000});await page.screenshot({path:'qa-output/qa-isolation.png',timeout:30000});assert.equal(errors.length,0,errors.join('\n'));
+ result={status:'passed',storageSentinelsUnchanged:Object.keys(sentinels).length,measuredFrame:perf,manualLow:true,contextRestore:'not-tested',note:'Headless SwiftShader browser sample, not physical-device FPS.'};await context.close();
+}catch(e){result.error=String(e);if(page)await page.screenshot({path:'qa-output/failure.png',timeout:10000}).catch(()=>{});}
+finally{await browser.close();writeFileSync('qa-output/qa-perf.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result));}if(result.status!=='passed')process.exitCode=1;

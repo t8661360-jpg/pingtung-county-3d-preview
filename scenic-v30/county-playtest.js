@@ -3,7 +3,10 @@ import {mountTransportOverview} from './v548-transport-overview.js?v=v567';
 import {NATIONAL3_EDGES,NATIONAL3_RECEIPT} from './national3-source-v552.js?v=v552';
 import {viewportPixelRatio,cameraNear} from './v548-map-visibility-model.js?v=v548';
 import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v567';
-import {LandmarkPassport} from './LandmarkPassport.js?v=v544';
+import {LandmarkPassport} from './LandmarkPassport.js?v=v569';
+import {createCountySession} from './county-session-v569.js?v=v569';
+import {FrameGovernor,tierPixelRatio} from './webgl-perf-v569.js?v=v569';
+import {mountQAIsolation} from './qa-isolation-v569.js?v=v569';
 import {PingtungAmbientAudio} from './PingtungAmbientAudio.js?v=v562';
 import {mountCountyEcology} from './county-ecology-v562.js?v=v564';
 import {planGateAtAnchor} from './landmark-focus-v564.js?v=v564';
@@ -12,7 +15,7 @@ import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v565';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
 import {mountV541Places} from './v541-place-art.js?v=v562';
 import {populateLandmarkMenu,fitLandmarkFront} from './LandmarkMenuAndLODSync.js?v=v542';
-import {mountAuditPanel} from './audit-inspector-panel.js?v=v540';
+import {mountAuditPanel} from './audit-inspector-panel.js?v=v569';
 import {AuditPins3DManager} from './AuditPins3D.js?v=v540';
 import {displayHeight} from './coastal-render-datum.js?v=v536';
 import {safeTeleport,townshipFocus} from './map-navigator.js?v=v539';
@@ -132,10 +135,13 @@ const townAt=rasterCounty(document.createElement('canvas'),outlineOf),donggangMi
 for(const group of groupedTowns(countyTowns)){const opt=document.createElement('optgroup');opt.label=group.label;for(const d of group.towns){const o=document.createElement('option');o.value=d.id;o.textContent=d.name;opt.append(o);}choice.append(opt);}
 host.dataset.townshipGroups=JSON.stringify(groupedTowns(countyTowns).map(g=>({label:g.label,count:g.towns.length})));
 const developerEnabled=()=>Boolean($('#v547-qa-toggle')?.checked);
+const session=createCountySession(new URLSearchParams(location.search).get('mode'),()=>globalThis.localStorage);const sessionStorageBackend=session.storage;host.dataset.sessionMode=session.mode;host.dataset.sessionStorageMode=session.persistent?'persistent-player':session.mode==='qa'?'memory-only-qa':'memory-fallback-player';
 try{
  const sc=new T.Scene();sc.background=new T.Color('#c0dcd7');sc.fog=new T.FogExp2('#c0dcd7',.00115);
  const r=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});
  const mobileArt=matchMedia('(max-width:720px)').matches;
+ let qualityDirty=false,contextLost=false,frameId=0,perfReportAt=-Infinity;
+ const governor=new FrameGovernor({mobile:mobileArt,onChange:()=>{qualityDirty=true;}});host.dataset.webglContext='active';host.dataset.qualityTier=governor.tier.name;
  r.setPixelRatio(Math.min(devicePixelRatio||1,mobileArt?1.2:1.62));r.outputColorSpace=T.SRGBColorSpace;
  r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.06;
  // Warm directional light and cooler sky fill; preserve mobile shadow budget.
@@ -711,7 +717,7 @@ try{
  const pointSeed=(k)=>{const a=Math.sin(k*12.9898)*43758.5453;return a-Math.floor(a)};
  const pawn=new T.Group(),human=new T.Group();sc.add(pawn);pawn.add(human);human.scale.setScalar(1.17);
  const playerKey='pingtung-county-avatar-v48';let player=normalizeAvatar(AVATAR_DEFAULTS),limbs=null;
- try{player=normalizeAvatar(JSON.parse(localStorage.getItem(playerKey)||'null')||AVATAR_DEFAULTS);}catch{}
+ try{player=normalizeAvatar(JSON.parse(sessionStorageBackend.getItem(playerKey)||'null')||AVATAR_DEFAULTS);}catch{}
  function drawAvatar(){limbs=buildAvatarModel(human,player);human.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});}
  drawAvatar();host.dataset.avatarSource='v48';
  const profileFields={name:'暱稱',gender:'性別呈現',skin:'膚色',body:'體型',face:'表情',eyeColor:'瞳色',hair:'髮型',hairColor:'髮色',top:'上衣顏色',outfit:'造型',bottom:'下身',hat:'帽子',shoes:'鞋子',accessory:'配件',mobility:'行動方式'};
@@ -729,7 +735,7 @@ try{
   const close=()=>{dlg.remove();wardrobe.focus({preventScroll:true});};
   dlg.addEventListener('close',close,{once:true});
   dlg.querySelector('[data-quit]').onclick=()=>dlg.close();
-  dlg.querySelector('[data-save]').onclick=()=>{player=normalizeAvatar(Object.fromEntries(Object.entries(inputs).map(([k,input])=>[k,input.value])));try{localStorage.setItem(playerKey,JSON.stringify(player));}catch{}drawAvatar();dlg.close();};
+  dlg.querySelector('[data-save]').onclick=()=>{player=normalizeAvatar(Object.fromEntries(Object.entries(inputs).map(([k,input])=>[k,input.value])));try{sessionStorageBackend.setItem(playerKey,JSON.stringify(player));}catch{}drawAvatar();dlg.close();};
   document.body.append(dlg);dlg.showModal();
  };
  // Unbranded ferries are game models, not the operators' vessels or timetables.
@@ -1385,7 +1391,7 @@ try{
  }
  cycle.onclick=()=>rideOnRoad('bicycle');scooter.onclick=()=>rideOnRoad('scooter');
  $('#ferry').onclick=()=>{if(ride||bikeRide||siteOpen)return;const dock=nearestDock(pos);if(dock){ride={...dock,start:clock};tapStop();look=null;overview=false;cameraZoom=1;}};
- let lastSize=[0,0],resizeFrame=0;function size(){const {width,height}=host.getBoundingClientRect();const w=Math.round(width),h=Math.round(height);if(w<1||h<1)return;const dpr=viewportPixelRatio(w,h,devicePixelRatio||1,mobileArt);if(w===lastSize[0]&&h===lastSize[1]&&r.getPixelRatio()===dpr)return;lastSize=[w,h];if(r.getPixelRatio()!==dpr)r.setPixelRatio(dpr);host.dataset.viewportDpr=String(dpr);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+ let lastSize=[0,0],resizeFrame=0;function size(){if(contextLost)return;const {width,height}=host.getBoundingClientRect();const w=Math.round(width),h=Math.round(height);if(w<1||h<1)return;const dpr=tierPixelRatio(viewportPixelRatio(w,h,devicePixelRatio||1,mobileArt),governor.tier);host.dataset.qualityTier=governor.tier.name;if(w===lastSize[0]&&h===lastSize[1]&&r.getPixelRatio()===dpr)return;lastSize=[w,h];if(r.getPixelRatio()!==dpr)r.setPixelRatio(dpr);host.dataset.viewportDpr=String(dpr);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
  new ResizeObserver(()=>{if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;size();});}).observe(host);size();
  const transportOverview=mountTransportOverview({scene:sc,host,roads:[...finishedRoads,dryTail],rail:portalIndex>=0?rail.points.slice(0,portalIndex+1):rail.points,reference:[...referencePaths,...hengchunSurfaces].map(p=>p.points),national:NATIONAL3_EDGES.map(e=>e.points.map(p=>geo(...p))),heightAt,toggle:$('#v548-transport-toggle'),camera:cam,viewportHeight:()=>r.domElement.clientHeight});
  host.dataset.national3Source=JSON.stringify(NATIONAL3_RECEIPT);
@@ -1408,13 +1414,13 @@ try{
    select:p=>{if(!canFocus())return;panel?.selectPin(p.id);setData('qaPinPick',p.id);setData('qaPinPickCount',String(Number(host.dataset.qaPinPickCount||0)+1));},
    onLayout:(ids,entries)=>{setData('qaVisiblePins',JSON.stringify(ids));const entry=entries.get(host.dataset.qaActive);const c=entry?.rect;setData('qaActiveRect',c?JSON.stringify([Math.round((c.left+c.right)/2),Math.round((c.top+c.bottom)/2)]):'');}
   });
-  panel=mountAuditPanel(qaRoot,{pins:data.audit_pins,build:'v540',focus,canTeleport:canFocus,teleport:()=>teleportBtn.onclick(),
+  panel=mountAuditPanel(qaRoot,{storage:sessionStorageBackend,pins:data.audit_pins,build:'v540',focus,canTeleport:canFocus,teleport:()=>teleportBtn.onclick(),
    onStateChange:state=>{qaPins.syncState(state);setData('qaActive',state.activePinId??'');setData('qaCategory',state.category);const entry=qaPins.entries.get(state.activePinId);setData('qaActiveColor',entry?.style.color??'');},
    onVisibilityChange:visible=>{qaPins.setVisible(visible);setData('qaPinsVisible',String(visible));}});
   setData('qaPins',String(qaPins.entries.size));setData('qaPinsVisible','false');const toggle=$('#v547-qa-toggle');if(toggle)toggle.disabled=false;
  }).catch(e=>{qaPins?.dispose();qaPins=null;console.warn('manual QA unavailable',e);qaRoot.hidden=true;});
 
- const passport=new LandmarkPassport({host,entries:placesV541.entries,visit:e=>{focusV541Place(e);teleportBtn.onclick();},canCapture:()=>!siteOpen&&host.dataset.previewStatus==='ready'&&!(look&&[detailName,nanwanName].includes(previewPointNames.get(look))),captureSceneFrame:()=>{r.render(sc,cam);return r.domElement;},locationLabel:()=>overview?'全縣鳥瞰':(look?previewPointNames.get(look)||townLabel(look):townLabel(pos))||'屏東幸福島'});
+ const passport=new LandmarkPassport({host,storage:sessionStorageBackend,storageMode:host.dataset.sessionStorageMode,entries:placesV541.entries,visit:e=>{focusV541Place(e);teleportBtn.onclick();},canCapture:()=>!contextLost&&!siteOpen&&host.dataset.previewStatus==='ready'&&!(look&&[detailName,nanwanName].includes(previewPointNames.get(look))),captureSceneFrame:()=>{r.render(sc,cam);return r.domElement;},locationLabel:()=>overview?'全縣鳥瞰':(look?previewPointNames.get(look)||townLabel(look):townLabel(pos))||'屏東幸福島'});
  const selfie=new SelfieFramingController({host,pawn,entries:placesV541.entries,position:()=>pos,heightAt,canEnter:()=>!siteOpen&&!ride&&!bikeRide&&Boolean(landAt(...pos)),prepare:()=>{tapStop();returnToPawn();},passport,limbs:()=>limbs,defaultAnchor:geo(120.7615,22.6265),reduceMotion:()=>reduceMotion.matches});
  // Use the existing land and water masks and WorldCover classification, not GPU raycasts.
  const audioOrigin=geo(120.30,22.90),audioLonStep=geo(121.30,22.90)[0]-audioOrigin[0],audioLatStep=geo(120.30,23.90)[1]-audioOrigin[1];
@@ -1432,7 +1438,7 @@ try{
  let perfTick=0;
  const audioToggle=$('#chk-layer-ambient-audio'),audioVolume=$('#ambient-volume'),audioOutput=$('#ambient-volume-value'),audioStatus=$('#ambient-audio-status');
  const audioLabels={playing:'環境音效播放中',muted:'環境音效已關閉',paused:'離開縣圖或背景頁面，暫停音效',waiting:'首次點擊或按鍵後啟用音效',unsupported:'瀏覽器不支援 Web Audio',error:'音效初始化失敗，仍可使用地圖'};
- const ambientAudio=new PingtungAmbientAudio({camera:cam,groundAt:heightAt,waterAt,oceanAt,coverAt,waterLevel:-.73,onStatus:state=>{host.dataset.ambientAudio=state;if(audioStatus)audioStatus.textContent=audioLabels[state];if(state==='unsupported'||state==='error'){if(audioToggle)audioToggle.disabled=true;if(audioVolume)audioVolume.disabled=true;}}});
+ const ambientAudio=new PingtungAmbientAudio({storage:sessionStorageBackend,camera:cam,groundAt:heightAt,waterAt,oceanAt,coverAt,waterLevel:-.73,onStatus:state=>{host.dataset.ambientAudio=state;if(audioStatus)audioStatus.textContent=audioLabels[state];if(state==='unsupported'||state==='error'){if(audioToggle)audioToggle.disabled=true;if(audioVolume)audioVolume.disabled=true;}}});
  if(audioToggle){audioToggle.checked=ambientAudio.enabled;audioToggle.addEventListener('change',()=>ambientAudio.setEnabled(audioToggle.checked,{gesture:true}));}
  if(audioVolume){audioVolume.value=String(Math.round(ambientAudio.volume*100));if(audioOutput)audioOutput.textContent=audioVolume.value+'%';audioVolume.addEventListener('input',()=>{ambientAudio.setVolume(Number(audioVolume.value)/100);if(audioOutput)audioOutput.textContent=audioVolume.value+'%';});}
  const corridors=mountCountyCorridors({scene:sc,host,geo,heightAt,landAt,displayHeight,references:hengchunReferences});
@@ -1447,13 +1453,19 @@ try{
   host.dataset.developerMode=String(enabled);
  }
  devToggle.addEventListener('change',syncDeveloperLayers);syncDeveloperLayers();
+ const isolatedQA=mountQAIsolation({mode:session.mode,host,governor});
  // The remaster starts in the changed landscape, not the unchanged home view.
  // Start at the original player position (Pingtung by default), not a forced review camera.
  returnToPawn();
- requestAnimationFrame(function tick(ms){
-  const dt=Math.min(.065,(ms-last)/1000);last=ms;
+ function scheduleFrame(){if(!frameId&&!contextLost&&!document.hidden)frameId=requestAnimationFrame(tick);}
+ function stopFrame(){if(frameId)cancelAnimationFrame(frameId);frameId=0;governor.reset();}
+ r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;stopFrame();host.dataset.webglContext='lost';ambientAudio.setScenePaused(true);travel.stopGuide();});
+ r.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;governor.recovered();qualityDirty=true;last=performance.now();perfReportAt=-Infinity;host.dataset.webglContext='restoring';scheduleFrame();});
+ document.addEventListener('visibilitychange',()=>{stopFrame();last=performance.now();perfReportAt=-Infinity;if(!document.hidden)scheduleFrame();});
+ function tick(ms){frameId=0;if(contextLost||document.hidden)return;if(qualityDirty){qualityDirty=false;size();}
+  const dt=Math.max(0,Math.min(.065,(ms-last)/1000));last=ms;
   ambientAudio.setScenePaused(siteOpen);
-  if(siteOpen){travel.stopGuide();selfie.exit();tapStop();requestAnimationFrame(tick);return;}
+  if(siteOpen){travel.stopGuide();selfie.exit();tapStop();governor.reset();scheduleFrame();return;}
   const startPos=pos;
   clock+=dt;if(!reduceMotion.matches)animateQing?.(clock);const away=browsing();bayEntry.hidden=away||!atBay();taiwuEntry.hidden=away||!atTaiwu();wanluanEntry.hidden=away||!atWanluan();victoryEntry.hidden=away||!atVictory();
   const venue=away?null:nearVenue();hengchunEntry.hidden=!venue;
@@ -1589,10 +1601,13 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   if(creekPreview)neishiDetail.render(r,cam.aspect,cameraZoom,mobileArt);
   else if(nanwanPreview)nanwanDetail.render(r,cam.aspect,cameraZoom,mobileArt,reduceMotion.matches?1.8:clock);
   else r.render(sc,cam);
+  if(host.dataset.webglContext==='restoring')host.dataset.webglContext='active';
+  const measuredAt=performance.now(),stats=governor.observe(measuredAt,r.info);if(stats&&measuredAt-perfReportAt>=500){perfReportAt=measuredAt;host.dataset.renderPerformance=JSON.stringify({...stats,viewportDpr:r.getPixelRatio(),scene:creekPreview?'neishi-detail':nanwanPreview?'nanwan-detail':'county',context:host.dataset.webglContext});isolatedQA.update(stats);}
   if(++perfTick%60===0)host.dataset.renderBudget=JSON.stringify({drawCalls:r.info.render.calls,triangles:r.info.render.triangles,ecologyVisible:ecoVisible,viewportDpr:r.getPixelRatio(),mode:'sampled-render-budget-not-fps'});
   if(!selfiePose&&!selfie.active&&viewLatch.pending()){const error=cam.position.distanceTo(targetCamera);host.dataset.cameraSettleError=String(error);host.dataset.cameraRendered=String(viewLatch.confirm(cameraRevision,error));}
    passport.update(dt,pos,townAt(...pos),!ride&&!siteOpen&&Boolean(landAt(...pos))&&!plotWet(...pos));selfie.afterRender();
   if(host.dataset.previewStatus!=='ready'){host.dataset.previewStatus='ready';host.dispatchEvent(new Event('county-preview-status'));}
-  requestAnimationFrame(tick);
- });
+  scheduleFrame();
+ }
+ scheduleFrame();
 }catch(e){live.textContent='此裝置暫時無法啟動新版 3D。';host.dataset.previewStatus='unavailable';host.dispatchEvent(new Event('county-preview-status'));console.error(e);}
