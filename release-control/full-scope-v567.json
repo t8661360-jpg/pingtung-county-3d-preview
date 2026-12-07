@@ -5,22 +5,23 @@
     "publicOriginal": "V5.49 art-preview/",
     "publicTest": "V5.65 art-preview-v565/",
     "activeCandidate": {
-      "version": "V5.67",
-      "sha": "5020775d6246ba98158ff5e1c81cb2cb94487f7e",
-      "run": 47780621248
+      "version": "V5.68",
+      "sha": "f532b1c4dd0d86292fa7de4536945e3bbe3700e4",
+      "run": 47797051726
     },
     "staged": {
-      "version": "V5.68",
-      "sha": "7055ae7bedfd6791e614184724c42736c5c87517",
-      "branch": "staging/v568-regional-art",
+      "version": "V5.69",
+      "sha": "6841d6795c250153cf1ce37980d6d406cdc17b8b",
+      "branch": "staging/v569-qa-perf-assets",
       "state": "staged-not-ci-verified"
     },
     "lastCompleted": {
-      "version": "V5.66",
-      "sha": "08c708b4c7d78d180479ec4458aa7fe3608294fc",
-      "run": 47776632437,
+      "version": "V5.67",
+      "sha": "5020775d6246ba98158ff5e1c81cb2cb94487f7e",
+      "run": 47780621248,
       "stationUnresolved": 0,
-      "harborUnplaced": 0
+      "mappedPonds": 215,
+      "pondRippleEffects": 131
     }
   },
   "sourcePolicy": "使用者提供之外觀與工程描述是待查要求，不是正式圖資。來源優先：官方工程／資料、具可追溯來源幾何、合法實景；有衝突標示。不得將資料不足、示意、平面參考當工程精度。",
@@ -499,5 +500,47 @@
       "desktop/mobile/Safari performance metrics"
     ],
     "constraints": "Do not copy center-height-only skirt, unrotated corner sample, fixed underground depth, unknown metre scaling, rectangular pond replacement, blanket wetlands-as-fishponds or edge-connected ocean flood-fill as verified geography. Never treat all homes as real buildings or all settlements as one cultural identity."
+  },
+  "engineeringIntegration": {
+    "date": "2026-12-07",
+    "source": "user supplied V5.66 main entry, QA isolation, GitHub Actions terrain build and WebGL governor",
+    "implementedStaged": [
+      "explicit QA session memory-only storage for known county consumers; preserve normal player data",
+      "Shadow DOM telemetry and QA-only manual resolution controls",
+      "raw render wall-clock frame sampling, P95, render resource counters, 3-tier DPR hysteresis, context loss/restoration RAF lifecycle",
+      "pinned native DSM/WorldCover/source-pond build with read-only artifact and checksums"
+    ],
+    "sourceReceipts": {
+      "archive": 15967612938,
+      "grids": [
+        {
+          "width": 660,
+          "height": 1200,
+          "valid": 791340,
+          "nodata": 660,
+          "maxM": 3051,
+          "losslessEncodingErrorM": 0
+        },
+        {
+          "width": 220,
+          "height": 400,
+          "valid": 88000,
+          "nodata": 0,
+          "maxM": 2955,
+          "losslessEncodingErrorM": 0
+        }
+      ],
+      "sourcePonds": 249,
+      "placedPondsV567": 215,
+      "ripplePondsV567": 131
+    },
+    "pending": [
+      "actual V5.69 CI and QA browser sample",
+      "physical mobile/Safari, actual loss/restore, GPU frame rate and draw call reduction",
+      "independent coastal/river/road geometry, engineering terrain grades and DTM",
+      "full source assets integration and GPU compressed visual-only textures",
+      "five-stage puzzle module and game event integration not present in current inspected entry"
+    ],
+    "constraints": "No rewriting working standalone entry to nonexistent module imports; no KTX2 UASTC numerical losslessness claims; no DSM height threshold as ocean mask, invented terrain smoothing or fake high-resolution reprojection; source artifacts not player-scene approval."
   }
 }

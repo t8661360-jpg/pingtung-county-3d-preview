@@ -24,7 +24,7 @@
   "pending": [
     {
       "priority": "P0",
-      "item": "V5.66 actual desktop/mobile receipts 52 station pads checked, 0 unresolved; all 11 named failures resolved in model. 20/20 train wheel sample matches. Actual movement, all terrain and structure foundations remain separately pending; V5.67 must preserve. V5.68 staged sampled regional house support; separate rejected site counts, no arbitrary deep skirts. Full rendered and moving-object verification pending.",
+      "item": "V5.66 actual desktop/mobile receipts 52 station pads checked, 0 unresolved; all 11 named failures resolved in model. 20/20 train wheel sample matches. Actual movement, all terrain and structure foundations remain separately pending; V5.67 must preserve. V5.68 staged sampled regional house support; separate rejected site counts, no arbitrary deep skirts. Full rendered and moving-object verification pending. V5.67 actual browser JSON confirms 52 station bases, no unresolved on desktop/mobile. V5.68 regional support changes in CI.",
       "status": "partially-verified"
     },
     {
@@ -44,12 +44,12 @@
     },
     {
       "priority": "P2",
-      "item": "V5.66 215/249 mapped ponds retained, 34 unresolved; two Donggang source buildings restored. V5.67 adds deterministic interior foam/ripples and Fresnel color to existing combined source pond mesh, no fake rectangular plots, dry-pond status or additional water mesh. Actual visual and performance review pending.",
+      "item": "V5.66 215/249 mapped ponds retained, 34 unresolved; two Donggang source buildings restored. V5.67 adds deterministic interior foam/ripples and Fresnel color to existing combined source pond mesh, no fake rectangular plots, dry-pond status or additional water mesh. Actual visual and performance review pending. V5.67 both browser receipts report 215 accepted ponds, 131 ripple effects. V5.69 staged 249-ring source mask only; remaining 34 rejected scene placements not fixed.",
       "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P3",
-      "item": "V5.68 four illustrative regional styles across 33 existing township IDs, flat/gable/hip roofs, brick/slate seam textures and sampled foundations; existing class50 sites and house centers preserved where eligible, separate rejected-site accounting. Liudui and Wanjin source footprints and existing Eluanbi/Donglong visual detail remain pending. Actual 4-style screenshots and site coverage not verified.",
+      "item": "V5.68 four illustrative regional styles across 33 existing township IDs, flat/gable/hip roofs, brick/slate seam textures and sampled foundations; existing class50 sites and house centers preserved where eligible, separate rejected-site accounting. Liudui and Wanjin source footprints and existing Eluanbi/Donglong visual detail remain pending. Actual 4-style screenshots and site coverage not verified. V5.68 regression passed, actual render pending. V5.69 pinned source DSM assets prepared in CI; no source terrain replacement, no blanket smoothing or artificial summit height.",
       "status": "staged-awaiting-ci"
     },
     {
@@ -59,76 +59,62 @@
     },
     {
       "priority": "P5",
-      "item": "V5.65 preserve short-circuit clearance checks, bounded mesh detail and derivative-filtered facade shader. Actual GPU performance and sound/light quality not measured; UI overlay still substantial in ecology views. V5.67 developer-overlay master reset, animated source-pond material with reduced-motion and derivative fade. Shader compile, actual device FPS, draw calls and Safari remain pending. V5.68 bounded distance/altitude haze added to existing outdoor standard materials while retaining fog and display datum. Confirm shader compile, near/far visuals, performance and Safari. Proposed GeoTIFF edge flood-fill does not prove true ocean and wetland classes; source distance field and river area masks not yet built.",
+      "item": "V5.69 QA sandbox and Shadow DOM, raw frame-time/P95/GPU counters, bounded DPR-only adaptation with hysteresis, context-loss lifecycle, parallel QA/perf and terrain-source asset CI jobs. 12 direct logical checks passed; actual QA/browser/context restore/device tests pending. 120/80/45 draw call levels are targets/alerts, not achieved counts; no measured hardware 60/30 FPS or KTX2 support. Actual terrain resource pipeline awaits CI.",
       "status": "staged-awaiting-ci"
     }
   ],
   "notes": "24個重點畫面已檢視；其餘圖像未逐一審查。不將全域美術判定通過。公開版不變。",
   "currentCandidate": {
-    "version": "V5.67",
-    "sha": "5020775d6246ba98158ff5e1c81cb2cb94487f7e",
-    "ci_run_id": 47780621248,
+    "version": "V5.68",
+    "sha": "f532b1c4dd0d86292fa7de4536945e3bbe3700e4",
+    "ci_run_id": 47797051726,
     "regression": "passed",
     "browser": "in_progress",
     "release": "not-approved",
-    "notes": "Includes previous clean QA defaults, 33-town grouping, Jinde red steel forked single arch; additional polygon-contained pond animation/reflections and comparison-only 33 township/23 landmark seeds with official bridge facts. 16 precommit synthetic/roster checks over two stages. Actual current CI and visual effect pending. No unverified coordinates, fixed-depth bridge geometry, invented road links, blanket terrain smoothing, multiple-train offset or guessed bascule pivot applied."
+    "notes": "Four region styles and support sample geometry, bounded height haze. Browser version assertion aligned; do not infer visual approval from regression."
   },
   "maintenance": {
     "last_observed_scheduled_run": 47688519394,
     "last_observed_scheduled_completion": "2026-12-06T18:58:56Z",
     "latest_observed_main_pages_run": 47775419805,
     "latest_observed_main_pages_result": "success for separate V5.65 public test path",
-    "notes": "V5.67 regression passed and browser still running on exact candidate. V5.68 staged independently; promote only after current CI is complete, preserve source-based checks and existing cadence. Do not duplicate schedule, modify approval receipt, or publish unverified candidate.",
+    "notes": "V5.67 completed CI and read actual browser receipts. V5.68 promoted at exact commit, regression successful, browser in progress. V5.69 staged independent of current CI. Ten-minute cadence and existing release approval unchanged, no duplicate schedule. V5.69 QA and terrain jobs must complete successfully before publication, and actual visual/position review still required.",
     "latest_observed_maintenance_run": 47770471576,
     "latest_observed_maintenance_result": "success; publish skipped"
   },
   "nextStagedCandidate": {
-    "version": "V5.68",
-    "branch": "staging/v568-regional-art",
-    "sha": "7055ae7bedfd6791e614184724c42736c5c87517",
-    "base": "5020775d6246ba98158ff5e1c81cb2cb94487f7e",
+    "version": "V5.69",
+    "branch": "staging/v569-qa-perf-assets",
+    "sha": "6841d6795c250153cf1ce37980d6d406cdc17b8b",
+    "base": "f532b1c4dd0d86292fa7de4536945e3bbe3700e4",
     "state": "staged-not-ci-verified",
-    "checks": 15,
-    "notes": "Four regional generic building styles on already-approved WorldCover class50 sites, same site and house centers; 25 roof-envelope samples plus wall-edge checks, terrain-fit foundations, reject and count unsafe sites. At most eight shared wall/roof instanced meshes and one foundation mesh, not total draw-call measurement. Bounded display-space height haze on outdoor standard materials. Maritime Port Bureau lighthouse coordinate and flash pattern recorded, seed difference ~5m; existing actual tower not yet relocated. Source mask/river/coast field and source footprint for Liudui/Wanjin pending. Preserve V5.67 validation and all previous verified station/harbor and pond results."
+    "checks": 12,
+    "notes": "Explicit memory-only QA session routes known county avatar, passport name/photo/stamps, ambient audio and manual QA notes storage. Separate Shadow DOM telemetry, normal player/developer overlay retained. Raw frame wall-clock mean and p95, drawcall/triangle/texture counts, 3-tier DPR-only adaptation; context lost pauses one RAF, restore LOW automatic. Dedicated QA smoke with sentinel and tier checks. Source artifact 15967612938 actually downloaded; two pinned grids 660x1200 (791340 valid/660 nodata/max3051m) and 220x400 (88000 valid/max2955m), exact local PNG and lossless WebP roundtrips. Added read-only CI source raster pipeline and exact raw tile reconstruction fallback, 249 pond source ring export and local raster mask, raw ESA class map. Source assets not yet built by CI or installed in scene. Missing independent river/coast/road layers reported explicitly, no unsafe terrain edits or compressed numeric heights."
   },
   "lastCompletedCandidate": {
-    "version": "V5.66",
-    "sha": "08c708b4c7d78d180479ec4458aa7fe3608294fc",
-    "ci_run_id": 47776632437,
-    "browser_artifact": 16041484309,
+    "version": "V5.67",
+    "sha": "5020775d6246ba98158ff5e1c81cb2cb94487f7e",
+    "ci_run_id": 47780621248,
+    "browser_artifact": 16042697612,
     "regression": "passed",
     "browser": "passed",
-    "visualReview": {
-      "inspectedDesktopScreens": 8,
-      "decision": "not-approved",
-      "issues": [
-        "Existing port, bridge and landscape geometry still simplified; source verification and actual close-up fidelity remain pending",
-        "V5.66 preview actual screenshots show source-mapped pond grid without detailed animation",
-        "Full dynamic contact and whole-county geospatial verification remain incomplete"
-      ]
-    },
     "measurements": {
-      "stationPadsChecked": 52,
-      "stationPadsUnresolved": 0,
-      "harborPlaced": [
-        "東港漁港立體停車場",
-        "東港漁港安檢所",
-        "鹽埔進海宮"
-      ],
-      "harborUnplaced": [],
-      "railWheelSample": {
-        "cars": 5,
-        "matched": 20,
-        "unmatched": 0,
-        "unresolvedCars": 0
-      },
-      "mappedPonds": 215,
-      "mappedPondsSource": 249,
       "devices": [
         "desktop",
         "mobile"
       ],
-      "note": "Model-space and single-sample checks, not surveyed engineering, full dynamic clearance or aesthetic approval."
+      "stationPadsChecked": 52,
+      "stationPadsUnresolved": 0,
+      "mappedPonds": 215,
+      "pondSource": 249,
+      "animatedEffectPonds": 131,
+      "jindeBridgeStyle": "official-photo-forked-single-steel-arch-illustrative",
+      "developerLayersDefaultHidden": true,
+      "screenshots": 115
+    },
+    "visualReview": {
+      "decision": "not-approved",
+      "note": "Actual archived browser JSON examined for both device profiles; screenshots not individually reviewed this turn. Full geographic and aesthetic review remains pending."
     }
   },
   "publicTestPreview": {
