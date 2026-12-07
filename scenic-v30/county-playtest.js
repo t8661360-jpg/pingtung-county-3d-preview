@@ -90,7 +90,7 @@ import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527
 import {makeGangkouRiver} from './gangkou-river-model.js';
 import {SHUIDILIAO_JUNCTION} from './official-road-patches.js?v=v523-north-approaches';
 import {buildAvatarModel} from './v48-art/avatar-model.js?v=v565';
-import {settleContact,roadTopSampler} from './ground-contact-v560-art.js?v=v562';
+import {settleContact,roadTopSampler} from './ground-contact-v560-art.js?v=v575';
 import {AVATAR_DEFAULTS,AVATAR_OPTIONS,normalizeAvatar} from './v48-art/avatar-wardrobe.js';
 import {mountInterior} from './v48-art/interior.js?v=20261205-hengchun-food-stage';
 
@@ -1528,7 +1528,7 @@ try{
   else if(away&&!ride&&clock>=tapUntil)txt('正在查看地圖；人物仍在'+(townLabel(pos)||'原處')+'。可按「回到人物」。');
   host.dataset.tapWalk=tapTarget?'moving':'ready';host.dataset.cameraZoom=cameraZoom.toFixed(3);showTown(peekName);showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:heightAt(...pos);pawn.position.set(pos[0],ride?0:capeHeight,pos[1]);
   const dx=pos[0]-startPos[0],dz=pos[1]-startPos[1],moving=Math.hypot(dx,dz)>.002&&!bikeRide;
-  if(bikeRide)pawn.rotation.y=bikeRide.heading;else if(moving)pawn.rotation.y=Math.atan2(dx,dz);
+  const pawnYaw=bikeRide?bikeRide.heading:moving?Math.atan2(dx,dz):pawn.rotation.y; pawn.rotation.set(0,pawnYaw,0);
   for(const [i,leg] of limbs.legs.entries())leg.rotation.x=moving&&player.mobility!=='輪椅'?Math.sin(clock*11+i*Math.PI)*.42:0;
   for(const [i,arm] of limbs.arms.entries())arm.rotation.x=moving?Math.sin(clock*11+(i+1)*Math.PI)*.25:bikeRide?-.35:0;
 bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode==='scooter';
@@ -1536,9 +1536,10 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   let contact={status:'excluded',mode:'ferry'};
   if(bikeRide){
    const scooter=bikeRide.mode==='scooter',v=scooter?scooterMesh:bikeMeshes;
-   v.position.set(pos[0],capeHeight,pos[1]);v.rotation.y=bikeRide.heading;
-   contact=settleContact(v,scooter?scooterContacts:bikeContacts,walkSupport,true);
-   pawn.position.y=v.position.y+(scooter?.34:.51);
+   v.position.set(pos[0],capeHeight,pos[1]);v.rotation.set(0,bikeRide.heading,0);
+   contact=settleContact(v,scooter?scooterContacts:bikeContacts,walkSupport,true,{pitch:true});
+   const seat=new T.Vector3(0,scooter?.34:.51,0).applyQuaternion(v.quaternion).add(v.position);
+   pawn.position.copy(seat);pawn.quaternion.copy(v.quaternion);
   }else if(!ride){contact=settleContact(pawn,limbs.contacts,walkSupport,player.mobility==='輪椅');}
   host.dataset.groundContact=JSON.stringify({...contact,mode:ride?'ferry':bikeRide?.mode??(player.mobility==='輪椅'?'wheelchair':'walk')});
   host.dataset.travelMode=bikeRide?.mode??'walk';host.dataset.walkHeight=String(capeHeight.toFixed(3));

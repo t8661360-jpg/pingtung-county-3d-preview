@@ -1,32 +1,39 @@
 import * as T from 'three';
-import {contactCorrection,triangleSupportIndex} from './ground-contact-v560.js?v=v562';
-// Contact samples are vertices of the actual soles and tyres, never the avatar origin.
-const cached=new WeakMap(),v=new T.Vector3();
-function lowerVertices(mesh){
+import {triangleSupportIndex} from './ground-contact-v560.js?v=v562';
+import {groupContactPlan,wheelPitchProposal,betterContactPose} from './mobile-contact-v575.js?v=v575';
+// Cache unique geometry vertices, transform after all pose updates. Shoes use all
+// corners; round tyres sample the lower half plus the equator (not just lowest ring).
+const cached=new WeakMap(),v=new T.Vector3(),axisX=new T.Vector3(1,0,0);
+function contactVertices(mesh){
  let points=cached.get(mesh.geometry);if(points)return points;
- const a=mesh.geometry.getAttribute('position'),min=mesh.geometry.boundingBox??(mesh.geometry.computeBoundingBox(),mesh.geometry.boundingBox);
- // For rotating soles retain the complete lower face and nearby side vertices.
- const bottom=min.min.y,limit=bottom+(min.max.y-bottom)*.12+1e-5;
- points=[];for(let i=0;i<a.count;i++)if(a.getY(i)<=limit)points.push([a.getX(i),a.getY(i),a.getZ(i)]);
- if(!points.length)points.push([0,bottom,0]);cached.set(mesh.geometry,points);return points;
+ const a=mesh.geometry.getAttribute('position'),seen=new Set();points=[];
+ for(let i=0;i<a.count;i++){const p=[a.getX(i),a.getY(i),a.getZ(i)],key=p.map(x=>Math.round(x*1e6)).join(',');if(!seen.has(key)){seen.add(key);points.push(p);}}
+ cached.set(mesh.geometry,points);return points;
 }
-// Cylinders used as scooter tyres have an axle along local Y; their local
-// minimum Y is not the bottom in world coordinates. For tyres use all vertices,
-// select the actual lowest band after the complete world transform.
-export function settleContact(root,meshes,heightAt,tyres=false){
+function sampleGroups(root,meshes,tyres){
  root.updateWorldMatrix(true,true);
- const points=[];
- for(const mesh of meshes){
-  const a=mesh.geometry.getAttribute('position'),world=[];
-  if(tyres){
-   for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(mesh.matrixWorld);world.push([v.x,v.y,v.z]);}
-   const lo=Math.min(...world.map(p=>p[1]));points.push(...world.filter(p=>p[1]<=lo+.005));
-  }else for(const p of lowerVertices(mesh)){v.set(...p).applyMatrix4(mesh.matrixWorld);points.push([v.x,v.y,v.z]);}
+ return meshes.map(mesh=>{
+  const points=contactVertices(mesh).map(p=>{v.set(...p).applyMatrix4(mesh.matrixWorld);return [v.x,v.y,v.z];});
+  if(!tyres||!points.length)return points;
+  let lo=Infinity,hi=-Infinity;for(const p of points){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1]);}
+  return points.filter(p=>p[1]<=(lo+hi)*.5+.005);
+ });
+}
+export function settleContact(root,meshes,heightAt,tyres=false,{pitch=false}={}){
+ const original=root.quaternion.clone();
+ let groups=sampleGroups(root,meshes,tyres),plan=groupContactPlan(groups,heightAt);
+ if(!plan)return {status:'unresolved',samples:groups.reduce((n,g)=>n+g.length,0)};
+ const baseGap=plan.worstContactGap;let appliedPitch=0;
+ if(pitch&&tyres&&meshes.length===2&&baseGap>.004){
+  const proposed=wheelPitchProposal(plan,meshes[0].position.z,meshes[1].position.z);
+  if(Math.abs(proposed)>.002){
+   root.quaternion.copy(original).multiply(new T.Quaternion().setFromAxisAngle(axisX,proposed));
+   const trial=groupContactPlan(sampleGroups(root,meshes,true),heightAt);
+   if(betterContactPose(plan,trial)){plan=trial;appliedPitch=proposed;}else{root.quaternion.copy(original);root.updateWorldMatrix(true,true);}
+  }
  }
- const correction=contactCorrection(points,heightAt);
- if(!correction)return {status:'unresolved',samples:points.length};
- root.position.y+=correction.shift;root.updateWorldMatrix(true,true);
- return {status:'supported',contactMeshes:meshes.length,samples:correction.valid,correction:correction.shift,minGap:correction.minGapAfter,maxGap:correction.maxGapAfter,mode:'contact-vertices-on-model-support'};
+ root.position.y+=plan.shift;root.updateWorldMatrix(true,true);
+ return {status:'supported',contactMeshes:meshes.length,samples:plan.valid,correction:plan.shift,minGap:plan.minGapAfter,maxGap:plan.maxGapAfter,worstContactGap:plan.worstContactGap,contacts:plan.groupsAfter,baseWorstContactGap:baseGap,pitchRadians:appliedPitch,supportModel:'analytic-terrain-and-road-triangles',mode:'contact-vertices-on-model-support'};
 }
 export function roadTopSampler(scene){
  const triangles=[];
