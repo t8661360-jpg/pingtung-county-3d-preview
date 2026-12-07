@@ -24,7 +24,7 @@
   "pending": [
     {
       "priority": "P0",
-      "item": "V5.63 static walk zero gap, 758 foundation checks and 2600/1600 root samples resolved. V5.64 adds harbor and Donglong foundations. Actual placement, moving NPCs, wheelchairs/vehicles, stations, bridge supports and actual terrain pending. V5.65 staged station ground supports and static four-wheel wheelchair tests; actual integration/render evidence pending.",
+      "item": "V5.63 static walk zero gap, 758 foundation checks and 2600/1600 root samples resolved. V5.64 adds harbor and Donglong foundations. Actual placement, moving NPCs, wheelchairs/vehicles, stations, bridge supports and actual terrain pending. V5.65 staged station ground supports and static four-wheel wheelchair tests; actual integration/render evidence pending. Additional staged V5.65 rail pier supports and four analytical wheel tread samples per visible carriage; unresolved ground/waterline/cap collision, off-rail contacts and full moving wheelchair/vehicles still pending.",
       "status": "candidate-change-awaiting-ci"
     },
     {
@@ -34,12 +34,12 @@
     },
     {
       "priority": "P1",
-      "item": "68 planned roads with 84.3049 model units unresolved and 93 unknown national edges. V5.64 export adds Hengchun components and national source edges. Tai26 reference proximity 97.56% not verified pavement. County/local road and rail coverage pending.",
+      "item": "68 planned roads with 84.3049 model units unresolved and 93 unknown national edges. V5.64 export adds Hengchun components and national source edges. Tai26 reference proximity 97.56% not verified pavement. County/local road and rail coverage pending. Staged train wheel gauge and railhead contact corrected against actual ribbon geometry; no new roadway/rail centerlines.",
       "status": "candidate-change-awaiting-ci"
     },
     {
       "priority": "P2",
-      "item": "Dapeng illustrative A tower and nine stays verified by receipt; V5.64 Donggang source deck and approach fragments. Other bridges and rivers pending.",
+      "item": "Dapeng illustrative A tower and nine stays verified by receipt; V5.64 Donggang source deck and approach fragments. Other bridges and rivers pending. V5.65 existing elevated rail pier anchors fitted to natural terrain or explicitly illustrative waterline; actual river bed, structural survey and road bridges still unresolved.",
       "status": "candidate-change-awaiting-ci"
     },
     {
@@ -78,18 +78,18 @@
     "last_observed_scheduled_completion": "2026-12-06T18:58:56Z",
     "latest_observed_main_pages_run": 47749337886,
     "latest_observed_main_pages_result": "success",
-    "notes": "Existing ten-minute cron and maintenance push retained. Latest observed scheduled run still 47688519394 (2026-12-06T18:58:56Z); scheduler sparse. Hourly AI task actually ran 2026-12-07T06:57:57Z to 07:00:49Z, then observed paused again; re-enabled with existing cadence and prompt; cause of pause unknown, no nonstop guarantee. V5.64 regression passed, browser in progress; V5.65 staged independently. Do not duplicate tasks or cancel current rendering.",
-    "latest_observed_maintenance_run": 47768935237,
+    "notes": "V5.64 browser-smoke still in progress (47768780155), regression passed; V5.65 independently staged at 5d8ece732398bf396446e62c5318b333c71d5ae7. Existing hourly AI task Automation_915fbb89935c8191ab17892e62d82a9f read back enabled, most recent completed 2026-12-07T07:00:49Z. Last observed GitHub cron run 47688519394 completed 2026-12-06T18:58:56Z; no proof of uninterrupted ten-minute execution. No duplicate schedules, preserve all approval conditions.",
+    "latest_observed_maintenance_run": 47769730605,
     "latest_observed_maintenance_result": "success; public release unchanged"
   },
   "nextStagedCandidate": {
     "version": "V5.65",
     "branch": "staging/v565-station-support",
-    "sha": "55556dafeae72b143440d22d65a55770709987cc",
+    "sha": "5d8ece732398bf396446e62c5318b333c71d5ae7",
     "base": "9f6093698d4948edb1a7d4526eb0b0d7450a0785",
     "state": "staged-not-in-ci-or-published",
-    "checks": 8,
-    "notes": "Natural-terrain footing and actual original model support rectangle planning for seven north stations, Linbian ground foyer/stairs, nine legacy platform layout results; preserve original track and station height, record water/route clearance or excessive gap as unresolved. Existing Neishi apron preserved; Fangliao frontage, actual elevated structure/bridge piers pending. Four wheelchair wheels and static wardrobe/render receipt on both devices; movement not yet verified. Prioritize full V5.64 rendered evidence and resolve failures before non-force promotion."
+    "checks": 18,
+    "notes": "Includes prior station/side-platform and four-wheel wheelchair checks plus existing rail pier support fitting to natural land or visible Gaoping waterline, and train wheel axle width/railhead correction using rendered rail triangle lookup. 8 prior + 10 follow-up synthetic assertions. All stage integration/actual scene results pending; no surveyed pier or riverbed geometry, no new horizontal rail/road lines."
   },
   "lastCompletedCandidate": {
     "version": "V5.63",
