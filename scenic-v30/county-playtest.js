@@ -24,10 +24,10 @@ import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
 import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
 import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
 import {makeRouteClearance} from './route-clearance-index.js?v=v531';
-import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v561';
+import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v565b';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
-import {mountSourceRoads} from './source-road-v530-art.js?v=v563';
+import {mountSourceRoads} from './source-road-v530-art.js?v=v565b';
 import {roadGapLedger} from './continuity-v563.js?v=v563';
 import {selectNationalSurfacePaths,summarizeNationalGround} from './national3-ground-v553.js?v=v556';
 import {EXTRA_PROVINCIAL} from './extra-provincial-source.js?v=v533';
@@ -109,7 +109,7 @@ import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-m
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v517-water-mask';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
-import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v564';
+import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v565b';
 import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
 import {mountHarborBuildings} from './harbor-source-v564-art.js?v=v564';
 import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v563';
@@ -1023,7 +1023,8 @@ try{
  // reserve. Never assume a crossing with existing roads is at grade.
  const existingRoadClear=makeRouteClearance([{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.04},...finishedRoads.map((points,i)=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04}]);
  const roadPlans=[];
- const sourceRoadStats=mountSourceRoads(sc,[...referencePaths,...hengchunSurfaces],{heightAt,refineClearance:3,onPlan:p=>roadPlans.push(p),clear:(x,z,r)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>f.radius+r+.025)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.025)});
+ const sourceClearanceClasses=(x,z,r)=>{const reasons=[];if(landAt(x,z)!=='main'||plotWet(x,z))reasons.push('water-or-outside-land');if(hydroCorridors.some(c=>c(x,z,r)))reasons.push('river-corridor');if(!existingRoadClear([x,z],r))reasons.push('existing-road-or-rail');if(originalArt.footprints.some(f=>Math.hypot(x-f.x,z-f.z)<=f.radius+r+.025))reasons.push('existing-object');if(reserved.some(f=>Math.hypot(x-f.point[0],z-f.point[1])<=f.radius+r+.025))reasons.push('reserved-site');return reasons;};
+ const sourceRoadStats=mountSourceRoads(sc,[...referencePaths,...hengchunSurfaces],{heightAt,refineClearance:3,onPlan:p=>roadPlans.push(p),classifyClearance:sourceClearanceClasses,clear:(x,z,r)=>sourceClearanceClasses(x,z,r).length===0});
  host.dataset.extraProvincial=JSON.stringify(EXTRA_PROVINCIAL.map(({name,route,lengthM,maxSampleDeviationM,points,status})=>({name,route,lengthM,maxSampleDeviationM,points:points.length,status})));
  host.dataset.sourceRoadSurfaces=JSON.stringify(sourceRoadStats.filter(v=>!hengchunReferences.some(h=>h.name===v.name)));
  host.dataset.hengchunRoadSurfaces=JSON.stringify(sourceRoadStats.filter(v=>hengchunReferences.some(h=>h.name===v.name)));
@@ -1032,8 +1033,10 @@ try{
  const nationalSelection=selectNationalSurfacePaths(NATIONAL3_EDGES,geo,TRANSPORT_STYLE.roadFull/2);
  const provincialClear=makeRouteClearance([...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:p.halfWidth,buffer:.04})));
  const acceptedNational=[];
- const nationalGround=mountSourceRoads(sc,nationalSelection.paths,{heightAt,maxGrade:.12,maxCrossSlope:.20,refineClearance:3,onPlan:p=>roadPlans.push(p),color:'#656b6b',meshName:'國道3號地表分類縮景（非實測標高）',onAccepted:s=>acceptedNational.push(s),clear:(x,z,r)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&provincialClear([x,z],r)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>f.radius+r+.025)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.025)});
+ const nationalClearanceClasses=(x,z,r)=>{const reasons=sourceClearanceClasses(x,z,r);if(!provincialClear([x,z],r))reasons.push('provincial-source');return reasons;};
+ const nationalGround=mountSourceRoads(sc,nationalSelection.paths,{heightAt,maxGrade:.12,maxCrossSlope:.20,refineClearance:3,onPlan:p=>roadPlans.push(p),color:'#656b6b',meshName:'國道3號地表分類縮景（非實測標高）',onAccepted:s=>acceptedNational.push(s),classifyClearance:nationalClearanceClasses,clear:(x,z,r)=>nationalClearanceClasses(x,z,r).length===0});
  host.dataset.national3Ground=JSON.stringify(summarizeNationalGround(nationalSelection,nationalGround));
+ host.dataset.sourceRoadSurfaceDetail=JSON.stringify({mode:'source-strip-midpoint-drape-and-clearance-ledger',routes:[...sourceRoadStats,...nationalGround].map(({name,shown,pendingLength,drape,obstructions})=>({name,shown,pendingLength,drape,obstructions}))});
  const coverRoadClear=makeRouteClearance([...protection,...acceptedNational,...[...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:.14,buffer:.14}))]);
  const mappedWater=mountMappedPonds(sc,{geo,landAt,heightAt,clear:(x,z,r)=>coverRoadClear([x,z],r+.025)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.025)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.025)});
  const {footprints:mappedFootprints,...mappedReceipt}=mappedWater;originalArt.footprints.push(...mappedFootprints);host.dataset.mappedPonds=JSON.stringify(mappedReceipt);
@@ -1044,7 +1047,7 @@ try{
  originalArt.footprints.push(...coverArt.footprints);
  const coastalWater=mountCoastalWaterArt(sc,worldcover,{geo,townAt,landAt,heightAt,mobile:mobileArt,targetTowns:countyTowns.filter(t=>['新園鄉','東港鎮','林邊鄉','佳冬鄉','枋寮鄉'].includes(t.name)).map(t=>t.id),clear:(x,z,r)=>coverRoadClear([x,z],r+.12)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.10)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.12)});
  const {footprints:waterFootprints,...waterReceipt}=coastalWater;originalArt.footprints.push(...waterFootprints);host.dataset.coastalWaterArt=JSON.stringify(waterReceipt);
- host.dataset.coverScenery=JSON.stringify({fields:coverArt.fields,trees:coverArt.trees,buildings:coverArt.buildings,canopyStyle:coverArt.canopyStyle,forestSurface:'v559-class-gated-canopy-texture',source:'2021-v200',status:'class-guided-miniatures'});
+ host.dataset.coverScenery=JSON.stringify({fields:coverArt.fields,trees:coverArt.trees,buildings:coverArt.buildings,canopyStyle:coverArt.canopyStyle,facadeStyle:coverArt.facadeStyle,facadeBuildings:coverArt.facadeBuildings,forestSurface:'v559-class-gated-canopy-texture',source:'2021-v200',status:'class-guided-miniatures'});
  host.dataset.dapengOutlet=JSON.stringify({coast:waterfront.coast.length,mouth:waterfront.mouth,bridgeVertices:bayLand.footprint.length,waterLevel:-.73});
  const route24Audit=new T.Group();route24Audit.name='台1、9、17、22、24、26、27、88平面參照（部分來源線段，非橋隧高程）';route24Audit.visible=false;sc.add(route24Audit);
  const route24=TAI24_SOURCE;

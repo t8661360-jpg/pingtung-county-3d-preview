@@ -4,6 +4,7 @@ import {forestCanopyTile} from './forest-surface-v559.js?v=v559';
 import {foundationSkirt} from './ground-contact-v560.js?v=v560';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v560';
 import {treeRootFit} from './fixed-ground-v561.js?v=v561';
+import {settlementFacade} from './settlement-facade-v565.js?v=v565b';
 import {treeCanopyStyle} from './canopy-style-v555.js?v=v555';
 const palette={10:[126,183,119],20:[170,190,133],30:[180,201,133],40:[224,211,128],50:[210,186,158],60:[212,191,155],80:[87,160,164],90:[173,196,176]};
 export function coverTexture(c,geo){
@@ -39,6 +40,7 @@ export function mountCoverScenery(scene,cover,opts){
   if(!fit)rootAudit.unresolved++;else{rootAudit.adjusted++;rootAudit.maxOriginalGap=Math.max(rootAudit.maxOriginalGap,fit.maxOriginalGap);}
   set(stems,i,p,stem.radius,fit?.height??stem.height,stem.radius,fit?.centerY??(p.y+stem.y),'#81674c');parts.forEach((c,k)=>set(crowns,i*2+k,{...p,x:p.x+c.dx,z:p.z+c.dz},c.rx,c.ry,c.rz,p.y+c.y,c.color,((p.i+p.j)%9)*.7));});
  const walls=make(new T.BoxGeometry(1,1,1),data.buildings.length*2,'建成區建築縮景'),roofs=make(new T.ConeGeometry(1,1,4),data.buildings.length*2,'建成區屋頂縮景');
+ if(walls)settlementFacade(walls.material);
  const foundationBuffer={positions:[],indices:[]},foundationAudit={checked:0,filled:0,unresolved:0,intrusion:0,maxOriginalGap:0};
  data.buildings.forEach((p,i)=>{for(let j=0;j<2;j++){const q={...p,x:p.x+(j-.5)*.26},h=.13+.18*p.tone,ring=[[-.105,-.125],[.105,-.125],[.105,.125],[-.105,.125]].map(([x,z])=>[q.x+x,q.z+z]);
   const heights=ring.map(a=>opts.heightAt(...a)),ground=opts.heightAt(q.x,q.z);
@@ -51,5 +53,5 @@ export function mountCoverScenery(scene,cover,opts){
  }});
  mountSkirts(g,foundationBuffer,new T.MeshStandardMaterial({color:'#bdb39c',roughness:.94,side:T.DoubleSide}),'分類建物底座貼地補面');
  for(const m of [stems,crowns,walls,roofs])if(m){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();}
- return {fields:data.fields.length,trees:data.trees.length,buildings:data.buildings.length,foundationAudit,rootAudit,canopyStyle:'v555-bounded-two-layer',footprints:[...data.buildings,...data.trees].map(p=>({x:p.x,z:p.z,radius:p.radius,kind:'cover-miniature'}))};
+ return {fields:data.fields.length,trees:data.trees.length,buildings:data.buildings.length,foundationAudit,rootAudit,facadeStyle:'procedural-window-door-classified-boxes',facadeBuildings:data.buildings.length*2,canopyStyle:'v555-bounded-two-layer',footprints:[...data.buildings,...data.trees].map(p=>({x:p.x,z:p.z,radius:p.radius,kind:'cover-miniature'}))};
 }
