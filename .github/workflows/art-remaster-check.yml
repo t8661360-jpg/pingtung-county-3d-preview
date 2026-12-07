@@ -1,4 +1,4 @@
-name: Art remaster checks
+name: County maintenance checks
 on:
   schedule:
     - cron: '3,13,23,33,43,53 * * * *'
@@ -10,10 +10,6 @@ on:
       - 'release-control/**'
       - 'location-control/**'
       - 'ground-control/**'
-  workflow_run:
-    workflows: ['Art remaster checks']
-    branches: [art-remaster]
-    types: [completed]
 permissions:
   contents: read
   actions: read
@@ -22,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   gate:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'art-remaster' && github.event.workflow_run.event == 'push'))
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 4
     outputs:

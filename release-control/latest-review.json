@@ -70,6 +70,6 @@
     "last_observed_scheduled_completion": "2026-12-06T18:58:56Z",
     "latest_observed_main_pages_run": 47749337886,
     "latest_observed_main_pages_result": "success",
-    "notes": "Ten-minute cron active but sparse observed triggers. Add main maintenance-file push and art-remaster push CI completion events. Preserve single concurrency group and all existing release gates; no AI editing agent configured."
+    "notes": "Ten-minute cron active but sparse observed triggers. Initial combined workflow_run/push configuration failed before any jobs (run 47749764408); exact validation message unavailable. Remove potentially self-referential workflow_run trigger and distinguish main workflow name. Retain maintenance-file push, schedule and dispatch; preserve all release gates and concurrency. No AI editing agent configured."
   }
 }
