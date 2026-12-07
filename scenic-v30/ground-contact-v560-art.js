@@ -26,7 +26,7 @@ export function settleContact(root,meshes,heightAt,tyres=false){
  const correction=contactCorrection(points,heightAt);
  if(!correction)return {status:'unresolved',samples:points.length};
  root.position.y+=correction.shift;root.updateWorldMatrix(true,true);
- return {status:'supported',samples:correction.valid,correction:correction.shift,minGap:correction.minGapAfter,maxGap:correction.maxGapAfter,mode:'contact-vertices-on-model-support'};
+ return {status:'supported',contactMeshes:meshes.length,samples:correction.valid,correction:correction.shift,minGap:correction.minGapAfter,maxGap:correction.maxGapAfter,mode:'contact-vertices-on-model-support'};
 }
 export function roadTopSampler(scene){
  const triangles=[];

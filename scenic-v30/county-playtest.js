@@ -8,7 +8,7 @@ import {PingtungAmbientAudio} from './PingtungAmbientAudio.js?v=v562';
 import {mountCountyEcology} from './county-ecology-v562.js?v=v564';
 import {planGateAtAnchor} from './landmark-focus-v564.js?v=v564';
 import {foundationSkirt} from './ground-contact-v560.js?v=v562';
-import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v562';
+import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v565';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
 import {mountV541Places} from './v541-place-art.js?v=v562';
 import {populateLandmarkMenu,fitLandmarkFront} from './LandmarkMenuAndLODSync.js?v=v542';
@@ -58,14 +58,16 @@ import {southFoothillSurface} from './south-foothill-surface.js?v=20261205-fangs
 import {LEGACY_PLATFORM_NAMES,stationPlatformLayout} from './county-station-clearance.js';
 import {addClearStation} from './county-station-clearance-art.js?v=20261205-station-foundation';
 import {fitCountyPlatform} from './county-platform-foundation.js';
+import {stationPad,planStationPad} from './station-support-v565.js?v=v565';
+import {polygonCellCover} from './continuity-v563.js?v=v563';
 import {ZHUTIAN_HERITAGE,placeZhutianHeritage} from './zhutian-heritage-layout.js?v=20261204-zhutian-historic';
 import {addZhutianHeritage} from './zhutian-heritage.js?v=20261204-zhutian-historic';
 import {makeDonggangMidRiver,mountDonggangMidRiver} from './donggang-mid-river.js?v=20261204-donggang-gravel-reflections';
 import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=20261204-chaozhou-grade';
-import {addPingtungNorthStations} from './pingtung-north-stations.js?v=20261204-chaozhou-station';
+import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v565';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
-import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v538';
+import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v565';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v562';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
@@ -80,7 +82,7 @@ import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v56
 import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
 import {makeGangkouRiver} from './gangkou-river-model.js';
 import {SHUIDILIAO_JUNCTION} from './official-road-patches.js?v=v523-north-approaches';
-import {buildAvatarModel} from './v48-art/avatar-model.js?v=v560';
+import {buildAvatarModel} from './v48-art/avatar-model.js?v=v565';
 import {settleContact,roadTopSampler} from './ground-contact-v560-art.js?v=v562';
 import {AVATAR_DEFAULTS,AVATAR_OPTIONS,normalizeAvatar} from './v48-art/avatar-wardrobe.js';
 import {mountInterior} from './v48-art/interior.js?v=20261205-hengchun-food-stage';
@@ -631,13 +633,32 @@ try{
 
 
  const fangliao=fangliaoFrontage(clearPlatforms.find(d=>d.name==='枋寮'),routes,p=>townAt(...p)==='T16'&&landAt(...p)==='main',heightAt);
+ // Natural support is deliberately distinct from elevated track/road/bridge deck.
+ const stationGround=(x,z)=>Math.max(hydroGround(x,z),fillBed(x,z),apronHeight(x,z));
+ const stationRailClear=makeRouteClearance([{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.008},...finishedRoads.map(points=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.008})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.008}]);
+ const stationLand=(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z)&&!bayLand.water(x,z)&&!waterfront.water(x,z)&&!harbor.water(x,z)&&!donggangMid.sample(x,z,.01)?'main':null;
+ const stationBuffer={positions:[],indices:[]},stationReceipts=[];
+ const recordStationPad=(p,existing=false)=>{
+  const fit=planStationPad(p,{groundAt:stationGround,landAt:stationLand,clear:(x,z,r)=>stationRailClear([x,z],r),cover:polygonCellCover,skirt:foundationSkirt});
+  const {foundation,...evidence}=fit;const installed=fit.status==='skirt-fitted'&&!!foundation&&!existing;
+  if(installed)appendSkirt(stationBuffer,foundation);
+  stationReceipts.push({name:p?.name??'unknown',kind:p?.kind??'unknown',point:p?.point??null,padBottom:p?.bottom??null,padTop:p?.top??null,...evidence,installed,existingFoundation:existing});
+  return fit;
+ };
+ for(const p of [...northStation.supportPads,...linbianScene.supportPads])recordStationPad(p);
+ for(const name of LEGACY_PLATFORM_NAMES)if(!clearPlatforms.some(d=>d.name===name))stationReceipts.push({name,kind:'side-platform',status:'unresolved',reason:'platform-layout-not-placed',installed:false});
  for(const d of clearPlatforms){
-  if(d.name==='枋寮'&&fangliao?.onPlatform)continue;
+  if(d.name==='枋寮'&&fangliao?.onPlatform){stationReceipts.push({name:d.name,kind:'side-platform',status:'existing-frontage',reason:'existing station frontage uses verified platform footprint; separate support check pending',installed:false});continue;}
   const base=Math.max(heightAt(...d.position),illustrativeArt?hillside.grade(...d.anchor):0);
-  const footing=d.name==='內獅'?fitCountyPlatform(d,heightAt,base):null;
-  addClearStation(sc,d.name,d,footing?.top??base,footing?.ring);
+  const footing=d.name==='內獅'?fitCountyPlatform(d,heightAt,base):null,top=footing?.top??base;
+  // Keep previous platform level and the pre-existing Neishi apron, never
+  // lift a platform away from the rail or duplicate the foundation mesh.
+  recordStationPad(stationPad({name:d.name,kind:'side-platform',origin:d.position,heading:d.heading,width:d.width,length:d.length,bottom:top,top:top+.15}),Boolean(footing));
+  addClearStation(sc,d.name,d,top,footing?.ring);
   if(footing)host.dataset.neishiFoundation='terrain-fitted';
  }
+ mountSkirts(sc,stationBuffer,new T.MeshStandardMaterial({color:'#b6ac93',roughness:.96,side:T.DoubleSide}),'車站地面支撐與月台原位地基');
+ host.dataset.stationGroundAudit=JSON.stringify({mode:'existing-model-pads-natural-support',checked:stationReceipts.length,installed:stationReceipts.filter(p=>p.installed).length,unresolved:stationReceipts.filter(p=>p.status==='unresolved').length,entries:stationReceipts,coveragePending:['actual station footprints and engineering elevations','rail bridge piers and elevated platform structural load','Fangliao frontage and Zhutian heritage','actual terrain triangle and visual review']});
  host.dataset.fangliaoFrontage=String(Boolean(fangliao));
  if(fangliao){
   addFangliaoStation(sc,fangliao);
@@ -1342,7 +1363,7 @@ try{
  host.dataset.national3Source=JSON.stringify(NATIONAL3_RECEIPT);
  const roadSupport=roadTopSampler(sc),walkSupport=(x,z)=>Math.max(heightAt(x,z),roadSupport.at(x,z));
  const continuity=roadGapLedger(roadPlans,[...finishedRoads,dryTail],roadSupport.at,heightAt);host.dataset.roadContinuityAudit=JSON.stringify({mode:'remaining-gaps-and-aligned-existing-surface-candidates',routes:continuity,unknownNational:93,note:'Model lengths; aligned pavement is not confirmation of road identity, survey grade or route connectivity. Unknown bridge/tunnel segments remain unresolved.'});
- host.dataset.groundFoundationAudit=JSON.stringify({mode:'analytic-model-terrain',original:originalArt.foundationAudit,classified:coverArt.foundationAudit,treeRoots:coverArt.rootAudit,fixedLandmarks:placesV541.fixedAudit,roadTriangles:roadSupport.triangles,coveragePending:['individual landmarks and station foundations','all bridge piers and port structures','actual rendered terrain triangulation and all moving NPCs']});
+ host.dataset.groundFoundationAudit=JSON.stringify({mode:'analytic-model-terrain',original:originalArt.foundationAudit,classified:coverArt.foundationAudit,treeRoots:coverArt.rootAudit,fixedLandmarks:placesV541.fixedAudit,stationGround:JSON.parse(host.dataset.stationGroundAudit),roadTriangles:roadSupport.triangles,coveragePending:['individual landmarks and station foundations','all bridge piers and port structures','actual rendered terrain triangulation and all moving NPCs']});
  const coastalDisplay=mountCoastalDisplayDatum(sc);host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  // Mount optional QA only after the display-datum shader pass. Use the same
  // CPU ground/water mask and exact known offshore reference, never highest-hit

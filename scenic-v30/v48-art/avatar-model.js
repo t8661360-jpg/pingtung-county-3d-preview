@@ -152,6 +152,12 @@ export function buildAvatarModel(group,raw){
    const wheel=new THREE.Mesh(new THREE.TorusGeometry(.22,.042,8,22),mat('#3d505a'));wheel.rotation.y=Math.PI/2;wheel.position.set(x,.26,-.03);group.add(wheel);wheelContacts.push(wheel);
    const hub=ball(group,.04,'#ccd7d6',x,.26,-.03);
   }
+  // Small front casters share the rear tyre's designed bottom plane (-.002).
+  for(const x of [-.265,.265]){
+   const wheel=new THREE.Mesh(new THREE.TorusGeometry(.067,.017,8,18),mat('#3d505a'));wheel.rotation.y=Math.PI/2;wheel.position.set(x,.082,.245);group.add(wheel);wheelContacts.push(wheel);
+   ball(group,.021,'#ccd7d6',x,.082,.245);
+   box(group,.045,.092,.045,'#728b90',x,.155,.245);
+  }
   box(group,.42,.05,.23,'#a2b7bd',0,.13,.27);
   box(group,.55,.045,.25,'#5b6d7a',0,.06,.35);
  }
