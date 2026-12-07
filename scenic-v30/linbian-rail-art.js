@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {stationPad} from './station-support-v565.js?v=v565';
+import {pierPlan} from './rail-contact-v565.js?v=v565';
+import {triangleSupportIndex} from './ground-contact-v560.js?v=v562';
 import {buildContinuousRail} from './continuous-rail-ribbons.js?v=v538';
 const std=(color,roughness=.86)=>new T.MeshStandardMaterial({color,roughness});
 const place=new T.Object3D(),forward=new T.Vector3(0,0,1);
@@ -14,7 +16,7 @@ function batched(scene,items,material){
  mesh.castShadow=true;mesh.receiveShadow=true;mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);return mesh;
 }
 export function plantRailSection(scene,route,profile,mayPlacePier){
- const ties=[],piers=[],nodes=[];
+ const ties=[],pierCandidates=[],nodes=[];
  const surfaceEnd=Math.min(route.length,profile.surfaceEnd??route.length);
  const cut=Array.from(new Set([0,surfaceEnd,...route.prefix,profile.rampStart,profile.rampTop,profile.rampDown,profile.rampEnd,profile.riverStart,profile.riverEnd,...(profile.otherAnchors??[])]));
  const stops=cut.filter(d=>Number.isFinite(d)&&d>=0&&d<=surfaceEnd).sort((a,b)=>a-b);
@@ -39,8 +41,7 @@ export function plantRailSection(scene,route,profile,mayPlacePier){
    if(!a||a.rise<.32||Math.abs(at-riverMid)<.59||supportAt.some(v=>Math.abs(v-at)<.82)||!mayPlacePier(a.x,a.z,.34))continue;
    supportAt.push(at);
    const fit=profile.scaledTrack?.(at)??1;
-   piers.push({at:[a.x,(a.rise+.043)/2-.07,a.z],scale:[.36*fit,a.rise+.19,.39*fit],yaw:a.heading});
-   piers.push({at:[a.x,a.rise-.075*fit,a.z],scale:[.93*fit,.15*fit,.47*fit],yaw:a.heading});
+   pierCandidates.push({at,x:a.x,z:a.z,rise:a.rise,heading:a.heading,fit,linbian:at>=profile.rampStart&&at<=profile.rampEnd});
    break;
   }
  }
@@ -51,8 +52,15 @@ export function plantRailSection(scene,route,profile,mayPlacePier){
   const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:colors[key],roughness:key.endsWith('Rail')?.62:.86,side:T.DoubleSide}));
   mesh.name='連續固定鐵道-'+key;mesh.receiveShadow=true;scene.add(mesh);
  }
- batched(scene,ties,std('#655e53'));batched(scene,piers,std('#aaa692'));
- return {width:continuous.width,ties:ties.length,piers:Math.floor(piers.length/2),linbianPiers:supportAt.filter(d=>d>=profile.rampStart&&d<=profile.rampEnd).length,otherPiers:supportAt.filter(d=>d<profile.rampStart||d>profile.rampEnd).length,deck:continuous.deck};
+ batched(scene,ties,std('#655e53'));
+ const railTriangles=[];for(const name of ['leftRail','rightRail']){const m=continuous.meshes[name];for(let i=0;i<m.indices.length;i+=3)railTriangles.push(m.indices.slice(i,i+3).map(j=>m.vertices.slice(j*3,j*3+3)));}
+ const railTop=triangleSupportIndex(railTriangles,1);
+ return {width:continuous.width,ties:ties.length,pierCandidates,railTop,railTriangleCount:railTriangles.length,deck:continuous.deck};
+}
+export function mountRailPierSupports(scene,candidates,supportAt){
+ const pieces=[],entries=[];for(const p of candidates){const r=pierPlan(p,supportAt);const {shaft,cap,...evidence}=r;entries.push({at:p.at,point:[p.x,p.z],linbian:p.linbian,...evidence});if(shaft&&cap)pieces.push(shaft,cap);}
+ const mesh=batched(scene,pieces,std('#aaa692'));if(mesh)mesh.name='鐵路既有橋墩位置貼地支撐（高程示意）';
+ const installed=entries.filter(e=>e.status!=='unresolved');return {mode:'existing-pier-anchor-natural-ground-or-visible-waterline',checked:entries.length,installed:installed.length,ground:installed.filter(e=>e.status==='ground-fitted').length,waterline:installed.filter(e=>e.status==='waterline-illustration').length,unresolved:entries.length-installed.length,linbianPiers:installed.filter(e=>e.linbian).length,otherPiers:installed.filter(e=>!e.linbian).length,entries,coveragePending:['actual pier locations and engineering foundations','river bed/bathymetry','bridge structural verification and other road bridges']};
 }
 export function addLinbianStation(scene,profile){
  const g=new T.Group(),a=profile.section(profile.station);
