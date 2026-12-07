@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import {getVenueGuide} from './v48-art/venue-guide.js';
 import {hasClearFootprint} from './county-world-model.js';
+import {foundationSkirt} from './ground-contact-v560.js?v=v560';
+import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v560';
 import {chooseVenueLayout} from './venue-compact-layout.js?v=v528';
 const R=[
 {id:'yanpu',name:'鹽埔區域',theme:'果園與山麓',districts:'鹽埔 高樹 里港 三地門 霧臺',phone:'08-793-0669',desc:'認識屏北活動空間與家庭支持服務。',x:0,z:-3.22,color:'#a6c776',venues:[['yanpu_hall','鹽埔社福館','鹽埔鄉勝利路193號','08-793-0669']]},
@@ -25,7 +27,7 @@ const VENUE_OFFSETS={
 };
 export const ORIGINAL_STYLE_REV='a41f12ba91838b7cfc317cc2b799aab98eb3bf74';
 export function mountOriginalTownArt(world,{centers,localities,routes,raster,heightAt,reserved=[],plotClear=()=>true}){
- const footprints=[],landmarks=[],siteSpots=[],used=[],venueLayouts=[];
+ const footprints=[],landmarks=[],siteSpots=[],used=[],venueLayouts=[],foundations=[];
  const tier=2.25;
  const ringSamples=(x,z,r)=>Array.from({length:12},(_,k)=>[x+Math.cos(k*Math.PI/6)*r,z+Math.sin(k*Math.PI/6)*r]);
  const findPlot=(center,town,r,range)=>{
@@ -94,7 +96,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
   const floors=style===2?3:style===3?2:style===4?4:2;
   const h=.36*floors, wall=[m.wall,m.wall2,m.wall3][style%3],roof=[m.roof,m.roof2,m.roof3][style%3];
   const eave=.26+h;
-  box(g,1.17,.14,.92,m.stone,0,.1,0);
+  const plinth=box(g,1.17,.14,.92,m.stone,0,.1,0);foundations.push({plinth,venueId});
   // Continuous wall up to the roof, with a shallow foundation course.
   box(g,1,eave-.18,.77,wall,0,(eave+.18)/2,0);
   box(g,1.018,.065,.79,facadeTrim,0,.205,0);
@@ -268,5 +270,17 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
   }
   if(count>478)break;
  }
- return {landmarks,footprints,siteSpots,plots:used,venueLayouts,artRev:ORIGINAL_STYLE_REV};
+ const foundationBuffer={positions:[],indices:[]},foundationAudit={checked:0,filled:0,unresolved:0,intrusion:0,maxOriginalGap:0};
+ for(const {plinth} of foundations){
+  plinth.updateWorldMatrix(true,false);
+  const corners=[[-.585,-.07,-.46],[.585,-.07,-.46],[.585,-.07,.46],[-.585,-.07,.46]].map(p=>plinth.localToWorld(new THREE.Vector3(...p)));
+  const top=corners[0].y,plan=foundationSkirt(corners.map(p=>[p.x,p.z]),top,heightAt);
+  foundationAudit.checked++;
+  if(!plan){foundationAudit.unresolved++;continue;}
+  foundationAudit.maxOriginalGap=Math.max(foundationAudit.maxOriginalGap,plan.maxGap);
+  if(plan.maxIntrusion>.14*plinth.getWorldScale(new THREE.Vector3()).y)foundationAudit.intrusion++;
+  if(plan.indices.length){appendSkirt(foundationBuffer,plan);foundationAudit.filled++;}
+ }
+ mountSkirts(world,foundationBuffer,new THREE.MeshStandardMaterial({color:'#cbbd9d',roughness:.93,side:THREE.DoubleSide}),'原創建物底座貼地補面');
+ return {landmarks,footprints,siteSpots,plots:used,venueLayouts,foundationAudit,artRev:ORIGINAL_STYLE_REV};
 }

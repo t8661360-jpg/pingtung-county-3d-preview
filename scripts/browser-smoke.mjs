@@ -14,10 +14,14 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v559',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v560',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
+   const foundation=JSON.parse(status.groundFoundationAudit);assert.ok(foundation.original.checked>=12&&foundation.classified.checked>0&&foundation.roadTriangles>0);assert.equal(foundation.original.unresolved,0);assert.equal(foundation.classified.unresolved,0);
+   const waitGround=async()=>{await page.waitForFunction(()=>{const a=JSON.parse(document.querySelector('#world').dataset.groundContact??'{}');return a.status==='supported'&&a.samples>0&&Number.isFinite(a.minGap)&&Math.abs(a.minGap)<1e-6;},null,{timeout:30000});return JSON.parse(await page.locator('#world').getAttribute('data-ground-contact'));};
+   const groundStart=await waitGround();assert.equal(groundStart.mode,'walk');
+   await page.screenshot({path:'audit-output/screens/'+label+'-ground-start.png',timeout:30000});
    assert.ok(['waiting','playing'].includes(status.ambientAudio),status.ambientAudio);
    // Native audio unlock and controls in the actual drawer; leave muted for the rest of smoke.
    const audioDrawer=page.locator('#play-tools');const wasOpen=await audioDrawer.evaluate(e=>e.open);
@@ -39,7 +43,7 @@ try{
    const roadAudit=JSON.parse(status.roadRibbonAudit);assert.ok(roadAudit.length>=4);assert.ok(roadAudit.every(x=>x.omitted===0&&x.width.invalid===0&&Math.abs(x.width.min-style.roadFull)<1e-8&&Math.abs(x.width.max-style.roadFull)<1e-8),JSON.stringify(roadAudit));
    const plotAudit=JSON.parse(status.plotWaterAudit);assert.ok(plotAudit.accepted>=12);assert.equal(plotAudit.unsafe,0);
    const neishi=JSON.parse(status.neishiRailBridge);assert.equal(neishi.active,true);assert.ok(neishi.sourceGap<.025&&neishi.waterGap<.025);assert.ok(neishi.rise>.28);
-   const info=page.locator('#county-info'),infoToggle=page.locator('#county-info-toggle');assert.equal(await info.evaluate(e=>e.open),false);assert.ok(!(await page.locator('#build-version').isVisible()));assert.ok(!(await page.locator('#btn-hud-open-passport').isVisible()));const compactRect=await info.boundingBox();assert.ok(compactRect.width<=85&&compactRect.height<=46,JSON.stringify(compactRect));await infoToggle.click();assert.equal(await info.evaluate(e=>e.open),true);assert.match(await page.locator('#build-version').textContent(),/V5\.59/);assert.ok(await page.locator('#place').isVisible());await infoToggle.click();assert.ok(!(await page.locator('#place').isVisible()));await infoToggle.click();assert.ok(await page.locator('#btn-hud-open-passport').isVisible());
+   const info=page.locator('#county-info'),infoToggle=page.locator('#county-info-toggle');assert.equal(await info.evaluate(e=>e.open),false);assert.ok(!(await page.locator('#build-version').isVisible()));assert.ok(!(await page.locator('#btn-hud-open-passport').isVisible()));const compactRect=await info.boundingBox();assert.ok(compactRect.width<=85&&compactRect.height<=46,JSON.stringify(compactRect));await infoToggle.click();assert.equal(await info.evaluate(e=>e.open),true);assert.match(await page.locator('#build-version').textContent(),/V5\.60/);assert.ok(await page.locator('#place').isVisible());await infoToggle.click();assert.ok(!(await page.locator('#place').isVisible()));await infoToggle.click();assert.ok(await page.locator('#btn-hud-open-passport').isVisible());
    assert.equal(await page.locator('[data-travel-group]').count(),5);const corridors=JSON.parse(status.countyCorridors);assert.equal(corridors.status,'approximate-not-drivable');assert.deepEqual(corridors.routes.map(r=>r.code),['200','200甲']);assert.ok(corridors.routes.every(r=>r.vertices>1));
    await page.locator('#v547-lighting').selectOption('sunset');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'sunset');await page.locator('#v547-lighting').selectOption('mist');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'mist');await page.locator('#v547-lighting').selectOption('sunny');
    await page.locator('#v547-guide-open').click();assert.ok(await page.locator('#v547-landmark-guide').isVisible());await page.locator('#v547-landmark-guide header button').click();
@@ -80,7 +84,7 @@ try{
    await page.locator('#play-tools > summary').click();await page.locator('#teleport-to-view').click();
    await page.waitForFunction(()=>Boolean(document.querySelector('#world').dataset.teleportResult));
    await infoToggle.click();assert.equal(await info.evaluate(e=>e.open),false);
-   const arrival=JSON.parse(await page.locator('#world').getAttribute('data-teleport-result'));assert.equal(arrival.town,'T04');assert.equal(arrival.land,'main');await page.waitForFunction(old=>document.querySelector('#world').dataset.playtestPosition!==old,before);
+   const arrival=JSON.parse(await page.locator('#world').getAttribute('data-teleport-result'));assert.equal(arrival.town,'T04');assert.equal(arrival.land,'main');await page.waitForFunction(old=>document.querySelector('#world').dataset.playtestPosition!==old,before);const groundArrival=await waitGround();assert.equal(groundArrival.mode,'walk');await page.screenshot({path:'audit-output/screens/'+label+'-ground-arrival.png',timeout:30000});
    await page.locator('#play-tools > summary').click();await clickGrouped('offshore-admin-view');await page.waitForFunction(()=>document.querySelector('#teleport-to-view')?.disabled===true);
    await page.locator('#play-tools > summary').click();await clickGrouped('south-corridor-view');await page.waitForTimeout(800);
    await page.waitForFunction(()=>document.querySelector('#world').dataset.qaPins==='44',null,{timeout:30000});
@@ -202,7 +206,7 @@ try{
    writeFileSync('audit-output/towns-'+label+'.json',JSON.stringify(townViews,null,2));
    assert.equal(new Set(townViews.map(x=>x.focus)).size,33);
    assert.equal(errors.length,0,errors.join('\n'));
-   results.push({label,status:'passed',diagnostics:status});
+   results.push({label,status:'passed',diagnostics:{...status,groundContactStart:groundStart,groundContactArrival:groundArrival}});
   }catch(e){const diagnostics=await page.locator('#world').evaluate(e=>({...e.dataset})).catch(()=>({}));results.push({label,status:'failed',error:String(e),errors,diagnostics});await page.screenshot({path:'audit-output/screens/'+label+'-failure.png',timeout:10000}).catch(()=>{});}
   await context.close();
  }

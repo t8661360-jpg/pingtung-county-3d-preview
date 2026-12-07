@@ -76,7 +76,7 @@ export function buildAvatarModel(group,raw){
   skirt.position.set(0,.50,0);group.add(skirt);
   box(group,.42,.037,.26,'#f1e3ba',0,.69,0);
  }
- const arms=[],legs=[];
+ const arms=[],legs=[],soles=[],wheelContacts=[];
  for(const side of [-1,1]){
   const shoulder=new THREE.Group();shoulder.position.set(side*.247,.87,0);group.add(shoulder);arms.push(shoulder);
   box(shoulder,.145,.31,.155,state.outfit==='運動服'?top:shirtColor,0,-.15,0);
@@ -88,7 +88,7 @@ export function buildAvatarModel(group,raw){
   if(shorts)box(hip,.14,.14,.15,skin,0,-.28,0);
   const boot=state.shoes==='棕色短靴';
   box(hip,.19,boot?.17:.12,.255,shoe,0,-.39,.043);
-  box(hip,.20,.025,.285,'#f3f1e7',0,-.447,.051);
+  soles.push(box(hip,.20,.025,.285,'#f3f1e7',0,-.447,.051));
  }
  if(['粉色裙','格紋裙'].includes(state.bottom)&&state.outfit!=='連身洋裝'){
   const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.23,.315,.32,12),mat(pants));
@@ -149,7 +149,7 @@ export function buildAvatarModel(group,raw){
   box(group,.5,.08,.46,'#597987',0,.38,0);
   box(group,.48,.45,.075,'#728b90',0,.57,-.20);
   for(const x of [-.32,.32]){
-   const wheel=new THREE.Mesh(new THREE.TorusGeometry(.22,.042,8,22),mat('#3d505a'));wheel.rotation.y=Math.PI/2;wheel.position.set(x,.26,-.03);group.add(wheel);
+   const wheel=new THREE.Mesh(new THREE.TorusGeometry(.22,.042,8,22),mat('#3d505a'));wheel.rotation.y=Math.PI/2;wheel.position.set(x,.26,-.03);group.add(wheel);wheelContacts.push(wheel);
    const hub=ball(group,.04,'#ccd7d6',x,.26,-.03);
   }
   box(group,.42,.05,.23,'#a2b7bd',0,.13,.27);
@@ -158,5 +158,5 @@ export function buildAvatarModel(group,raw){
  group.userData.walkArms=arms;
  group.userData.walkLegs=legs;
  group.userData.modelGender=state.gender;
- return {arms,legs,gender:state.gender,outfit:state.outfit};
+ return {arms,legs,contacts:state.mobility==='輪椅'?wheelContacts:soles,gender:state.gender,outfit:state.outfit};
 }

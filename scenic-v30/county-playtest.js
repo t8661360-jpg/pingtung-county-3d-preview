@@ -20,7 +20,7 @@ import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
 import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
 import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
 import {makeRouteClearance} from './route-clearance-index.js?v=v531';
-import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v559';
+import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v560';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
 import {mountSourceRoads} from './source-road-v530-art.js?v=v556';
@@ -71,11 +71,12 @@ import {VENUE_PINS} from './county-content.js';
 import {COUNTY_SHORES} from './county-v48-shore.js?v=v535';
 import {mountCoastalDisplayDatum} from './coastal-render-datum-art.js?v=v536';
 import {mountOriginalCountyTrain} from './county-v48-train.js?v=v549';
-import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v528-compact';
+import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v560';
 import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
 import {makeGangkouRiver} from './gangkou-river-model.js';
 import {SHUIDILIAO_JUNCTION} from './official-road-patches.js?v=v523-north-approaches';
-import {buildAvatarModel} from './v48-art/avatar-model.js';
+import {buildAvatarModel} from './v48-art/avatar-model.js?v=v560';
+import {settleContact,roadTopSampler} from './ground-contact-v560-art.js?v=v560';
 import {AVATAR_DEFAULTS,AVATAR_OPTIONS,normalizeAvatar} from './v48-art/avatar-wardrobe.js';
 import {mountInterior} from './v48-art/interior.js?v=20261205-hengchun-food-stage';
 
@@ -213,10 +214,10 @@ try{
   dryEnd.push(edge);
  }
  const bikeRoads=countyBicycleRoads(roads);
- const bikeMeshes=new T.Group();sc.add(bikeMeshes);bikeMeshes.visible=false;
+ const bikeMeshes=new T.Group(),bikeContacts=[],scooterContacts=[];sc.add(bikeMeshes);bikeMeshes.visible=false;
  for(const z of [-.61,.61]){
   const wheel=new T.Mesh(new T.TorusGeometry(.37,.046,7,18),mat('#243f3e'));
-  wheel.rotation.y=Math.PI/2;wheel.position.set(0,.39,z);bikeMeshes.add(wheel);
+  wheel.rotation.y=Math.PI/2;wheel.position.set(0,.39,z);bikeMeshes.add(wheel);bikeContacts.push(wheel);
  }
  const frame=(a,b)=>{
   const u=new T.Vector3(...a),v=new T.Vector3(...b),bar=new T.Mesh(new T.CylinderGeometry(.055,.055,u.distanceTo(v),7),mat('#28685f'));
@@ -225,7 +226,7 @@ try{
  frame([0,.39,-.61],[0,.86,-.22]);frame([0,.86,-.22],[0,.76,.39]);frame([0,.76,.39],[0,.39,.61]);frame([0,.39,.61],[0,.39,-.61]);frame([0,.76,.39],[0,.95,.4]);
  const scooterMesh=new T.Group();scooterMesh.visible=false;sc.add(scooterMesh);
  for(const z of [-.55,.55]){
-  const wheel=new T.Mesh(new T.CylinderGeometry(.30,.30,.13,14),mat('#263636'));wheel.rotation.z=Math.PI/2;wheel.position.set(0,.30,z);scooterMesh.add(wheel);
+  const wheel=new T.Mesh(new T.CylinderGeometry(.30,.30,.13,14),mat('#263636'));wheel.rotation.z=Math.PI/2;wheel.position.set(0,.30,z);scooterMesh.add(wheel);scooterContacts.push(wheel);
  }
  function scooterBox(w,h,d,x,y,z,c){
   const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);scooterMesh.add(m);return m;
@@ -1329,6 +1330,8 @@ try{
  new ResizeObserver(()=>{if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;size();});}).observe(host);size();
  const transportOverview=mountTransportOverview({scene:sc,host,roads:[...finishedRoads,dryTail],rail:portalIndex>=0?rail.points.slice(0,portalIndex+1):rail.points,reference:[...referencePaths,...hengchunSurfaces].map(p=>p.points),national:NATIONAL3_EDGES.map(e=>e.points.map(p=>geo(...p))),heightAt,toggle:$('#v548-transport-toggle'),camera:cam,viewportHeight:()=>r.domElement.clientHeight});
  host.dataset.national3Source=JSON.stringify(NATIONAL3_RECEIPT);
+ const roadSupport=roadTopSampler(sc),walkSupport=(x,z)=>Math.max(heightAt(x,z),roadSupport.at(x,z));
+ host.dataset.groundFoundationAudit=JSON.stringify({mode:'analytic-model-terrain',original:originalArt.foundationAudit,classified:coverArt.foundationAudit,roadTriangles:roadSupport.triangles,coveragePending:['individual landmarks and station foundations','all bridge piers and port structures','actual rendered terrain triangulation and all moving NPCs']});
  const coastalDisplay=mountCoastalDisplayDatum(sc);host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  // Mount optional QA only after the display-datum shader pass. Use the same
  // CPU ground/water mask and exact known offshore reference, never highest-hit
@@ -1427,13 +1430,22 @@ try{
    syncTeleportControl();
   if(peekName)txt(clock<tapUntil?tapMessage:peekName===detailName?'台1線靠海，南迴鐵路靠山；兩座跨溪橋分開。拖曳旋轉，人物仍在原處。':peekName===nanwanName?'沿真實岸線縮景，台26在沙灘後方。拖曳可看不同角度，人物仍在原處。':'鏡頭預覽，人物仍在原處。');
   else if(away&&!ride&&clock>=tapUntil)txt('正在查看地圖；人物仍在'+(townLabel(pos)||'原處')+'。可按「回到人物」。');
-  host.dataset.tapWalk=tapTarget?'moving':'ready';host.dataset.cameraZoom=cameraZoom.toFixed(3);showTown(peekName);showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:heightAt(...pos);pawn.position.set(pos[0],ride?0:(bikeRide?.mode==='scooter'?.47:bikeRide?.mode==='bicycle'?.64:.12)+capeHeight,pos[1]);
+  host.dataset.tapWalk=tapTarget?'moving':'ready';host.dataset.cameraZoom=cameraZoom.toFixed(3);showTown(peekName);showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:heightAt(...pos);pawn.position.set(pos[0],ride?0:capeHeight,pos[1]);
   const dx=pos[0]-startPos[0],dz=pos[1]-startPos[1],moving=Math.hypot(dx,dz)>.002&&!bikeRide;
   if(bikeRide)pawn.rotation.y=bikeRide.heading;else if(moving)pawn.rotation.y=Math.atan2(dx,dz);
   for(const [i,leg] of limbs.legs.entries())leg.rotation.x=moving&&player.mobility!=='輪椅'?Math.sin(clock*11+i*Math.PI)*.42:0;
   for(const [i,arm] of limbs.arms.entries())arm.rotation.x=moving?Math.sin(clock*11+(i+1)*Math.PI)*.25:bikeRide?-.35:0;
-bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode==='scooter';if(bikeRide){const v=bikeRide.mode==='scooter'?scooterMesh:bikeMeshes;v.position.set(pos[0],capeHeight+.13,pos[1]);v.rotation.y=bikeRide.heading;}host.dataset.travelMode=bikeRide?.mode??'walk';host.dataset.walkHeight=String(capeHeight.toFixed(3));
+bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode==='scooter';
   human.scale.setScalar(bikeRide?1:1.17);host.dataset.avatarScale=String(human.scale.x);
+  let contact={status:'excluded',mode:'ferry'};
+  if(bikeRide){
+   const scooter=bikeRide.mode==='scooter',v=scooter?scooterMesh:bikeMeshes;
+   v.position.set(pos[0],capeHeight,pos[1]);v.rotation.y=bikeRide.heading;
+   contact=settleContact(v,scooter?scooterContacts:bikeContacts,walkSupport,true);
+   pawn.position.y=v.position.y+(scooter?.34:.51);
+  }else if(!ride){contact=settleContact(pawn,limbs.contacts,walkSupport,player.mobility==='輪椅');}
+  host.dataset.groundContact=JSON.stringify({...contact,mode:ride?'ferry':bikeRide?.mode??(player.mobility==='輪椅'?'wheelchair':'walk')});
+  host.dataset.travelMode=bikeRide?.mode??'walk';host.dataset.walkHeight=String(capeHeight.toFixed(3));
   const trainFrame=driveOriginalTrain(clock);
   transportOverview.update(overview,trainFrame?.visible?sampleRoute(rail,Math.min(trainFrame.front,portalAt)):null,trainFrame?.frontY);
   const near=cameraNear(overview);if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix();}
