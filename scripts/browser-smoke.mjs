@@ -14,7 +14,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v=v566',{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v=v567',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');
@@ -46,7 +46,13 @@ try{
    const wheelchairContact=await setMobility('輪椅');assert.equal(wheelchairContact.contactMeshes,4);await page.screenshot({path:'audit-output/screens/'+label+'-wheelchair-ground.png',timeout:30000});
    const restoredWalk=await setMobility('步行');assert.equal(restoredWalk.contactMeshes,2);
    assert.equal(status.hillsideRail,'source-aligned');assert.equal(status.trainArt,'v549-modern-shuttle-5');const transport=JSON.parse(status.transportOverview);assert.equal(transport.mode,'overview-symbols-only');assert.ok(transport.roads.segments>0&&transport.rail.segments>0&&transport.reference.segments>0&&transport.reference.dashed);assert.ok(transport.reference.paths>=5,'all existing independent provincial references included');assert.equal(transport.national.paths,155);assert.ok(transport.national.segments>0&&transport.national.dashed);assert.equal(JSON.parse(status.national3Source).edges,155);const ng=JSON.parse(status.national3Ground);assert.equal(ng.sourceEdges,155);assert.equal(ng.surfaceCandidates,62);assert.equal(ng.unknown,93);assert.equal(ng.invalid,0);assert.ok(ng.shown>0&&ng.acceptedEdges>0,JSON.stringify(ng));assert.ok(ng.baseShown>0&&ng.basePending>=0);assert.ok(ng.recoveredLength>=0);assert.ok(Math.abs(ng.sourceLength-ng.shownLength-ng.pendingLength)<1e-6);assert.equal(status.transportOverviewVisible,'false');assert.ok(Number(status.viewportDpr)>0&&Number(status.viewportDpr)<=1.62);
-   await page.locator('#overview').evaluate(e=>e.click());await page.waitForFunction(()=>document.querySelector('#world').dataset.transportOverviewVisible==='true');await page.locator('#v548-transport-toggle').evaluate(e=>e.click());await page.waitForFunction(()=>document.querySelector('#world').dataset.transportOverviewVisible==='false');await page.locator('#v548-transport-toggle').evaluate(e=>e.click());await page.waitForFunction(()=>document.querySelector('#world').dataset.transportOverviewVisible==='true');await page.locator('#overview').evaluate(e=>e.click());await page.waitForFunction(()=>document.querySelector('#world').dataset.transportOverviewVisible==='false');
+   const setDev=async value=>{await page.waitForFunction(()=>!document.querySelector('#v547-qa-toggle').disabled,null,{timeout:30000});await page.locator('#v547-qa-toggle').evaluate((e,v)=>{if(e.checked!==v){e.checked=v;e.dispatchEvent(new Event('change',{bubbles:true}));}},value);};
+   const cleanDeveloper=async()=>page.waitForFunction(()=>{const d=JSON.parse(document.querySelector('#world').dataset.developerLayers||'{}');return d.enabled===false&&Object.keys(d).length===9&&Object.values(d).every(v=>v===false);},null,{timeout:10000});
+   await cleanDeveloper();assert.equal(await page.locator('#town optgroup').count(),5);
+   await page.locator('#overview').evaluate(e=>e.click());await cleanDeveloper();
+   await setDev(true);await page.locator('#v548-transport-toggle').evaluate(e=>e.click());await page.waitForFunction(()=>document.querySelector('#world').dataset.transportOverviewVisible==='true');
+   await page.locator('#v547-corridor-toggle').evaluate(e=>e.click());await page.waitForFunction(()=>document.querySelector('#world').dataset.countyCorridorsVisible==='true');
+   await setDev(false);await cleanDeveloper();await page.locator('#overview').evaluate(e=>e.click());await cleanDeveloper();
    assert.equal(status.transportWidthRevision,'v537-fixed-cross-sections');
    assert.equal(status.reliefSeamRevision,'v536-retained-coarse-edge-hengchun');const hs=JSON.parse(status.hengchunDsm);assert.equal(hs.cells,3000);assert.ok(hs.faces>0,JSON.stringify(hs));assert.equal(hs.sha256,'c6e957617efc58468a924156684114c836320b0e0d6f40356ec56f36a79d745b');
    assert.equal(status.roadVisualScale,'0.15');const style=JSON.parse(status.transportScale);assert.equal(style.railScale,.10);
@@ -56,12 +62,12 @@ try{
    const roadAudit=JSON.parse(status.roadRibbonAudit);assert.ok(roadAudit.length>=4);assert.ok(roadAudit.every(x=>x.omitted===0&&x.width.invalid===0&&Math.abs(x.width.min-style.roadFull)<1e-8&&Math.abs(x.width.max-style.roadFull)<1e-8),JSON.stringify(roadAudit));
    const plotAudit=JSON.parse(status.plotWaterAudit);assert.ok(plotAudit.accepted>=12);assert.equal(plotAudit.unsafe,0);
    const neishi=JSON.parse(status.neishiRailBridge);assert.equal(neishi.active,true);assert.ok(neishi.sourceGap<.025&&neishi.waterGap<.025);assert.ok(neishi.rise>.28);
-   const info=page.locator('#county-info'),infoToggle=page.locator('#county-info-toggle');assert.equal(await info.evaluate(e=>e.open),false);assert.ok(!(await page.locator('#build-version').isVisible()));assert.ok(!(await page.locator('#btn-hud-open-passport').isVisible()));const compactRect=await info.boundingBox();assert.ok(compactRect.width<=85&&compactRect.height<=46,JSON.stringify(compactRect));await infoToggle.click();assert.equal(await info.evaluate(e=>e.open),true);assert.match(await page.locator('#build-version').textContent(),/V5\.66/);assert.ok(await page.locator('#place').isVisible());await infoToggle.click();assert.ok(!(await page.locator('#place').isVisible()));await infoToggle.click();assert.ok(await page.locator('#btn-hud-open-passport').isVisible());
+   const info=page.locator('#county-info'),infoToggle=page.locator('#county-info-toggle');assert.equal(await info.evaluate(e=>e.open),false);assert.ok(!(await page.locator('#build-version').isVisible()));assert.ok(!(await page.locator('#btn-hud-open-passport').isVisible()));const compactRect=await info.boundingBox();assert.ok(compactRect.width<=85&&compactRect.height<=46,JSON.stringify(compactRect));await infoToggle.click();assert.equal(await info.evaluate(e=>e.open),true);assert.match(await page.locator('#build-version').textContent(),/V5\.67/);assert.ok(await page.locator('#place').isVisible());await infoToggle.click();assert.ok(!(await page.locator('#place').isVisible()));await infoToggle.click();assert.ok(await page.locator('#btn-hud-open-passport').isVisible());
    assert.equal(await page.locator('[data-travel-group]').count(),5);const corridors=JSON.parse(status.countyCorridors);assert.equal(corridors.status,'approximate-not-drivable');assert.deepEqual(corridors.routes.map(r=>r.code),['200','200甲']);assert.ok(corridors.routes.every(r=>r.vertices>1));
    await page.locator('#v547-lighting').selectOption('sunset');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'sunset');await page.locator('#v547-lighting').selectOption('mist');assert.equal(await page.locator('#world').getAttribute('data-lighting-mood'),'mist');await page.locator('#v547-lighting').selectOption('sunny');
    await page.locator('#v547-guide-open').click();assert.ok(await page.locator('#v547-landmark-guide').isVisible());await page.locator('#v547-landmark-guide header button').click();
    await page.locator('#btn-hud-open-passport').click();assert.equal(await page.locator('#pt-passport-modal [data-stamp]').count(),12);await page.locator('#pt-passport-modal [data-close]').click();assert.ok(await page.locator('#btn-hud-selfie-mode').isVisible());
-   assert.equal(status.waterfrontRevision,'v530-connected-outlet');const wf=JSON.parse(status.waterfrontGeometry);assert.equal(wf.bridges,5);assert.equal(wf.jindeBridgeStyle,'source-tagged-cable-stayed-illustrative');assert.equal(wf.jindeFootprintVertices,7);assert.equal(wf.jindeCables,12);assert.equal(wf.piers,2);assert.equal(wf.breakwaters,3);assert.equal(wf.market,9);assert.ok(wf.marketRoofFaces>0);assert.equal(wf.marketRoofStyle,'footprint-clipped-gable-illustrative');assert.ok(wf.coast>140);assert.ok(wf.lagoonSlopeEdges>0);assert.ok(wf.lagoonFallbackEdges>=0);
+   assert.equal(status.waterfrontRevision,'v530-connected-outlet');const wf=JSON.parse(status.waterfrontGeometry);assert.equal(wf.bridges,5);assert.equal(wf.jindeBridgeStyle,'official-photo-forked-single-steel-arch-illustrative');assert.equal(wf.jindeFootprintVertices,7);assert.equal(wf.jindeCables,0);assert.equal(wf.jindeArch.forkFeet,4);assert.equal(wf.jindeArch.hangers,13);assert.equal(wf.jindeArch.archSegments,28);assert.equal(wf.piers,2);assert.equal(wf.breakwaters,3);assert.equal(wf.market,9);assert.ok(wf.marketRoofFaces>0);assert.equal(wf.marketRoofStyle,'footprint-clipped-gable-illustrative');assert.ok(wf.coast>140);assert.ok(wf.lagoonSlopeEdges>0);assert.ok(wf.lagoonFallbackEdges>=0);
    const displayDatum=JSON.parse(status.coastalDisplayDatum);assert.equal(displayDatum.factor,.12);assert.ok(Math.abs(displayDatum.displaySeaY+.0876)<1e-8);assert.ok(displayDatum.materials>10);assert.equal(displayDatum.unsupported,0,JSON.stringify(displayDatum));assert.ok(displayDatum.explicitWaterShaders>=2,JSON.stringify(displayDatum));
    assert.equal(status.shoreBaseRevision,'source-outline-no-seaward-bevel');const es=JSON.parse(status.gangkouEstuary);assert.ok(es.shoreDistance>0&&es.cutVertices>0,JSON.stringify(es));
    assert.equal(status.marketReference,'120.44256,22.467916');
@@ -103,7 +109,7 @@ try{
    if(await page.locator('#play-tools').evaluate(el=>el.open))await page.locator('#play-tools > summary').click();
    const primary=JSON.parse(status.primaryRoadReferences);assert.deepEqual(primary.map(r=>r.route),[1,17,26]);assert.equal(primary.reduce((n,r)=>n+r.sourceEdges,0),1677);
    const anchors=JSON.parse(status.townshipAnchors);assert.equal(anchors.length,33);assert.equal(new Set(anchors.map(v=>v.id)).size,33);
-   await page.locator('#play-tools > summary').click();await clickGrouped('tai24-reference');assert.equal(await page.locator('#tai24-reference').getAttribute('aria-pressed'),'true');await clickGrouped('tai24-reference');
+   await setDev(true);await page.locator('#play-tools > summary').click();await clickGrouped('tai24-reference');assert.equal(await page.locator('#tai24-reference').getAttribute('aria-pressed'),'true');await clickGrouped('tai24-reference');await setDev(false);await cleanDeveloper();
    await page.locator('#town').selectOption('T04');await page.waitForFunction(()=>document.querySelector('#place')?.textContent==='恆春鎮');
    const before=await page.locator('#world').getAttribute('data-playtest-position');assert.ok(await page.locator('#teleport-to-view').isEnabled());
    await page.locator('#play-tools > summary').click();await page.locator('#teleport-to-view').click();
@@ -176,7 +182,7 @@ try{
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-fangshan-portal.png',timeout:30000});
    await page.locator('#play-tools > summary').click();
-   await clickGrouped('audit-reference');
+   await setDev(true);await clickGrouped('audit-reference');
    assert.equal(await page.locator('#audit-reference').getAttribute('aria-pressed'),'true');
    assert.equal(status.harborAuditHotspots,'12');
    assert.equal(status.harborAuditSource,'NLSC-TOWN-MOI-1120317-v513');
@@ -191,7 +197,7 @@ try{
    assert.equal(await page.locator('#harbor-audit-reference').getAttribute('aria-pressed'),'false');
    // Compare clean water, not overprinted GIS reference lines, at the same camera.
    await clickGrouped('audit-reference');
-   assert.equal(await page.locator('#audit-reference').getAttribute('aria-pressed'),'false');
+   assert.equal(await page.locator('#audit-reference').getAttribute('aria-pressed'),'false');await setDev(false);await cleanDeveloper();
    await clickGrouped('fangliao-harbor-view');
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-fangliao-clean.png',timeout:30000});

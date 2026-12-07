@@ -4,6 +4,8 @@ import {planWaterBanks} from './shore-transition-model.js?v=v538';
 import {inShape,exteriorWallSegments} from './waterfront-v524-model.js?v=v530';
 import {HARBOR_FOOTPRINTS} from './harbor-source-v564.js?v=v564';
 import {quayWallSegments} from './surface-detail-v565.js?v=v565b';
+import {planJindeArch} from './geography-art-v567.js?v=v567';
+import {inRing} from './footprint-support-v566.js?v=v566';
 const mat=color=>new T.MeshStandardMaterial({color,roughness:.88});
 export function waterfrontMask(rings,namespace='wf',resolution=2048){
  if(!/^[a-z][a-z0-9]*$/.test(namespace))throw Error('invalid mask namespace');
@@ -52,11 +54,11 @@ export function mountWaterfront(scene,m,bay,geo){
   if(p.faces.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p.faces.flat(2),3));geo.computeVertexNormals();const wall=new T.Mesh(geo,stone);wall.name='碼頭原位可見水線側壁（非基樁）';wall.receiveShadow=true;g.add(wall);}
   quayAudit.push({index:i,mode:'source-boundary-visible-waterline-only',sideFaces:p.faces.length,wetLength:p.wetLength,totalLength:p.totalLength,pendingSegments:p.pending.length});
  }
- // OSM way 1006222337 explicitly tags the Jinde bridge cable-stayed.
- // Use its mapped deck outline; tower location/height and cable spans are illustrative.
+ // Archived OSM deck planform is retained; its bridge-type tag conflicts with
+ // the Highway Bureau photograph and the documented red forked steel arch.
  const jindeFootprint=[[120.4466414,22.4691317],[120.4468979,22.4692653],[120.4465808,22.4700454],[120.4465202,22.4700324],[120.4454475,22.4725535],[120.445247,22.4725233],[120.4466041,22.4692998]].map(p=>geo(...p));
- const cableMat=mat('#eadfbb'),mastMat=mat('#dfd6b8');
- let jindeCables=0;
+ const cableMat=mat('#ddd7c8'),archMat=new T.MeshStandardMaterial({color:'#b73b35',roughness:.68,metalness:.18});
+ let jindeArch=null;
  const donggangSource=HARBOR_FOOTPRINTS.find(s=>s.id==='1080860702'),donggangRing=donggangSource.ring.map(p=>geo(...p));
  const donggangShape={ring:donggangRing,bounds:[Math.min(...donggangRing.map(p=>p[0])),Math.min(...donggangRing.map(p=>p[1])),Math.max(...donggangRing.map(p=>p[0])),Math.max(...donggangRing.map(p=>p[1]))]};
  const donggangDeck=new T.ExtrudeGeometry(shape(donggangRing),{depth:.08,bevelEnabled:false});donggangDeck.rotateX(-Math.PI/2);const donggangMesh=new T.Mesh(donggangDeck,deck);donggangMesh.position.y=.06;donggangMesh.name='東港大橋來源橋面輪廓（高程示意）';g.add(donggangMesh);
@@ -66,13 +68,14 @@ export function mountWaterfront(scene,m,bay,geo){
   if(['39762299','59843737'].includes(b.id)){for(const [a,c] of exteriorWallSegments(b.line,donggangShape)){beam(g,a,c,.10,.15,.08,deck);donggangApproaches++;}continue;}
   if(b.id!=='222746703'){for(let i=1;i<b.line.length;i++)beam(g,b.line[i-1],b.line[i],.10,.15,.08,deck);continue;}
   flat(g,jindeFootprint,.14,deck,'進德大橋來源橋面輪廓（高程示意）');
-  const a=b.line[0],end=b.line.at(-1),dx=end[0]-a[0],dz=end[1]-a[1],l=Math.hypot(dx,dz)||1;
-  const point=(t,s=0,y=.14)=>new T.Vector3(a[0]+dx*t-dz/l*s,y,a[1]+dz*t+dx/l*s);
-  // The visual stays are on the existing mapped span, not new route geometry.
-  for(const s of [-.018,.018]){
-   const base=point(.53,s,.14),top=point(.53,s,.48);connect(base,top,.009,mastMat);
-   for(const t of [.12,.27,.40,.66,.79,.92]){connect(top,point(t,s,.145),.0026,cableMat);jindeCables++;}
-  }
+  const a=b.line[0],end=b.line.at(-1);
+  const plan=planJindeArch(b.line,jindeFootprint,inRing);
+  if(plan){
+   const steel=(a,b)=>{const p=new T.Vector3(...a),q=new T.Vector3(...b),d=q.clone().sub(p),l=d.length();if(l<1e-7)return;const m=new T.Mesh(new T.BoxGeometry(.011,l+.001,.011),archMat);m.position.copy(p).add(q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());m.castShadow=true;m.receiveShadow=true;m.name='進德大橋紅色單拱與分叉鋼構';g.add(m);};
+   for(const [p,q] of plan.ribs)steel(p,q);
+   for(const [p,q] of plan.hangers)connect(new T.Vector3(...p),new T.Vector3(...q),.00135,cableMat);
+   jindeArch={style:plan.mode,source:plan.source,archSegments:plan.ribs.length,hangers:plan.hangers.length,forkFeet:plan.feet.length,nominalSpan:plan.span,nominalRise:plan.rise,sourceFootprint:true,grade:'illustrative-not-surveyed'};
+  }else jindeArch={style:'source-outline-only',reason:'arch-anchor-geometry-unresolved'};
   labels.push(sign(g,[(a[0]+end[0])/2,(a[1]+end[1])/2],b.name));
  }
  // The actual mapped footprint replaces the invented rectangular market.
@@ -82,5 +85,5 @@ export function mountWaterfront(scene,m,bay,geo){
  const surface=(faces,color,name)=>{if(!faces.length)return;const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(faces.flat(2),3));q.computeVertexNormals();const mesh=new T.Mesh(q,new T.MeshStandardMaterial({color,roughness:.86,side:T.DoubleSide}));mesh.name=name;g.add(mesh);};
  surface(roof.faces,'#557c7e','華僑市場雙坡屋頂（美術示意，來源輪廓內）');surface(roof.edgeFaces,'#d9c9a9','華僑市場山牆（美術示意）');
  labels.push(sign(g,geo(120.43733,22.47047),'鹽埔漁港'),sign(g,geo(120.4442,22.4669),'東港漁港'));
- return {setLabelsVisible(visible){for(const label of labels)label.visible=Boolean(visible);return labels.filter(label=>label.visible).length;},labelCount:labels.length,coast:m.coast.length,bridges:m.bridges.length,piers:m.piers.length,quayAudit,breakwaters:m.breakwaters.length,market:m.market.length,jindeBridgeStyle:'source-tagged-cable-stayed-illustrative',jindeFootprintVertices:jindeFootprint.length,jindeCables,donggangBridgeFootprint:{id:donggangSource.id,version:donggangSource.version,vertices:donggangRing.length,approachSpans:donggangApproaches,mode:'source-planform-existing-illustrative-deck-height'},marketRoofFaces:roof.faces.length,marketRoofStyle:'footprint-clipped-gable-illustrative',marketCenter:roof.center,lagoonSlopeEdges:banks.banks.length,lagoonFallbackEdges:banks.fallback.length};
+ return {setLabelsVisible(visible){for(const label of labels)label.visible=Boolean(visible);return labels.filter(label=>label.visible).length;},labelCount:labels.length,coast:m.coast.length,bridges:m.bridges.length,piers:m.piers.length,quayAudit,breakwaters:m.breakwaters.length,market:m.market.length,jindeBridgeStyle:jindeArch?.style??'source-outline-only',jindeFootprintVertices:jindeFootprint.length,jindeCables:0,jindeArch,donggangBridgeFootprint:{id:donggangSource.id,version:donggangSource.version,vertices:donggangRing.length,approachSpans:donggangApproaches,mode:'source-planform-existing-illustrative-deck-height'},marketRoofFaces:roof.faces.length,marketRoofStyle:'footprint-clipped-gable-illustrative',marketCenter:roof.center,lagoonSlopeEdges:banks.banks.length,lagoonFallbackEdges:banks.fallback.length};
 }

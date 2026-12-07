@@ -8,7 +8,7 @@ export function bootCountyPreview(){
   try {
    await import('./county-preview-layout.js');
    if(location.protocol==='file:')throw Error('Serve this ES-module application over HTTP(S), not file://');
-   await import('./county-playtest.js?v=v566-native');
+   await import('./county-playtest.js?v=v567-native');
    return host.dataset.previewStatus;
   }catch(error){
    host.dataset.previewStatus='unavailable';

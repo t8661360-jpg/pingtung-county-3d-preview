@@ -11,7 +11,7 @@ export function countyCorridorAnchors(references){
  return [{code:'200',points:[[120.7438,22.0042],junction,[120.8385,22.0212],[120.8645,22.0825],gang]},{code:'200甲',points:[junction,port]}];
 }
 export function mountCountyCorridors({scene,host,geo,heightAt,landAt,displayHeight,references}){
- const group=new T.Group();group.name='縣道200與200甲｜聯絡走廊示意（不供導航）';scene.add(group);
+ const group=new T.Group();group.name='縣道200與200甲｜聯絡走廊示意（不供導航）';group.visible=false;scene.add(group);
  const stats=[];
  for(const route of countyCorridorAnchors(references)){
   const material=new T.LineDashedMaterial({color:route.code==='200'?0x56884d:0x9ba55a,dashSize:1.15,gapSize:.65,transparent:true,opacity:.85,depthTest:false,depthWrite:false});
@@ -61,7 +61,7 @@ export function mountTravelPolish({host,passport,ambientAudio,scene,renderer,sun
  const panel=host.querySelector('#play-tools .tool-panel'),qa=document.getElementById('v547-qa-toggle'),route=document.getElementById('v547-corridor-toggle');
  organizeTools(panel);
  qaRoot.classList.add('qa-dormant');qa.addEventListener('change',()=>{qaRoot.classList.toggle('qa-dormant',!qa.checked);if(!qa.checked){const pins=qaRoot.querySelector('[data-pins]');if(pins.checked){pins.checked=false;pins.dispatchEvent(new Event('change'));}qaRoot.classList.add('qa-collapsed');const b=qaRoot.querySelector('[data-toggle]');b.textContent='展開驗收';b.setAttribute('aria-expanded','false');}});qa.disabled=!(Number(host.dataset.qaPins)>0);
- route.disabled=false;route.addEventListener('change',()=>{corridors.visible=route.checked;host.dataset.countyCorridorsVisible=String(route.checked);});host.dataset.countyCorridorsVisible='true';
+ route.checked=false;route.disabled=true;route.addEventListener('change',()=>{corridors.visible=Boolean(qa.checked&&route.checked);host.dataset.countyCorridorsVisible=String(corridors.visible);});host.dataset.countyCorridorsVisible='false';
  const controls=passport.row;controls.classList.add('v547-travel-controls');
  const mood=element('select');mood.id='v547-lighting';mood.setAttribute('aria-label','光影氛圍');for(const [id,style] of Object.entries(MOODS)){const o=element('option',style.name);o.value=id;mood.append(o);}controls.prepend(mood);
  let current=MOODS.sunny;

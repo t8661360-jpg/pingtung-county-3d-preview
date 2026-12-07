@@ -1,8 +1,8 @@
 import {mountCoastalWaterArt} from './v549-coastal-water-art.js?v=v551';
-import {mountTransportOverview} from './v548-transport-overview.js?v=v552';
+import {mountTransportOverview} from './v548-transport-overview.js?v=v567';
 import {NATIONAL3_EDGES,NATIONAL3_RECEIPT} from './national3-source-v552.js?v=v552';
 import {viewportPixelRatio,cameraNear} from './v548-map-visibility-model.js?v=v548';
-import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v557';
+import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v567';
 import {LandmarkPassport} from './LandmarkPassport.js?v=v544';
 import {PingtungAmbientAudio} from './PingtungAmbientAudio.js?v=v562';
 import {mountCountyEcology} from './county-ecology-v562.js?v=v564';
@@ -16,6 +16,7 @@ import {mountAuditPanel} from './audit-inspector-panel.js?v=v540';
 import {AuditPins3DManager} from './AuditPins3D.js?v=v540';
 import {displayHeight} from './coastal-render-datum.js?v=v536';
 import {safeTeleport,townshipFocus} from './map-navigator.js?v=v539';
+import {groupedTowns,developerLayerVisibility} from './geography-art-v567.js?v=v567';
 import {PRIMARY_ROAD_SOURCE} from './primary-road-source-v539.js?v=v539';
 import {hengchunRoadReferences,HENGCHUN_ROAD_RECEIPT} from './hengchun-road-reference.js?v=v545';
 import {OFFSHORE_ADMIN,OFFSHORE_FOCUS,DAPENG_BRIDGE_REFERENCE} from './offshore-admin-reference.js?v=v529';
@@ -110,7 +111,7 @@ import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-m
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v517-water-mask';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
-import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v565b';
+import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v567';
 import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
 import {mountHarborBuildings} from './harbor-source-v564-art.js?v=v566';
 import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v563';
@@ -128,7 +129,9 @@ const overviewPoints=[...overviewOutline,...[
 ].map(([lon,lat,height])=>[...geo(lon,lat),height])];
 const waterfront=waterfrontModel(geo);
 const townAt=rasterCounty(document.createElement('canvas'),outlineOf),donggangMid=makeDonggangMidRiver(geo),bayLand=dapengLagoon(geo),harbor=fangliaoHarbor(geo),gaoping=makeGaopingCrossing(geo),landAt=(x,z)=>{if(waterfront.water(x,z))return waterfront.bridgeY(x,z)>.1||bayLand.withinDeck(x,z)?'main':null;if(harbor.water(x,z)||gaoping.inWater(x,z))return null;if(bayLand.water(x,z))return bayLand.withinDeck(x,z)?'main':null;const q=townAt(x,z);return q==='T22'?'isle':q&&(!donggangMid.sample(x,z)||projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.54)>.15)?'main':null;};
-for(const d of countyTowns){const o=document.createElement('option');o.value=d.id;o.textContent=d.name;choice.append(o);}
+for(const group of groupedTowns(countyTowns)){const opt=document.createElement('optgroup');opt.label=group.label;for(const d of group.towns){const o=document.createElement('option');o.value=d.id;o.textContent=d.name;opt.append(o);}choice.append(opt);}
+host.dataset.townshipGroups=JSON.stringify(groupedTowns(countyTowns).map(g=>({label:g.label,count:g.towns.length})));
+const developerEnabled=()=>Boolean($('#v547-qa-toggle')?.checked);
 try{
  const sc=new T.Scene();sc.background=new T.Color('#c0dcd7');sc.fog=new T.FogExp2('#c0dcd7',.00115);
  const r=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});
@@ -1082,7 +1085,7 @@ try{
   line.name=source.name+'｜部分官方平面線段';line.renderOrder=101;route24Audit.add(line);
  }
  host.dataset.primaryRoadReferences=JSON.stringify(PRIMARY_ROAD_SOURCE.map(({route,sourceEdges,components,vertices,status})=>({route,sourceEdges,components,vertices,status})));
- const route24Button=$('#tai24-reference');if(route24Button)route24Button.onclick=()=>{route24Audit.visible=!route24Audit.visible;route24Button.setAttribute('aria-pressed',String(route24Audit.visible));};
+ const route24Button=$('#tai24-reference');if(route24Button)route24Button.onclick=()=>{route24Audit.visible=developerLayerVisibility(developerEnabled(),!route24Audit.visible,null);route24Button.setAttribute('aria-pressed',String(route24Audit.visible));};
  host.dataset.tai24Source=JSON.stringify({points:route24.points.length,lengthM:route24.lengthM,status:route24.status});
  // Read-only offshore boundary layer; no extra connected landmass,
  // ferry stop, inferred rock heights, or new walking surface.
@@ -1093,8 +1096,8 @@ try{
  }
  const bridgeRef=geo(...DAPENG_BRIDGE_REFERENCE.point),bridgeMarker=new T.Group();bridgeMarker.visible=false;sc.add(bridgeMarker);
  const pin=new T.Mesh(new T.RingGeometry(.11,.18,24),new T.MeshBasicMaterial({color:0xe49a43,side:T.DoubleSide,depthTest:false,depthWrite:false}));pin.rotation.x=-Math.PI/2;pin.position.set(bridgeRef[0],1.2,bridgeRef[1]);bridgeMarker.add(pin);
- const offshoreButton=$('#offshore-admin-view');if(offshoreButton)offshoreButton.onclick=()=>{offshoreAudit.visible=true;$('#play-tools').open=false;modelPeek(geo(...OFFSHORE_FOCUS),'七星岩｜恆春離岸行政界線（非登陸點）',.15);};
- const bridgeButton=$('#dapeng-source-view');if(bridgeButton)bridgeButton.onclick=()=>{bridgeMarker.visible=true;$('#play-tools').open=false;modelPeek(bridgeRef,'鵬灣跨海大橋｜來源輪廓與出海口，橋高示意',.48);};
+ const offshoreButton=$('#offshore-admin-view');if(offshoreButton)offshoreButton.onclick=()=>{offshoreAudit.visible=developerEnabled();$('#play-tools').open=false;modelPeek(geo(...OFFSHORE_FOCUS),'七星岩｜恆春離岸行政界線（非登陸點）',.15);};
+ const bridgeButton=$('#dapeng-source-view');if(bridgeButton)bridgeButton.onclick=()=>{bridgeMarker.visible=developerEnabled();$('#play-tools').open=false;modelPeek(bridgeRef,'鵬灣跨海大橋｜來源輪廓與出海口，橋高示意',.48);};
  host.dataset.offshoreAdmin=JSON.stringify({count:OFFSHORE_ADMIN.rings.length,sourceAreaM2:OFFSHORE_ADMIN.sourceAreaM2,hotspotSamples:OFFSHORE_ADMIN.hotspotSamples,mode:OFFSHORE_ADMIN.status});
  host.dataset.dapengBridgeReference=JSON.stringify(DAPENG_BRIDGE_REFERENCE);
  const auditLines=new T.Group();auditLines.name='地理校對參照線';auditLines.visible=false;sc.add(auditLines);
@@ -1102,7 +1105,7 @@ try{
  function auditLine(points,color){const line=new T.Line(new T.BufferGeometry().setFromPoints(points.map(p=>new T.Vector3(p[0],heightAt(...p)+.72,p[1]))),new T.LineBasicMaterial({color,depthTest:false,depthWrite:false}));line.renderOrder=100;auditLines.add(line);}
  const refSouth=surveyedRailwayPoints.filter(auditSouth),gameSouth=legacyHillside.points.filter(auditSouth);
  if(refSouth.length>1&&gameSouth.length>1){auditLine(refSouth,0x00baff);auditLine(gameSouth,0xff6c30);const delta=Math.max(...gameSouth.map(p=>distanceToRoute(p,surveyedRailwayPoints)));host.dataset.legacyRailReferenceDeviation=delta.toFixed(3);const active=railwayPoints.filter(auditSouth);const activeDelta=Math.max(0,...active.map(p=>distanceToRoute(p,surveyedRailwayPoints)));host.dataset.railReferenceDeviation=activeDelta.toFixed(3);const stat=$('#audit-offset');if(stat)stat.textContent='目前線位偏移：'+activeDelta.toFixed(3)+'；舊版美術偏移：'+delta.toFixed(3)+' 遊戲單位（對既有參照線，非實測誤差）';}
- const auditButton=$('#audit-reference');if(auditButton)auditButton.onclick=()=>{auditLines.visible=!auditLines.visible;auditButton.setAttribute('aria-pressed',String(auditLines.visible));};
+ const auditButton=$('#audit-reference');if(auditButton)auditButton.onclick=()=>{auditLines.visible=developerLayerVisibility(developerEnabled(),!auditLines.visible,null);auditButton.setAttribute('aria-pressed',String(auditLines.visible));};
   // V5.16: read-only local WGS84 excerpt of NLSC TOWN_MOI_1120317 and V5.13 model.
   // Source run 47576793762, artifact 15956655994: town-reference.geojson,
   // model.json, town-boundary-hotspots.geojson. Administrative boundary is NOT tidal shoreline.
@@ -1118,7 +1121,7 @@ try{
   host.dataset.harborAuditSource='NLSC-TOWN-MOI-1120317-v513';
   host.dataset.harborAuditMaxM=String(Math.max(...harborHotspots.map(p=>p[2])));
   const harborAuditButton=$('#harbor-audit-reference');
-  if(harborAuditButton)harborAuditButton.onclick=()=>{harborAudit.visible=!harborAudit.visible;harborAuditButton.setAttribute('aria-pressed',String(harborAudit.visible));};
+  if(harborAuditButton)harborAuditButton.onclick=()=>{harborAudit.visible=developerLayerVisibility(developerEnabled(),!harborAudit.visible,null);harborAuditButton.setAttribute('aria-pressed',String(harborAudit.visible));};
 
  const home=civicStart?closestLand([civicStart[0],civicStart[1]+4.2],'main','T01'):null;
  if(playtestStart==='trail-eluanbi')host.dataset.capeTrailTest=JSON.stringify(parkPath);
@@ -1434,6 +1437,16 @@ try{
  if(audioVolume){audioVolume.value=String(Math.round(ambientAudio.volume*100));if(audioOutput)audioOutput.textContent=audioVolume.value+'%';audioVolume.addEventListener('input',()=>{ambientAudio.setVolume(Number(audioVolume.value)/100);if(audioOutput)audioOutput.textContent=audioVolume.value+'%';});}
  const corridors=mountCountyCorridors({scene:sc,host,geo,heightAt,landAt,displayHeight,references:hengchunReferences});
  const travel=mountTravelPolish({host,passport,ambientAudio,scene:sc,renderer:r,sun,skyFill,qaRoot,corridors,getLocation:()=>{const e=look&&landmarkFocusByPoint.get(look);if(e)return {...e,preview:true};if(!look&&!overview&&!ride&&lastSight)return {...lastSight,preview:false};return {name:overview?'屏東縣全覽':(look?previewPointNames.get(look)||townLabel(look):townLabel(pos))||'屏東幸福島',preview:Boolean(look||overview),description:ride?'目前正在遊戲渡輪航行。':'可由工具選擇鄉鎮或地標，查看縮景；傳送角色後再進行集章。'};}});
+ const devToggle=$('#v547-qa-toggle'),corridorToggle=$('#v547-corridor-toggle'),transportToggle=$('#v548-transport-toggle');
+ const diagnosticLayers=[[route24Audit,route24Button],[auditLines,auditButton],[harborAudit,harborAuditButton],[offshoreAudit,null],[bridgeMarker,null]];
+ function syncDeveloperLayers(){
+  const enabled=developerEnabled();
+  for(const [layer,button] of diagnosticLayers){if(button)button.disabled=!enabled;if(!enabled){layer.visible=false;if(button)button.setAttribute('aria-pressed','false');}}
+  corridorToggle.disabled=!enabled;transportOverview.setDeveloperEnabled(enabled);
+  if(!enabled){corridorToggle.checked=false;corridors.visible=false;host.dataset.countyCorridorsVisible='false';}
+  host.dataset.developerMode=String(enabled);
+ }
+ devToggle.addEventListener('change',syncDeveloperLayers);syncDeveloperLayers();
  // The remaster starts in the changed landscape, not the unchanged home view.
  // Start at the original player position (Pingtung by default), not a forced review camera.
  returnToPawn();
@@ -1515,6 +1528,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   host.dataset.travelMode=bikeRide?.mode??'walk';host.dataset.walkHeight=String(capeHeight.toFixed(3));
   const trainFrame=driveOriginalTrain(clock);
   transportOverview.update(overview,trainFrame?.visible?sampleRoute(rail,Math.min(trainFrame.front,portalAt)):null,trainFrame?.frontY);
+  const developerLayers=JSON.stringify({enabled:developerEnabled(),transport:host.dataset.transportOverviewVisible==='true',corridors:corridors.visible,roadReference:route24Audit.visible,railReference:auditLines.visible,portBoundary:harborAudit.visible,offshoreBoundary:offshoreAudit.visible,bridgeMarker:bridgeMarker.visible,pins:host.dataset.qaPinsVisible==='true'});if(host.dataset.developerLayers!==developerLayers)host.dataset.developerLayers=developerLayers;
   const near=cameraNear(overview);if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix();}
   if(trainFrame){
    const here=trainFrame.front>=linbian.riverStart&&trainFrame.front<=linbian.riverEnd;
