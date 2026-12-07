@@ -4,11 +4,11 @@ on:
     - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
   push:
-    branches: [art-remaster, staging/v571-scene-qa-lod]
+    branches: [art-remaster, staging/v571-scene-qa-lod, staging/v572-protected-plain-dsm]
 permissions:
   contents: read
 concurrency:
-  group: art-remaster-checks
+  group: art-remaster-checks-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   regression:
@@ -165,6 +165,7 @@ jobs:
         run: |
           node --experimental-default-type=module scripts/export-terrain-input-v569.mjs /tmp/terrain-input.json
           python scripts/build-terrain-source-assets-v569.py --archive /tmp/pingtung-source.zip --inputs /tmp/terrain-input.json --out terrain-source-output
+          node --experimental-default-type=module scripts/build-protected-plain-v572.mjs terrain-source-output /tmp/terrain-input.json
       - uses: actions/upload-artifact@v4
         with:
           name: terrain-source-assets
