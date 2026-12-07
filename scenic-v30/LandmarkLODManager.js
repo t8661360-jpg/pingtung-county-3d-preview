@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {labelOpacity} from './scene-qa-v571-model.js?v=v571';
 import {displayHeight} from './coastal-render-datum.js?v=v536';
 import {labelGeometry,intersectsRect,unifyLandmarks} from './LandmarkMenuAndLODSync.js?v=v542';
 export function measuredBounds(target){
@@ -21,7 +22,7 @@ export class LandmarkLODManager{
    if(!e.labelProfile)continue;
    const c=document.createElement('canvas');c.width=512;c.height=100;const ctx=c.getContext('2d');ctx.fillStyle=e.placed?'#274d46':'#435b66';ctx.fillRect(0,0,512,100);ctx.strokeStyle='#e0bd72';ctx.lineWidth=5;ctx.strokeRect(3,3,506,94);ctx.font='bold 32px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff5db';ctx.fillText(e.placed?e.name:e.name+'｜參考點',256,50,490);
    const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
-   const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:true,depthWrite:false}));const q=e.labelProfile;sprite.position.set(q.x,q.y,q.z);sprite.scale.set(q.width,q.height,1);sprite.visible=false;sprite.userData.landmarkEntry=e;this.group.add(sprite);e.label=sprite;this.labels.push(sprite);
+   const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:true,depthWrite:false,transparent:true}));const q=e.labelProfile;sprite.position.set(q.x,q.y,q.z);sprite.scale.set(q.width,q.height,1);sprite.visible=false;sprite.userData.landmarkEntry=e;this.group.add(sprite);e.label=sprite;this.labels.push(sprite);
   }
  }
  audit(){return this.entries.map(e=>({id:e.id,placed:e.placed,hasModel:Boolean(e.bounds),top:e.labelProfile?.top??null,y:e.labelProfile?.y??null,gap:e.labelProfile?.gap??null,lowerBound:e.labelProfile?.lowerBound??null}));}
@@ -43,12 +44,13 @@ export class LandmarkLODManager{
     const px=(c.x+1)*w/2,py=(1-c.y)*h/2;
     bounds.left=Math.min(bounds.left,px);bounds.right=Math.max(bounds.right,px);bounds.top=Math.min(bounds.top,py);bounds.bottom=Math.max(bounds.bottom,py);
    }
-   if(!valid||bounds.left<0||bounds.top<0||bounds.right>w||bounds.bottom>h||(!active&&bounds.right-bounds.left<36))continue;
-   candidates.push({sprite,bounds,distance,active});
+   if(!valid||bounds.left<0||bounds.top<0||bounds.right>w||bounds.bottom>h)continue;
+   const opacity=labelOpacity(distance,camera.position.y,bounds.right-bounds.left,active);if(opacity<=.02)continue;
+   candidates.push({sprite,bounds,distance,active,opacity});
   }
   candidates.sort((a,b)=>Number(b.active)-Number(a.active)||a.distance-b.distance);
   const used=[];
-  for(const c of candidates){if(used.some(b=>intersectsRect(b,c.bounds)))continue;c.sprite.visible=true;used.push(c.bounds);}
+  for(const c of candidates){if(used.some(b=>intersectsRect(b,c.bounds)))continue;c.sprite.material.opacity=c.opacity;c.sprite.visible=true;used.push(c.bounds);}
  }
  pick(ray){
   for(const hit of ray.intersectObjects([...this.labels.filter(o=>o.visible),...this.targets],true)){

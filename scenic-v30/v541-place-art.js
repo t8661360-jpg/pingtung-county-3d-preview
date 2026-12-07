@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {LandmarkLODManager} from './LandmarkLODManager.js?v=v561';
+import {LandmarkLODManager} from './LandmarkLODManager.js?v=v571';
 import {PLACES,placeMiniature,riverBoundarySegments} from './v541-place-model.js?v=v561';
 import {fixedSitePolicy,footprintRects} from './fixed-ground-v561.js?v=v561';
 import {foundationSkirt} from './ground-contact-v560.js?v=v560';

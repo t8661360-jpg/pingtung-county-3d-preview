@@ -7,13 +7,15 @@ import {LandmarkPassport} from './LandmarkPassport.js?v=v569';
 import {createCountySession} from './county-session-v569.js?v=v569';
 import {FrameGovernor,tierPixelRatio} from './webgl-perf-v569.js?v=v569';
 import {mountQAIsolation} from './qa-isolation-v569.js?v=v569';
+import {mountDsmInspector} from './dsm-qa-v571.js?v=v571';
+import {strataTint} from './scene-qa-v571-model.js?v=v571';
 import {PingtungAmbientAudio} from './PingtungAmbientAudio.js?v=v562';
 import {mountCountyEcology} from './county-ecology-v562.js?v=v564';
 import {planGateAtAnchor} from './landmark-focus-v564.js?v=v564';
 import {foundationSkirt} from './ground-contact-v560.js?v=v562';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v565';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
-import {mountV541Places} from './v541-place-art.js?v=v562';
+import {mountV541Places} from './v541-place-art.js?v=v571';
 import {populateLandmarkMenu,fitLandmarkFront} from './LandmarkMenuAndLODSync.js?v=v542';
 import {mountAuditPanel} from './audit-inspector-panel.js?v=v569';
 import {AuditPins3DManager} from './AuditPins3D.js?v=v540';
@@ -176,13 +178,14 @@ try{
  const ground=new T.Mesh(new T.PlaneGeometry(2300,2300),finish.water);ground.rotation.x=-Math.PI/2;ground.position.y=-.73;sc.add(ground);
  // The original sandy beveled miniature base now follows the county's dissolved exterior.
  // Only Pingtung mainland and Xiaoliuqiu are outlined, never its inland boundaries.
- const mainlandBaseMaterials=[];
+ const mainlandBaseMaterials=[];let strataSideVertices=0,strataMeshes=0;
  for(const ring of [mainlandShore,...COUNTY_SHORES.slice(1)]){
   const points=ring.map(([x,y])=>{const [wx,wz]=mapToWorld(x,y);return new T.Vector2(wx,-wz);});
-  const shore=new T.ExtrudeGeometry(new T.Shape(points),{depth:.75,steps:1,bevelEnabled:false});
-  shore.rotateX(-Math.PI/2);const baked=new T.Mesh(shore,ring===mainlandShore?clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip,harbor,harbor.visibleSea),gaoping.mouthClip),linbianMouthClip):mat('#f1ddab'));baked.position.y=-.755;baked.receiveShadow=true;if(ring===mainlandShore){clipWaterfront(baked.material);mainlandBaseMaterials.push(baked.material);}sc.add(baked);
+  const shore=new T.ExtrudeGeometry(new T.Shape(points),{depth:.75,steps:4,bevelEnabled:false});
+  shore.rotateX(-Math.PI/2);const pos=shore.getAttribute('position'),normal=shore.getAttribute('normal'),colors=new Float32Array(pos.count*3);for(let i=0;i<pos.count;i++){colors.set(strataTint(pos.getY(i),normal.getY(i)),i*3);if(Math.abs(normal.getY(i))<=.5)strataSideVertices++;}shore.setAttribute('color',new T.BufferAttribute(colors,3));strataMeshes++;const baked=new T.Mesh(shore,ring===mainlandShore?clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip,harbor,harbor.visibleSea),gaoping.mouthClip),linbianMouthClip):mat('#f1ddab'));baked.material.vertexColors=true;baked.position.y=-.755;baked.receiveShadow=true;if(ring===mainlandShore){clipWaterfront(baked.material);mainlandBaseMaterials.push(baked.material);}sc.add(baked);
   if(ring===mainlandShore)host.dataset.fangliaoBaseMasks=String(baked.material.userData.fangliaoMaskCount??0);
  }
+ host.dataset.dioramaStrata=JSON.stringify({mode:'side-vertex-colors-existing-footprint',meshes:strataMeshes,sideVertices:strataSideVertices,depth:.75,steps:4,physicalDatumChanged:false,extraMeshes:0});
  host.dataset.originalStyleRev=ORIGINAL_STYLE_REV;host.dataset.connectedLandmasses=String(COUNTY_SHORES.length);
  // Draw geographic context below the county surface, never into the walking mask.
  const backdropShapes=nearbyMainland.map(ring=>new T.Shape(ring.map(([lon,lat])=>{
@@ -1454,6 +1457,7 @@ try{
  }
  devToggle.addEventListener('change',syncDeveloperLayers);syncDeveloperLayers();
  const isolatedQA=mountQAIsolation({mode:session.mode,host,governor});
+ mountDsmInspector({host,mode:session.mode,geo,heightAt,focus:()=>look??(overview?overviewOrigin:pos)});
  // The remaster starts in the changed landscape, not the unchanged home view.
  // Start at the original player position (Pingtung by default), not a forced review camera.
  returnToPawn();

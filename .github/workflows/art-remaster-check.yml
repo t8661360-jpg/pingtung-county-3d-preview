@@ -4,7 +4,7 @@ on:
     - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
   push:
-    branches: [art-remaster]
+    branches: [art-remaster, staging/v571-scene-qa-lod]
 permissions:
   contents: read
 concurrency:
@@ -101,6 +101,7 @@ jobs:
           path: audit-output/
 
   qa-perf-smoke:
+    needs: terrain-source-assets
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -116,7 +117,11 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium
-      - name: Verify isolated storage and measured WebGL performance
+      - uses: actions/download-artifact@v4
+        with:
+          name: terrain-source-assets
+          path: terrain-source-output
+      - name: Verify isolated storage, source DSM and measured WebGL performance
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/pingtung-qa-http.log 2>&1 &
           node scripts/qa-perf-smoke.mjs
@@ -156,7 +161,7 @@ jobs:
             rm -f /tmp/pingtung-source.zip.tmp
             echo "Archived source unavailable; only identical pinned raw tile/grid hashes accepted."
           fi
-      - name: Build and round-trip verify native GIS rasters
+      - name: Build and round-trip verify archived GIS rasters
         run: |
           node --experimental-default-type=module scripts/export-terrain-input-v569.mjs /tmp/terrain-input.json
           python scripts/build-terrain-source-assets-v569.py --archive /tmp/pingtung-source.zip --inputs /tmp/terrain-input.json --out terrain-source-output
