@@ -5,3 +5,5 @@
 發布僅替換 art-preview 靜態檔案；原首頁、其他專案、工作流程維持。候選程式不在有寫入權限的job執行；main及candidate變更則停止，使用正常fast-forward。因GITHUB_TOKEN push不觸發Pages，嘗試明確Pages build API，並以公開release-info.json相同SHA才算上線成功。Pages設定、權限及首個真實部署尚須驗證；若403或部署失敗，保留失敗收據，由連線的GitHub發布操作處理，不能宣稱上線。GitHub排程可能延後。未設第三方API金鑰，未修改dot或ChatGPT任務。
 
 全域維護依 [maintenance-spec.md](maintenance-spec.md) 執行；[latest-review.json](latest-review.json) 保存最新不合格項及證據，不作為批准文件。只有 approved.json 通過發布閘門才可發布。
+
+定位新增 `county-location-audit` 工作與報告；發布需該工作ready且 approved.json checks.location_accuracy=true，詳 maintenance-spec.md。自動檢查僅覆蓋有來源及渲染收據的項目，不代表全縣全部模型位置正確。
