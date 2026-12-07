@@ -1,4 +1,5 @@
-// V5.41: point references, not surveyed building footprints; dimensions are game units.
+// V5.61: real-source landmarks stay at their recorded source anchors; only game concepts may seek a nearby safe location.
+import {fixedSitePolicy,anchoredMiniature} from './fixed-ground-v561.js?v=v561';
 export const PLACES=[
  ['dajian-deck','大尖山觀景平台（遊戲設計）','T04',120.8025,21.9515,'deck',1.45,'user-concept',.8],
  ['county-park','屏東縣民公園','T01',120.4939,22.6588,'park',1.95,'https://www.1968services.tw/travel/C1_376530000A_000333',.18],
@@ -11,6 +12,7 @@ export const PLACES=[
  ['gateway-shuangyuan','雙園大橋迎賓牌坊（遊戲設計）','T17',120.442757,22.4966753,'welcome',1.12,'NLSC ROAD SHP 1150409; tai17 approach',-1.3]
 ].map(([id,name,town,lng,lat,kind,radius,source,yaw])=>({id,name,town,at:[lng,lat],kind,radius,source,yaw}));
 export function placeMiniature(spec,{geo,townAt,landAt,heightAt,clear,maxOffset=4}){
+ if(fixedSitePolicy(spec))return anchoredMiniature(spec,{geo,townAt,landAt,heightAt,clear});
  const anchor=geo(...spec.at);if(!anchor.every(Number.isFinite))return null;
  for(const scale of [1,.8,.65]){
   const radius=spec.radius*scale;

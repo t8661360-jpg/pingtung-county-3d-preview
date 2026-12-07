@@ -3,6 +3,7 @@ import {planCoverScenery} from './worldcover-v530-model.js?v=v531';
 import {forestCanopyTile} from './forest-surface-v559.js?v=v559';
 import {foundationSkirt} from './ground-contact-v560.js?v=v560';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v560';
+import {treeRootFit} from './fixed-ground-v561.js?v=v561';
 import {treeCanopyStyle} from './canopy-style-v555.js?v=v555';
 const palette={10:[126,183,119],20:[170,190,133],30:[180,201,133],40:[224,211,128],50:[210,186,158],60:[212,191,155],80:[87,160,164],90:[173,196,176]};
 export function coverTexture(c,geo){
@@ -33,7 +34,10 @@ export function mountCoverScenery(scene,cover,opts){
  }
  if(fi.length){const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(fp,3));geometry.setAttribute('color',new T.Float32BufferAttribute(fc,3));geometry.setIndex(fi);geometry.computeVertexNormals();const fields=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));fields.name='農地分類貼地縮景';fields.receiveShadow=true;g.add(fields);}
  const stems=make(new T.CylinderGeometry(.72,1,1,6),data.trees.length,'森林分類樹幹'),crowns=make(new T.IcosahedronGeometry(1,1),data.trees.length*2,'森林分類樹冠');
- data.trees.forEach((p,i)=>{const {stem,crowns:parts}=treeCanopyStyle(p);set(stems,i,p,stem.radius,stem.height,stem.radius,p.y+stem.y,'#81674c');parts.forEach((c,k)=>set(crowns,i*2+k,{...p,x:p.x+c.dx,z:p.z+c.dz},c.rx,c.ry,c.rz,p.y+c.y,c.color,((p.i+p.j)%9)*.7));});
+ const rootAudit={checked:0,adjusted:0,unresolved:0,maxOriginalGap:0};
+ data.trees.forEach((p,i)=>{const {stem,crowns:parts}=treeCanopyStyle(p),fit=treeRootFit(p,stem,opts.heightAt);rootAudit.checked++;
+  if(!fit)rootAudit.unresolved++;else{rootAudit.adjusted++;rootAudit.maxOriginalGap=Math.max(rootAudit.maxOriginalGap,fit.maxOriginalGap);}
+  set(stems,i,p,stem.radius,fit?.height??stem.height,stem.radius,fit?.centerY??(p.y+stem.y),'#81674c');parts.forEach((c,k)=>set(crowns,i*2+k,{...p,x:p.x+c.dx,z:p.z+c.dz},c.rx,c.ry,c.rz,p.y+c.y,c.color,((p.i+p.j)%9)*.7));});
  const walls=make(new T.BoxGeometry(1,1,1),data.buildings.length*2,'建成區建築縮景'),roofs=make(new T.ConeGeometry(1,1,4),data.buildings.length*2,'建成區屋頂縮景');
  const foundationBuffer={positions:[],indices:[]},foundationAudit={checked:0,filled:0,unresolved:0,intrusion:0,maxOriginalGap:0};
  data.buildings.forEach((p,i)=>{for(let j=0;j<2;j++){const q={...p,x:p.x+(j-.5)*.26},h=.13+.18*p.tone,ring=[[-.105,-.125],[.105,-.125],[.105,.125],[-.105,.125]].map(([x,z])=>[q.x+x,q.z+z]);
@@ -47,5 +51,5 @@ export function mountCoverScenery(scene,cover,opts){
  }});
  mountSkirts(g,foundationBuffer,new T.MeshStandardMaterial({color:'#bdb39c',roughness:.94,side:T.DoubleSide}),'分類建物底座貼地補面');
  for(const m of [stems,crowns,walls,roofs])if(m){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.computeBoundingSphere();}
- return {fields:data.fields.length,trees:data.trees.length,buildings:data.buildings.length,foundationAudit,canopyStyle:'v555-bounded-two-layer',footprints:[...data.buildings,...data.trees].map(p=>({x:p.x,z:p.z,radius:p.radius,kind:'cover-miniature'}))};
+ return {fields:data.fields.length,trees:data.trees.length,buildings:data.buildings.length,foundationAudit,rootAudit,canopyStyle:'v555-bounded-two-layer',footprints:[...data.buildings,...data.trees].map(p=>({x:p.x,z:p.z,radius:p.radius,kind:'cover-miniature'}))};
 }

@@ -19,7 +19,7 @@ export class LandmarkLODManager{
    // No ghost building label if placement failed. The separate peak has an explicit reference label.
    if(!e.labelProfile&&e.referenceLabel){const [x,z]=e.point,y=displayHeight(heightAt(x,z));e.labelProfile={x,z,top:y,gap:.25,width:2.35,height:.46,y:y+1.45,lowerBound:y+.25};}
    if(!e.labelProfile)continue;
-   const c=document.createElement('canvas');c.width=512;c.height=100;const ctx=c.getContext('2d');ctx.fillStyle=e.placed?'#274d46':'#435b66';ctx.fillRect(0,0,512,100);ctx.strokeStyle='#e0bd72';ctx.lineWidth=5;ctx.strokeRect(3,3,506,94);ctx.font='bold 32px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff5db';ctx.fillText(e.name,256,50,490);
+   const c=document.createElement('canvas');c.width=512;c.height=100;const ctx=c.getContext('2d');ctx.fillStyle=e.placed?'#274d46':'#435b66';ctx.fillRect(0,0,512,100);ctx.strokeStyle='#e0bd72';ctx.lineWidth=5;ctx.strokeRect(3,3,506,94);ctx.font='bold 32px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff5db';ctx.fillText(e.placed?e.name:e.name+'｜參考點',256,50,490);
    const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
    const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:true,depthWrite:false}));const q=e.labelProfile;sprite.position.set(q.x,q.y,q.z);sprite.scale.set(q.width,q.height,1);sprite.visible=false;sprite.userData.landmarkEntry=e;this.group.add(sprite);e.label=sprite;this.labels.push(sprite);
   }

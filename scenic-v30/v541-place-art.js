@@ -1,6 +1,9 @@
 import * as T from 'three';
-import {LandmarkLODManager} from './LandmarkLODManager.js?v=v542';
-import {PLACES,placeMiniature,riverBoundarySegments} from './v541-place-model.js';
+import {LandmarkLODManager} from './LandmarkLODManager.js?v=v561';
+import {PLACES,placeMiniature,riverBoundarySegments} from './v541-place-model.js?v=v561';
+import {fixedSitePolicy,footprintRects} from './fixed-ground-v561.js?v=v561';
+import {foundationSkirt} from './ground-contact-v560.js?v=v560';
+import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v560';
 const gold='#d7ad55',red='#a84432',stone='#b9b3a2',wood='#825d3d',cream='#eee6d3',teal='#538c91';
 function buildModel(kind,g){
  const mats=new Map();
@@ -77,18 +80,33 @@ function buildModel(kind,g){
 }
 export function mountV541Places(scene,{geo,townAt,landAt,heightAt,clear,reserved,existing,shore,nearWater,reduceMotion}){
  const group=new T.Group();group.name='V541地標與原創迎賓設施';scene.add(group);
- const entries=[],animations=[],footprints=[];
+ const entries=[],animations=[],footprints=[],foundationBuffer={positions:[],indices:[]},fixedAudit=[];
  for(const spec of PLACES){
   const p=placeMiniature(spec,{geo,townAt,landAt,heightAt,clear:(x,z,r)=>clear(x,z,r)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
-  if(!p){entries.push({...spec,point:geo(...spec.at),placed:false});continue}
+  const fixed=fixedSitePolicy(spec),anchor=geo(...spec.at);
+  const pending=reason=>{entries.push({...spec,point:anchor,anchor,placed:false,referenceLabel:fixed,placementMode:fixed?'source-reference-only':'concept-unplaced',reason});if(fixed)fixedAudit.push({id:spec.id,anchor,placed:false,reason});};
+  if(!p){pending('source-footprint-clearance-or-terrain');continue}
   const target=new T.Group();target.name=spec.id;target.position.set(p.point[0],p.y,p.point[1]);target.rotation.y=spec.yaw;target.scale.setScalar(p.scale);group.add(target);
-  animations.push(...buildModel(spec.kind,target));const entry={...spec,...p,placed:true,target};entries.push(entry);reserved.push({point:p.point,radius:p.radius});footprints.push({x:p.point[0],z:p.point[1],radius:p.radius});
+  const modelAnimations=buildModel(spec.kind,target);
+  if(fixed){
+   target.updateWorldMatrix(true,true);
+   const rings=footprintRects(spec.kind).map(([cx,cz,w,d])=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z])=>{const q=target.localToWorld(new T.Vector3(cx+x*w/2,0,cz+z*d/2));return [q.x,q.z];}));
+   const initial=rings.map(r=>foundationSkirt(r,p.y,heightAt,.06));
+   if(!initial.length||initial.some(q=>!q||q.maxIntrusion>.18)){target.removeFromParent();pending('source-foundation-unresolved');continue;}
+   const lift=Math.max(0,...initial.map(q=>q.maxIntrusion));target.position.y=p.y+lift;
+   const plans=rings.map(r=>foundationSkirt(r,target.position.y,heightAt,.06));
+   if(plans.some(q=>!q||q.maxGap>.36||q.maxIntrusion>1e-6)){target.removeFromParent();pending('source-foundation-slope');continue;}
+   for(const plan of plans)appendSkirt(foundationBuffer,plan);
+   fixedAudit.push({id:spec.id,anchor,point:p.point,offset:0,placed:true,scale:p.scale,lift,foundationParts:plans.length,foundationSamples:plans.reduce((n,q)=>n+q.samples,0),maxOriginalGap:Math.max(...initial.map(q=>q.maxGap))});
+  }
+  animations.push(...modelAnimations);const entry={...spec,...p,y:target.position.y,placed:true,target};entries.push(entry);reserved.push({point:p.point,radius:p.radius});footprints.push({x:p.point[0],z:p.point[1],radius:p.radius});
  }
+ mountSkirts(group,foundationBuffer,new T.MeshStandardMaterial({color:'#c4b79c',roughness:.96,side:T.DoubleSide}),'真實景點原位地基補面');
  for(const e of existing){if(e.point)entries.push({...e,placed:Boolean(e.target)});}
  const border=new T.Group();border.name='高屏溪附近既有行政外框（模型參考）';border.visible=false;group.add(border);
  const segments=riverBoundarySegments(shore,{nearWater,minZ:geo(120.45,22.84)[1],maxZ:geo(120.43,22.49)[1]});
  const coords=segments.flatMap(pair=>pair.map(p=>new T.Vector3(p[0],Math.max(0,heightAt(...p))+.10,p[1])));
  if(coords.length)border.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(coords),new T.LineBasicMaterial({color:0xf0cc76,depthWrite:false})));
  const lod=new LandmarkLODManager(scene,entries,{heightAt});
- return {entries:lod.entries,footprints,border,segments:segments.length,lod,pick:ray=>lod.pick(ray),update(clock,camera,canvas,activeId){if(!reduceMotion())for(const a of animations)a(clock);lod.update(camera,canvas,activeId);}};
+ return {entries:lod.entries,footprints,fixedAudit,border,segments:segments.length,lod,pick:ray=>lod.pick(ray),update(clock,camera,canvas,activeId){if(!reduceMotion())for(const a of animations)a(clock);lod.update(camera,canvas,activeId);}};
 }

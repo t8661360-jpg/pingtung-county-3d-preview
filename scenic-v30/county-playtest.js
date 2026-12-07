@@ -6,7 +6,7 @@ import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=
 import {LandmarkPassport} from './LandmarkPassport.js?v=v544';
 import {PingtungAmbientAudio} from './PingtungAmbientAudio.js?v=v546';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
-import {mountV541Places} from './v541-place-art.js?v=v542';
+import {mountV541Places} from './v541-place-art.js?v=v561';
 import {populateLandmarkMenu,fitLandmarkFront} from './LandmarkMenuAndLODSync.js?v=v542';
 import {mountAuditPanel} from './audit-inspector-panel.js?v=v540';
 import {AuditPins3DManager} from './AuditPins3D.js?v=v540';
@@ -20,7 +20,7 @@ import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
 import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
 import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
 import {makeRouteClearance} from './route-clearance-index.js?v=v531';
-import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v560';
+import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v561';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
 import {mountSourceRoads} from './source-road-v530-art.js?v=v556';
@@ -925,7 +925,7 @@ try{
  const placesV541=mountV541Places(sc,{geo,townAt,landAt,heightAt,reserved,shore:mainlandShore.map(p=>mapToWorld(...p)),nearWater:(x,z)=>gaoping.inWater(x,z)||[[.4,0],[-.4,0],[0,.4],[0,-.4]].some(([dx,dz])=>gaoping.inWater(x+dx,z+dz)),reduceMotion:()=>reduceMotion.matches,
   clear:(x,z,r)=>plotClear(x,z,r)&&hasClearFootprint([x,z],r,routes)&&hasClearFootprint([x,z],r,v541RoadKeepout),
   existing:[{id:'eluanbi',name:'鵝鑾鼻燈塔',town:'T04',point:towerPos??geo(120.85383,21.9015),target:towerTarget,yaw:0},{id:'donglong',name:'東港東隆宮黃金牌樓',town:'T03',point:gatePos??geo(120.44852,22.46314),target:gateTarget,yaw:0},{id:'vase-rock',name:'小琉球花瓶岩',town:'T22',point:vase??vaseRef,target:vaseTarget,yaw:.23,offshore:true},{id:'dajian-peak',name:'墾丁大尖山（岩峰參考）',town:'T04',point:geo(120.8065,21.9565),referenceLabel:true,source:'V5.40 QA M-05a'}]});
- host.dataset.v541Places=JSON.stringify(placesV541.entries.map(({id,name,placed,point,anchor,offset})=>({id,name,placed,point,anchor,offset})));
+ host.dataset.v541Places=JSON.stringify(placesV541.entries.map(({id,name,placed,point,anchor,offset,scale,placementMode,reason})=>({id,name,placed,point,anchor,offset,scale,placementMode,reason})));host.dataset.fixedLandmarkAudit=JSON.stringify(placesV541.fixedAudit);
  host.dataset.v541BoundaryEdges=String(placesV541.segments);
  host.dataset.landmarkLodAudit=JSON.stringify(placesV541.lod.audit());
  const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>plotWet(x,z)?null:townAt(x,z),heightAt,reserved,plotClear});
@@ -1331,7 +1331,7 @@ try{
  const transportOverview=mountTransportOverview({scene:sc,host,roads:[...finishedRoads,dryTail],rail:portalIndex>=0?rail.points.slice(0,portalIndex+1):rail.points,reference:[...referencePaths,...hengchunSurfaces].map(p=>p.points),national:NATIONAL3_EDGES.map(e=>e.points.map(p=>geo(...p))),heightAt,toggle:$('#v548-transport-toggle'),camera:cam,viewportHeight:()=>r.domElement.clientHeight});
  host.dataset.national3Source=JSON.stringify(NATIONAL3_RECEIPT);
  const roadSupport=roadTopSampler(sc),walkSupport=(x,z)=>Math.max(heightAt(x,z),roadSupport.at(x,z));
- host.dataset.groundFoundationAudit=JSON.stringify({mode:'analytic-model-terrain',original:originalArt.foundationAudit,classified:coverArt.foundationAudit,roadTriangles:roadSupport.triangles,coveragePending:['individual landmarks and station foundations','all bridge piers and port structures','actual rendered terrain triangulation and all moving NPCs']});
+ host.dataset.groundFoundationAudit=JSON.stringify({mode:'analytic-model-terrain',original:originalArt.foundationAudit,classified:coverArt.foundationAudit,treeRoots:coverArt.rootAudit,fixedLandmarks:placesV541.fixedAudit,roadTriangles:roadSupport.triangles,coveragePending:['individual landmarks and station foundations','all bridge piers and port structures','actual rendered terrain triangulation and all moving NPCs']});
  const coastalDisplay=mountCoastalDisplayDatum(sc);host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  // Mount optional QA only after the display-datum shader pass. Use the same
  // CPU ground/water mask and exact known offshore reference, never highest-hit
