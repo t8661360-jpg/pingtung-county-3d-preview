@@ -1,9 +1,9 @@
-import {AUDIO_SETTINGS_KEY,AUDIO_VOLUME_KEY,normalizeVolume,environmentWeights,noiseLoop,masterTarget} from './ambient-audio-model.js?v=v546';
+import {AUDIO_SETTINGS_KEY,AUDIO_VOLUME_KEY,normalizeVolume,environmentWeights,noiseLoop,masterTarget} from './ambient-audio-model.js?v=v562';
 const PHRASES=[[[2550,3350,.11,.06],[3100,2700,.12,.07],[2900,3650,.15,0]],[[2200,3150,.13,.08],[2450,3550,.16,0]],[[3400,2950,.09,.05],[3250,2800,.09,.05],[2950,3450,.11,.06],[3300,2500,.17,0]],[[2750,3400,.09,.14],[2800,3480,.10,0]]];
 export class PingtungAmbientAudio{
- constructor({camera,groundAt,waterAt,coverAt,waterLevel=-.73,masterVolume=.52,defaultEnabled=true,onStatus=()=>{},Context=globalThis.AudioContext||globalThis.webkitAudioContext,storage,doc=globalThis.document,win=globalThis.window}){
+ constructor({camera,groundAt,waterAt,oceanAt=waterAt,coverAt,waterLevel=-.73,masterVolume=.52,defaultEnabled=true,onStatus=()=>{},Context=globalThis.AudioContext||globalThis.webkitAudioContext,storage,doc=globalThis.document,win=globalThis.window}){
   if(storage===undefined){try{storage=globalThis.localStorage;}catch{storage=null;}}
-  Object.assign(this,{camera,groundAt,waterAt,coverAt,waterLevel,Context,storage,doc,win,onStatus});
+  Object.assign(this,{camera,groundAt,waterAt,oceanAt,coverAt,waterLevel,Context,storage,doc,win,onStatus});
   this.enabled=defaultEnabled;this.volume=normalizeVolume(masterVolume);this.ctx=null;this.nodes=[];this.sources=[];this.voices=new Set();this.weights={ocean:0,wind:0,bird:0};this.acc=.25;this.birdTimer=2.4;this.ducked=false;this.scenePaused=false;this.disposed=false;this.status='';
   try{const saved=storage?.getItem(AUDIO_SETTINGS_KEY);if(saved==='true'||saved==='false')this.enabled=saved==='true';this.volume=normalizeVolume(storage?.getItem(AUDIO_VOLUME_KEY),this.volume);}catch{}
   this.gesture=e=>{if(e.isTrusted===false||e.repeat||e.target?.id==='chk-layer-ambient-audio'||e.target?.id==='ambient-volume')return;if(this.enabled&&!this.scenePaused)void this.unlock();};
@@ -64,7 +64,7 @@ export class PingtungAmbientAudio{
  update(delta,{overview=false}={}){
   if(this.disposed||!this.enabled||this.scenePaused||this.doc?.hidden||this.ctx?.state!=='running')return;
   const dt=Math.max(0,Math.min(.1,Number(delta)||0));this.acc+=dt;
-  if(this.acc>=.25){this.acc=0;const target=environmentWeights({position:this.camera.position,groundAt:this.groundAt,waterAt:this.waterAt,coverAt:this.coverAt,waterLevel:this.waterLevel,overview});const now=this.ctx.currentTime;this.weights=target;this.ocean.gain.setTargetAtTime(target.ocean,now,.4);this.wind.gain.setTargetAtTime(target.wind,now,.45);this.birds.gain.setTargetAtTime(target.bird,now,.25);}
+  if(this.acc>=.25){this.acc=0;const target=environmentWeights({position:this.camera.position,groundAt:this.groundAt,waterAt:this.waterAt,oceanAt:this.oceanAt,coverAt:this.coverAt,waterLevel:this.waterLevel,overview});const now=this.ctx.currentTime;this.weights=target;this.ocean.gain.setTargetAtTime(target.ocean,now,.4);this.wind.gain.setTargetAtTime(target.wind,now,.45);this.birds.gain.setTargetAtTime(target.bird,now,.25);}
   if(this.weights.bird>.12&&!this.ducked){this.birdTimer-=dt;if(this.birdTimer<=0){this.birdPhrase();this.birdTimer=2.2+Math.random()*4.3;}}
  }
  cleanupGraph(){for(const {osc,env,panner} of this.voices){try{osc.stop();osc.disconnect();env.disconnect();panner?.disconnect();}catch{}}this.voices.clear();for(const s of this.sources)try{s.stop();}catch{}for(const n of this.nodes)try{n.disconnect();}catch{}this.sources=[];this.nodes=[];if(this.ctx){this.ctx.onstatechange=null;try{this.ctx.close().catch(()=>{});}catch{}this.ctx=null;}}

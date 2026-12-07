@@ -7,7 +7,7 @@ export function contactCorrection(points,heightAt){
   const h=heightAt(p[0],p[2]);if(!Number.isFinite(h))return null;
   shift=Math.max(shift,h-p[1]);valid++;
  }
- return {shift,valid,minGapAfter:Math.min(...points.map(p=>p[1]+shift-heightAt(p[0],p[2])))};
+ const gaps=points.map(p=>p[1]+shift-heightAt(p[0],p[2]));return {shift,valid,minGapAfter:Math.min(...gaps),maxGapAfter:Math.max(...gaps)};
 }
 export function foundationSkirt(ring,top,heightAt,step=.12){
  if(!Array.isArray(ring)||ring.length<3||!Number.isFinite(top)||!(step>0))return null;

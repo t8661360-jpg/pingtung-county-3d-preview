@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {contactCorrection,triangleSupportIndex} from './ground-contact-v560.js?v=v560';
+import {contactCorrection,triangleSupportIndex} from './ground-contact-v560.js?v=v562';
 // Contact samples are vertices of the actual soles and tyres, never the avatar origin.
 const cached=new WeakMap(),v=new T.Vector3();
 function lowerVertices(mesh){
@@ -26,7 +26,7 @@ export function settleContact(root,meshes,heightAt,tyres=false){
  const correction=contactCorrection(points,heightAt);
  if(!correction)return {status:'unresolved',samples:points.length};
  root.position.y+=correction.shift;root.updateWorldMatrix(true,true);
- return {status:'supported',samples:correction.valid,correction:correction.shift,minGap:correction.minGapAfter,mode:'contact-vertices-on-model-support'};
+ return {status:'supported',samples:correction.valid,correction:correction.shift,minGap:correction.minGapAfter,maxGap:correction.maxGapAfter,mode:'contact-vertices-on-model-support'};
 }
 export function roadTopSampler(scene){
  const triangles=[];

@@ -4,9 +4,10 @@ import {NATIONAL3_EDGES,NATIONAL3_RECEIPT} from './national3-source-v552.js?v=v5
 import {viewportPixelRatio,cameraNear} from './v548-map-visibility-model.js?v=v548';
 import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v557';
 import {LandmarkPassport} from './LandmarkPassport.js?v=v544';
-import {PingtungAmbientAudio} from './PingtungAmbientAudio.js?v=v546';
+import {PingtungAmbientAudio} from './PingtungAmbientAudio.js?v=v562';
+import {mountCountyEcology} from './county-ecology-v562.js?v=v562';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
-import {mountV541Places} from './v541-place-art.js?v=v561';
+import {mountV541Places} from './v541-place-art.js?v=v562';
 import {populateLandmarkMenu,fitLandmarkFront} from './LandmarkMenuAndLODSync.js?v=v542';
 import {mountAuditPanel} from './audit-inspector-panel.js?v=v540';
 import {AuditPins3DManager} from './AuditPins3D.js?v=v540';
@@ -62,7 +63,7 @@ import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js'
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v538';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
-import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v559';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v562';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import * as T from 'three';
@@ -76,7 +77,7 @@ import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527
 import {makeGangkouRiver} from './gangkou-river-model.js';
 import {SHUIDILIAO_JUNCTION} from './official-road-patches.js?v=v523-north-approaches';
 import {buildAvatarModel} from './v48-art/avatar-model.js?v=v560';
-import {settleContact,roadTopSampler} from './ground-contact-v560-art.js?v=v560';
+import {settleContact,roadTopSampler} from './ground-contact-v560-art.js?v=v562';
 import {AVATAR_DEFAULTS,AVATAR_OPTIONS,normalizeAvatar} from './v48-art/avatar-wardrobe.js';
 import {mountInterior} from './v48-art/interior.js?v=20261205-hengchun-food-stage';
 
@@ -105,7 +106,7 @@ import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
 import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v558';
 import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
 import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v557';
-import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v530';
+import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v562';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
 const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('#town');
 const colors=['#9bc88c','#76b99a','#b8d7a0','#a4c69d','#b8d7a0','#9bc88c'];
@@ -195,7 +196,7 @@ try{
  const twinSpans=addGaopingCrossing(sc,gaoping);
  host.dataset.gaopingHistoricSpans=String(twinSpans.oldSpans);
  host.dataset.gaopingRiverSections=String(twinSpans.riverSections);
- host.dataset.dapengLagoonShore=String(countyBay.shoreVertices);
+ host.dataset.dapengLagoonShore=String(countyBay.shoreVertices);host.dataset.dapengBridgeArt=JSON.stringify(countyBay.frameReceipt);
  function bar(a,b,y,width,color){
   const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
   const e=new T.Mesh(new T.BoxGeometry(width,.09,l+.03),mat(color));
@@ -922,8 +923,10 @@ try{
  let rejectedWaterPlots=0;
  const plotClear=(x,z,r)=>{const ok=dryPlotFootprint(x,z,r,plotWet,hydroCorridors);if(!ok)rejectedWaterPlots++;return ok;};
  const v541RoadKeepout=PRIMARY_ROAD_SOURCE.flatMap(s=>s.parts.map(p=>({points:p.map(q=>geo(...q)),halfWidth:.17,buffer:.12})));
+ const fixedVisualRoads=[{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.12},...finishedRoads.map(points=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.12})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.12}];
  const placesV541=mountV541Places(sc,{geo,townAt,landAt,heightAt,reserved,shore:mainlandShore.map(p=>mapToWorld(...p)),nearWater:(x,z)=>gaoping.inWater(x,z)||[[.4,0],[-.4,0],[0,.4],[0,-.4]].some(([dx,dz])=>gaoping.inWater(x+dx,z+dz)),reduceMotion:()=>reduceMotion.matches,
   clear:(x,z,r)=>plotClear(x,z,r)&&hasClearFootprint([x,z],r,routes)&&hasClearFootprint([x,z],r,v541RoadKeepout),
+  clearFixed:(x,z,r)=>plotClear(x,z,r)&&hasClearFootprint([x,z],r,fixedVisualRoads)&&hasClearFootprint([x,z],r,v541RoadKeepout),
   existing:[{id:'eluanbi',name:'鵝鑾鼻燈塔',town:'T04',point:towerPos??geo(120.85383,21.9015),target:towerTarget,yaw:0},{id:'donglong',name:'東港東隆宮黃金牌樓',town:'T03',point:gatePos??geo(120.44852,22.46314),target:gateTarget,yaw:0},{id:'vase-rock',name:'小琉球花瓶岩',town:'T22',point:vase??vaseRef,target:vaseTarget,yaw:.23,offshore:true},{id:'dajian-peak',name:'墾丁大尖山（岩峰參考）',town:'T04',point:geo(120.8065,21.9565),referenceLabel:true,source:'V5.40 QA M-05a'}]});
  host.dataset.v541Places=JSON.stringify(placesV541.entries.map(({id,name,placed,point,anchor,offset,scale,placementMode,reason})=>({id,name,placed,point,anchor,offset,scale,placementMode,reason})));host.dataset.fixedLandmarkAudit=JSON.stringify(placesV541.fixedAudit);
  host.dataset.v541BoundaryEdges=String(placesV541.segments);
@@ -1360,9 +1363,19 @@ try{
  const audioOrigin=geo(120.30,22.90),audioLonStep=geo(121.30,22.90)[0]-audioOrigin[0],audioLatStep=geo(120.30,23.90)[1]-audioOrigin[1];
  const coverAt=(x,z)=>worldcover.sample(120.30+(x-audioOrigin[0])/audioLonStep,22.90+(z-audioOrigin[1])/audioLatStep);
  const waterAt=(x,z)=>{if(bayLand.water(x,z)||harbor.water(x,z)||waterfront.water(x,z))return 1;if(gaoping.inWater(x,z)||donggangMid.sample(x,z))return .28;const cover=coverAt(x,z);if(cover===80)return .8;if(townAt(x,z))return 0;return cover===0&&!landAt(x,z)?.65:0;};
+ const oceanAt=(x,z)=>!townAt(x,z)&&!landAt(x,z)&&!gaoping.inWater(x,z)&&!bayLand.water(x,z)?1:0;
+ const ecology=mountCountyEcology(sc,{geo,openWater:(x,z)=>oceanAt(x,z)===1&&distanceToRoute([x,z],modelFerry)>.8&&distanceToRoute([x,z],yanpuFerryPoints)>.8,landClear:(x,z)=>landAt(x,z)==='main'&&!plotWet(x,z)&&['T04','T25','T23'].includes(townAt(x,z))&&[10,20,30].includes(coverAt(x,z))&&coverRoadClear([x,z],.12)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>f.radius+.12),heightAt,displayHeight,camera:cam,mobile:mobileArt});
+ host.dataset.ecology=JSON.stringify({mode:'regional-education-not-observation',models:ecology.receipt});
+ // A single selector in the existing tools, never a permanent map overlay.
+ const ecoSelect=document.createElement('select');ecoSelect.id='county-ecology-select';ecoSelect.setAttribute('aria-label','區域生態教育縮景');ecoSelect.style.maxWidth='100%';const ecoBlank=document.createElement('option');ecoBlank.value='';ecoBlank.textContent='生態教育縮景（示意）';ecoSelect.append(ecoBlank);
+ const ecoLink=document.createElement('a');ecoLink.hidden=true;ecoLink.target='_blank';ecoLink.rel='noopener noreferrer';ecoLink.textContent='生態資料來源';
+ for(const e of ecology.entries){const o=document.createElement('option');o.value=e.id;o.textContent=e.source.name+'｜區域示意';ecoSelect.append(o);}
+ ecoSelect.onchange=()=>{const e=ecology.entries.find(x=>x.id===ecoSelect.value);if(!e){ecoLink.hidden=true;return;}ecoLink.href=e.source.url;ecoLink.title=e.source.note;ecoLink.hidden=false;modelPeek(e.point,e.source.name+'｜生態教育示意',.65);};
+ $('#play-tools .tool-panel').append(ecoSelect,ecoLink);
+ let perfTick=0;
  const audioToggle=$('#chk-layer-ambient-audio'),audioVolume=$('#ambient-volume'),audioOutput=$('#ambient-volume-value'),audioStatus=$('#ambient-audio-status');
  const audioLabels={playing:'環境音效播放中',muted:'環境音效已關閉',paused:'離開縣圖或背景頁面，暫停音效',waiting:'首次點擊或按鍵後啟用音效',unsupported:'瀏覽器不支援 Web Audio',error:'音效初始化失敗，仍可使用地圖'};
- const ambientAudio=new PingtungAmbientAudio({camera:cam,groundAt:heightAt,waterAt,coverAt,waterLevel:-.73,onStatus:state=>{host.dataset.ambientAudio=state;if(audioStatus)audioStatus.textContent=audioLabels[state];if(state==='unsupported'||state==='error'){if(audioToggle)audioToggle.disabled=true;if(audioVolume)audioVolume.disabled=true;}}});
+ const ambientAudio=new PingtungAmbientAudio({camera:cam,groundAt:heightAt,waterAt,oceanAt,coverAt,waterLevel:-.73,onStatus:state=>{host.dataset.ambientAudio=state;if(audioStatus)audioStatus.textContent=audioLabels[state];if(state==='unsupported'||state==='error'){if(audioToggle)audioToggle.disabled=true;if(audioVolume)audioVolume.disabled=true;}}});
  if(audioToggle){audioToggle.checked=ambientAudio.enabled;audioToggle.addEventListener('change',()=>ambientAudio.setEnabled(audioToggle.checked,{gesture:true}));}
  if(audioVolume){audioVolume.value=String(Math.round(ambientAudio.volume*100));if(audioOutput)audioOutput.textContent=audioVolume.value+'%';audioVolume.addEventListener('input',()=>{ambientAudio.setVolume(Number(audioVolume.value)/100);if(audioOutput)audioOutput.textContent=audioVolume.value+'%';});}
  const corridors=mountCountyCorridors({scene:sc,host,geo,heightAt,landAt,displayHeight,references:hengchunReferences});
@@ -1494,6 +1507,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   if(!overview){sun.position.set(p[0]+travel.mood.sunOffset[0],focusHeight+travel.mood.sunOffset[1],p[1]+travel.mood.sunOffset[2]);sun.target.position.set(p[0],focusHeight,p[1]);}
   sc.fog.density=T.MathUtils.lerp(sc.fog.density,(overview?.00032:.00085)*travel.mood.fogScale,.09);
   placesV541.update(clock,cam,r.domElement,activeId);
+  const ecoVisible=ecology.update(clock,{overview,reduced:reduceMotion.matches,hidden:document.hidden});
    finish.setSeconds(reduceMotion.matches?0:clock);
   const westNear=westShore.center&&Math.hypot(p[0]-westShore.center[0],p[1]-westShore.center[1])<56;
   westShore.update(reduceMotion.matches?1.65:clock,Boolean(overview||westNear),Boolean(westNear&&!overview));
@@ -1506,6 +1520,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   if(creekPreview)neishiDetail.render(r,cam.aspect,cameraZoom,mobileArt);
   else if(nanwanPreview)nanwanDetail.render(r,cam.aspect,cameraZoom,mobileArt,reduceMotion.matches?1.8:clock);
   else r.render(sc,cam);
+  if(++perfTick%60===0)host.dataset.renderBudget=JSON.stringify({drawCalls:r.info.render.calls,triangles:r.info.render.triangles,ecologyVisible:ecoVisible,viewportDpr:r.getPixelRatio(),mode:'sampled-render-budget-not-fps'});
   if(!selfiePose&&!selfie.active&&viewLatch.pending()){const error=cam.position.distanceTo(targetCamera);host.dataset.cameraSettleError=String(error);host.dataset.cameraRendered=String(viewLatch.confirm(cameraRevision,error));}
    passport.update(dt,pos,townAt(...pos),!ride&&!siteOpen&&Boolean(landAt(...pos))&&!plotWet(...pos));selfie.afterRender();
   if(host.dataset.previewStatus!=='ready'){host.dataset.previewStatus='ready';host.dispatchEvent(new Event('county-preview-status'));}

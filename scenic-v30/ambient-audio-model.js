@@ -8,9 +8,9 @@ export function normalizeVolume(value,fallback=.52){if(value===null||value===und
 // Coast probes: near shore 6 and wider view 18 units. Only center needs height.
 const PROBES=[[0,0,3],[6,0,1],[-6,0,1],[0,6,1],[0,-6,1],[12.73,12.73,.65],[-12.73,12.73,.65],[12.73,-12.73,.65],[-12.73,-12.73,.65]];
 const HABITAT={10:1,20:.83,30:.76,40:.49,50:.18,60:.05,70:0,80:0,90:.78,95:.86,100:.15,0:.24};
-export function environmentWeights({position,groundAt,waterAt,coverAt,waterLevel=-.73,overview=false}){
+export function environmentWeights({position,groundAt,waterAt,oceanAt=waterAt,coverAt,waterLevel=-.73,overview=false}){
  const {x,y,z}=position??{};if(![x,y,z].every(Number.isFinite))return {ocean:0,wind:0,bird:0};
- let wet=0,sum=0;for(const [dx,dz,w] of PROBES){const v=Number(waterAt(x+dx,z+dz));wet+=w*(Number.isFinite(v)?clamp(v):0);sum+=w;}
+ let wet=0,sum=0;for(const [dx,dz,w] of PROBES){const v=Number(oceanAt(x+dx,z+dz));wet+=w*(Number.isFinite(v)?clamp(v):0);sum+=w;}
  const centerWater=clamp(Number(waterAt(x,z))||0),raw=Number(groundAt(x,z)),ground=centerWater>.9?waterLevel:Number.isFinite(raw)?Math.max(waterLevel,raw):waterLevel;
  const altitude=Math.max(0,y-ground),cover=Number(coverAt(x,z)),habitat=HABITAT[cover]??0.16;
  const coast=wet/sum,ocean=clamp(coast*1.25)*(1-smooth(35,230,altitude))*(overview?.06:1)*.90;

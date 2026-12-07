@@ -78,11 +78,11 @@ function buildModel(kind,g){
  }
  return anim;
 }
-export function mountV541Places(scene,{geo,townAt,landAt,heightAt,clear,reserved,existing,shore,nearWater,reduceMotion}){
+export function mountV541Places(scene,{geo,townAt,landAt,heightAt,clear,clearFixed=clear,reserved,existing,shore,nearWater,reduceMotion}){
  const group=new T.Group();group.name='V541地標與原創迎賓設施';scene.add(group);
  const entries=[],animations=[],footprints=[],foundationBuffer={positions:[],indices:[]},fixedAudit=[];
  for(const spec of PLACES){
-  const p=placeMiniature(spec,{geo,townAt,landAt,heightAt,clear:(x,z,r)=>clear(x,z,r)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
+  const p=placeMiniature(spec,{geo,townAt,landAt,heightAt,clear:(x,z,r)=>(fixedSitePolicy(spec)?clearFixed:clear)(x,z,r)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
   const fixed=fixedSitePolicy(spec),anchor=geo(...spec.at);
   const pending=reason=>{entries.push({...spec,point:anchor,anchor,placed:false,referenceLabel:fixed,placementMode:fixed?'source-reference-only':'concept-unplaced',reason});if(fixed)fixedAudit.push({id:spec.id,anchor,placed:false,reason});};
   if(!p){pending('source-footprint-clearance-or-terrain');continue}

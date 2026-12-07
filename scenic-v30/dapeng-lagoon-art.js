@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {bridgeFrame} from './county-world-v562-model.js?v=v562';
 import {WATER_LEVEL,isMouthSegment} from './dapeng-v530-source.js?v=v530';
 const color=(c)=>new T.Color(c);
 export function addDapengLagoon(scene,model){
@@ -54,11 +55,13 @@ export function addDapengLagoon(scene,model){
  const curb=new T.Line(new T.BufferGeometry().setFromPoints(border),new T.LineBasicMaterial({color:0xf1e4c8}));group.add(curb);
  // Source coordinates anchor the recognizable silhouette; mast height and
  // cable geometry are explicitly illustrative, not an engineering survey.
- const a=model.deck[4],b=model.deck[5],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),px=a[0]+dx*.57,pz=a[1]+dz*.57,py=model.gradeAt(px,pz);
- const mastBase=new T.Vector3(px-dz/l*.045,py,pz+dx/l*.045),top=mastBase.clone().add(new T.Vector3(dx/l*.11,.58,dz/l*.11));
- const tube=(pts,r)=>group.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),12,r,6,false),steel));
- tube([mastBase,mastBase.clone().lerp(top,.5),top],.024);
- for(const t of [.34,.42,.69,.78]){const x=a[0]+dx*t,z=a[1]+dz*t;const q=new T.Vector3(x,model.gradeAt(x,z)+.03,z);tube([top,top.clone().lerp(q,.5),q],.006);}
+ const frame=bridgeFrame(model.deck,model.footprint,model.gradeAt);
+ const frameReceipt={style:'single-tower-asymmetric-single-plane-illustrative',source:'https://www.dbnsa.gov.tw/zh-tw/attraction/AttractionPage?a=198',officialDimensionsM:{length:579,width:30,towerAboveWater:71,clearance:17,openingSpan:20},mastFeet:0,cables:0,deckSideFaces:0,engineeringSurvey:false};
+ const tube=(a,b,r,material=steel)=>{const v=new T.Vector3(...b).sub(new T.Vector3(...a)),m=new T.Mesh(new T.CylinderGeometry(r,r,v.length(),8),material);m.position.copy(new T.Vector3(...a)).lerp(new T.Vector3(...b),.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());group.add(m);};
+ if(frame){for(const foot of frame.feet)tube(foot,frame.top,Math.min(.026,frame.width*.14));frameReceipt.mastFeet=frame.feet.length;for(const q of frame.cables)tube(frame.top,q,.0055);frameReceipt.cables=frame.cables.length;}
+ const sides=[],sideIndices=[];for(let i=0;i<model.footprint.length;i++){const a=model.footprint[i],b=model.footprint[(i+1)%model.footprint.length],ya=model.gradeAt(...a),yb=model.gradeAt(...b),o=sides.length/3;sides.push(a[0],ya,a[1],a[0],ya-.035,a[1],b[0],yb,b[1],b[0],yb-.035,b[1]);sideIndices.push(o,o+1,o+2,o+2,o+1,o+3);}
+ if(sideIndices.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(sides,3));g.setIndex(sideIndices);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:'#c1ba9f',roughness:.83,side:T.DoubleSide}));m.name='來源橋面輪廓側緣縮景';group.add(m);frameReceipt.deckSideFaces=sideIndices.length/3;}
+
  const marks=new Float32Array(56*6);let n=0;
  let rand=57;const next=()=>{rand=(rand*1664525+1013904223)>>>0;return rand/4294967296;};
  for(let j=0;j<220&&n<56;j++){
@@ -67,5 +70,5 @@ export function addDapengLagoon(scene,model){
   const len=.04+next()*.15;marks.set([x,WATER_LEVEL+.013,z,x+len,WATER_LEVEL+.013,z-.019],n*6);n++;
  }
  const r=new T.BufferGeometry();r.setAttribute('position',new T.Float32BufferAttribute(marks.slice(0,n*6),3));const glints=new T.LineSegments(r,new T.LineBasicMaterial({color:color('#d0ebe0'),transparent:true,opacity:.39}));group.add(glints);
- return {shoreVertices:ring.length,shadeCount:n};
+ return {shoreVertices:ring.length,shadeCount:n,frameReceipt};
 }
