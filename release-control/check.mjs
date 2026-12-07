@@ -13,7 +13,13 @@ if(receipt.decision==='pass'&&receipt.candidate_sha===head&&Number.isSafeInteger
  const artifacts=(await api('/actions/runs/'+receipt.run_id+'/artifacts?per_page=100')).artifacts??[];
  decision=releaseDecision(receipt,head,run,jobs,artifacts);
 }
-const output={candidate:head,ready:String(decision.ready),run_id:decision.runId??'',artifact_id:decision.artifactId??'',expected_main:process.env.GITHUB_SHA};
+let candidateRun=null;
+try{
+ const runs=await api('/actions/runs?branch=art-remaster&event=push&head_sha='+head+'&per_page=20');
+ candidateRun=(runs.workflow_runs??[]).find(r=>r.head_sha===head&&r.head_branch==='art-remaster'&&r.event==='push'&&r.path==='.github/workflows/art-remaster-check.yml')??null;
+}catch(error){console.warn('Candidate CI lookup unavailable:',String(error));}
+const candidateCi=candidateRun?(candidateRun.status==='completed'?(candidateRun.conclusion??'unknown'):candidateRun.status):'unknown';
+const output={candidate:head,ready:String(decision.ready),run_id:decision.runId??'',artifact_id:decision.artifactId??'',expected_main:process.env.GITHUB_SHA,candidate_run:candidateRun?.id??'',candidate_ci:candidateCi,gate_reason:decision.reason};
 for(const [k,v] of Object.entries(output))appendFileSync(process.env.GITHUB_OUTPUT,k+'='+v+'\n');
 appendFileSync(process.env.GITHUB_STEP_SUMMARY,'## County release gate\nCandidate: '+head+'\n\nDecision: '+decision.reason+'\n\n'+(decision.ready?'Exact commit is eligible for publication after regression.':'Public version unchanged; independent visual review required.')+'\n');
 console.log(decision);

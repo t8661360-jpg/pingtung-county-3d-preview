@@ -7,3 +7,5 @@
 全域維護依 [maintenance-spec.md](maintenance-spec.md) 執行；[latest-review.json](latest-review.json) 保存最新不合格項及證據，不作為批准文件。只有 approved.json 通過發布閘門才可發布。
 
 定位新增 `county-location-audit` 工作與報告；發布需該工作ready且 approved.json checks.location_accuracy=true，詳 maintenance-spec.md。自動檢查僅覆蓋有來源及渲染收據的項目，不代表全縣全部模型位置正確。
+
+維護排程維持每十分鐘，新增正式分支維護檔案 push 與 art-remaster 候選 push CI 完成觸發；不監聽 art-preview 更新，不在正式分支 workflow_run 完成後自我循環。沿用單一 concurrency group。每次輸出 county-maintenance-status/status.json，列同SHA的候選CI、位置及接地收據、發布閘門及未通過原因。GitHub cron 觸發並不保證準點，新增事件觸發亦非每十分鐘AI開發。首次完整排程與實際發布仍需驗證。

@@ -23,6 +23,11 @@
   },
   "pending": [
     {
+      "priority": "P0",
+      "item": "V5.60 complete browser smoke; inspect ground-contact receipts and real screenshots; classify floating, embedded and wrong-layer contacts, wheelchair/vehicles, NPCs, station, bridge and independent landmark foundations",
+      "status": "in_progress"
+    },
+    {
       "priority": "P1",
       "item": "國省縣道路網、橋隧高程、道路鐵路視覺比例、河川完整性",
       "status": "unresolved"
@@ -50,5 +55,21 @@
       "status": "pending"
     }
   ],
-  "notes": "24個重點畫面已檢視；其餘圖像未逐一審查。不將全域美術判定通過。公開版不變。"
+  "notes": "24個重點畫面已檢視；其餘圖像未逐一審查。不將全域美術判定通過。公開版不變。",
+  "currentCandidate": {
+    "version": "V5.60",
+    "sha": "efddce66f85ab871e2640d584446511e8e0ee47b",
+    "ci_run_id": 47749248478,
+    "regression": "passed",
+    "browser": "in_progress",
+    "release": "not-approved",
+    "notes": "V5.59 CI passed; V5.60 removes fixed avatar lifts and adds original/classified building foundation skirts; not yet visually verified. No change to public preview."
+  },
+  "maintenance": {
+    "last_observed_scheduled_run": 47688519394,
+    "last_observed_scheduled_completion": "2026-12-06T18:58:56Z",
+    "latest_observed_main_pages_run": 47749337886,
+    "latest_observed_main_pages_result": "success",
+    "notes": "Ten-minute cron active but sparse observed triggers. Add main maintenance-file push and art-remaster push CI completion events. Preserve single concurrency group and all existing release gates; no AI editing agent configured."
+  }
 }

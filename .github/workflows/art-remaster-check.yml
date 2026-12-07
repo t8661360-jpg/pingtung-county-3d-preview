@@ -3,6 +3,17 @@ on:
   schedule:
     - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/art-remaster-check.yml'
+      - 'release-control/**'
+      - 'location-control/**'
+      - 'ground-control/**'
+  workflow_run:
+    workflows: ['Art remaster checks']
+    branches: [art-remaster]
+    types: [completed]
 permissions:
   contents: read
   actions: read
@@ -11,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   gate:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'art-remaster' && github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
     timeout-minutes: 4
     outputs:
@@ -20,6 +31,9 @@ jobs:
       run_id: ${{ steps.check.outputs.run_id }}
       artifact_id: ${{ steps.check.outputs.artifact_id }}
       expected_main: ${{ steps.check.outputs.expected_main }}
+      candidate_ci: ${{ steps.check.outputs.candidate_ci }}
+      candidate_run: ${{ steps.check.outputs.candidate_run }}
+      gate_reason: ${{ steps.check.outputs.gate_reason }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -117,3 +131,36 @@ jobs:
           RUN_ID: ${{ needs.gate.outputs.run_id }}
           ARTIFACT_ID: ${{ needs.gate.outputs.artifact_id }}
         run: bash release-control/publish.sh
+  maintenance-summary:
+    if: always() && github.ref == 'refs/heads/main'
+    needs: [gate, regression, location-audit, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Write explicit maintenance status
+        env:
+          CANDIDATE: ${{ needs.gate.outputs.candidate }}
+          CANDIDATE_RUN: ${{ needs.gate.outputs.candidate_run }}
+          CANDIDATE_CI: ${{ needs.gate.outputs.candidate_ci }}
+          GATE_REASON: ${{ needs.gate.outputs.gate_reason }}
+          REVIEW_READY: ${{ needs.gate.outputs.ready }}
+          REGRESSION: ${{ needs.regression.result }}
+          LOCATION: ${{ needs.location-audit.result }}
+          LOCATION_READY: ${{ needs.location-audit.outputs.ready }}
+          GROUND_READY: ${{ needs.location-audit.outputs.ground_ready }}
+          PUBLICATION: ${{ needs.publish.result }}
+        run: |
+          node --test release-control/maintenance-summary.test.mjs
+          node release-control/maintenance-summary.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: county-maintenance-status
+          path: maintenance-output/
