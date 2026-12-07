@@ -58,7 +58,8 @@ import {southFoothillSurface} from './south-foothill-surface.js?v=20261205-fangs
 import {LEGACY_PLATFORM_NAMES,stationPlatformLayout} from './county-station-clearance.js';
 import {addClearStation} from './county-station-clearance-art.js?v=20261205-station-foundation';
 import {fitCountyPlatform} from './county-platform-foundation.js';
-import {stationPad,planStationPad} from './station-support-v565.js?v=v565';
+import {stationPad,planStationPad} from './station-support-v565.js?v=v566';
+import {exactCellCover,footprintConflict,routeFootprintIndex,ringDistance,pointRingDistance} from './footprint-support-v566.js?v=v566';
 import {polygonCellCover} from './continuity-v563.js?v=v563';
 import {ZHUTIAN_HERITAGE,placeZhutianHeritage} from './zhutian-heritage-layout.js?v=20261204-zhutian-historic';
 import {addZhutianHeritage} from './zhutian-heritage.js?v=20261204-zhutian-historic';
@@ -67,7 +68,7 @@ import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=20261204-
 import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v565';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
-import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v565';
+import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v566';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v562';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
@@ -111,7 +112,7 @@ import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
 import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v565b';
 import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
-import {mountHarborBuildings} from './harbor-source-v564-art.js?v=v564';
+import {mountHarborBuildings} from './harbor-source-v564-art.js?v=v566';
 import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v563';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v562';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
@@ -634,14 +635,23 @@ try{
 
  const fangliao=fangliaoFrontage(clearPlatforms.find(d=>d.name==='枋寮'),routes,p=>townAt(...p)==='T16'&&landAt(...p)==='main',heightAt);
  // Natural support is deliberately distinct from elevated track/road/bridge deck.
- const stationGround=(x,z)=>Math.max(hydroGround(x,z),fillBed(x,z),apronHeight(x,z));
- const stationRailClear=makeRouteClearance([{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.008},...finishedRoads.map(points=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.008})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.008}]);
- const stationLand=(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z)&&!bayLand.water(x,z)&&!waterfront.water(x,z)&&!harbor.water(x,z)&&!donggangMid.sample(x,z,.01)?'main':null;
+ // County raster identifies town ownership; it is not a physical support
+ // mesh. Recover only raster seams inside the rendered dissolved mainland,
+ // never in an explicit river, harbour or bay mask. The base mesh top is -.005.
+ const dryPhysicalMain=(x,z)=>{
+  if(gaoping.inWater(x,z)||bayLand.water(x,z)||waterfront.water(x,z)||harbor.water(x,z)||donggangMid.sample(x,z,.01))return null;
+  if(landAt(x,z)==='main')return 'main';
+  return !townAt(x,z)&&surveyLand(x,z)==='main'?'main':null;
+ };
+ const stationLand=dryPhysicalMain;
+ const stationGround=(x,z)=>{const h=Math.max(hydroGround(x,z),fillBed(x,z),apronHeight(x,z));return !townAt(x,z)&&dryPhysicalMain(x,z)==='main'&&Math.abs(h)<1e-8?-.005:h;};
+ const stationRoadEnvelope=routeFootprintIndex([...finishedRoads.map((points,i)=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.008,kind:'road',name:roads[i]?.name??'main-road'})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.008,kind:'road',name:'dry-tail'}]);
+ const stationTransport=[...stationRoadEnvelope,...built.railEnvelope];
  const fittedRailPiers=mountRailPierSupports(sc,built.pierCandidates,(x,z)=>gaoping.inWater(x,z)?{kind:'waterline',y:gaoping.surface(z)}:stationLand(x,z)==='main'?{kind:'ground',y:stationGround(x,z)}:null);
  host.dataset.railPierSupport=JSON.stringify(fittedRailPiers);host.dataset.linbianPiers=String(fittedRailPiers.linbianPiers);host.dataset.pingtungPiers=String(fittedRailPiers.otherPiers);
  const stationBuffer={positions:[],indices:[]},stationReceipts=[];
  const recordStationPad=(p,existing=false)=>{
-  const fit=planStationPad(p,{groundAt:stationGround,landAt:stationLand,clear:(x,z,r)=>stationRailClear([x,z],r),cover:polygonCellCover,skirt:foundationSkirt});
+  const fit=planStationPad(p,{groundAt:stationGround,landAt:stationLand,clear:()=>true,cover:exactCellCover,skirt:foundationSkirt,footprintCheck:p=>footprintConflict(p.ring,stationTransport,{top:p.top,allowElevated:p.kind==='ground-foyer'})});
   const {foundation,...evidence}=fit;const installed=fit.status==='skirt-fitted'&&!!foundation&&!existing;
   if(installed)appendSkirt(stationBuffer,foundation);
   stationReceipts.push({name:p?.name??'unknown',kind:p?.kind??'unknown',point:p?.point??null,padBottom:p?.bottom??null,padTop:p?.top??null,...evidence,installed,existingFoundation:existing});
@@ -660,7 +670,7 @@ try{
   if(footing)host.dataset.neishiFoundation='terrain-fitted';
  }
  mountSkirts(sc,stationBuffer,new T.MeshStandardMaterial({color:'#b6ac93',roughness:.96,side:T.DoubleSide}),'車站地面支撐與月台原位地基');
- host.dataset.stationGroundAudit=JSON.stringify({mode:'existing-model-pads-natural-support',checked:stationReceipts.length,installed:stationReceipts.filter(p=>p.installed).length,unresolved:stationReceipts.filter(p=>p.status==='unresolved').length,entries:stationReceipts,coveragePending:['actual station footprints and engineering elevations','rail bridge piers and elevated platform structural load','Fangliao frontage and Zhutian heritage','actual terrain triangle and visual review']});
+ host.dataset.stationGroundAudit=JSON.stringify({mode:'existing-model-pads-natural-support',method:'exact-footprint-transport-and-physical-land-v566',checked:stationReceipts.length,installed:stationReceipts.filter(p=>p.installed).length,unresolved:stationReceipts.filter(p=>p.status==='unresolved').length,entries:stationReceipts,coveragePending:['actual station footprints and engineering elevations','rail bridge piers and elevated platform structural load','Fangliao frontage and Zhutian heritage','actual terrain triangle and visual review']});
  host.dataset.fangliaoFrontage=String(Boolean(fangliao));
  if(fangliao){
   addFangliaoStation(sc,fangliao);
@@ -947,7 +957,16 @@ try{
  const fixedVisualRoads=[{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.12},...finishedRoads.map(points=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.12})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.12}];
  const harborBuildingClear=makeRouteClearance([...fixedVisualRoads.map(v=>({...v,buffer:.035})),...v541RoadKeepout.map(v=>({...v,halfWidth:.087,buffer:.025}))]);
  const marketAnchor=waterfront.market.reduce((a,p)=>[a[0]+p[0]/waterfront.market.length,a[1]+p[1]/waterfront.market.length],[0,0]),marketRadius=Math.max(...waterfront.market.map(p=>Math.hypot(p[0]-marketAnchor[0],p[1]-marketAnchor[1])));
- const harborSource=mountHarborBuildings(sc,{geo,heightAt,landAt,clear:(x,z,r)=>plotClear(x,z,r)&&harborBuildingClear([x,z],r)&&Math.hypot(x-marketAnchor[0],z-marketAnchor[1])>marketRadius+r+.008&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.008)});
+ // Replace the market's enclosing circle only for source polygons. Keep the
+ // exact same traffic buffers, true market ring, reserved sites and water masks.
+ const harborRoadEnvelope=routeFootprintIndex([...fixedVisualRoads.map((v,i)=>({...v,buffer:.035,kind:i===0?'rail':'road',name:'existing-'+i})),...v541RoadKeepout.map((v,i)=>({...v,halfWidth:.087,buffer:.025,kind:'source-road',name:'primary-'+i}))]);
+ const harborFootprintCheck=(ring,source)=>{
+  const g=footprintConflict(ring,harborRoadEnvelope),marketDistance=ringDistance(ring,waterfront.market),conflicts=[...g.conflicts];
+  if(!Number.isFinite(marketDistance)||marketDistance<=.008)conflicts.push('market-original-polygon');
+  for(const [i,f] of reserved.entries())if(pointRingDistance(f.point,ring)<=f.radius+.008)conflicts.push('reserved-site-'+i);
+  return {...g,ok:conflicts.length===0,conflicts,marketDistance,mode:'exact-source-ring'};
+ };
+ const harborSource=mountHarborBuildings(sc,{geo,heightAt:stationGround,landAt:dryPhysicalMain,clear:(x,z,r)=>dryPlotFootprint(x,z,r,(x,z)=>dryPhysicalMain(x,z)!=='main',hydroCorridors),footprintCheck:harborFootprintCheck,cover:exactCellCover});
  reserved.push(...harborSource.footprints);host.dataset.harborSourceBuildings=JSON.stringify(harborSource.receipt);
  const gateAnchor=gateway?.point??geo(120.44852,22.46314);
  gatePlacement=planGateAtAnchor(gateAnchor,{heightAt,landAt,townAt,skirt:foundationSkirt,clear:(x,z,r)=>plotClear(x,z,r)&&harborBuildingClear([x,z],r)&&Math.hypot(x-marketAnchor[0],z-marketAnchor[1])>marketRadius+r+.012&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.012)});

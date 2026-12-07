@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {stationPad} from './station-support-v565.js?v=v565';
 import {pierPlan} from './rail-contact-v565.js?v=v565';
+import {railFootprintIndex} from './footprint-support-v566.js?v=v566';
 import {triangleSupportIndex} from './ground-contact-v560.js?v=v562';
 import {buildContinuousRail} from './continuous-rail-ribbons.js?v=v538';
 const std=(color,roughness=.86)=>new T.MeshStandardMaterial({color,roughness});
@@ -55,7 +56,7 @@ export function plantRailSection(scene,route,profile,mayPlacePier){
  batched(scene,ties,std('#655e53'));
  const railTriangles=[];for(const name of ['leftRail','rightRail']){const m=continuous.meshes[name];for(let i=0;i<m.indices.length;i+=3)railTriangles.push(m.indices.slice(i,i+3).map(j=>m.vertices.slice(j*3,j*3+3)));}
  const railTop=triangleSupportIndex(railTriangles,1);
- return {width:continuous.width,ties:ties.length,pierCandidates,railTop,railTriangleCount:railTriangles.length,deck:continuous.deck};
+ return {width:continuous.width,ties:ties.length,pierCandidates,railTop,railTriangleCount:railTriangles.length,railEnvelope:railFootprintIndex(nodes),deck:continuous.deck};
 }
 export function mountRailPierSupports(scene,candidates,supportAt){
  const pieces=[],entries=[];for(const p of candidates){const r=pierPlan(p,supportAt);const {shaft,cap,...evidence}=r;entries.push({at:p.at,point:[p.x,p.z],linbian:p.linbian,...evidence});if(shaft&&cap)pieces.push(shaft,cap);}
