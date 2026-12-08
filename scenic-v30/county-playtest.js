@@ -115,7 +115,7 @@ import {insideSurveyShore,hillsideRail} from './south-hillside-rail.js?v=2026120
 import {makeGaopingCrossing,bridgeGrade} from './gaoping-crossing-model.js?v=20261205-gaoping-trunk';
 import {addGaopingCrossing,clipGaopingMouth} from './gaoping-crossing-art.js?v=20261205-gaoping-trunk';
 import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-model.js';
-import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v517-water-mask';
+import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v582-vessel-support';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
 import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v567';
@@ -211,6 +211,7 @@ try{
  const waterfrontArt=mountWaterfront(sc,waterfront,bayLand,geo);host.dataset.waterfrontRevision='v530-connected-outlet';host.dataset.waterfrontGeometry=JSON.stringify(waterfrontArt);
  const fishingHarbor=addFangliaoHarbor(sc,harbor,finish.water);
  host.dataset.fangliaoFishingBoats=String(fishingHarbor.boats);
+ host.dataset.fangliaoVesselSupport=JSON.stringify(fishingHarbor.vesselSupport);
  host.dataset.fangliaoMaskRevision='v519-shared-basin-and-base-sea-cut';
  host.dataset.fangliaoPlainMasks=String(finish.plain.userData.fangliaoMaskCount??0);
  host.dataset.fangliaoReliefMasks=String(finish.relief.userData.fangliaoMaskCount??0);
