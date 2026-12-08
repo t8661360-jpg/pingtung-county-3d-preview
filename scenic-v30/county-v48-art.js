@@ -6,6 +6,7 @@ import {hasClearFootprint} from './county-world-model.js';
 import {foundationSkirt} from './ground-contact-v560.js?v=v560';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v560';
 import {chooseVenueLayout} from './venue-compact-layout.js?v=v528';
+import {mountGreenbeltInstances} from './greenbelt-instances-v589.js?v=v589';
 const R=[
 {id:'yanpu',name:'鹽埔區域',theme:'果園與山麓',districts:'鹽埔 高樹 里港 三地門 霧臺',phone:'08-793-0669',desc:'認識屏北活動空間與家庭支持服務。',x:0,z:-3.22,color:'#a6c776',venues:[['yanpu_hall','鹽埔社福館','鹽埔鄉勝利路193號','08-793-0669']]},
 {id:'pingtung',name:'屏東區域',theme:'城市與綠園',districts:'屏東 萬丹 長治 麟洛',phone:'08-738-5188',desc:'探索親子活動與身心障礙支持資源。',x:-.93,z:-1.61,color:'#d9c386',venues:[['pingtung_hall','屏東社福綜合館','屏東市華正路95號','08-738-5188'],['disability','身心障礙福利服務中心','屏東市建豐路180巷35號','08-737-8402'],['pingtung_elder','屏東縣老人文康中心','屏東市華正路97號','08-737-0359']]},
@@ -27,7 +28,7 @@ const VENUE_OFFSETS={
 };
 export const ORIGINAL_STYLE_REV='a41f12ba91838b7cfc317cc2b799aab98eb3bf74';
 export function mountOriginalTownArt(world,{centers,localities,routes,raster,heightAt,reserved=[],plotClear=()=>true,sceneryClear=()=>true}){
- const footprints=[],landmarks=[],siteSpots=[],used=[],venueLayouts=[],foundations=[];
+ const footprints=[],landmarks=[],siteSpots=[],used=[],venueLayouts=[],foundations=[],greenbeltParts=[];
  const tier=2.25;
  const ringSamples=(x,z,r)=>Array.from({length:12},(_,k)=>[x+Math.cos(k*Math.PI/6)*r,z+Math.sin(k*Math.PI/6)*r]);
  const findPlot=(center,town,r,range,optionalScenery=false)=>{
@@ -60,7 +61,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
  const treeUpper=new THREE.IcosahedronGeometry(.20,1);
  const treeShade=['#4c805b','#598d62','#6b9560','#65936d'].map(c=>mat(c,.96));
  const upperShade=['#7eab72','#9cb879','#78a37a','#8caf69'].map(c=>mat(c,.96));
- function tree(parent,x,z,size=1){
+ function tree(parent,x,z,size=1,greenbelt=false){
   parent.updateWorldMatrix(true,false);
   const pos=parent.localToWorld(new THREE.Vector3(x,0,z));
   if(isProtectedRoad(pos.x,pos.z,.49)||!sceneryClear(pos.x,pos.z,Math.max(.49*tier,.15*size*tier),'tree'))return;
@@ -74,6 +75,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
   main.scale.set(size*(.93+.12*seed),size*.92*stretch,size*(1.05-.1*seed));main.rotation.y=a;
   const top=mesh(parent,treeUpper,upperShade[k],x+Math.cos(a)*.12*size,.65*size*stretch,z+Math.sin(a)*.12*size);
   top.scale.set(size*.96,size*stretch,size);top.rotation.y=a+.8;
+  if(greenbelt)greenbeltParts.push(trunk,main,top);
  }
 
  function palm(parent,x,z,size=1){parent.updateWorldMatrix(true,false);const pos=parent.localToWorld(new THREE.Vector3(x,0,z));if(isRoadClearance(pos.x,pos.z,.47)||!sceneryClear(pos.x,pos.z,Math.max(.47*tier,.15*size*tier),'palm'))return;registerObstacle(pos.x,pos.z,.15*size,'palm');const trunk=cylinder(parent,.035*size,.06*size,.67*size,8,m.trunk,x,.34*size,z);trunk.rotation.z=.12;for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=mesh(parent,new THREE.ConeGeometry(.13*size,.56*size,3),i%2?m.leaf:m.leaf2,x+Math.sin(a)*.18*size,.76*size,z+Math.cos(a)*.18*size);leaf.rotation.z=Math.sin(a)*1.1;leaf.rotation.x=Math.cos(a)*1.1}}
@@ -265,7 +267,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
    if(!ringSamples(...point,.54).every(q=>raster(...q)===t.id&&Math.abs(heightAt(...q)-heightAt(...point))<.26))continue;
    if(!plotClear(...point,.82)||!sceneryClear(...point,Math.max(.82,.49*tier),'greenbelt-cluster'))continue;
    const parent=new THREE.Group();parent.position.set(point[0],heightAt(...point),point[1]);world.add(parent);
-   tree(parent,0,0,.94+j%3*.15);
+   tree(parent,0,0,.94+j%3*.15,true);
    if(count++%5===0)for(const x of [-.22,.24])ball(parent,.09,m.roof2,x,.08,.16,0);
    if(count>478)break;
   }
@@ -283,5 +285,6 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
   if(plan.indices.length){appendSkirt(foundationBuffer,plan);foundationAudit.filled++;}
  }
  mountSkirts(world,foundationBuffer,new THREE.MeshStandardMaterial({color:'#cbbd9d',roughness:.93,side:THREE.DoubleSide}),'原創建物底座貼地補面');
- return {landmarks,footprints,siteSpots,plots:used,venueLayouts,foundationAudit,artRev:ORIGINAL_STYLE_REV};
+ const greenbeltBatching=mountGreenbeltInstances(world,greenbeltParts);
+ return {landmarks,footprints,siteSpots,plots:used,venueLayouts,foundationAudit,greenbeltBatching,artRev:ORIGINAL_STYLE_REV};
 }
