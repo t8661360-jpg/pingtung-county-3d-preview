@@ -29,3 +29,30 @@ export function planLighthouseAtAnchor(anchor,{groundAt,landAt,townAt,footprintC
  }
  return fail('source-footprint-or-support-conflict',attempts);
 }
+
+// Independently inspect the actual plinth mesh world vertices, not the requested plan.
+export function inspectLighthousePlinth(plan,bottomCorners,topCorners,{groundAt,landAt,townAt,footprintCheck,cover}){
+ const fail=(reason,details={})=>({ok:false,reason,...details,mode:'actual-plinth-world-vertices'});
+ const valid=c=>Array.isArray(c)&&c.length===4&&c.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite));
+ if(!plan?.placed||!valid(bottomCorners)||!valid(topCorners))return fail('missing-actual-plinth');
+ const eps=2e-5,ring=bottomCorners.map(([x,,z])=>[x,z]),center=[ring.reduce((n,p)=>n+p[0],0)/4,ring.reduce((n,p)=>n+p[1],0)/4],bottom=bottomCorners.reduce((n,p)=>n+p[1],0)/4,top=topCorners.reduce((n,p)=>n+p[1],0)/4;
+ const positionError=Math.hypot(center[0]-plan.anchor[0],center[1]-plan.anchor[1]);
+ const cornerError=Math.max(...ring.map((p,i)=>Math.hypot(p[0]-plan.ring[i][0],p[1]-plan.ring[i][1])));
+ const verticalError=Math.max(...bottomCorners.map(p=>Math.abs(p[1]-plan.y)),...topCorners.map((p,i)=>Math.max(Math.abs(p[1]-(plan.y+.22*plan.scale)),Math.hypot(p[0]-ring[i][0],p[2]-ring[i][1]))));
+ const evidence={center,bottom,top,bottomCorners,topCorners,positionError,cornerError,verticalError};
+ if(![positionError,cornerError,verticalError].every(Number.isFinite)||positionError>eps||cornerError>eps||verticalError>eps||!(top>bottom))return fail('mesh-transform-mismatch',evidence);
+ const geometry=footprintCheck(ring);if(!geometry?.ok)return fail('actual-mesh-transport-conflict',{...evidence,geometry});
+ let groundSamples=0,maxGap=0,maxIntrusion=0;
+ const sample=(x,z,r)=>{
+  for(let i=0;i<=8;i++){
+   const a=i*Math.PI/4,q=i===8?[x,z]:[x+r*Math.cos(a),z+r*Math.sin(a)],h=groundAt(...q);
+   if(landAt(...q)!=='main'||townAt(...q)!=='T04'||!Number.isFinite(h))return false;
+   groundSamples++;maxGap=Math.max(maxGap,bottom-h);maxIntrusion=Math.max(maxIntrusion,h-bottom);
+  }
+  return true;
+ };
+ const cells=cover(ring,sample,{step:.035,margin:.004,budget:12000});
+ const contact={...evidence,geometry,groundSamples,cellSamples:cells.samples,maxGap,maxIntrusion};
+ if(!cells.ok||groundSamples<1||maxGap>.14+eps||maxIntrusion>eps)return fail('actual-mesh-ground-contact-unresolved',contact);
+ return {ok:true,...contact,mode:'actual-plinth-world-vertices'};
+}

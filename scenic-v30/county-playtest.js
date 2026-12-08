@@ -12,7 +12,7 @@ import {strataTint} from './scene-qa-v571-model.js?v=v571';
 import {PingtungAmbientAudio} from './PingtungAmbientAudio.js?v=v562';
 import {mountCountyEcology} from './county-ecology-v562.js?v=v564';
 import {planGateAtAnchor} from './landmark-focus-v564.js?v=v564';
-import {ELUANBI_REFERENCE,planLighthouseAtAnchor} from './eluanbi-source-v579.js';
+import {ELUANBI_REFERENCE,planLighthouseAtAnchor,inspectLighthousePlinth} from './eluanbi-source-v579.js?v=world-receipt';
 import {foundationSkirt} from './ground-contact-v560.js?v=v562';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v565';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
@@ -358,7 +358,7 @@ try{
  const tower=modelSights.find(d=>d.model==='eluanbi');
  const towerAnchor=geo(...ELUANBI_REFERENCE.at),padSamples=[[-1,-1],[-1,1],[1,-1],[1,1],[0,0]];
  let towerPos=null,towerScale=1,towerTarget=null,modelOnGround=false,parkPath=[],birdPos=null,capeBird=null;
- let towerPlacement={placed:false,anchor:towerAnchor,point:towerAnchor,offset:0,reason:'not-evaluated',mode:'source-reference-only'};
+ let towerPlacement={placed:false,anchor:towerAnchor,point:towerAnchor,offset:0,reason:'not-evaluated',mode:'source-reference-only'},towerWorldReceipt=null;
  // Source-anchored ceremonial gate is built after terrain and water/route masks exist.
  const gateway=modelSights.find(d=>d.model==='donggang-gate');
  let gateGround=false,gatePos=null,gateTarget=null,gatePlacement={placed:false,reason:'not-evaluated'};
@@ -600,9 +600,9 @@ try{
  towerPlacement=planLighthouseAtAnchor(towerAnchor,{groundAt:stationGround,landAt:dryPhysicalMain,townAt,footprintCheck:ring=>footprintConflict(ring,capeTransport),cover:exactCellCover,skirt:foundationSkirt});
  if(towerPlacement.placed){towerPos=towerPlacement.point;towerScale=towerPlacement.scale;}
  if(towerPos){
-  const g=new T.Group();g.position.set(towerPos[0],towerPlacement.y,towerPos[1]);g.scale.setScalar(towerScale);sc.add(g);towerTarget=g;
-  const add=(geometry,y,col,z=0)=>{const m=new T.Mesh(geometry,mat(col));m.position.set(0,y,z);g.add(m);};
-  add(new T.BoxGeometry(3.1,.22,3.1),.11,'#c8c2a6');
+  const g=new T.Group();g.name='eluanbi-source-tower';g.position.set(towerPos[0],towerPlacement.y,towerPos[1]);g.scale.setScalar(towerScale);sc.add(g);towerTarget=g;
+  const add=(geometry,y,col,z=0)=>{const m=new T.Mesh(geometry,mat(col));m.position.set(0,y,z);g.add(m);return m;};
+  const plinth=add(new T.BoxGeometry(3.1,.22,3.1),.11,'#c8c2a6');
   add(new T.CylinderGeometry(.94,1.08,.43,32),.435,'#f5edda');
   add(new T.CylinderGeometry(.68,.87,3.45,32),2.36,'#fff8e8');
   add(new T.BoxGeometry(.43,.66,.12),.99,'#395f63',.765);
@@ -616,8 +616,18 @@ try{
   }
   add(new T.ConeGeometry(.79,.36,24),5.135,'#3f5652');
   add(new T.SphereGeometry(.075,10,6),5.36,'#bb8847');
-  const buffer={positions:[],indices:[]};appendSkirt(buffer,towerPlacement.foundation);mountSkirts(sc,buffer,new T.MeshStandardMaterial({color:'#c8c2a6',roughness:.94,side:T.DoubleSide}),'鵝鑾鼻燈塔原位地基');
-  modelOnGround=true;
+  plinth.geometry.computeBoundingBox();plinth.updateWorldMatrix(true,false);const {min,max}=plinth.geometry.boundingBox;
+  const corners=y=>[[min.x,min.z],[max.x,min.z],[max.x,max.z],[min.x,max.z]].map(([x,z])=>plinth.localToWorld(new T.Vector3(x,y,z)).toArray());
+  towerWorldReceipt=inspectLighthousePlinth(towerPlacement,corners(min.y),corners(max.y),{groundAt:stationGround,landAt:dryPhysicalMain,townAt,footprintCheck:ring=>footprintConflict(ring,capeTransport),cover:exactCellCover});
+  if(towerWorldReceipt.ok){
+   const buffer={positions:[],indices:[]};appendSkirt(buffer,towerPlacement.foundation);const skirtName='鵝鑾鼻燈塔原位地基';mountSkirts(sc,buffer,new T.MeshStandardMaterial({color:'#c8c2a6',roughness:.94,side:T.DoubleSide}),skirtName);
+   const actualSkirt=sc.getObjectByName(skirtName),actualTriangles=(actualSkirt?.geometry.index?.count??0)/3,expectedTriangles=buffer.indices.length/3;
+   const actualVertices=actualSkirt?.geometry.attributes.position?.count??0,expectedVertices=buffer.positions.length/3;
+   Object.assign(towerWorldReceipt,{skirtTriangles:actualTriangles,expectedSkirtTriangles:expectedTriangles,skirtVertices:actualVertices,expectedSkirtVertices:expectedVertices});
+   if(actualTriangles!==expectedTriangles||actualVertices!==expectedVertices){towerWorldReceipt.ok=false;towerWorldReceipt.reason='actual-skirt-geometry-missing';actualSkirt?.removeFromParent();}
+  }
+  if(towerWorldReceipt.ok)modelOnGround=true;
+  else{g.removeFromParent();towerTarget=null;towerPos=null;towerScale=1;const {foundation,...failedPlan}=towerPlacement;towerPlacement={...failedPlan,placed:false,mode:'source-reference-only',reason:towerWorldReceipt.reason};}
  }
 
  // Retain the old illustrative game trail only when its entire new strip can rest on dry natural ground.
@@ -648,7 +658,7 @@ try{
  }
  host.dataset.capeResidentBird=String(Boolean(capeBird));host.dataset.lighthouse=String(modelOnGround);
  const {foundation:towerFoundation,...towerEvidence}=towerPlacement;
- host.dataset.lighthousePlacement=JSON.stringify({...towerEvidence,reference:ELUANBI_REFERENCE,modelGrounded:modelOnGround,trailMode:parkPath.length?'illustrative-terrain-strip':'unplaced'});
+ host.dataset.lighthousePlacement=JSON.stringify({...towerEvidence,reference:ELUANBI_REFERENCE,modelGrounded:modelOnGround,worldReceipt:towerWorldReceipt,trailMode:parkPath.length?'illustrative-terrain-strip':'unplaced'});
 
  const fittedRailPiers=mountRailPierSupports(sc,built.pierCandidates,(x,z)=>gaoping.inWater(x,z)?{kind:'waterline',y:gaoping.surface(z)}:stationLand(x,z)==='main'?{kind:'ground',y:stationGround(x,z)}:null);
  host.dataset.railPierSupport=JSON.stringify(fittedRailPiers);host.dataset.linbianPiers=String(fittedRailPiers.linbianPiers);host.dataset.pingtungPiers=String(fittedRailPiers.otherPiers);

@@ -6,3 +6,6 @@ P1/P0：舊main位置巡檢run 47861788039於V5.68曾發現燈塔模型690.94m�
 
 ## 同提交專項實際測試補記
 在獨立Node環境重建提交24d8cdcba3dedbc4499d7e5ad0f749b76a8f553f的四個檔案，逐一用git hash-object確認與GitHub blob完全相同：eluanbi-source-v579.js a1cd8f352653f8f19cb297317c1d6430136e86b1；v579-lighthouse-source.test.mjs 4c6f13fc19873341ff260775d0f64a9a74f4532f；footprint-support-v566.js 7eb5f3293bafabc655671e202af52cbbe234d598；ground-contact-v560.js 85e502dfd52dab2e10a64b1833e3e55aad1b94f4。實跑 `node --experimental-default-type=module --test tests/v579-lighthouse-source.test.mjs`：2/2通過，0失敗、0略過。驗證原位、尺度縮減、交通衝突、濕地及非有限高程拒絕；測試地面為合成案例，未證明實際燈塔放置或步道及場景整合。全庫回歸、WebGL、來源地形與位置巡檢仍待同SHA完成。不調整發布核准。
+
+## 2026-12-08 實際世界座標驗收強化
+不再只驗證計畫點。由實際白塔底座BoxGeometry取得上下各四角並使用mesh.localToWorld轉換，獨立驗證位置、尺寸、乾地及交通包絡、接地採樣與已安裝地基頂點/三角數；任一失敗移除模型、留下來源參考及失敗原因。新增測試應拒絕實際平移、穿地、非乾地、缺模型和交通衝突。三組純函數快速檢查已通過；完整實際Node測試及同SHA瀏覽器待驗證。仍是遊戲模型尺度而非工程測量。現行V5.78 CI未完成，不推送art-remaster，不動正式發布。
