@@ -3,7 +3,7 @@ import {AVATAR_COLORS,normalizeAvatar} from './avatar-wardrobe.js';
 
 // Original customizable low-poly figure; all clothes and accessories work with
 // every gender option. Limb pivots support walk animation and wheelchair mode.
-export function buildAvatarModel(group,raw){
+export function buildAvatarModel(group,raw,{articulatedWalk=false}={}){
  const state=normalizeAvatar(raw);
  const oldMaterials=new Set(),oldGeometries=new Set();
  group.traverse(obj=>{if(obj.isMesh){oldGeometries.add(obj.geometry);if(Array.isArray(obj.material))obj.material.forEach(m=>oldMaterials.add(m));else oldMaterials.add(obj.material)}});
@@ -76,7 +76,7 @@ export function buildAvatarModel(group,raw){
   skirt.position.set(0,.50,0);group.add(skirt);
   box(group,.42,.037,.26,'#f1e3ba',0,.69,0);
  }
- const arms=[],legs=[],soles=[],wheelContacts=[];
+ const arms=[],legs=[],soles=[],wheelContacts=[],walkJoints=[];
  for(const side of [-1,1]){
   const shoulder=new THREE.Group();shoulder.position.set(side*.247,.87,0);group.add(shoulder);arms.push(shoulder);
   box(shoulder,.145,.31,.155,state.outfit==='運動服'?top:shirtColor,0,-.15,0);
@@ -84,11 +84,22 @@ export function buildAvatarModel(group,raw){
   if(state.outfit==='正式西裝')box(shoulder,.14,.08,.16,'#e7e4db',0,-.29,0);
   const hip=new THREE.Group();hip.position.set(side*.116,.54,0);group.add(hip);legs.push(hip);
   const shorts=state.bottom==='藍色短褲'||state.bottom==='運動短褲';
-  box(hip,.156,shorts?.20:.34,.175,pants,0,shorts?-.09:-.18,0);
-  if(shorts)box(hip,.14,.14,.15,skin,0,-.28,0);
   const boot=state.shoes==='棕色短靴';
-  box(hip,.19,boot?.17:.12,.255,shoe,0,-.39,.043);
-  soles.push(box(hip,.20,.025,.285,'#f3f1e7',0,-.447,.051));
+  if(articulatedWalk&&state.mobility!=='輪椅'){
+   // Same neutral leg volume and exact old shoe/sole positions.
+   const knee=new THREE.Group(),ankle=new THREE.Group();knee.position.y=-.19;ankle.position.y=-.20;hip.add(knee);knee.add(ankle);
+   box(hip,.156,shorts?.20:.18,.175,pants,0,shorts?-.09:-.10,0);
+   if(shorts)box(knee,.14,.14,.15,skin,0,-.09,0);
+   else box(knee,.156,.17,.175,pants,0,-.075,0);
+   box(ankle,.19,boot?.17:.12,.255,shoe,0,0,.043);
+   soles.push(box(ankle,.20,.025,.285,'#f3f1e7',0,-.057,.051));
+   walkJoints.push({hip,knee,ankle});
+  }else{
+   box(hip,.156,shorts?.20:.34,.175,pants,0,shorts?-.09:-.18,0);
+   if(shorts)box(hip,.14,.14,.15,skin,0,-.28,0);
+   box(hip,.19,boot?.17:.12,.255,shoe,0,-.39,.043);
+   soles.push(box(hip,.20,.025,.285,'#f3f1e7',0,-.447,.051));
+  }
  }
  if(['粉色裙','格紋裙'].includes(state.bottom)&&state.outfit!=='連身洋裝'){
   const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.23,.315,.32,12),mat(pants));
@@ -164,5 +175,5 @@ export function buildAvatarModel(group,raw){
  group.userData.walkArms=arms;
  group.userData.walkLegs=legs;
  group.userData.modelGender=state.gender;
- return {arms,legs,contacts:state.mobility==='輪椅'?wheelContacts:soles,gender:state.gender,outfit:state.outfit};
+ return {arms,legs,walkJoints,contacts:state.mobility==='輪椅'?wheelContacts:soles,gender:state.gender,outfit:state.outfit};
 }

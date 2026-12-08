@@ -81,7 +81,7 @@ import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-ci
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v592-water';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
-import {createMotionContactAudit} from './motion-contact-audit-v590.js?v=v590';
+import {createMotionContactAudit} from './motion-contact-audit-v590.js?v=v593';
 import * as T from 'three';
 import {nearbyMainland} from './county-context-land.js';
 import {VENUE_PINS} from './county-content.js';
@@ -94,7 +94,8 @@ import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v58
 import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
 import {makeGangkouRiver} from './gangkou-river-model.js';
 import {SHUIDILIAO_JUNCTION} from './official-road-patches.js?v=v523-north-approaches';
-import {buildAvatarModel} from './v48-art/avatar-model.js?v=v565';
+import {buildAvatarModel} from './v48-art/avatar-model.js?v=v593';
+import {advanceGaitPhase,countyGaitPose,gaitContactReceipt} from './county-gait-v593.js?v=v593';
 import {settleContact,roadTopSampler} from './ground-contact-v560-art.js?v=v584';
 import {AVATAR_DEFAULTS,AVATAR_OPTIONS,normalizeAvatar} from './v48-art/avatar-wardrobe.js';
 import {mountInterior} from './v48-art/interior.js?v=20261205-hengchun-food-stage';
@@ -735,9 +736,9 @@ try{
  }
  const pointSeed=(k)=>{const a=Math.sin(k*12.9898)*43758.5453;return a-Math.floor(a)};
  const pawn=new T.Group(),human=new T.Group();sc.add(pawn);pawn.add(human);human.scale.setScalar(1.17);
- const playerKey='pingtung-county-avatar-v48';let player=normalizeAvatar(AVATAR_DEFAULTS),limbs=null;
+ const playerKey='pingtung-county-avatar-v48';let player=normalizeAvatar(AVATAR_DEFAULTS),limbs=null,gaitPhase=0;
  try{player=normalizeAvatar(JSON.parse(sessionStorageBackend.getItem(playerKey)||'null')||AVATAR_DEFAULTS);}catch{}
- function drawAvatar(){limbs=buildAvatarModel(human,player);human.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});}
+ function drawAvatar(){gaitPhase=0;limbs=buildAvatarModel(human,player,{articulatedWalk:true});human.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});}
  drawAvatar();host.dataset.avatarSource='v48';
  const profileFields={name:'暱稱',gender:'性別呈現',skin:'膚色',body:'體型',face:'表情',eyeColor:'瞳色',hair:'髮型',hairColor:'髮色',top:'上衣顏色',outfit:'造型',bottom:'下身',hat:'帽子',shoes:'鞋子',accessory:'配件',mobility:'行動方式'};
  const wardrobe=$('#wardrobe');
@@ -1551,8 +1552,12 @@ try{
   host.dataset.tapWalk=tapTarget?'moving':'ready';host.dataset.cameraZoom=cameraZoom.toFixed(3);showTown(peekName);showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:heightAt(...pos);pawn.position.set(pos[0],ride?0:capeHeight,pos[1]);
   const dx=pos[0]-startPos[0],dz=pos[1]-startPos[1],moving=Math.hypot(dx,dz)>.002&&!bikeRide;
   const pawnYaw=bikeRide?bikeRide.heading:moving?Math.atan2(dx,dz):pawn.rotation.y; pawn.rotation.set(0,pawnYaw,0);
-  for(const [i,leg] of limbs.legs.entries())leg.rotation.x=moving&&player.mobility!=='輪椅'?Math.sin(clock*11+i*Math.PI)*.42:0;
-  for(const [i,arm] of limbs.arms.entries())arm.rotation.x=moving?Math.sin(clock*11+(i+1)*Math.PI)*.25:bikeRide?-.35:0;
+  const walking=moving&&!ride&&player.mobility!=='輪椅'&&!bikeRide;
+  gaitPhase=walking?advanceGaitPhase(gaitPhase,Math.hypot(dx,dz)):0;
+  const gait=countyGaitPose(gaitPhase,{moving:walking,reducedMotion:reduceMotion.matches});
+  for(const leg of limbs.legs)leg.rotation.x=0;
+  for(const [i,j] of limbs.walkJoints.entries()){j.hip.rotation.x=gait.legs[i].hip;j.knee.rotation.x=gait.legs[i].knee;j.ankle.rotation.x=gait.legs[i].ankle;}
+  for(const [i,arm] of limbs.arms.entries())arm.rotation.x=walking&&!reduceMotion.matches?Math.sin(gaitPhase*2*Math.PI+(i+1)*Math.PI)*.25:bikeRide?-.35:0;
 bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode==='scooter';
   human.quaternion.identity(); // reset visual chair tilt; pawn yaw is unchanged
   human.scale.setScalar(bikeRide?1:1.17);host.dataset.avatarScale=String(human.scale.x);
@@ -1565,6 +1570,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    pawn.position.copy(seat);pawn.quaternion.copy(v.quaternion);
   }else if(!ride){contact=settleContact(pawn,limbs.contacts,walkSupport,player.mobility==='輪椅',{chairPose:human});}
   const contactFrame={...contact,mode:ride?'ferry':bikeRide?.mode??(player.mobility==='輪椅'?'wheelchair':'walk')};
+  if(contactFrame.mode==='walk')contactFrame.gait=gaitContactReceipt(gait,contact);
   host.dataset.groundContact=JSON.stringify(contactFrame);
   // Receipt is recorded only after the county render succeeds below.
   host.dataset.travelMode=bikeRide?.mode??'walk';host.dataset.walkHeight=String(capeHeight.toFixed(3));
