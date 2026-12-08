@@ -20,7 +20,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   try{
-   await page.goto('http://127.0.0.1:8765/?v='+candidate.token,{waitUntil:'domcontentloaded',timeout:30000});
+   await page.goto('http://127.0.0.1:8765/?v='+candidate.token+'&contactAudit=1',{waitUntil:'domcontentloaded',timeout:30000});
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');assert.equal((await page.locator('#build-version').textContent()).trim(),candidate.hud);assert.equal(status.dsmQaState,undefined);assert.equal(await page.locator('#dsm-sample-focus').count(),0);const strata=JSON.parse(status.dioramaStrata);assert.equal(strata.meshes,Number(status.connectedLandmasses));assert.ok(strata.sideVertices>0);assert.equal(strata.extraMeshes,0);assert.equal(strata.physicalDatumChanged,false);assert.equal(status.sessionMode,'player');assert.equal(status.sessionStorageMode,'persistent-player');assert.equal(await page.locator('#county-qa-isolation').count(),0);
@@ -261,8 +261,25 @@ try{
    }
    writeFileSync('audit-output/towns-'+label+'.json',JSON.stringify(townViews,null,2));
    assert.equal(new Set(townViews.map(x=>x.focus)).size,33);
+   // Real pointer/touch movement after the existing same-view screenshots.
+   const priorMotionView=await viewRevision();await page.locator('#art-pawn-view').evaluate(e=>e.click());await waitView(priorMotionView);
+   const motionReceipts=[];
+   for(const [mode,wardrobe] of [['walk','步行'],['wheelchair','輪椅']]){
+    await setMobility(wardrobe);
+    const token=label+'-'+mode;await page.locator('#world').evaluate((el,t)=>el.dataset.motionContactRequest=t,token);
+    await page.waitForFunction(t=>JSON.parse(document.querySelector('#world').dataset.motionContactProbe||'{}').token===t,token,{timeout:30000});
+    const probe=JSON.parse(await page.locator('#world').getAttribute('data-motion-contact-probe'));
+    assert.equal(probe.mode,mode);assert.equal(probe.diagnosticOnly,true);recordContact('motionProbe-'+mode,probe);
+    assert.ok(probe.targets.length>0,'no reachable visible movement target '+mode);
+    const target=probe.targets[0];if(touch)await page.touchscreen.tap(target.x,target.y);else await page.mouse.click(target.x,target.y);
+    await page.waitForFunction(()=>{const d=document.querySelector('#world').dataset,a=JSON.parse(d.motionContactAudit||'{}');return a.frames>=3&&a.distance>=1&&d.tapWalk==='ready';},null,{timeout:45000});
+    const moving=JSON.parse(await page.locator('#world').getAttribute('data-motion-contact-audit'));recordContact('moving-'+mode,moving);
+    assert.equal(moving.mode,mode);assert.equal(moving.frames,moving.supported+moving.unresolved);assert.equal(moving.unresolved,0,JSON.stringify(moving));assert.ok(moving.samples>0&&moving.frames>=3&&moving.distance>=1);assert.ok(Number.isFinite(moving.worstContactGap)&&Number.isFinite(moving.maxEnvelopeGap));assert.equal(moving.thresholdMet,moving.worstContactGap<=.004);assert.equal(moving.engineeringSurvey,false);
+    motionReceipts.push(moving);await page.screenshot({path:'audit-output/screens/'+label+'-moving-'+mode+'.png',timeout:30000});
+   }
+   await setMobility('步行');
    assert.equal(errors.length,0,errors.join('\n'));
-   results.push({label,status:'passed',diagnostics:{...status,groundContactStart:groundStart,groundContactArrival:groundArrival,wheelchairContact,restoredWalk,ecologyViews,railContact}});
+   results.push({label,status:'passed',diagnostics:{...status,groundContactStart:groundStart,groundContactArrival:groundArrival,wheelchairContact,restoredWalk,ecologyViews,railContact,motionReceipts}});
   }catch(e){const diagnostics=await page.locator('#world').evaluate(e=>({...e.dataset})).catch(()=>({}));results.push({label,status:'failed',error:String(e),errors,diagnostics,partialContact});await page.screenshot({path:'audit-output/screens/'+label+'-failure.png',timeout:10000}).catch(()=>{});}
   checkpoint();console.log('Completed viewport: '+label+' '+results.at(-1)?.status);
   await context.close();

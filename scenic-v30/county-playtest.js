@@ -81,6 +81,7 @@ import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-ci
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v562';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
+import {createMotionContactAudit} from './motion-contact-audit-v590.js?v=v590';
 import * as T from 'three';
 import {nearbyMainland} from './county-context-land.js';
 import {VENUE_PINS} from './county-content.js';
@@ -1023,6 +1024,8 @@ try{
  const openOriginalInterior=mountInterior(), venueRay=new T.Raycaster();
  let tapTarget=null,routePoints=[],bikeTarget=null,tapMessage='',tapUntil=0,cameraZoom=1,cameraJumpUntil=0;
  const viewLatch=createViewLatch();host.dataset.cameraRequest='0';host.dataset.cameraRendered='0';
+ const contactAuditEnabled=new URLSearchParams(location.search).get('contactAudit')==='1';let motionAudit=null,motionToken=null;
+ const motionProbeRay=new T.Raycaster();
  function requestCameraJump(){cameraJumpUntil=performance.now()+550;host.dataset.cameraRequest=String(viewLatch.request());}
  const tapRing=new T.Mesh(new T.RingGeometry(.25,.36,32),new T.MeshBasicMaterial({color:0xffeb9c,side:T.DoubleSide,depthWrite:false,transparent:true,opacity:.95}));
  tapRing.rotation.x=-Math.PI/2;tapRing.visible=false;sc.add(tapRing);
@@ -1558,7 +1561,10 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    const seat=new T.Vector3(0,scooter?.34:.51,0).applyQuaternion(v.quaternion).add(v.position);
    pawn.position.copy(seat);pawn.quaternion.copy(v.quaternion);
   }else if(!ride){contact=settleContact(pawn,limbs.contacts,walkSupport,player.mobility==='輪椅',{chairPose:human});}
-  host.dataset.groundContact=JSON.stringify({...contact,mode:ride?'ferry':bikeRide?.mode??(player.mobility==='輪椅'?'wheelchair':'walk')});
+  const contactFrame={...contact,mode:ride?'ferry':bikeRide?.mode??(player.mobility==='輪椅'?'wheelchair':'walk')};
+  host.dataset.groundContact=JSON.stringify(contactFrame);
+  // Passive receipt from the same frame's transformed contact meshes.
+  if(contactAuditEnabled&&motionAudit){motionAudit.observe(startPos,pos,contactFrame);host.dataset.motionContactAudit=JSON.stringify(motionAudit.snapshot());}
   host.dataset.travelMode=bikeRide?.mode??'walk';host.dataset.walkHeight=String(capeHeight.toFixed(3));
   const trainFrame=driveOriginalTrain(clock);
   transportOverview.update(overview,trainFrame?.visible?sampleRoute(rail,Math.min(trainFrame.front,portalAt)):null,trainFrame?.frontY);
@@ -1628,6 +1634,27 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   if(++perfTick%60===0)host.dataset.renderBudget=JSON.stringify({drawCalls:r.info.render.calls,triangles:r.info.render.triangles,ecologyVisible:ecoVisible,viewportDpr:r.getPixelRatio(),mode:'sampled-render-budget-not-fps'});
   if(!selfiePose&&!selfie.active&&viewLatch.pending()){const error=cam.position.distanceTo(targetCamera);host.dataset.cameraSettleError=String(error);host.dataset.cameraRendered=String(viewLatch.confirm(cameraRevision,error));}
    passport.update(dt,pos,townAt(...pos),!ride&&!siteOpen&&Boolean(landAt(...pos))&&!plotWet(...pos));selfie.afterRender();
+  // Explicit test-only request selects a visible clickable coordinate; never
+  // sets pos, tapTarget, speed, a route, or contact result.
+  if(contactAuditEnabled&&host.dataset.motionContactRequest&&host.dataset.motionContactRequest!==motionToken&&!viewLatch.pending()&&performance.now()>=cameraJumpUntil&&!overview&&!look&&!ride&&!bikeRide&&!tapTarget&&!selfie.active){
+   motionToken=host.dataset.motionContactRequest;motionAudit=createMotionContactAudit(contactFrame.mode);
+   const targets=[],box=r.domElement.getBoundingClientRect();cam.updateMatrixWorld(true);
+   for(const distance of [4,3,2.5])for(let i=0;i<12&&targets.length<4;i++){
+    const theta=i*Math.PI/6,guess=[pos[0]+distance*Math.cos(theta),pos[1]+distance*Math.sin(theta)];
+    const y=heightAt(...guess);if(!Number.isFinite(y)||!landAt(...guess))continue;
+    const p=new T.Vector3(guess[0],y,guess[1]).project(cam);
+    if(![p.x,p.y,p.z].every(Number.isFinite)||Math.abs(p.x)>.75||Math.abs(p.y)>.65||p.z<-1||p.z>1)continue;
+    motionProbeRay.setFromCamera({x:p.x,y:p.y},cam);
+    if(placesV541.pick(motionProbeRay)||motionProbeRay.intersectObjects(originalArt.landmarks.map(x=>x.target),true).length)continue;
+    const ground=tapGroundPoint(motionProbeRay.ray,heightAt);
+    if(!ground||Math.hypot(ground[0]-pos[0],ground[1]-pos[1])<2||!landAt(...ground)||!tapWalkRoute(pos,ground,onClearGround))continue;
+    const x=box.left+(p.x+1)*box.width/2,yScreen=box.top+(1-p.y)*box.height/2;
+    if(document.elementFromPoint(x,yScreen)!==r.domElement)continue;
+    targets.push({x,y:yScreen,point:ground});
+   }
+   host.dataset.motionContactProbe=JSON.stringify({token:motionToken,mode:contactFrame.mode,targets,origin:[...pos],diagnosticOnly:true});
+   host.dataset.motionContactAudit=JSON.stringify(motionAudit.snapshot());
+  }
   if(host.dataset.previewStatus!=='ready'){host.dataset.previewStatus='ready';host.dispatchEvent(new Event('county-preview-status'));}
   scheduleFrame();
  }
