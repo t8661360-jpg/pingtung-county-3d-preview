@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {marketRoof} from './market-roof-v556.js?v=v556';
 import {marketFacadePlan,MARKET_FACADE_COLORS} from './market-facade-v586.js?v=v586';
+import {batchWaterfrontPrimitives} from './waterfront-static-batch-v587.js?v=v587';
 import {planWaterBanks} from './shore-transition-model.js?v=v538';
 import {inShape,exteriorWallSegments} from './waterfront-v524-model.js?v=v530';
 import {HARBOR_FOOTPRINTS} from './harbor-source-v564.js?v=v564';
@@ -21,7 +22,7 @@ export function waterfrontMask(rings,namespace='wf',resolution=2048){
 }
 const shape=r=>new T.Shape(r.map(([x,z])=>new T.Vector2(x,-z)));
 function flat(g,r,y,material,name){const geo=new T.ShapeGeometry(shape(r));geo.rotateX(-Math.PI/2);const m=new T.Mesh(geo,material);m.position.y=y;m.name=name;m.receiveShadow=true;g.add(m);}
-function beam(g,a,b,y,w,h,material){const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.001)return;const m=new T.Mesh(new T.BoxGeometry(w,h,l+.003),material);m.position.set((a[0]+b[0])/2,y,(a[1]+b[1])/2);m.rotation.y=Math.atan2(dx,dz);g.add(m);}
+function beam(g,a,b,y,w,h,material){const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.001)return;const m=new T.Mesh(new T.BoxGeometry(w,h,l+.003),material);m.position.set((a[0]+b[0])/2,y,(a[1]+b[1])/2);m.rotation.y=Math.atan2(dx,dz);g.add(m);return m;}
 function wall(g,ring,y,closed,material,skip=()=>false){const pos=[],ix=[];for(const [x,z] of ring)pos.push(x,.003,z,x,y,z);for(let i=0;i<ring.length-(closed?0:1);i++){const j=(i+1)%ring.length,a=ring[i],b=ring[j];if(skip((a[0]+b[0])/2,(a[1]+b[1])/2))continue;ix.push(i*2,j*2,i*2+1,i*2+1,j*2,j*2+1);}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(ix);geo.computeVertexNormals();g.add(new T.Mesh(geo,material));}
 function segmentedWall(g,segments,y,material,name){
  const pos=[],ix=[];
@@ -45,8 +46,9 @@ export function mountWaterfront(scene,m,bay,geo){
  }
  if(bi.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(bp,3));geo.setAttribute('color',new T.Float32BufferAttribute(bc,3));geo.setIndex(bi);geo.computeVertexNormals();const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.95}));mesh.name='大鵬灣來源岸線淺坡（高程示意）';mesh.receiveShadow=true;g.add(mesh);}
  segmentedWall(g,banks.fallback,-.73,stone,'潟湖未核岸段保留外緣');
- const concrete=mat('#c5c0ad'),quay=mat('#d5c9aa'),deck=mat('#797f79');
- for(const line of m.breakwaters)for(let i=1;i<line.length;i++)beam(g,line[i-1],line[i],-.27,.055,.46,concrete);
+ const concrete=mat('#c5c0ad'),quay=mat('#d5c9aa'),deck=mat('#797f79'),breakwaterMeshes=[],approachMeshes=[],archMeshes=[],hangerMeshes=[];
+ const enroll=(list,m)=>{if(m)list.push(m);};
+ for(const line of m.breakwaters)for(let i=1;i<line.length;i++)enroll(breakwaterMeshes,beam(g,line[i-1],line[i],-.27,.055,.46,concrete));
  const quayAudit=[],waters=[{id:'river',ring:m.river.ring,level:-.30},{id:'sea',ring:m.sea.ring,level:-.73},{id:'lagoon',ring:m.lagoon.ring,level:-.73}];
  for(const [i,r] of m.piers.entries()){
   flat(g,r,.012,quay,'碼頭來源輪廓');
@@ -64,21 +66,24 @@ export function mountWaterfront(scene,m,bay,geo){
  const donggangShape={ring:donggangRing,bounds:[Math.min(...donggangRing.map(p=>p[0])),Math.min(...donggangRing.map(p=>p[1])),Math.max(...donggangRing.map(p=>p[0])),Math.max(...donggangRing.map(p=>p[1]))]};
  const donggangDeck=new T.ExtrudeGeometry(shape(donggangRing),{depth:.08,bevelEnabled:false});donggangDeck.rotateX(-Math.PI/2);const donggangMesh=new T.Mesh(donggangDeck,deck);donggangMesh.position.y=.06;donggangMesh.name='東港大橋來源橋面輪廓（高程示意）';g.add(donggangMesh);
  let donggangApproaches=0;
- const connect=(a,b,r,material)=>{const d=b.clone().sub(a),l=d.length();if(l<.0001)return;const mesh=new T.Mesh(new T.CylinderGeometry(r,r,l,6),material);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());g.add(mesh);};
+ const connect=(a,b,r,material)=>{const d=b.clone().sub(a),l=d.length();if(l<.0001)return;const mesh=new T.Mesh(new T.CylinderGeometry(r,r,l,6),material);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());g.add(mesh);return mesh;};
  for(const b of m.bridges){
-  if(['39762299','59843737'].includes(b.id)){for(const [a,c] of exteriorWallSegments(b.line,donggangShape)){beam(g,a,c,.10,.15,.08,deck);donggangApproaches++;}continue;}
-  if(b.id!=='222746703'){for(let i=1;i<b.line.length;i++)beam(g,b.line[i-1],b.line[i],.10,.15,.08,deck);continue;}
+  if(['39762299','59843737'].includes(b.id)){for(const [a,c] of exteriorWallSegments(b.line,donggangShape)){enroll(approachMeshes,beam(g,a,c,.10,.15,.08,deck));donggangApproaches++;}continue;}
+  if(b.id!=='222746703'){for(let i=1;i<b.line.length;i++)enroll(approachMeshes,beam(g,b.line[i-1],b.line[i],.10,.15,.08,deck));continue;}
   flat(g,jindeFootprint,.14,deck,'進德大橋來源橋面輪廓（高程示意）');
   const a=b.line[0],end=b.line.at(-1);
   const plan=planJindeArch(b.line,jindeFootprint,inRing);
   if(plan){
-   const steel=(a,b)=>{const p=new T.Vector3(...a),q=new T.Vector3(...b),d=q.clone().sub(p),l=d.length();if(l<1e-7)return;const m=new T.Mesh(new T.BoxGeometry(.011,l+.001,.011),archMat);m.position.copy(p).add(q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());m.castShadow=true;m.receiveShadow=true;m.name='進德大橋紅色單拱與分叉鋼構';g.add(m);};
-   for(const [p,q] of plan.ribs)steel(p,q);
-   for(const [p,q] of plan.hangers)connect(new T.Vector3(...p),new T.Vector3(...q),.00135,cableMat);
+   const steel=(a,b)=>{const p=new T.Vector3(...a),q=new T.Vector3(...b),d=q.clone().sub(p),l=d.length();if(l<1e-7)return;const m=new T.Mesh(new T.BoxGeometry(.011,l+.001,.011),archMat);m.position.copy(p).add(q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());m.castShadow=true;m.receiveShadow=true;m.name='進德大橋紅色單拱與分叉鋼構';g.add(m);return m;};
+   for(const [p,q] of plan.ribs)enroll(archMeshes,steel(p,q));
+   for(const [p,q] of plan.hangers)enroll(hangerMeshes,connect(new T.Vector3(...p),new T.Vector3(...q),.00135,cableMat));
    jindeArch={style:plan.mode,source:plan.source,archSegments:plan.ribs.length,hangers:plan.hangers.length,forkFeet:plan.feet.length,nominalSpan:plan.span,nominalRise:plan.rise,sourceFootprint:true,grade:'illustrative-not-surveyed'};
   }else jindeArch={style:'source-outline-only',reason:'arch-anchor-geometry-unresolved'};
   labels.push(sign(g,[(a[0]+end[0])/2,(a[1]+end[1])/2],b.name));
  }
+ // Batch only these known static primitives, before coastal shader/depth patching.
+ const batches=[[breakwaterMeshes,'雙港防波堤合併網格'],[approachMeshes,'來源橋面接續合併網格'],[archMeshes,'進德大橋紅色鋼構合併網格'],[hangerMeshes,'進德大橋吊桿合併網格']].map(([list,name])=>batchWaterfrontPrimitives(g,list,name));
+ const staticBatching={mode:'same-material-static-vertices-v587',entries:batches,original:batches.reduce((n,e)=>n+e.original,0),batches:batches.reduce((n,e)=>n+e.batches,0),removed:batches.reduce((n,e)=>n+e.removed,0),geometryPositionsUnchanged:batches.every(e=>e.status==='batched'||e.status==='retained')};
  // The actual mapped footprint replaces the invented rectangular market.
  const facade=marketFacadePlan(m.market);
  if(!facade)throw Error('invalid archived market facade');
@@ -102,5 +107,5 @@ export function mountWaterfront(scene,m,bay,geo){
  const surface=(faces,color,name)=>{if(!faces.length)return;const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(faces.flat(2),3));q.computeVertexNormals();const mesh=new T.Mesh(q,new T.MeshStandardMaterial({color,roughness:.86,side:T.DoubleSide}));mesh.name=name;g.add(mesh);};
  surface(roof.faces,'#557c7e','華僑市場雙坡屋頂（美術示意，來源輪廓內）');surface(roof.edgeFaces,'#d9c9a9','華僑市場山牆（美術示意）');
  labels.push(sign(g,geo(120.43733,22.47047),'鹽埔漁港'),sign(g,geo(120.4442,22.4669),'東港漁港'));
- return {setLabelsVisible(visible){for(const label of labels)label.visible=Boolean(visible);return labels.filter(label=>label.visible).length;},labelCount:labels.length,coast:m.coast.length,bridges:m.bridges.length,piers:m.piers.length,quayAudit,breakwaters:m.breakwaters.length,market:m.market.length,jindeBridgeStyle:jindeArch?.style??'source-outline-only',jindeFootprintVertices:jindeFootprint.length,jindeCables:0,jindeArch,donggangBridgeFootprint:{id:donggangSource.id,version:donggangSource.version,vertices:donggangRing.length,approachSpans:donggangApproaches,mode:'source-planform-existing-illustrative-deck-height'},marketFacade:{...facadeReceipt,faces:wallIndex.length/3,wallQuads:facadeQuads.length,capTriangles:capTriangles.length*2,meshes:1,illustrative:true,entranceOrientationVerified:false},marketRoofFaces:roof.faces.length,marketRoofStyle:'footprint-clipped-gable-illustrative',marketCenter:roof.center,lagoonSlopeEdges:banks.banks.length,lagoonFallbackEdges:banks.fallback.length};
+ return {setLabelsVisible(visible){for(const label of labels)label.visible=Boolean(visible);return labels.filter(label=>label.visible).length;},labelCount:labels.length,staticBatching,coast:m.coast.length,bridges:m.bridges.length,piers:m.piers.length,quayAudit,breakwaters:m.breakwaters.length,market:m.market.length,jindeBridgeStyle:jindeArch?.style??'source-outline-only',jindeFootprintVertices:jindeFootprint.length,jindeCables:0,jindeArch,donggangBridgeFootprint:{id:donggangSource.id,version:donggangSource.version,vertices:donggangRing.length,approachSpans:donggangApproaches,mode:'source-planform-existing-illustrative-deck-height'},marketFacade:{...facadeReceipt,faces:wallIndex.length/3,wallQuads:facadeQuads.length,capTriangles:capTriangles.length*2,meshes:1,illustrative:true,entranceOrientationVerified:false},marketRoofFaces:roof.faces.length,marketRoofStyle:'footprint-clipped-gable-illustrative',marketCenter:roof.center,lagoonSlopeEdges:banks.banks.length,lagoonFallbackEdges:banks.fallback.length};
 }
