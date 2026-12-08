@@ -2,6 +2,7 @@ import * as T from 'three';
 import {continuousRoadRibbon,renderRoadLine} from './road-ribbon-topology.js?v=v537';
 import {ribbonWidthAudit} from './unified-transport-scale.js?v=v537';
 import {overpassShellSection} from './fangliao-overpass-profile.js?v=v526';
+import {patchWaterRipple} from './water-ripple-v592.js?v=v592';
 
 // Style pass only. Use continuous world-space materials across township polygons.
 // No terrain heights, real coordinates, route geometry, or walking masks are changed.
@@ -64,8 +65,12 @@ export function landscapeMaterials({decorativeFields=true,sourceCover=null}={}){
    float detail=1.-smoothstep(.5,2.,length(fwidth(p)));
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.88,.83),crest*broken*.095*detail);
  `,noiseGLSL+'uniform float countyWaterTime;');
- const orig=water.onBeforeCompile;
- water.onBeforeCompile=shader=>{shader.uniforms.countyWaterTime=waterTime;orig(shader);};
+ const orig=water.onBeforeCompile,waterKey=water.customProgramCacheKey.bind(water);let ripplePrograms=0;
+ water.onBeforeCompile=shader=>{shader.uniforms.countyWaterTime=waterTime;orig(shader);
+  const patched=patchWaterRipple(shader.fragmentShader);if(!patched)throw Error('sea normal shader hook missing');
+  shader.fragmentShader=patched;ripplePrograms++;
+ };
+ water.customProgramCacheKey=()=>waterKey()+'-water-normal-ripple-v592';
  if(sourceCover){
   for(const material of [plain,relief]){
    const prior=material.onBeforeCompile,key=material.customProgramCacheKey.bind(material);
@@ -74,7 +79,7 @@ export function landscapeMaterials({decorativeFields=true,sourceCover=null}={}){
    };material.customProgramCacheKey=()=>key()+'-worldcover-v562';material.needsUpdate=true;
   }
  }
- return {plain,relief,water,setSeconds:n=>{waterTime.value=Number.isFinite(n)?n:0;}};
+ return {plain,relief,water,setSeconds:n=>{waterTime.value=Number.isFinite(n)?n:0;},waterRippleReceipt:()=>({mode:'two-direction-visual-normal-v592',compiledPrograms:ripplePrograms,seconds:waterTime.value,maxSlope:.093,fadeFootprint:[.10,.48],maxRoughnessDelta:.055,geometryChanged:false,collisionChanged:false,weatherObserved:false})};
 }
 export function addRailSleepers(scene,points){
  const entries=[];
