@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {triangleSupportIndex} from './ground-contact-v560.js?v=v562';
-import {groupContactPlan,wheelPitchProposal,betterContactPose,wheelchairTiltProposal} from './mobile-contact-v575.js?v=v584';
+import {groupContactPlan,wheelPitchProposal,betterContactPose} from './mobile-contact-v575.js?v=v584';
+import {refineChairTilt} from './chair-tilt-refinement-v593.js?v=v593';
 // Cache unique geometry vertices, transform after all pose updates. Shoes use all
 // corners; round tyres sample the lower half plus the equator (not just lowest ring).
 const cached=new WeakMap(),v=new T.Vector3(),axisX=new T.Vector3(1,0,0),axisZ=new T.Vector3(0,0,1);
@@ -32,22 +33,14 @@ export function settleContact(root,meshes,heightAt,tyres=false,{pitch=false,chai
    if(betterContactPose(plan,trial)){plan=trial;appliedPitch=proposed;}else{root.quaternion.copy(original);root.updateWorldMatrix(true,true);}
   }
  }
- // Wheelchair: tilt the visual child, not the navigation root, preserving heading
- // and the actual horizontal pawn position. One candidate per frame, no forced fit.
+ // Rotate only the rigid visual child, preserving navigation root and tyre geometry.
  if(tyres&&meshes.length===4&&chairPose?.parent===root){
   const centres=meshes.map(mesh=>{const p=root.worldToLocal(mesh.getWorldPosition(new T.Vector3()));return [p.x,p.z];});
-  const proposal=wheelchairTiltProposal(plan,centres);
-  chairFit={mode:'rigid-four-wheel-bounded-tilt-v584',attempted:false,accepted:false,proposal,candidateGap:null,baseGap};
-  if(proposal&&baseGap>.004&&Math.hypot(proposal.pitch,proposal.roll)>.002){
-   chairFit.attempted=true;
-   const upright=chairPose.quaternion.clone();
-   chairPose.quaternion.copy(upright).multiply(new T.Quaternion().setFromAxisAngle(axisX,proposal.pitch)).multiply(new T.Quaternion().setFromAxisAngle(axisZ,proposal.roll));
-   const trial=groupContactPlan(sampleGroups(root,meshes,true),heightAt);
-   chairFit.candidateGap=trial?.worstContactGap??null;
-   if(betterContactPose(plan,trial)){
-    plan=trial;appliedPitch=proposal.pitch;appliedRoll=proposal.roll;chairFit.accepted=true;
-   }else{chairPose.quaternion.copy(upright);root.updateWorldMatrix(true,true);}
-  }
+  const upright=chairPose.quaternion.clone(),qx=new T.Quaternion(),qz=new T.Quaternion();
+  const apply=(pitch,roll)=>chairPose.quaternion.copy(upright).multiply(qx.setFromAxisAngle(axisX,pitch)).multiply(qz.setFromAxisAngle(axisZ,roll));
+  const fit=refineChairTilt(plan,centres,(pitch,roll)=>{apply(pitch,roll);return groupContactPlan(sampleGroups(root,meshes,true),heightAt);});
+  apply(fit.pitch,fit.roll);root.updateWorldMatrix(true,true);plan=fit.plan;appliedPitch=fit.pitch;appliedRoll=fit.roll;
+  chairFit={mode:'rigid-four-wheel-bounded-tilt-v584',refinement:'bounded-sampled-search-v593',attempted:fit.evaluated>0,accepted:fit.accepted,proposal:fit.proposal,candidateGap:fit.accepted?plan.worstContactGap:fit.seedGap,seedGap:fit.seedGap,evaluated:fit.evaluated,invalid:fit.invalid,budget:fit.budget,baseGap};
   chairFit.residual=plan.worstContactGap;
   chairFit.state=plan.worstContactGap<=.004?'sampled-treads-close':'residual-gap';
   // maxGap still describes the lower tyre envelope, not a floating tyre.

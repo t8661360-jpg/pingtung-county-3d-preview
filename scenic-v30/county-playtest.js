@@ -14,7 +14,7 @@ import {mountCountyEcology} from './county-ecology-v562.js?v=v564';
 import {planGateAtAnchor} from './landmark-focus-v564.js?v=v564';
 import {ELUANBI_REFERENCE,planLighthouseAtAnchor,inspectLighthousePlinth} from './eluanbi-source-v579.js?v=world-receipt';
 import {foundationSkirt} from './ground-contact-v560.js?v=v562';
-import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v565';
+import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v593-chair';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
 import {mountV541Places} from './v541-place-art.js?v=v571';
 import {populateLandmarkMenu,fitLandmarkFront} from './LandmarkMenuAndLODSync.js?v=v542';
@@ -81,7 +81,7 @@ import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-ci
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v592-water';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
-import {createMotionContactAudit} from './motion-contact-audit-v590.js?v=v593';
+import {createMotionContactAudit} from './motion-contact-audit-v590.js?v=v593-chair';
 import * as T from 'three';
 import {nearbyMainland} from './county-context-land.js';
 import {VENUE_PINS} from './county-content.js';
@@ -96,7 +96,7 @@ import {makeGangkouRiver} from './gangkou-river-model.js';
 import {SHUIDILIAO_JUNCTION} from './official-road-patches.js?v=v523-north-approaches';
 import {buildAvatarModel} from './v48-art/avatar-model.js?v=v593';
 import {advanceGaitPhase,countyGaitPose,gaitContactReceipt} from './county-gait-v593.js?v=v593';
-import {settleContact,roadTopSampler} from './ground-contact-v560-art.js?v=v584';
+import {settleContact,roadTopSampler} from './ground-contact-v560-art.js?v=v593-chair';
 import {AVATAR_DEFAULTS,AVATAR_OPTIONS,normalizeAvatar} from './v48-art/avatar-wardrobe.js';
 import {mountInterior} from './v48-art/interior.js?v=20261205-hengchun-food-stage';
 
