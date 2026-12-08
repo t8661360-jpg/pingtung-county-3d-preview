@@ -47,7 +47,7 @@ import {makeLinbianRiver,makeLaisheRiver} from './linbian-river-model.js?v=20261
 import {mountLinbianRiver,makeLinbianMouthClip,clipLinbianOutlet} from './linbian-river-art.js?v=v53';
 import {overviewCenter,overviewFit} from './county-overview-fit.js?v=20261205-county-relief-fit';
 import {applyMapOrbit,wrapBearing} from './county-camera-orbit.js?v=20261205-camera-orbit';
-import {addFangshanRailEntry} from './fangshan-portal-art.js?v=v515-portal';
+import {addFangshanRailEntry} from './fangshan-portal-art.js?v=v580-mesh-support';
 import {addGangkouRiver} from './gangkou-river-art.js?v=v532';
 import {addJialeshuiShore} from './jialeshui-shore-art.js?v=v537';
 import {addSouthwestShore} from './southwest-shore-art.js?v=v537';
@@ -497,6 +497,7 @@ try{
   // its edges. Do not draw the second sampled mountain patch as a cap.
   apronHeight=fangshanPortal.fittedShoulders(preRelief,landPilot.heightAt,finish.relief);
   host.dataset.fangshanLandTriangles=String(apronHeight.triangles??0);
+  host.dataset.fangshanMeshSupport=JSON.stringify(apronHeight.receipt??null);
  }
  const beachRoadClear=makeRouteClearance([{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.035},...roads.map((r,i)=>({points:finishedRoads[i],halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.035})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.035}]);
  const beachCounts=mountCountyBeaches(sc,modelBeaches.filter(b=>b.name!=='墾丁南灣'),landAt,p=>hasClearFootprint(p,.03,routes),heightAt);

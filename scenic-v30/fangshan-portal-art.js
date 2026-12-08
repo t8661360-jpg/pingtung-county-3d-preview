@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {sampleRoute} from './county-world-model.js';
+import {portalMeshSupport} from './fangshan-portal-support-v580.js';
 export function addFangshanRailEntry(scene,route,portalAt){
  // Recess the visible entrance along the existing tunnel corridor to the
  // first higher sampled ridge; the source railway and station do not move.
@@ -175,13 +176,13 @@ export function addFangshanRailEntry(scene,route,portalAt){
   skirt.transparent=true;skirt.alphaHash=false;skirt.depthWrite=true;
   skirt.polygonOffset=true;skirt.polygonOffsetFactor=-.5;skirt.polygonOffsetUnits=-.5;
   const cover=new T.Mesh(g,skirt);cover.name='無縫山坡接入隧道';cover.receiveShadow=true;group.add(cover);
-  const terrainHeight=(x,z)=>{
-   const X=x-p.x,Z=z-p.z,u=X*cos-Z*sin,v=X*sin+Z*cos;
-   if(v<-3.10||v>24||v<throat+.08&&Math.abs(u)<1.30)return 0;
-   const scale=1+1.16*T.MathUtils.smoothstep(v,0,7.5),t=u/scale,tLeft=-4.2,tRight=4.42;
-   return t<tLeft||t>tRight?0:surface(t,v)[1];
-  };
+  // Use the exact mesh buffers after bore clipping, not the uncut analytic hill.
+  // World-to-local matches the group's rotation and position. Existing broad
+  // terrain is still supplied by the caller; a missing local face is not land.
+  const indexed=portalMeshSupport(g.attributes.position.array,g.index.array,{x:p.x,z:p.z,heading:p.heading,analytic:grade});
+  const terrainHeight=indexed.heightAt;
   terrainHeight.triangles=tri.length/3;
+  terrainHeight.receipt=indexed.receipt;
   return terrainHeight;
  }
  return {fittedShoulders,opening,crown,miniatureScale:.62,linerStart,linerEnd,linerSectionCount:linerSections.length,coverDepth:throat,renderEnd:interiorOffset+3.44,point:[p.x,p.z],direction:p.heading,approach:[-10*Math.sin(p.heading)-5*Math.cos(p.heading),-10*Math.cos(p.heading)+5*Math.sin(p.heading)]};
