@@ -49,8 +49,8 @@ import {overviewCenter,overviewFit} from './county-overview-fit.js?v=20261205-co
 import {applyMapOrbit,wrapBearing} from './county-camera-orbit.js?v=20261205-camera-orbit';
 import {addFangshanRailEntry} from './fangshan-portal-art.js?v=v580-mesh-support';
 import {addGangkouRiver} from './gangkou-river-art.js?v=v532';
-import {addJialeshuiShore} from './jialeshui-shore-art.js?v=v537';
-import {addSouthwestShore} from './southwest-shore-art.js?v=v537';
+import {addJialeshuiShore} from './jialeshui-shore-art.js?v=v591';
+import {addSouthwestShore} from './southwest-shore-art.js?v=v591';
 import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan-recessed-ridgeline';
 import {mountRidgeForest} from './ridge-forest-pilot.js?v=v574';
 import {mountLandscapeMosaic} from './county-landscape-mosaic.js?v=art-v4';
@@ -570,7 +570,7 @@ try{
  host.dataset.westShorePebbles=String(westShore.stones);
  const eastShore=addJialeshuiShore(sc,COUNTY_SHORES[0],mapToWorld,geo(120.846075,21.987575),(x,z)=>landAt(x,z)==='main',mobileArt);
  host.dataset.jialeshuiLedgeTriangles=String(eastShore.triangles);
- host.dataset.jialeshuiLedgeSurf=String(eastShore.fronts);
+ host.dataset.jialeshuiLedgeSurf=String(eastShore.fronts);host.dataset.surfArtAudit=JSON.stringify({west:westShore.surfAudit,east:eastShore.surfAudit});
  // Use the natural relief, never the drivable bridge deck, as the
  // river elevation. Leave the existing road and rail geometry untouched.
  const hydroGround=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),candidate?.heightAt(x,z)??0);
@@ -1622,6 +1622,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   westShore.update(reduceMotion.matches?1.65:clock,Boolean(overview||westNear),Boolean(westNear&&!overview));
   const eastNear=eastShore.center&&Math.hypot(p[0]-eastShore.center[0],p[1]-eastShore.center[1])<36;
   eastShore.update(reduceMotion.matches?1.25:clock,Boolean(overview||eastNear),Boolean(eastNear&&!overview));
+  if(westView||peekName==='佳樂水砂岩海岸')host.dataset.surfFrame=JSON.stringify({west:westShore.frame(),east:eastShore.frame()});
   const creekPreview=peekName===detailName&&neishiDetail;
   host.dataset.neishiDetail=creekPreview?'active':'off';
   const nanwanPreview=peekName===nanwanName&&nanwanDetail;

@@ -94,7 +94,7 @@ try{
    assert.equal(status.marketReference,'120.44256,22.467916');
    assert.equal(JSON.parse(status.northRoadApproaches).length,2);
    assert.ok(Object.keys(JSON.parse(status.fittedBeachSections)).length===4);
-   const nw=JSON.parse(status.nanwanMainShore);assert.ok(nw.sections>=40&&nw.anchorOffset<.04,JSON.stringify(nw));
+   const surf=JSON.parse(status.surfArtAudit);for(const side of ['west','east']){const q=surf[side];assert.equal(q.mode,'tapered-alpha-foam-v591');assert.equal(q.meshes,1);assert.ok(q.fronts>0&&q.vertices>0&&q.triangles>0);assert.equal(q.shoreBandsUnchanged,true);assert.equal(q.mouthExclusionsUnchanged,true);assert.equal(q.modelOnly,true);}assert.equal(surf.west.fronts,Number(status.westShoreSurf));assert.equal(surf.west.originalMeshes,surf.west.fronts);assert.equal(surf.east.fronts,Number(status.jialeshuiLedgeSurf));assert.equal(surf.east.vertices,surf.east.fronts*12);assert.equal(surf.east.triangles,surf.east.fronts*12);const nw=JSON.parse(status.nanwanMainShore);assert.ok(nw.sections>=40&&nw.anchorOffset<.04,JSON.stringify(nw));
    assert.equal(await page.locator('#town option').count(),33);
    assert.ok(Number(status.mainlandRidgeTriangles)>0);
    assert.ok(Number(status.railSleepers)>0);
@@ -224,11 +224,13 @@ try{
    await page.screenshot({path:'audit-output/screens/'+label+'-fangliao-clean.png',timeout:30000});
    // Repeat named review views with identical camera settings in later revisions.
    // A screenshot is evidence, not automatic geographic or aesthetic approval.
+   const surfViews={};
    for(const [id,name] of [['pingtung-rail-view','pingtung-station-ground'],['chaozhou-rail-view','chaozhou-station-ground'],['linbian-rail-view','linbian-station-ground'],['south-corridor-view','south-corridor'],['fangliao-overpass-view','fangliao-overpass'],['neishi-mouth-view','neishi-detail'],['inner-lion-foothills-view','neishi-foothills'],['southwest-shore-view','west-coast'],['nanwan-main-view','nanwan-main'],['nanwan-swash-view','nanwan-detail'],['art-field-view','source-fields'],['art-forest-view','source-forest'],['donggang-market-view','donggang-market'],['donggang-estuary-view','donggang-estuary'],['mapped-ponds-view','mapped-ponds'],['baisha-coast-view','baisha-coast'],['dapeng-lagoon-view','dapeng-lagoon'],['dapeng-source-view','dapeng-official-bridge'],['offshore-admin-view','offshore-admin'],['qingzhou-swash-view','qingzhou'],['dawu-ridge-view','dawu-ridge'],['hengchun-dsm-view','hengchun-dsm'],['jialeshui-shore-view','jialeshui-source'],['donggang-mid-river-view','donggang-river'],['linbian-river-view','linbian-mouth'],['gangkou-river-view','gangkou-mouth']]){
     if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
     const previous=await viewRevision();await clickGrouped(id);
     if(await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
     await waitView(previous);
+    if(id==='southwest-shore-view'||id==='jialeshui-shore-view'){const side=id==='southwest-shore-view'?'west':'east',frame=JSON.parse(await page.locator('#world').getAttribute('data-surf-frame'))[side];assert.equal(frame.visible,true);assert.ok(frame.activeFronts>0&&frame.activeFronts<=surf[side].fronts);assert.ok(frame.maxAlpha>.01&&frame.maxAlpha<=.760001);assert.equal(frame.vertices,surf[side].vertices);surfViews[side]=frame;recordContact('surf-'+side,frame);}
     if(id==='donggang-market-view'){const d=await page.locator('#world').evaluate(e=>({...e.dataset}));assert.equal(d.marketCloseView,'true');const labels=JSON.parse(d.coastalSceneLabels);assert.equal(labels.clean,true);assert.equal(labels.waterfront,0);assert.equal(labels.mainlandFerryMarkers,0);assert.equal(labels.market,false);const [x,z]=d.cameraFocus.split(',').map(Number),[cx,,cz]=d.cameraPosition.split(',').map(Number);assert.ok(Math.hypot(cx-x,cz-z)<3.5);}
     if(['donggang-estuary-view','mapped-ponds-view','dapeng-lagoon-view'].includes(id)){const labels=JSON.parse(await page.locator('#world').getAttribute('data-coastal-scene-labels'));assert.equal(labels.clean,true);assert.equal(labels.waterfront,0);assert.equal(labels.mainlandFerryMarkers,0);assert.equal(labels.market,false);}
     await page.screenshot({path:'audit-output/screens/'+label+'-'+name+'.png',timeout:30000});
@@ -279,7 +281,7 @@ try{
    }
    await setMobility('步行');
    assert.equal(errors.length,0,errors.join('\n'));
-   results.push({label,status:'passed',diagnostics:{...status,groundContactStart:groundStart,groundContactArrival:groundArrival,wheelchairContact,restoredWalk,ecologyViews,railContact,motionReceipts}});
+   results.push({label,status:'passed',diagnostics:{...status,groundContactStart:groundStart,groundContactArrival:groundArrival,wheelchairContact,restoredWalk,ecologyViews,railContact,motionReceipts,surfViews}});
   }catch(e){const diagnostics=await page.locator('#world').evaluate(e=>({...e.dataset})).catch(()=>({}));results.push({label,status:'failed',error:String(e),errors,diagnostics,partialContact});await page.screenshot({path:'audit-output/screens/'+label+'-failure.png',timeout:10000}).catch(()=>{});}
   checkpoint();console.log('Completed viewport: '+label+' '+results.at(-1)?.status);
   await context.close();

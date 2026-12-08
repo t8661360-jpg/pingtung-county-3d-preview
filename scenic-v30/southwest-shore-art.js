@@ -1,11 +1,10 @@
 import * as T from 'three';
 import {shoreSlices,shoreOpacity,SEA_PLANE,stabilizeShoreSlices,shoreTopology} from './southwest-shore-profile.js?v=v537';
+import {surfFrontLayout,westFoamProfile} from './surf-front-v591.js?v=v591';
 const palette={
- bank:'#9eac82',dry:'#b4a48b',gravel:'#a8987f',wet:'#829186',swash:'#8ab6a9',submerged:'#8cbeb0'
+ bank:'#9eac82',dry:'#cab894',gravel:'#b5a58a',wet:'#8d9a89',swash:'#9bc6b5',submerged:'#8cbeb0'
 };
-const range=(x,a,b)=>Math.max(a,Math.min(b,x));
 const hash=n=>{const x=Math.sin(n*74.218)*18461.857;return x-Math.floor(x);};
-const shape=(v,a,b)=>v<=a?0:v>=b?1:(v=(v-a)/(b-a),v*v*(3-2*v));
 function pointAt(bands,u){
  const index=Math.min(bands.length-2,Math.floor(u)),f=u-index,a=bands[index],b=bands[index+1];
  return [T.MathUtils.lerp(a.x,b.x,f),T.MathUtils.lerp(a.y,b.y,f),T.MathUtils.lerp(a.z,b.z,f)];
@@ -40,37 +39,38 @@ export function addSouthwestShore(scene,ring,project,{mouths=[],mobile=false}={}
   inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;group.add(inst);
  }
  const fringe=[];
- // Short broken surf fronts, not a single white border. Ends are transparent.
+ // Keep original stroke selection and mouth/fold exclusions.
  const waveWidth=mobile?5:8;
  for(let start=4;start<slices.length-8;start+=mobile?4:5+(start%3)){
   const stroke=slices.slice(start,start+waveWidth);
   if(stroke.length<waveWidth||stroke.some((p,i)=>p.gap<.95||p.ends<.75||p.bandScale<.70||(i>0&&topology.unsafeIntervals.has(start+i))))continue;
-  const g=new T.BufferGeometry(),xy=new Float32Array(stroke.length*2*3),rgb=[],ix=[];
-  for(let i=0;i<stroke.length;i++){
-   const tone=Math.sin(Math.PI*i/(stroke.length-1));
-   rgb.push(tone,tone,tone,tone*.7,tone*.7,tone*.7);
-   if(i)ix.push(2*i-2,2*i,2*i+1,2*i-2,2*i+1,2*i-1);
-  }
-  const attr=new T.BufferAttribute(xy,3);attr.setUsage(T.DynamicDrawUsage);g.setAttribute('position',attr);g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(ix);
-  const m=new T.MeshBasicMaterial({color:'#d7f2e8',vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,opacity:.78,blending:T.AdditiveBlending});
-  const line=new T.Mesh(g,m);line.frustumCulled=false;line.renderOrder=6;group.add(line);fringe.push({attr,stroke,m,start,line});
+  fringe.push({stroke,start,phase:hash(start)*1.2});
  }
+ const layout=surfFrontLayout(fringe.map(f=>f.stroke.length)),g=new T.BufferGeometry();
+ const attr=new T.BufferAttribute(new Float32Array(layout.vertices*3),3),rgba=new T.BufferAttribute(new Float32Array(layout.vertices*4),4);
+ attr.setUsage(T.DynamicDrawUsage);rgba.setUsage(T.DynamicDrawUsage);g.setAttribute('position',attr);g.setAttribute('color',rgba);g.setIndex(layout.indices);
+ const foam=new T.Mesh(g,new T.MeshBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}));
+ foam.name='屏南礫岸透明浪花帶';foam.frustumCulled=false;foam.renderOrder=6;foam.visible=false;if(layout.vertices)group.add(foam);
+ const tintFoam=new T.Color('#effbf2');
+ let last={visible:false,activeFronts:0,maxAlpha:0,vertices:layout.vertices};
  function update(seconds,near,animate=near){
-  group.visible=near;for(const f of fringe)f.line.visible=animate;if(!near||!animate)return;
-  for(const {attr,stroke,m,start} of fringe){
-   const f=(seconds*.19+hash(start)*1.2)%1, envelope=shape(f,0,.20)*(1-shape(f,.77,1));
-   const roll=shape(f,.02,.58);
-   m.opacity=.32*envelope;
-   for(const [i,s] of stroke.entries()){
-    const slide=5.82-1.20*roll+.12*Math.sin(i*.68+start);
-    const width=.075+.07*Math.sin(Math.PI*i/(stroke.length-1));
-    for(let side=0;side<2;side++){
-     const p=pointAt(s.bands,range(slide+side*width,4.1,6.2));
-     attr.setXYZ(2*i+side,p[0],Math.max(p[1]+.026,SEA_PLANE+.014),p[2]);
+  group.visible=near;foam.visible=Boolean(layout.vertices&&near&&animate);
+  if(!foam.visible){last={...last,visible:false};return;}
+  let activeFronts=0,maxAlpha=0;
+  for(const [k,item] of fringe.entries()){
+   let peak=0;
+   for(const [i,s] of item.stroke.entries()){
+    const f=westFoamProfile(seconds,item.phase,i/(item.stroke.length-1),i,item.start);
+    for(let row=0;row<3;row++){
+     const n=layout.offsets[k]+i*3+row;
+     const p=pointAt(s.bands,f.depths[row]);attr.setXYZ(n,p[0],Math.max(p[1]+.026,SEA_PLANE+.014),p[2]);
+     rgba.setXYZW(n,tintFoam.r,tintFoam.g,tintFoam.b,f.alpha[row]);peak=Math.max(peak,f.alpha[row]);
     }
    }
-   attr.needsUpdate=true;
+   if(peak>.01)activeFronts++;maxAlpha=Math.max(maxAlpha,peak);
   }
+  attr.needsUpdate=true;rgba.needsUpdate=true;last={visible:true,activeFronts,maxAlpha,vertices:layout.vertices};
  }
- return {group,center:slices[Math.floor(slices.length/2)]?.p,sections:slices.length,triangles:indices.length/3,foldedFaces:topology.rejected,narrowed:slices.filter(s=>s.bandScale<1).length,fronts:fringe.length,stones:stones.length,update};
+ const surfAudit={mode:'tapered-alpha-foam-v591',fronts:fringe.length,meshes:Number(layout.vertices>0),originalMeshes:fringe.length,vertices:layout.vertices,triangles:layout.triangles,shoreBandsUnchanged:true,mouthExclusionsUnchanged:true,modelOnly:true};
+ return {group,center:slices[Math.floor(slices.length/2)]?.p,sections:slices.length,triangles:indices.length/3,foldedFaces:topology.rejected,narrowed:slices.filter(s=>s.bandScale<1).length,fronts:fringe.length,stones:stones.length,surfAudit,frame:()=>({...last}),update};
 }
