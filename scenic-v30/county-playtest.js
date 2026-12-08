@@ -31,7 +31,7 @@ import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
 import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
 import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
 import {makeRouteClearance} from './route-clearance-index.js?v=v531';
-import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v581';
+import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v590-cover';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
 import {mountSourceRoads} from './source-road-v530-art.js?v=v573';
@@ -166,7 +166,8 @@ try{
  const guideById=new Map(guideData.townships.map(t=>[t.modelId,t]));
  const focusByTown=new Map(countyTowns.map(t=>[t.id,townshipFocus(t,guideById.get(t.id),{geo,townAt,landAt})]));
  host.dataset.townshipAnchors=JSON.stringify([...focusByTown].map(([id,v])=>({id,source:v.source,point:v.point})));
- const finish=landscapeMaterials({decorativeFields:illustrativeArt,sourceCover:coverTexture(worldcover,geo)});
+ const sourceCover=coverTexture(worldcover,geo);
+ const finish=landscapeMaterials({decorativeFields:illustrativeArt,sourceCover});host.dataset.coverTransition=JSON.stringify(sourceCover.receipt);
  host.dataset.landcoverSource='ESA-WorldCover-2021-v200';
  host.dataset.landscapeMode=illustrativeArt?'illustration':'geographic-review';
  const linbianWaterModel=makeLinbianRiver(geo),linbianMouthClip=makeLinbianMouthClip(linbianWaterModel,landAt);
@@ -1563,8 +1564,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   }else if(!ride){contact=settleContact(pawn,limbs.contacts,walkSupport,player.mobility==='輪椅',{chairPose:human});}
   const contactFrame={...contact,mode:ride?'ferry':bikeRide?.mode??(player.mobility==='輪椅'?'wheelchair':'walk')};
   host.dataset.groundContact=JSON.stringify(contactFrame);
-  // Passive receipt from the same frame's transformed contact meshes.
-  if(contactAuditEnabled&&motionAudit){motionAudit.observe(startPos,pos,contactFrame);host.dataset.motionContactAudit=JSON.stringify(motionAudit.snapshot());}
+  // Receipt is recorded only after the county render succeeds below.
   host.dataset.travelMode=bikeRide?.mode??'walk';host.dataset.walkHeight=String(capeHeight.toFixed(3));
   const trainFrame=driveOriginalTrain(clock);
   transportOverview.update(overview,trainFrame?.visible?sampleRoute(rail,Math.min(trainFrame.front,portalAt)):null,trainFrame?.frontY);
@@ -1628,7 +1628,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   host.dataset.nanwanDetail=nanwanPreview?'active':'off';
   if(creekPreview)neishiDetail.render(r,cam.aspect,cameraZoom,mobileArt);
   else if(nanwanPreview)nanwanDetail.render(r,cam.aspect,cameraZoom,mobileArt,reduceMotion.matches?1.8:clock);
-  else r.render(sc,cam);
+  else {r.render(sc,cam);if(contactAuditEnabled&&motionAudit){motionAudit.observe(startPos,pos,contactFrame);host.dataset.motionContactAudit=JSON.stringify(motionAudit.snapshot());}}
   if(host.dataset.webglContext==='restoring')host.dataset.webglContext='active';
   const measuredAt=performance.now(),stats=governor.observe(measuredAt,r.info);if(stats&&measuredAt-perfReportAt>=500){perfReportAt=measuredAt;host.dataset.renderPerformance=JSON.stringify({...stats,viewportDpr:r.getPixelRatio(),scene:creekPreview?'neishi-detail':nanwanPreview?'nanwan-detail':'county',context:host.dataset.webglContext});isolatedQA.update(stats);}
   if(++perfTick%60===0)host.dataset.renderBudget=JSON.stringify({drawCalls:r.info.render.calls,triangles:r.info.render.triangles,ecologyVisible:ecoVisible,viewportDpr:r.getPixelRatio(),mode:'sampled-render-budget-not-fps'});

@@ -8,16 +8,16 @@ import {fitGroundedStem,groundedAudit,recordRoot} from './grounded-vegetation-v5
 import {settlementFacade} from './settlement-facade-v565.js?v=v565b';
 import {REGIONS,SPECS,planRegionalSite,roofTriangles} from './regional-buildings-v568.js?v=v568';
 import {treeCanopyStyle} from './canopy-style-v555.js?v=v555';
+import {coverTransition} from './cover-transition-v590.js?v=v590';
 const palette={10:[126,183,119],20:[170,190,133],30:[180,201,133],40:[224,211,128],50:[210,186,158],60:[212,191,155],80:[87,160,164],90:[173,196,176]};
 export function coverTexture(c,geo){
- const rgba=new Uint8Array(c.grid.length*4),classes=new Uint8Array(c.grid.length*4);
- for(let i=0;i<c.grid.length;i++){const k=c.grid[i],v=palette[k]??[180,180,180];rgba.set([...v,k===0?0:255],i*4);classes.set([k===40?255:0,k===50?255:0,k===10?255:0,k===80?255:0],i*4);}
+ const {rgba,classes,receipt}=coverTransition(c.grid,c.w,c.h,palette);
  const t=new T.DataTexture(rgba,c.w,c.h,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;
  const classTexture=new T.DataTexture(classes,c.w,c.h,T.RGBAFormat);classTexture.minFilter=classTexture.magFilter=T.LinearFilter;classTexture.generateMipmaps=false;classTexture.needsUpdate=true;
  const tile=forestCanopyTile();
  const forestCanopy=new T.DataTexture(tile.rgba,tile.size,tile.size,T.RGBAFormat);forestCanopy.wrapS=forestCanopy.wrapT=T.RepeatWrapping;forestCanopy.minFilter=T.LinearMipmapLinearFilter;forestCanopy.magFilter=T.LinearFilter;forestCanopy.generateMipmaps=true;forestCanopy.needsUpdate=true;
  const a=geo(c.west,c.north),b=geo(c.west+c.w*c.dx,c.north+c.h*c.dy);
- return {texture:t,classTexture,forestCanopy,bounds:new T.Vector4(a[0],a[1],b[0]-a[0],b[1]-a[1])};
+ return {texture:t,classTexture,forestCanopy,receipt,bounds:new T.Vector4(a[0],a[1],b[0]-a[0],b[1]-a[1])};
 }
 export function mountCoverScenery(scene,cover,opts){
  const data=planCoverScenery(cover,opts),g=new T.Group();g.name='ESA WorldCover 2021 類別縮景（田區及建物非實測）';scene.add(g);
