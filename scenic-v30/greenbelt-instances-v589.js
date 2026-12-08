@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {treeInstanceGroups,affineBoxError} from './tree-instance-plan-v589.js';
+import {treeInstanceGroups,coalesceSingletonTreeGroups,affineBoxError} from './tree-instance-plan-v589.js';
 // Only greenbelt parts explicitly enrolled at creation. Never traverse or
 // replace interactive venue objects, moving agents, or source landmarks.
 export function mountGreenbeltInstances(world,meshes){
- const receipt={mode:'tiled-static-greenbelt-instances-v589',cell:16,original:meshes.length,instancedParts:0,batches:0,retained:0,removedMeshes:0,maxCornerError:0,retainedReasons:{},footprintsUnchanged:true};
+ const receipt={mode:'tiled-static-greenbelt-instances-v589',cell:16,secondaryCell:32,secondaryBatches:0,secondaryParts:0,original:meshes.length,instancedParts:0,batches:0,retained:0,removedMeshes:0,maxCornerError:0,retainedReasons:{},footprintsUnchanged:true};
  const reason=(s,n=1)=>{receipt.retained+=n;receipt.retainedReasons[s]=(receipt.retainedReasons[s]??0)+n;};
  world.updateWorldMatrix(true,false);
  const inverse=world.matrixWorld.clone().invert(),parts=[];
@@ -15,7 +15,7 @@ export function mountGreenbeltInstances(world,meshes){
   const matrix=inverse.clone().multiply(m.matrixWorld);
   parts.push({mesh:m,geometry:m.geometry,material:m.material,matrix:matrix.toArray(),castShadow:m.castShadow,receiveShadow:m.receiveShadow,layers:m.layers.mask,renderOrder:m.renderOrder});
  }
- const plan=treeInstanceGroups(parts,receipt.cell);if(plan.retained.length)reason('unsupported-transform',plan.retained.length);
+ const plan=coalesceSingletonTreeGroups(treeInstanceGroups(parts,receipt.cell),receipt.secondaryCell);if(plan.retained.length)reason('unsupported-transform',plan.retained.length);
  const mat=new T.Matrix4(),read=new T.Matrix4();
  for(const g of plan.groups){
   const n=g.parts.length;if(n<2){reason('single-in-tile',n);continue;}
@@ -36,7 +36,7 @@ export function mountGreenbeltInstances(world,meshes){
   inst.boundingBox.min.y=Math.min(inst.boundingBox.min.y,0);inst.boundingBox.max.y=Math.max(inst.boundingBox.max.y,0);
   inst.boundingSphere=inst.boundingBox.getBoundingSphere(new T.Sphere());
   world.add(inst);for(const p of g.parts)p.mesh.parent.remove(p.mesh);
-  receipt.instancedParts+=n;receipt.batches++;receipt.removedMeshes+=n-1;receipt.maxCornerError=Math.max(receipt.maxCornerError,worst);
+  receipt.instancedParts+=n;receipt.batches++;if(g.secondary){receipt.secondaryBatches++;receipt.secondaryParts+=n;}receipt.removedMeshes+=n-1;receipt.maxCornerError=Math.max(receipt.maxCornerError,worst);
  }
  return receipt;
 }
