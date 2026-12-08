@@ -34,7 +34,8 @@ import {makeRouteClearance} from './route-clearance-index.js?v=v531';
 import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v590-cover';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
-import {mountSourceRoads} from './source-road-v530-art.js?v=v573';
+import {mountSourceRoads} from './source-road-v530-art.js?v=v594';
+import {sourceBuildingRoadClearance,roadGapLedger} from './road-clearance-ledger-v594.js?v=v594';
 import {roadGapLedger} from './continuity-v563.js?v=v563';
 import {selectNationalSurfacePaths,summarizeNationalGround} from './national3-ground-v553.js?v=v556';
 import {EXTRA_PROVINCIAL} from './extra-provincial-source.js?v=v533';
@@ -124,7 +125,7 @@ import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
 import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v587-batch';
 import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
-import {mountHarborBuildings} from './harbor-source-v564-art.js?v=v566';
+import {mountHarborBuildings} from './harbor-source-v564-art.js?v=v594';
 import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v585';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v562';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
@@ -1016,7 +1017,7 @@ try{
  const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>plotWet(x,z)?null:townAt(x,z),heightAt,reserved,plotClear,sceneryClear:decorativeGuard.check});
  host.dataset.decorativeSourceRoadGuard=JSON.stringify(decorativeGuard.audit());host.dataset.greenbeltBatching=JSON.stringify(originalArt.greenbeltBatching);
  host.dataset.plotWaterAudit=JSON.stringify({accepted:originalArt.plots.length,rejected:rejectedWaterPlots,unsafe:originalArt.plots.filter(p=>!dryPlotFootprint(...p.point,p.radius,plotWet,hydroCorridors)).length});
- originalArt.footprints.push(...placesV541.footprints,...harborSource.footprints.map(f=>({x:f.point[0],z:f.point[1],radius:f.radius})),...(gateGround?[{x:gatePos[0],z:gatePos[1],radius:gatePlacement.radius}]:[]));
+ originalArt.footprints.push(...placesV541.footprints,...harborSource.footprints.map(f=>({x:f.point[0],z:f.point[1],radius:f.radius,sourceId:f.sourceId,kind:f.kind})),...(gateGround?[{x:gatePos[0],z:gatePos[1],radius:gatePlacement.radius}]:[]));
  if(modelOnGround)originalArt.footprints.push({x:towerAnchor[0],z:towerAnchor[1],radius:towerPlacement.radius});
  if(fangliao)originalArt.footprints.push(fangliao.footprint);
  if(landPilot)for(const n of [0,1.18,2.35])originalArt.footprints.push({x:fangshanPortal.point[0]+Math.sin(fangshanPortal.direction)*n,z:fangshanPortal.point[1]+Math.cos(fangshanPortal.direction)*n,radius:1.64});
@@ -1076,10 +1077,11 @@ try{
  // Use actual existing visual widths, not the much larger gameplay collision
  // reserve. Never assume a crossing with existing roads is at grade.
  const existingRoadClear=makeRouteClearance([{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.04},...finishedRoads.map((points,i)=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04}]);
- const roadPlans=[];
- const sourceClear=(x,z,r)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>f.radius+r+.025)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.025);
- const sourceClearanceClasses=(x,z,r)=>{const reasons=[];if(landAt(x,z)!=='main'||plotWet(x,z))reasons.push('water-or-outside-land');if(hydroCorridors.some(c=>c(x,z,r)))reasons.push('river-corridor');if(!existingRoadClear([x,z],r))reasons.push('existing-road-or-rail');if(originalArt.footprints.some(f=>Math.hypot(x-f.x,z-f.z)<=f.radius+r+.025))reasons.push('existing-object');if(reserved.some(f=>Math.hypot(x-f.point[0],z-f.point[1])<=f.radius+r+.025))reasons.push('reserved-site');return reasons;};
- const sourceRoadStats=mountSourceRoads(sc,[...referencePaths,...hengchunSurfaces],{heightAt,refineClearance:3,onPlan:p=>roadPlans.push(p),classifyClearance:sourceClearanceClasses,clear:sourceClear});
+ const roadPlans=[],buildingRoadClearance=sourceBuildingRoadClearance(harborSource.footprints);
+ const buildingPolygonClear=ring=>buildingRoadClearance.polygonReasons(ring).length===0;
+ const sourceClear=(x,z,r)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&originalArt.footprints.every(f=>!buildingRoadClearance.blocks(f,x,z,r))&&reserved.every(f=>!buildingRoadClearance.blocks(f,x,z,r));
+ const sourceClearanceClasses=(x,z,r)=>{const reasons=[];if(landAt(x,z)!=='main'||plotWet(x,z))reasons.push('water-or-outside-land');if(hydroCorridors.some(c=>c(x,z,r)))reasons.push('river-corridor');if(!existingRoadClear([x,z],r))reasons.push('existing-road-or-rail');if(originalArt.footprints.some(f=>buildingRoadClearance.blocks(f,x,z,r)))reasons.push('existing-object');if(reserved.some(f=>buildingRoadClearance.blocks(f,x,z,r)))reasons.push('reserved-site');return reasons;};
+ const sourceRoadStats=mountSourceRoads(sc,[...referencePaths,...hengchunSurfaces],{heightAt,refineClearance:3,onPlan:p=>roadPlans.push(p),classifyClearance:sourceClearanceClasses,clear:sourceClear,clearPolygon:buildingPolygonClear,classifyPolygon:buildingRoadClearance.polygonReasons});
  host.dataset.extraProvincial=JSON.stringify(EXTRA_PROVINCIAL.map(({name,route,lengthM,maxSampleDeviationM,points,status})=>({name,route,lengthM,maxSampleDeviationM,points:points.length,status})));
  host.dataset.sourceRoadSurfaces=JSON.stringify(sourceRoadStats.filter(v=>!hengchunReferences.some(h=>h.name===v.name)));
  host.dataset.hengchunRoadSurfaces=JSON.stringify(sourceRoadStats.filter(v=>hengchunReferences.some(h=>h.name===v.name)));
@@ -1088,8 +1090,9 @@ try{
  const provincialClear=makeRouteClearance([...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:p.halfWidth,buffer:.04})));
  const acceptedNational=[];
  const nationalClearanceClasses=(x,z,r)=>{const reasons=sourceClearanceClasses(x,z,r);if(!provincialClear([x,z],r))reasons.push('provincial-source');return reasons;};
- const nationalGround=mountSourceRoads(sc,nationalSelection.paths,{heightAt,maxGrade:.12,maxCrossSlope:.20,refineClearance:3,onPlan:p=>roadPlans.push(p),color:'#656b6b',meshName:'國道3號地表分類縮景（非實測標高）',onAccepted:s=>acceptedNational.push(s),classifyClearance:nationalClearanceClasses,clear:(x,z,r)=>sourceClear(x,z,r)&&provincialClear([x,z],r)});
+ const nationalGround=mountSourceRoads(sc,nationalSelection.paths,{heightAt,maxGrade:.12,maxCrossSlope:.20,refineClearance:3,onPlan:p=>roadPlans.push(p),color:'#656b6b',meshName:'國道3號地表分類縮景（非實測標高）',onAccepted:s=>acceptedNational.push(s),classifyClearance:nationalClearanceClasses,clear:(x,z,r)=>sourceClear(x,z,r)&&provincialClear([x,z],r),clearPolygon:buildingPolygonClear,classifyPolygon:buildingRoadClearance.polygonReasons});
  host.dataset.national3Ground=JSON.stringify(summarizeNationalGround(nationalSelection,nationalGround));
+ host.dataset.sourceBuildingRoadClearance=JSON.stringify(buildingRoadClearance.audit());host.dataset.sourceRoadGapLedger=JSON.stringify(roadGapLedger(roadPlans,geo));
  host.dataset.sourceRoadSurfaceDetail=JSON.stringify({mode:'source-strip-midpoint-drape-and-clearance-ledger',routes:[...sourceRoadStats,...nationalGround].map(({name,shown,pendingLength,drape,obstructions,turnSupport})=>({name,shown,pendingLength,drape,obstructions,turnSupport}))});
  const coverRoadClear=makeRouteClearance([...protection,...acceptedNational,...[...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:.14,buffer:.14}))]);
  const mappedPondBlocker=(x,z,r)=>!coverRoadClear([x,z],r+.025)?'transport-envelope':!dryPlotFootprint(x,z,r,plotWet,hydroCorridors)?'water-or-hydrographic-envelope':!originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.025)?'existing-scene-footprint':!reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.025)?'reserved-location':null;

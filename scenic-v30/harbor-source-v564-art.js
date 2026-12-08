@@ -21,7 +21,7 @@ export function mountHarborBuildings(scene,{geo,heightAt,landAt,clear,footprintC
   slab(g,p.ring,p.base,p.height,wall,source.name+'來源外牆');
   if(source.levels===3)for(let i=1;i<3;i++)slab(g,p.ring,p.base+p.height*i/3,.004,baseMat,source.name+'樓層色帶示意');
   slab(g,p.ring,p.base+p.height,.009,source.id==='1137160962'?templeRoof:roof,source.name+'屋頂示意');
-  footprints.push({point:[p.x,p.z],radius:p.radius,kind:'source-harbor-building'});
+  footprints.push({point:[p.x,p.z],radius:p.radius,kind:'source-harbor-building',sourceId:source.id,ring:p.ring.map(q=>[...q])});
   receipt.push({...info,placed:true,point:[p.x,p.z],sourceArea:p.sourceArea,cellSamples:p.sourceCellSamples,foundationSamples:p.foundation.samples,maxOriginalGap:p.foundation.maxGap,geometry:p.geometry??null,supportMode:p.supportMode,offset:0});
  }
  mountSkirts(g,buffer,baseMat,'東港鹽埔來源建築貼地基礎');
