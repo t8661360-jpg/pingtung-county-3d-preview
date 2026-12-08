@@ -31,7 +31,7 @@ import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
 import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
 import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
 import {makeRouteClearance} from './route-clearance-index.js?v=v531';
-import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v574';
+import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v581';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
 import {mountSourceRoads} from './source-road-v530-art.js?v=v573';
@@ -1088,9 +1088,9 @@ try{
   dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&
   originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.12)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
  originalArt.footprints.push(...coverArt.footprints);
- const coastalWater=mountCoastalWaterArt(sc,worldcover,{geo,townAt,landAt,heightAt,mobile:mobileArt,targetTowns:countyTowns.filter(t=>['新園鄉','東港鎮','林邊鄉','佳冬鄉','枋寮鄉'].includes(t.name)).map(t=>t.id),clear:(x,z,r)=>coverRoadClear([x,z],r+.12)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.10)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.12)});
+ const coastalWater=mountCoastalWaterArt(sc,worldcover,{geo,townAt,landAt,heightAt,mobile:mobileArt,targetTowns:countyTowns.filter(t=>['新園鄉','東港鎮','林邊鄉','佳冬鄉','枋寮鄉'].includes(t.name)).map(t=>t.id),clear:(x,z,r)=>coverRoadClear([x,z],r+.12)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.10)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.12)&&coverArt.fieldFootprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.025)});
  const {footprints:waterFootprints,...waterReceipt}=coastalWater;originalArt.footprints.push(...waterFootprints);host.dataset.coastalWaterArt=JSON.stringify(waterReceipt);
- host.dataset.coverScenery=JSON.stringify({fields:coverArt.fields,trees:coverArt.trees,buildings:coverArt.buildings,canopyStyle:coverArt.canopyStyle,facadeStyle:coverArt.facadeStyle,facadeBuildings:coverArt.facadeBuildings,regionalBuildings:coverArt.regionalBuildings,forestSurface:'v559-class-gated-canopy-texture',source:'2021-v200',status:'class-guided-miniatures'});
+ host.dataset.coverScenery=JSON.stringify({fields:coverArt.fields,fieldAudit:coverArt.fieldAudit,trees:coverArt.trees,buildings:coverArt.buildings,canopyStyle:coverArt.canopyStyle,facadeStyle:coverArt.facadeStyle,facadeBuildings:coverArt.facadeBuildings,regionalBuildings:coverArt.regionalBuildings,forestSurface:'v559-class-gated-canopy-texture',source:'2021-v200',status:'class-guided-miniatures'});
  host.dataset.dapengOutlet=JSON.stringify({coast:waterfront.coast.length,mouth:waterfront.mouth,bridgeVertices:bayLand.footprint.length,waterLevel:-.73});
  const route24Audit=new T.Group();route24Audit.name='台1、9、17、22、24、26、27、88平面參照（部分來源線段，非橋隧高程）';route24Audit.visible=false;sc.add(route24Audit);
  const route24=TAI24_SOURCE;
