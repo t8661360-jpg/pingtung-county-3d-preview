@@ -2,7 +2,7 @@ import {mountCoastalWaterArt} from './v549-coastal-water-art.js?v=v551';
 import {mountTransportOverview} from './v548-transport-overview.js?v=v567';
 import {NATIONAL3_EDGES,NATIONAL3_RECEIPT} from './national3-source-v552.js?v=v552';
 import {viewportPixelRatio,cameraNear} from './v548-map-visibility-model.js?v=v548';
-import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v567';
+import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v592';
 import {LandmarkPassport} from './LandmarkPassport.js?v=v569';
 import {createCountySession} from './county-session-v569.js?v=v569';
 import {FrameGovernor,tierPixelRatio} from './webgl-perf-v569.js?v=v569';
@@ -86,7 +86,8 @@ import * as T from 'three';
 import {nearbyMainland} from './county-context-land.js';
 import {VENUE_PINS} from './county-content.js';
 import {COUNTY_SHORES} from './county-v48-shore.js?v=v535';
-import {mountCoastalDisplayDatum} from './coastal-render-datum-art.js?v=v568';
+import {mountCoastalDisplayDatum} from './coastal-render-datum-art.js?v=v592';
+import {countyLightRig} from './county-lighting-rig-v592.js?v=v592';
 import {mountOriginalCountyTrain} from './county-v48-train.js?v=v577';
 import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v589';
  import {decorativeRoadGuard} from './decorative-road-guard-v588.js?v=v588';
@@ -157,6 +158,7 @@ try{
  const cam=new T.PerspectiveCamera(40,1,.2,3500);
  const skyFill=new T.HemisphereLight('#e6f4ff','#8b9d78',1.85);sc.add(skyFill);
  const sun=new T.DirectionalLight('#ffe3bc',3.15);sun.position.set(-9,18,10);
+ const countyAirSunDirection=new T.Vector3(-9,18,10).normalize();
  sun.castShadow=true;sun.shadow.mapSize.set(mobileArt?1024:1536,mobileArt?1024:1536);
  Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:100});
  sun.shadow.normalBias=.03;sc.add(sun,sun.target);
@@ -1421,7 +1423,7 @@ try{
  const roadSupport=roadTopSampler(sc),walkSupport=(x,z)=>Math.max(heightAt(x,z),roadSupport.at(x,z));
  const continuity=roadGapLedger(roadPlans,[...finishedRoads,dryTail],roadSupport.at,heightAt);host.dataset.roadContinuityAudit=JSON.stringify({mode:'remaining-gaps-and-aligned-existing-surface-candidates',routes:continuity,unknownNational:93,note:'Model lengths; aligned pavement is not confirmation of road identity, survey grade or route connectivity. Unknown bridge/tunnel segments remain unresolved.'});
  host.dataset.groundFoundationAudit=JSON.stringify({mode:'analytic-model-terrain',original:originalArt.foundationAudit,classified:coverArt.foundationAudit,treeRoots:coverArt.rootAudit,fixedLandmarks:placesV541.fixedAudit,stationGround:JSON.parse(host.dataset.stationGroundAudit),railPierSupport:JSON.parse(host.dataset.railPierSupport),railTopTriangles:built.railTriangleCount,roadTriangles:roadSupport.triangles,coveragePending:['individual landmarks and station foundations','all bridge piers and port structures','actual rendered terrain triangulation and all moving NPCs']});
- const coastalDisplay=mountCoastalDisplayDatum(sc);host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
+ const coastalDisplay=mountCoastalDisplayDatum(sc,{sunDirection:countyAirSunDirection});host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  // Mount optional QA only after the display-datum shader pass. Use the same
  // CPU ground/water mask and exact known offshore reference, never highest-hit
  // GPU displacement or a second projection.
@@ -1612,8 +1614,11 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   const selfiePose=selfie.pose(dt,moving||Boolean(look)||overview);if(selfiePose){cam.position.lerp(selfiePose.camera,reduceMotion.matches?1:.45);cam.lookAt(selfiePose.aim);}else cam.lookAt(...cameraTarget);
    host.dataset.cameraPosition=cam.position.toArray().map(x=>x.toFixed(2)).join(',');
   const speech=globalThis.speechSynthesis;ambientAudio.setDucking(travel.isSpeaking()||Boolean(speech?.speaking&&!speech.paused));ambientAudio.update(dt,{overview});
-  if(!overview){sun.position.set(p[0]+travel.mood.sunOffset[0],focusHeight+travel.mood.sunOffset[1],p[1]+travel.mood.sunOffset[2]);sun.target.position.set(p[0],focusHeight,p[1]);}
-  sc.fog.density=T.MathUtils.lerp(sc.fog.density,(overview?.00032:.00085)*travel.mood.fogScale,.09);
+  const lightRig=countyLightRig(p,focusHeight,travel.mood,overview);
+  if(!lightRig)throw Error('invalid county light rig');
+  sun.position.set(...lightRig.position);sun.target.position.set(...lightRig.target);
+  countyAirSunDirection.set(...lightRig.direction);
+  sc.fog.density=T.MathUtils.lerp(sc.fog.density,lightRig.fogTarget,.09);
   placesV541.update(clock,cam,r.domElement,activeId);
   const ecoVisible=ecology.update(clock,{overview,reduced:reduceMotion.matches,hidden:document.hidden,focusId:activeId});
   host.dataset.ecologyFrame=JSON.stringify(ecology.frame(activeId));
@@ -1629,7 +1634,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   host.dataset.nanwanDetail=nanwanPreview?'active':'off';
   if(creekPreview)neishiDetail.render(r,cam.aspect,cameraZoom,mobileArt);
   else if(nanwanPreview)nanwanDetail.render(r,cam.aspect,cameraZoom,mobileArt,reduceMotion.matches?1.8:clock);
-  else {r.render(sc,cam);if(contactAuditEnabled&&motionAudit){motionAudit.observe(startPos,pos,contactFrame);host.dataset.motionContactAudit=JSON.stringify(motionAudit.snapshot());}}
+  else {r.render(sc,cam);host.dataset.lightingFrame=JSON.stringify({mode:lightRig.mode,mood:host.dataset.lightingMood,target:sun.target.position.toArray(),position:sun.position.toArray(),direction:countyAirSunDirection.toArray(),focus:[...p],fogDensity:sc.fog.density,fogTarget:lightRig.fogTarget,exposure:r.toneMappingExposure,sunPower:sun.intensity,fillPower:skyFill.intensity,artistic:true,rendered:true});if(contactAuditEnabled&&motionAudit){motionAudit.observe(startPos,pos,contactFrame);host.dataset.motionContactAudit=JSON.stringify(motionAudit.snapshot());}}
   if(host.dataset.webglContext==='restoring')host.dataset.webglContext='active';
   const measuredAt=performance.now(),stats=governor.observe(measuredAt,r.info);if(stats&&measuredAt-perfReportAt>=500){perfReportAt=measuredAt;host.dataset.renderPerformance=JSON.stringify({...stats,viewportDpr:r.getPixelRatio(),scene:creekPreview?'neishi-detail':nanwanPreview?'nanwan-detail':'county',context:host.dataset.webglContext});isolatedQA.update(stats);}
   if(++perfTick%60===0)host.dataset.renderBudget=JSON.stringify({drawCalls:r.info.render.calls,triangles:r.info.render.triangles,ecologyVisible:ecoVisible,viewportDpr:r.getPixelRatio(),mode:'sampled-render-budget-not-fps'});
