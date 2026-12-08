@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {MAPPED_PONDS,planMappedPonds} from './mapped-ponds-v557.js?v=v563';
+import {MAPPED_PONDS,planMappedPonds} from './mapped-ponds-v557.js?v=v585';
 import {pondFoamPlan,addMappedPondSurface} from './pond-surface-v567.js?v=v567';
 export function mountMappedPonds(scene,opts){
  const p=planMappedPonds(MAPPED_PONDS,opts),positions=[],colors=[],indices=[],edges=[],visual=[],time={value:0};let effectPonds=0;
@@ -17,5 +17,5 @@ export function mountMappedPonds(scene,opts){
   const mesh=new T.Mesh(g,addMappedPondSurface(new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.02,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}),time));mesh.name='OSM 養殖池來源輪廓縮景（非實測高程）';scene.add(mesh);
   const eg=new T.BufferGeometry();eg.setAttribute('position',new T.Float32BufferAttribute(edges,3));const edge=new T.LineSegments(eg,new T.LineBasicMaterial({color:0xb9b58e}));edge.name='養殖池來源邊緣';scene.add(edge);
  }
- return {setSeconds:n=>{time.value=Number.isFinite(n)?n:0;},surfaceDetail:{mode:'source-polygon-contained-animated-ripple-and-reflection',effectPonds,originalFootprint:true,extraWaterMeshes:0,illustrative:true},source:p.source,rejected:p.rejected,rendered:p.rendered,clearanceAudit:p.clearanceAudit,mode:p.mode,footprints:p.ponds.map(q=>({x:q.x,z:q.z,radius:q.radius,kind:'mapped-pond'}))};
+ return {setSeconds:n=>{time.value=Number.isFinite(n)?n:0;},surfaceDetail:{mode:'source-polygon-contained-animated-ripple-and-reflection',effectPonds,originalFootprint:true,extraWaterMeshes:0,illustrative:true},source:p.source,rejected:p.rejected,rendered:p.rendered,clearanceAudit:p.clearanceAudit,ledger:p.ledger,reasons:p.reasons,mode:p.mode,footprints:p.ponds.map(q=>({x:q.x,z:q.z,radius:q.radius,kind:'mapped-pond'}))};
 }

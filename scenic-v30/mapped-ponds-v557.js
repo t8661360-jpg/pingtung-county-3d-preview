@@ -18,22 +18,48 @@ export function decodePonds(encoded){
 }
 export const MAPPED_PONDS=decodePonds(POND_PACKED);
 import {polygonCellCover} from './continuity-v563.js?v=v563';
-export function planMappedPonds(ponds,{geo,landAt,heightAt,clear}){
- const out=[],rejected={overlap:0,invalid:0,clearance:0,terrain:0},clearanceAudit={circleAccepted:0,polygonRecovered:0,polygonRejected:0,cellSamples:0,budgetRejected:0};
+import {exactCellCover} from './footprint-support-v566.js?v=v566';
+export function planMappedPonds(ponds,{geo,landAt,heightAt,clear,diagnose}){
+ const out=[],rejected={overlap:0,invalid:0,clearance:0,terrain:0},clearanceAudit={circleAccepted:0,polygonRecovered:0,polygonRejected:0,cellSamples:0,budgetRejected:0,legacyRecovered:0,legacyCellSamples:0,exactRecovered:0,exactRejected:0,exactCellSamples:0,exactStep:.025,margin:.025,exactBudget:6000},ledger=[],reasons={};
+ const reject=(entry,kind,reason)=>{rejected[kind]++;reasons[reason]=(reasons[reason]??0)+1;ledger.push({...entry,status:'rejected',kind,reason});};
  for(const pond of ponds){
+  const source=Array.isArray(pond.ring)?pond.ring:null,entry={id:pond.id,sourceVertices:source?.length??0,sourceCenter:source?.length&&source.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))?source.reduce((n,p)=>[n[0]+p[0]/source.length,n[1]+p[1]/source.length],[0,0]):null};
   // One generalized source ring touches two others by <8 m²; do not double-render.
-  if(pond.id===998672588){rejected.overlap++;continue;}
+  if(pond.id===998672588){reject(entry,'overlap','source-generalization-overlap');continue;}
+  if(!entry.sourceCenter||source.length<3){reject(entry,'invalid','invalid-source-ring');continue;}
   const ring=pond.ring.map(p=>geo(...p));
-  if(ring.length<3||ring.some(p=>!p.every(Number.isFinite))){rejected.invalid++;continue;}
+  if(ring.length<3||ring.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite))){reject(entry,'invalid','invalid-projection');continue;}
   const x=ring.reduce((n,p)=>n+p[0],0)/ring.length,z=ring.reduce((n,p)=>n+p[1],0)/ring.length;
-  const radius=Math.max(...ring.map(p=>Math.hypot(p[0]-x,p[1]-z)));
+  entry.worldCenter=[x,z];const radius=Math.max(...ring.map(p=>Math.hypot(p[0]-x,p[1]-z)));
   const samples=[[x,z]];
   for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length],n=Math.max(1,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.035));for(let k=0;k<n;k++){const t=k/n,p=[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];samples.push(p,[(p[0]+x)/2,(p[1]+z)/2]);}}
   const heights=samples.map(p=>heightAt(...p));
-  if(!samples.every(p=>landAt(...p)==='main')||!heights.every(Number.isFinite)||Math.max(...heights)-Math.min(...heights)>.10){rejected.terrain++;continue;}
+  entry.terrainSamples=samples.length;
+  if(!samples.every(p=>landAt(...p)==='main')){reject(entry,'terrain','not-mainland');continue;}
+  if(!heights.every(Number.isFinite)){reject(entry,'terrain','unknown-height');continue;}
+  entry.heightRange=Math.max(...heights)-Math.min(...heights);
+  if(entry.heightRange>.10){reject(entry,'terrain','terrain-range');continue;}
+  let method='circle';
   if(clear(x,z,radius+.025))clearanceAudit.circleAccepted++;
-  else {const fit=polygonCellCover(ring,clear);clearanceAudit.cellSamples+=fit.samples;if(!fit.ok){clearanceAudit.polygonRejected++;if(fit.reason==='budget')clearanceAudit.budgetRejected++;rejected.clearance++;continue;}clearanceAudit.polygonRecovered++;}
+  else {
+   const legacy=polygonCellCover(ring,clear);clearanceAudit.legacyCellSamples+=legacy.samples;entry.legacy={ok:legacy.ok,reason:legacy.reason,samples:legacy.samples};
+   if(legacy.ok){clearanceAudit.legacyRecovered++;method='legacy-cell';}
+   else {
+    // Same margin, finer disks on cells that actually intersect the original ring.
+    const fit=exactCellCover(ring,clear,{step:clearanceAudit.exactStep,margin:clearanceAudit.margin,budget:clearanceAudit.exactBudget});
+    clearanceAudit.exactCellSamples+=fit.samples;entry.exact={ok:fit.ok,reason:fit.reason,samples:fit.samples,failedPoint:fit.failedPoint??null,radius:fit.radius??null};
+    if(!fit.ok){
+     clearanceAudit.polygonRejected++;clearanceAudit.exactRejected++;if(fit.reason==='budget')clearanceAudit.budgetRejected++;
+     const reason=fit.reason==='clearance'&&fit.failedPoint&&typeof diagnose==='function'?(diagnose(...fit.failedPoint,fit.radius)||'clearance-unspecified'):fit.reason==='clearance'?'clearance-unspecified':'refine-'+fit.reason;
+     reject(entry,'clearance',reason);continue;
+    }
+    clearanceAudit.exactRecovered++;method='exact-cell';
+   }
+   clearanceAudit.polygonRecovered++;
+  }
+  ledger.push({...entry,status:'rendered',method});
   out.push({id:pond.id,ring,x,z,radius,y:Math.max(...heights)+.018});
  }
- return {ponds:out,source:ponds.length,rejected,rendered:out.length,clearanceAudit,mode:'osm-mapped-pond-outline-illustrative-surface'};
+ clearanceAudit.cellSamples=clearanceAudit.legacyCellSamples+clearanceAudit.exactCellSamples;
+ return {ponds:out,source:ponds.length,rejected,rendered:out.length,clearanceAudit,ledger,reasons,mode:'osm-mapped-pond-outline-illustrative-surface'};
 }
