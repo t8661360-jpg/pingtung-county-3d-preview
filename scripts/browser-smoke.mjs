@@ -1,9 +1,12 @@
 import {chromium} from 'playwright';
-import {mkdirSync,writeFileSync} from 'node:fs';
+import {mkdirSync,writeFileSync,renameSync} from 'node:fs';
 import assert from 'node:assert/strict';
 mkdirSync('audit-output/screens',{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 const results=[];
+// Preserve completed device evidence if the runner is terminated during the next device.
+// An incomplete file is not a release pass: the workflow and both device receipts are required.
+const checkpoint=()=>{writeFileSync('audit-output/browser.json.tmp',JSON.stringify(results,null,2));renameSync('audit-output/browser.json.tmp','audit-output/browser.json');};
 try{
  for(const [label,viewport,touch] of [['desktop',{width:1440,height:900},false],['mobile',{width:390,height:844},true]]){
   const context=await browser.newContext({viewport,hasTouch:touch,isMobile:touch,deviceScaleFactor:1});
@@ -254,7 +257,8 @@ try{
    assert.equal(errors.length,0,errors.join('\n'));
    results.push({label,status:'passed',diagnostics:{...status,groundContactStart:groundStart,groundContactArrival:groundArrival,wheelchairContact,restoredWalk,ecologyViews,railContact}});
   }catch(e){const diagnostics=await page.locator('#world').evaluate(e=>({...e.dataset})).catch(()=>({}));results.push({label,status:'failed',error:String(e),errors,diagnostics});await page.screenshot({path:'audit-output/screens/'+label+'-failure.png',timeout:10000}).catch(()=>{});}
+  checkpoint();console.log('Completed viewport: '+label+' '+results.at(-1)?.status);
   await context.close();
  }
-}finally{await browser.close();writeFileSync('audit-output/browser.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results));}
-if(results.some(r=>r.status!=='passed'))process.exitCode=1;
+}finally{checkpoint();await browser.close();console.log(JSON.stringify(results));}
+if(results.length!==2||new Set(results.map(r=>r.label)).size!==2||!['desktop','mobile'].every(label=>results.some(r=>r.label===label&&r.status==='passed')))process.exitCode=1;

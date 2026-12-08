@@ -77,7 +77,8 @@ jobs:
   browser-smoke:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # V5.78 reached the old 20-minute limit after 106 screenshots; retain every check.
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
