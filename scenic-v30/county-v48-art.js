@@ -26,17 +26,18 @@ const VENUE_OFFSETS={
  hengchun:[[0,0]],jiuru:[[0,0]],zhutian:[[0,0]],xiaoliuqiu:[[0,0]]
 };
 export const ORIGINAL_STYLE_REV='a41f12ba91838b7cfc317cc2b799aab98eb3bf74';
-export function mountOriginalTownArt(world,{centers,localities,routes,raster,heightAt,reserved=[],plotClear=()=>true}){
+export function mountOriginalTownArt(world,{centers,localities,routes,raster,heightAt,reserved=[],plotClear=()=>true,sceneryClear=()=>true}){
  const footprints=[],landmarks=[],siteSpots=[],used=[],venueLayouts=[],foundations=[];
  const tier=2.25;
  const ringSamples=(x,z,r)=>Array.from({length:12},(_,k)=>[x+Math.cos(k*Math.PI/6)*r,z+Math.sin(k*Math.PI/6)*r]);
- const findPlot=(center,town,r,range)=>{
+ const findPlot=(center,town,r,range,optionalScenery=false)=>{
   for(let d=0;d<=range;d+=.4)for(let k=0;k<20;k++){
    const a=k*Math.PI/10,p=[center[0]+Math.cos(a)*d,center[1]+Math.sin(a)*d];
    if(raster(...p)!==town||heightAt(...p)>.45||!hasClearFootprint(p,r,routes))continue;
    if(!ringSamples(...p,r).every(q=>raster(...q)===town&&Math.abs(heightAt(...q)-heightAt(...p))<.14))continue;
    if([...used,...reserved].some(({point,radius})=>Math.hypot(p[0]-point[0],p[1]-point[1])<r+radius+.35))continue;
    if(!plotClear(...p,r))continue;
+   if(optionalScenery&&!sceneryClear(...p,r,'optional-street-plot'))continue;
    used.push({point:p,radius:r});return p;
   }
   return null;
@@ -62,7 +63,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
  function tree(parent,x,z,size=1){
   parent.updateWorldMatrix(true,false);
   const pos=parent.localToWorld(new THREE.Vector3(x,0,z));
-  if(isProtectedRoad(pos.x,pos.z,.49))return;
+  if(isProtectedRoad(pos.x,pos.z,.49)||!sceneryClear(pos.x,pos.z,Math.max(.49*tier,.15*size*tier),'tree'))return;
   registerObstacle(pos.x,pos.z,.15*size,'tree');
   const v=Math.sin(pos.x*127.1+pos.z*311.7)*43758.5453;
   const seed=v-Math.floor(v),a=seed*Math.PI*2,k=Math.min(3,Math.floor(seed*4));
@@ -75,7 +76,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
   top.scale.set(size*.96,size*stretch,size);top.rotation.y=a+.8;
  }
 
- function palm(parent,x,z,size=1){parent.updateWorldMatrix(true,false);const pos=parent.localToWorld(new THREE.Vector3(x,0,z));if(isRoadClearance(pos.x,pos.z,.47))return;registerObstacle(pos.x,pos.z,.15*size,'palm');const trunk=cylinder(parent,.035*size,.06*size,.67*size,8,m.trunk,x,.34*size,z);trunk.rotation.z=.12;for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=mesh(parent,new THREE.ConeGeometry(.13*size,.56*size,3),i%2?m.leaf:m.leaf2,x+Math.sin(a)*.18*size,.76*size,z+Math.cos(a)*.18*size);leaf.rotation.z=Math.sin(a)*1.1;leaf.rotation.x=Math.cos(a)*1.1}}
+ function palm(parent,x,z,size=1){parent.updateWorldMatrix(true,false);const pos=parent.localToWorld(new THREE.Vector3(x,0,z));if(isRoadClearance(pos.x,pos.z,.47)||!sceneryClear(pos.x,pos.z,Math.max(.47*tier,.15*size*tier),'palm'))return;registerObstacle(pos.x,pos.z,.15*size,'palm');const trunk=cylinder(parent,.035*size,.06*size,.67*size,8,m.trunk,x,.34*size,z);trunk.rotation.z=.12;for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=mesh(parent,new THREE.ConeGeometry(.13*size,.56*size,3),i%2?m.leaf:m.leaf2,x+Math.sin(a)*.18*size,.76*size,z+Math.cos(a)*.18*size);leaf.rotation.z=Math.sin(a)*1.1;leaf.rotation.x=Math.cos(a)*1.1}}
  // Original hand-built building vocabulary.
  const hits=[],flags=new Map(),highlight=new Map(),animations=[];
  function makeLabel(txt,w=1.6,accent='#2f6d5b'){
@@ -222,7 +223,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
  // 23 other towns do not invent welfare halls: they inherit original street houses and park trees.
  for(const [i,t] of localities.entries()){
   if(siteSpots.some(x=>x.town===t.id))continue;
-  const p=findPlot(t.center,t.id,2.8,9);if(!p)continue;
+  const p=findPlot(t.center,t.id,2.8,9,true);if(!p)continue;
   const g=new THREE.Group();g.position.set(p[0],heightAt(...p),p[1]);g.scale.setScalar(tier*.76);world.add(g);
   cylinder(g,1.35,1.35,.065,32,m.pale,0,.01,0);
   for(let j=0;j<3;j++){
@@ -239,7 +240,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
   for(let k=0;k<5;k++){
    const a=k*1.49+i*.72,dist=6.8+(k%2)*3.55;
    const aim=[t.point[0]+Math.cos(a)*dist,t.point[1]+Math.sin(a)*dist];
-   const point=findPlot(aim,t.town,1.55,3.4);
+   const point=findPlot(aim,t.town,1.55,3.4,true);
    if(!point)continue;
    const park=new THREE.Group();park.position.set(point[0],heightAt(...point),point[1]);world.add(park);
    cylinder(park,1.03,1.03,.055,32,m.pale,0,.026,0);
@@ -262,7 +263,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
    if(raster(...point)!==t.id||!hasClearFootprint(point,.82,routes))continue;
    if([...used,...reserved].some(o=>Math.hypot(point[0]-o.point[0],point[1]-o.point[1])<o.radius+.59))continue;
    if(!ringSamples(...point,.54).every(q=>raster(...q)===t.id&&Math.abs(heightAt(...q)-heightAt(...point))<.26))continue;
-   if(!plotClear(...point,.82))continue;
+   if(!plotClear(...point,.82)||!sceneryClear(...point,Math.max(.82,.49*tier),'greenbelt-cluster'))continue;
    const parent=new THREE.Group();parent.position.set(point[0],heightAt(...point),point[1]);world.add(parent);
    tree(parent,0,0,.94+j%3*.15);
    if(count++%5===0)for(const x of [-.22,.24])ball(parent,.09,m.roof2,x,.08,.16,0);

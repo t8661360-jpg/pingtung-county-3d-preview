@@ -87,7 +87,8 @@ import {VENUE_PINS} from './county-content.js';
 import {COUNTY_SHORES} from './county-v48-shore.js?v=v535';
 import {mountCoastalDisplayDatum} from './coastal-render-datum-art.js?v=v568';
 import {mountOriginalCountyTrain} from './county-v48-train.js?v=v577';
-import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v560';
+import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v588';
+ import {decorativeRoadGuard} from './decorative-road-guard-v588.js?v=v588';
 import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
 import {makeGangkouRiver} from './gangkou-river-model.js';
 import {SHUIDILIAO_JUNCTION} from './official-road-patches.js?v=v523-north-approaches';
@@ -1002,7 +1003,13 @@ try{
  host.dataset.v541Places=JSON.stringify(placesV541.entries.map(({id,name,placed,point,anchor,offset,scale,placementMode,reason})=>({id,name,placed,point,anchor,offset,scale,placementMode,reason})));host.dataset.fixedLandmarkAudit=JSON.stringify(placesV541.fixedAudit);
  host.dataset.v541BoundaryEdges=String(placesV541.segments);
  host.dataset.landmarkLodAudit=JSON.stringify(placesV541.lod.audit());
- const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>plotWet(x,z)?null:townAt(x,z),heightAt,reserved,plotClear});
+ const referencePaths=[{name:'台24線',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:TAI24_SOURCE.points.map(p=>geo(...p))},{name:'台9線東段',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:TAI9_EAST.points.map(p=>geo(...p))},...EXTRA_PROVINCIAL.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:v.points.map(p=>geo(...p))}))];
+ const hengchunReferences=hengchunRoadReferences();
+ const hengchunSurfaces=hengchunReferences.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:v.points.map(p=>geo(...p))}));
+ const nationalSelection=selectNationalSurfacePaths(NATIONAL3_EDGES,geo,TRANSPORT_STYLE.roadFull/2);
+ const decorativeGuard=decorativeRoadGuard([...referencePaths,...hengchunSurfaces,...nationalSelection.paths]);
+ const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>plotWet(x,z)?null:townAt(x,z),heightAt,reserved,plotClear,sceneryClear:decorativeGuard.check});
+ host.dataset.decorativeSourceRoadGuard=JSON.stringify(decorativeGuard.audit());
  host.dataset.plotWaterAudit=JSON.stringify({accepted:originalArt.plots.length,rejected:rejectedWaterPlots,unsafe:originalArt.plots.filter(p=>!dryPlotFootprint(...p.point,p.radius,plotWet,hydroCorridors)).length});
  originalArt.footprints.push(...placesV541.footprints,...harborSource.footprints.map(f=>({x:f.point[0],z:f.point[1],radius:f.radius})),...(gateGround?[{x:gatePos[0],z:gatePos[1],radius:gatePlacement.radius}]:[]));
  if(modelOnGround)originalArt.footprints.push({x:towerAnchor[0],z:towerAnchor[1],radius:towerPlacement.radius});
@@ -1058,10 +1065,7 @@ try{
  originalArt.footprints.push(...landscapeMosaic.footprints);
  host.dataset.artFields=String(landscapeMosaic.fields);host.dataset.artForest=String(landscapeMosaic.trees);
  // Audit lines expose the existing source-derived route and the displaced game route without moving the pawn or trains.
- const referencePaths=[{name:'台24線',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:TAI24_SOURCE.points.map(p=>geo(...p))},{name:'台9線東段',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:TAI9_EAST.points.map(p=>geo(...p))},...EXTRA_PROVINCIAL.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:v.points.map(p=>geo(...p))}))];
- const hengchunReferences=hengchunRoadReferences();
  host.dataset.hengchunRoadReferences=JSON.stringify({parts:hengchunReferences.map(({name,component,points})=>({name,component,vertices:points.length})),missingConnections:HENGCHUN_ROAD_RECEIPT.missingConnections,countyRoutes:HENGCHUN_ROAD_RECEIPT.countyRoutes});
- const hengchunSurfaces=hengchunReferences.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:v.points.map(p=>geo(...p))}));
  // Use actual existing visual widths, not the much larger gameplay collision
  // reserve. Never assume a crossing with existing roads is at grade.
  const existingRoadClear=makeRouteClearance([{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.04},...finishedRoads.map((points,i)=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04}]);
@@ -1074,7 +1078,6 @@ try{
  host.dataset.hengchunRoadSurfaces=JSON.stringify(sourceRoadStats.filter(v=>hengchunReferences.some(h=>h.name===v.name)));
  // Only explicitly surface-classified source edges can become terrain-fit
  // decorative pavement. Unknown structures remain independent overview symbols.
- const nationalSelection=selectNationalSurfacePaths(NATIONAL3_EDGES,geo,TRANSPORT_STYLE.roadFull/2);
  const provincialClear=makeRouteClearance([...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:p.halfWidth,buffer:.04})));
  const acceptedNational=[];
  const nationalClearanceClasses=(x,z,r)=>{const reasons=sourceClearanceClasses(x,z,r);if(!provincialClear([x,z],r))reasons.push('provincial-source');return reasons;};
