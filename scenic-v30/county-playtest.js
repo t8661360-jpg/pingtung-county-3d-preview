@@ -31,7 +31,7 @@ import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
 import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
 import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
 import {makeRouteClearance} from './route-clearance-index.js?v=v531';
-import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v590-cover';
+import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v596-cover';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
 import {mountSourceRoads} from './source-road-v530-art.js?v=v594';
@@ -79,7 +79,7 @@ import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js'
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v566';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
-import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v592-water';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v596-cover';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import {createMotionContactAudit} from './motion-contact-audit-v590.js?v=v593-chair';
@@ -1643,7 +1643,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   host.dataset.nanwanDetail=nanwanPreview?'active':'off';
   if(creekPreview)neishiDetail.render(r,cam.aspect,cameraZoom,mobileArt);
   else if(nanwanPreview)nanwanDetail.render(r,cam.aspect,cameraZoom,mobileArt,reduceMotion.matches?1.8:clock);
-  else {r.render(sc,cam);if(contactAuditEnabled)host.dataset.waterRippleMaterial=JSON.stringify(finish.waterRippleReceipt());host.dataset.lightingFrame=JSON.stringify({mode:lightRig.mode,mood:host.dataset.lightingMood,target:sun.target.position.toArray(),position:sun.position.toArray(),direction:countyAirSunDirection.toArray(),focus:[...p],fogDensity:sc.fog.density,fogTarget:lightRig.fogTarget,exposure:r.toneMappingExposure,sunPower:sun.intensity,fillPower:skyFill.intensity,artistic:true,rendered:true});if(contactAuditEnabled&&motionAudit){motionAudit.observe(startPos,pos,contactFrame);host.dataset.motionContactAudit=JSON.stringify(motionAudit.snapshot());}}
+  else {r.render(sc,cam);if(contactAuditEnabled){host.dataset.waterRippleMaterial=JSON.stringify(finish.waterRippleReceipt());host.dataset.forestDetailMaterial=JSON.stringify(finish.forestDetailReceipt());}host.dataset.lightingFrame=JSON.stringify({mode:lightRig.mode,mood:host.dataset.lightingMood,target:sun.target.position.toArray(),position:sun.position.toArray(),direction:countyAirSunDirection.toArray(),focus:[...p],fogDensity:sc.fog.density,fogTarget:lightRig.fogTarget,exposure:r.toneMappingExposure,sunPower:sun.intensity,fillPower:skyFill.intensity,artistic:true,rendered:true});if(contactAuditEnabled&&motionAudit){motionAudit.observe(startPos,pos,contactFrame);host.dataset.motionContactAudit=JSON.stringify(motionAudit.snapshot());}}
   if(host.dataset.webglContext==='restoring')host.dataset.webglContext='active';
   const measuredAt=performance.now(),stats=governor.observe(measuredAt,r.info);if(stats&&measuredAt-perfReportAt>=500){perfReportAt=measuredAt;host.dataset.renderPerformance=JSON.stringify({...stats,viewportDpr:r.getPixelRatio(),scene:creekPreview?'neishi-detail':nanwanPreview?'nanwan-detail':'county',context:host.dataset.webglContext});isolatedQA.update(stats);}
   if(++perfTick%60===0)host.dataset.renderBudget=JSON.stringify({drawCalls:r.info.render.calls,triangles:r.info.render.triangles,ecologyVisible:ecoVisible,viewportDpr:r.getPixelRatio(),mode:'sampled-render-budget-not-fps'});

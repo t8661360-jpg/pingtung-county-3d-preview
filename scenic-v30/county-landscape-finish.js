@@ -3,6 +3,7 @@ import {continuousRoadRibbon,renderRoadLine} from './road-ribbon-topology.js?v=v
 import {ribbonWidthAudit} from './unified-transport-scale.js?v=v537';
 import {overpassShellSection} from './fangliao-overpass-profile.js?v=v526';
 import {patchWaterRipple} from './water-ripple-v592.js?v=v592';
+import {patchCoverSurfaceDetail} from './cover-surface-detail-v596.js?v=v596';
 
 // Style pass only. Use continuous world-space materials across township polygons.
 // No terrain heights, real coordinates, route geometry, or walking masks are changed.
@@ -19,7 +20,7 @@ function finish(material,style,shaderCode,header=''){
  return material;
 }
 export function landscapeMaterials({decorativeFields=true,sourceCover=null}={}){
- const waterTime={value:0};
+ const waterTime={value:0};let coverPrograms=0;
  // Stable world-space value noise; all materials share one coordinate system.
  const noiseGLSL=`
  float artHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -76,10 +77,11 @@ export function landscapeMaterials({decorativeFields=true,sourceCover=null}={}){
    const prior=material.onBeforeCompile,key=material.customProgramCacheKey.bind(material);
    material.onBeforeCompile=function(s,r){prior.call(this,s,r);s.uniforms.coverMap={value:sourceCover.texture};s.uniforms.coverClassMap={value:sourceCover.classTexture};s.uniforms.coverBounds={value:sourceCover.bounds};s.uniforms.forestCanopyMap={value:sourceCover.forestCanopy};
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D coverMap;uniform sampler2D coverClassMap;uniform sampler2D forestCanopyMap;uniform vec4 coverBounds;').replace('#include <color_fragment>',`#include <color_fragment>\n vec2 coverUV=(countyWorld.xz-coverBounds.xy)/coverBounds.zw;\n if(all(greaterThanEqual(coverUV,vec2(0.)))&&all(lessThanEqual(coverUV,vec2(1.)))){vec4 landCover=texture2D(coverMap,coverUV);diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.64),vec3(1.40),landCover.rgb),landCover.a*.84);\n vec4 lc=texture2D(coverClassMap,coverUV);\n float cropMask=smoothstep(.48,.94,lc.r);\n vec2 cropP=mat2(.95,-.312,.312,.95)*countyWorld.xz;\n float cropTone=artHash(floor(cropP/vec2(.75,.58))+23.);\n float cropDetail=1.-smoothstep(.025,.17,length(fwidth(cropP)));\n float rowPhase=(cropTone>.5?cropP.x:cropP.y)*70.;\n float cropRows=mix(.5,.5+.5*sin(rowPhase),1.-smoothstep(.65,2.5,fwidth(rowPhase)));\n vec2 cropTile=fract(cropP/vec2(.75,.58));\n float cropBank=1.-smoothstep(.018,.085,min(min(cropTile.x,1.-cropTile.x),min(cropTile.y,1.-cropTile.y)));\n diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*mix(vec3(.48,.77,.39),vec3(1.12,1.05,.62),cropTone),cropMask*.78);\n diffuseColor.rgb*=1.-cropMask*cropDetail*(.15*cropRows+.16*cropBank);\n float forestMask=smoothstep(.55,.94,lc.b);\n float grove=artFbm(countyWorld.xz*.65+31.);\n vec3 forestTexel=texture2D(forestCanopyMap,countyWorld.xz/4.8).rgb;\n float forestDetail=1.-smoothstep(.12,.75,length(fwidth(countyWorld.xz)));\n vec3 crownLight=mix(vec3(.48,.58,.48),vec3(1.28,1.23,1.04),forestTexel.r);\n crownLight*=mix(vec3(.86,1.01,.90),vec3(1.16,1.05,.84),forestTexel.g);\n vec3 crownMass=mix(vec3(.76,.89,.74),vec3(1.06,1.11,.93),grove);\n diffuseColor.rgb*=mix(vec3(1.),crownMass*mix(vec3(.87,.95,.86),crownLight,forestDetail*.88),forestMask*.92);\n float urbanMask=smoothstep(.55,.94,lc.g);\n float urbanTone=artNoise(countyWorld.xz*.85+13.);\n diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.88,.86,.80),vec3(1.10,1.06,.97),urbanTone),urbanMask*.38);\n float inlandWater=smoothstep(.55,.96,lc.a);\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.46,.47),inlandWater*.58);}`);
-   };material.customProgramCacheKey=()=>key()+'-worldcover-v562';material.needsUpdate=true;
+    const detailed=patchCoverSurfaceDetail(s.fragmentShader);if(!detailed)throw Error('cover detail shader hooks missing');s.fragmentShader=detailed;coverPrograms++;
+   };material.customProgramCacheKey=()=>key()+'-worldcover-v596';material.needsUpdate=true;
   }
  }
- return {plain,relief,water,setSeconds:n=>{waterTime.value=Number.isFinite(n)?n:0;},waterRippleReceipt:()=>({mode:'two-direction-visual-normal-v592',compiledPrograms:ripplePrograms,seconds:waterTime.value,maxSlope:.093,fadeFootprint:[.10,.48],maxRoughnessDelta:.055,geometryChanged:false,collisionChanged:false,weatherObserved:false})};
+ return {plain,relief,water,forestDetailReceipt:()=>({mode:'rotated-warped-class-gated-canopy-v596',...sourceCover?.forestDetail,compiledPrograms:coverPrograms,forestTextureLookups:1,cropEdgeAntialias:true,extraMeshes:0,sourceClassificationChanged:false,geometryChanged:false,surveyedTrees:false}),setSeconds:n=>{waterTime.value=Number.isFinite(n)?n:0;},waterRippleReceipt:()=>({mode:'two-direction-visual-normal-v592',compiledPrograms:ripplePrograms,seconds:waterTime.value,maxSlope:.093,fadeFootprint:[.10,.48],maxRoughnessDelta:.055,geometryChanged:false,collisionChanged:false,weatherObserved:false})};
 }
 export function addRailSleepers(scene,points){
  const entries=[];

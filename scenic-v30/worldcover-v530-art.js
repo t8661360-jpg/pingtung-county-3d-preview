@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {planCoverScenery} from './worldcover-v530-model.js?v=v531';
 import {buildClassField} from './class-field-v581.js';
-import {forestCanopyTile} from './forest-surface-v559.js?v=v559';
+import {buildForestDetailTile,FOREST_DETAIL} from './cover-surface-detail-v596.js?v=v596';
 import {foundationSkirt} from './ground-contact-v560.js?v=v560';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v560';
 import {fitGroundedStem,groundedAudit,recordRoot} from './grounded-vegetation-v574.js?v=v574';
@@ -14,10 +14,10 @@ export function coverTexture(c,geo){
  const {rgba,classes,receipt}=coverTransition(c.grid,c.w,c.h,palette);
  const t=new T.DataTexture(rgba,c.w,c.h,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;
  const classTexture=new T.DataTexture(classes,c.w,c.h,T.RGBAFormat);classTexture.minFilter=classTexture.magFilter=T.LinearFilter;classTexture.generateMipmaps=false;classTexture.needsUpdate=true;
- const tile=forestCanopyTile();
+ const tile=buildForestDetailTile();
  const forestCanopy=new T.DataTexture(tile.rgba,tile.size,tile.size,T.RGBAFormat);forestCanopy.wrapS=forestCanopy.wrapT=T.RepeatWrapping;forestCanopy.minFilter=T.LinearMipmapLinearFilter;forestCanopy.magFilter=T.LinearFilter;forestCanopy.generateMipmaps=true;forestCanopy.needsUpdate=true;
  const a=geo(c.west,c.north),b=geo(c.west+c.w*c.dx,c.north+c.h*c.dy);
- return {texture:t,classTexture,forestCanopy,receipt,bounds:new T.Vector4(a[0],a[1],b[0]-a[0],b[1]-a[1])};
+ return {texture:t,classTexture,forestCanopy,forestDetail:{...FOREST_DETAIL,bytes:tile.rgba.byteLength},receipt,bounds:new T.Vector4(a[0],a[1],b[0]-a[0],b[1]-a[1])};
 }
 export function mountCoverScenery(scene,cover,opts){
  const data=planCoverScenery(cover,opts),g=new T.Group();g.name='ESA WorldCover 2021 類別縮景（田區及建物非實測）';scene.add(g);
