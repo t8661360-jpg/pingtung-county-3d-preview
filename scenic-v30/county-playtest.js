@@ -125,7 +125,7 @@ import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
 import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v587-batch';
 import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
-import {mountHarborBuildings} from './harbor-source-v564-art.js?v=v594';
+import {mountHarborBuildings} from './harbor-source-v564-art.js?v=facade-detail';
 import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v585';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v562';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
