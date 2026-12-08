@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {harborSurfaceIndex,fitHarborVessel} from './fangliao-vessel-support-v582.js';
+import {harborSurfaceIndex} from './fangliao-vessel-support-v582.js';
+import {hullFootprint,fitDecorativeBerth} from './fangliao-berth-clearance-v582.js';
 // Apply the union of water masks. The CPU walking exclusion and exact basin
 // can now be shared by the visible top, relief and raised display base.
 // Additional masks retain the existing sea-side and revetment cuts.
@@ -114,6 +115,8 @@ export function addFangliaoHarbor(scene,m,sharedWater){
   }
  }
  const surfaceAt=harborSurfaceIndex(wg.attributes.position.array,wg.index.array),vessels=[];
+ const projectedFootprint=root=>{root.updateWorldMatrix(true,true);const pts=[];root.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){const v=new T.Vector3().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);pts.push([v.x,v.z]);}});return hullFootprint(pts);};
+ const obstacles=group.children.map(projectedFootprint).filter(Boolean),fixedObstacleCount=obstacles.length;
  let used=0;
  for(const [[x,z],[u,v]] of m.boats){
   const cx=(x+u)/2,cz=(z+v)/2,length=Math.hypot(u-x,v-z);
@@ -123,18 +126,20 @@ export function addFangliaoHarbor(scene,m,sharedWater){
   const outline=new T.Shape([[-.73,-.5],[.73,-.5],[1,.2],[.53,.38],[0,.57],[-.53,.38],[-1,.2]].map(([a,b])=>new T.Vector2(a*w/2,-b*l)));
   const geom=new T.ExtrudeGeometry(outline,{depth:.044,bevelEnabled:true,bevelSegments:1,bevelSize:.012,bevelThickness:.01,steps:1});geom.rotateX(-Math.PI/2);
   geom.computeBoundingBox();const {min,max}=geom.boundingBox;
-  const fit=fitHarborVessel({point:[cx,cz],heading:Math.atan2(u-x,v-z),bounds:{min:min.toArray(),max:max.toArray()},waterAt:(x,z)=>m.water(x,z),surfaceAt});
-  if(!fit.placed){geom.dispose();vessels.push(fit);continue;}
-  g.position.set(cx,fit.y,cz);g.rotation.y=fit.heading;g.scale.setScalar(fit.scale);group.add(g);
   const hull=new T.Mesh(geom,mat(['#a24f46','#345f62','#596f93'][used%3]));hull.castShadow=true;g.add(hull);
   box(g,w*.78,.011,l*.73,0,.05,-l*.020,'#d9d0ae');
   box(g,w*.62,.048,l*.25,0,.078,-l*.23,'#f0e6ce');
   box(g,w*.51,.012,.008,0,.079,-l*.099,'#455c58');
   box(g,.009,.10,.009,-w*.1,.118,-l*.22,'#768472');
   box(g,w*.49,.014,l*.29,0,.064,l*.15,'#857f68');
+  const localRing=projectedFootprint(g);
+  const fit=fitDecorativeBerth({point:[cx,cz],heading:Math.atan2(u-x,v-z),bounds:{min:min.toArray(),max:max.toArray()},localRing,waterRing:m.rim,waterAt:(x,z)=>m.water(x,z),surfaceAt,obstacles});
+  if(!fit.placed){g.traverse(o=>{if(o.isMesh)o.geometry.dispose();});vessels.push(fit);continue;}
+  g.position.set(fit.point[0],fit.y,fit.point[1]);g.rotation.y=fit.heading;g.scale.setScalar(fit.scale);group.add(g);
   hull.updateWorldMatrix(true,false);const bounds=new T.Box3().setFromObject(hull,true);const error=Math.max(Math.abs(bounds.min.y-fit.bottom),Math.abs(bounds.max.y-fit.top));
   if(!Number.isFinite(error)||error>2e-5){g.removeFromParent();vessels.push({...fit,placed:false,reason:'actual-hull-height-mismatch',error});continue;}
-  vessels.push({...fit,actualBottom:bounds.min.y,actualTop:bounds.max.y,error});used++;
+  const actualRing=projectedFootprint(g);if(!actualRing){g.removeFromParent();vessels.push({...fit,placed:false,reason:'missing-actual-boat-footprint'});continue;}
+  obstacles.push(actualRing);vessels.push({...fit,actualBottom:bounds.min.y,actualTop:bounds.max.y,error,actualFootprintVertices:actualRing.length});used++;
  }
- return {boats:used,waterVertices:m.rim.length,vesselSupport:{mode:'rendered-water-triangle-hull-envelope',sourceCandidates:m.boats.length,placed:used,unresolved:m.boats.length-used,waterTriangles:wg.index.count/3,entries:vessels,engineeringSurvey:false}};
+ return {boats:used,waterVertices:m.rim.length,vesselSupport:{mode:'rendered-water-triangle-hull-envelope',sourceCandidates:m.boats.length,placed:used,unresolved:m.boats.length-used,waterTriangles:wg.index.count/3,entries:vessels,fixedObstacleCount,berthAdjustmentLimit:.09,engineeringSurvey:false}};
 }

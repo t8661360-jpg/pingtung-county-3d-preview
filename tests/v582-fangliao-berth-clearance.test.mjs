@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {hullFootprint,fitDecorativeBerth} from '../scenic-v30/fangliao-berth-clearance-v582.js';
+const waterRing=[[0,0],[1,0],[1,1],[0,1]],b={min:[-.045,-.01,-.12],max:[.045,.054,.13]},localRing=hullFootprint([[-.045,-.12],[.045,-.12],[.045,.13],[-.045,.13],[0,0],[-.045,-.12]]);
+const p={point:[.4,.4],heading:0,bounds:b,localRing,waterRing,waterAt:(x,z)=>x>0&&x<1&&z>0&&z<1,surfaceAt:()=>-.22};
+test('actual projected footprint and safe source slot retain original anchor',()=>{const r=fitDecorativeBerth(p);assert.equal(r.placed,true);assert.equal(r.offset,0);assert.deepEqual(r.point,p.point);assert.equal(r.samples,9*r.cells);assert.equal(localRing.length,4);assert.equal(hullFootprint([[0,0],[1,1],[2,2]]),null);});
+test('decorative berth avoids real dock envelopes without hiding offset',()=>{const dock=[[.37,.25],[.43,.25],[.43,.55],[.37,.55]];const r=fitDecorativeBerth({...p,obstacles:[dock]});assert.equal(r.placed,true);assert.ok(r.offset>0&&r.offset<=.090000001);assert.deepEqual(r.anchor,p.point);assert.ok(r.obstacleRejected>0);assert.equal(fitDecorativeBerth({...p,obstacles:[waterRing]}).placed,false);assert.equal(fitDecorativeBerth({...p,maxOffset:0,obstacles:[dock]}).placed,false);assert.equal(fitDecorativeBerth({...p,surfaceAt:()=>NaN}).placed,false);assert.equal(fitDecorativeBerth({...p,maxOffset:.12}).placed,false);});
