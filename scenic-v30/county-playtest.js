@@ -12,6 +12,7 @@ import {strataTint} from './scene-qa-v571-model.js?v=v571';
 import {PingtungAmbientAudio} from './PingtungAmbientAudio.js?v=v562';
 import {mountCountyEcology} from './county-ecology-v562.js?v=v564';
 import {planGateAtAnchor} from './landmark-focus-v564.js?v=v564';
+import {ELUANBI_REFERENCE,planLighthouseAtAnchor} from './eluanbi-source-v579.js';
 import {foundationSkirt} from './ground-contact-v560.js?v=v562';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v565';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
@@ -104,10 +105,10 @@ import {makeNanwanRelief} from './nanwan-relief-model.js';
 import {makeNanwanReliefArt} from './nanwan-relief-art.js';
 import {mountNeishiCreek} from './neishi-creek-art.js';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
-import {FANGSHAN_PORTAL_WORLD,countyTowns,rasterCounty,mapToWorld,worldToMap,geo,railwayPoints as surveyedRailwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=v535';
+import {FANGSHAN_PORTAL_WORLD,countyTowns,rasterCounty,mapToWorld,worldToMap,geo,railwayPoints as surveyedRailwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=v579';
 import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,distanceToRoute,dryRoadSegments,groundedFootpath} from './county-world-model.js';
 import {roundRoute} from './route-rounded-corners.js';
-import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js';
+import {CAPE_BIRD_INFO,placeCapeBird} from './cape-bird.js?v=v579';
 import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537';
 import {TRANSPORT_STYLE,roadScale,railScale} from './unified-transport-scale.js?v=v537';
 import {insideSurveyShore,hillsideRail} from './south-hillside-rail.js?v=20261205-hillside-rail-r3';
@@ -353,78 +354,11 @@ try{
  marketLabel.position.set(marketPoint[0],.55,marketPoint[1]);marketLabel.scale.set(1.05,.30625,1);sc.add(marketLabel);
  const marketPin=new T.Mesh(new T.CylinderGeometry(.023,.023,.26,8),mat('#9d5942'));marketPin.position.set(marketPoint[0],.13,marketPoint[1]);sc.add(marketPin);
  host.dataset.marketReference='120.44256,22.467916';
- // The hand-built miniature uses the southern cape's round white tower and lantern silhouette.
+ // Keep the official reference immutable. Fit the actual model only after natural ground and road masks exist.
  const tower=modelSights.find(d=>d.model==='eluanbi');
- const padSamples=[[-1,-1],[-1,1],[1,-1],[1,1],[0,0]];
- // Preserve the official road. Use the most compact pad only if necessary
- // to keep the original recognizable landmark grounded and clear of traffic.
- let towerPos=null,towerScale=1,towerTarget=null;
- if(tower){
-  for(const scale of [1,.66,.60]){
-   const pad=1.56*scale,radius=2.35*scale;
-   outer:for(let step=0;step<=7;step+=.35)for(let k=0;k<24;k++){
-    const angle=k*Math.PI/12,p=[tower.point[0]+step*Math.cos(angle),tower.point[1]+step*Math.sin(angle)];
-    if(padSamples.every(([x,z])=>townAt(p[0]+x*pad,p[1]+z*pad)==='T04')&&hasClearFootprint(p,radius,routes)){towerPos=p;towerScale=scale;break outer;}
-   }
-   if(towerPos)break;
-  }
- }
- let modelOnGround=false;
- if(towerPos){
-  tower.point=towerPos;
-  const g=new T.Group();g.position.set(towerPos[0],0,towerPos[1]);g.scale.setScalar(towerScale);sc.add(g);towerTarget=g;
-  const add=(geometry,y,col,z=0)=>{const m=new T.Mesh(geometry,mat(col));m.position.set(0,y,z);g.add(m);};
-  add(new T.BoxGeometry(3.1,.22,3.1),.11,'#c8c2a6');
-  add(new T.CylinderGeometry(.94,1.08,.43,32),.435,'#f5edda');
-  add(new T.CylinderGeometry(.68,.87,3.45,32),2.36,'#fff8e8');
-  add(new T.BoxGeometry(.43,.66,.12),.99,'#395f63',.765);
-  add(new T.BoxGeometry(.20,.48,.10),2.95,'#426365',.693);
-  add(new T.CylinderGeometry(1.03,1.03,.16,32),4.20,'#465d58');
-  add(new T.CylinderGeometry(.56,.56,.73,12),4.62,'#86ada4');
-  for(let i=0;i<8;i++){
-   const angle=i*Math.PI/4;
-   const m=new T.Mesh(new T.BoxGeometry(.09,.76,.09),mat('#3f5652'));
-   m.position.set(.55*Math.cos(angle),4.62,.55*Math.sin(angle));g.add(m);
-  }
-  add(new T.ConeGeometry(.79,.36,24),5.135,'#3f5652');
-  add(new T.SphereGeometry(.075,10,6),5.36,'#bb8847');
-  modelOnGround=true;
- }
- // Park trail inspiration: enter from the inland road, then reach a
- // clearing before the tower plaza. The curve is a game walk, not a GPX route.
- const trailStart=dryEnd.at(-1)?.[1], trailRange=2.55*Math.sqrt(towerScale);
- let parkPath=[];
- if(trailStart&&modelOnGround){
-  for(let i=0;i<20;i++){
-   const a=i*Math.PI/10,end=[towerPos[0]+Math.cos(a)*trailRange,towerPos[1]+Math.sin(a)*trailRange];
-   const path=groundedFootpath(trailStart,end,(x,z)=>{
-    if(Math.hypot(x-towerPos[0],z-towerPos[1])<2.08*towerScale)return null;
-    return townAt(x,z)==='T04'?'main':null;
-   });
-   if(path.length&&(!parkPath.length||measureRoute(path).length<measureRoute(parkPath).length))parkPath=path;
-  }
- }
- if(parkPath.length){
-  routes.push({points:parkPath,halfWidth:.33,buffer:.3});
-  for(let i=1;i<parkPath.length;i++)bar(parkPath[i-1],parkPath[i],.055,.62,'#d6c99e');
-  for(const [x,z] of parkPath.slice(1,-1)){
-   const corner=new T.Mesh(new T.CylinderGeometry(.28,.28,.077,10),mat('#d6c99e'));corner.position.set(x,.037,z);sc.add(corner);
-  }
- }
- host.dataset.capeFootpath=String(parkPath.length);
- host.dataset.capeLandmarkScale=towerPos?towerScale.toFixed(2):'0';
- // Choose a dry shrub pocket clear of the lawn pad, trail and road.
- let birdPos=null,capeBird=null;
- if(modelOnGround&&parkPath.length){
-  outerBird:for(const radius of [3.65,4.25,5,5.8])for(let k=0;k<24;k++){
-   const a=k*Math.PI/12,p=[towerPos[0]+radius*Math.cos(a),towerPos[1]+radius*Math.sin(a)];
-   if([[0,0],[-.55,0],[.55,0],[0,-.55],[0,.55]].every(([dx,dz])=>townAt(p[0]+dx,p[1]+dz)==='T04')&&hasClearFootprint(p,.73,routes)){
-    birdPos=p;capeBird=placeCapeBird(sc,p);break outerBird;
-   }
-  }
- }
- host.dataset.capeResidentBird=String(Boolean(capeBird));
- host.dataset.lighthouse=String(modelOnGround);
+ const towerAnchor=geo(...ELUANBI_REFERENCE.at),padSamples=[[-1,-1],[-1,1],[1,-1],[1,1],[0,0]];
+ let towerPos=null,towerScale=1,towerTarget=null,modelOnGround=false,parkPath=[],birdPos=null,capeBird=null;
+ let towerPlacement={placed:false,anchor:towerAnchor,point:towerAnchor,offset:0,reason:'not-evaluated',mode:'source-reference-only'};
  // Source-anchored ceremonial gate is built after terrain and water/route masks exist.
  const gateway=modelSights.find(d=>d.model==='donggang-gate');
  let gateGround=false,gatePos=null,gateTarget=null,gatePlacement={placed:false,reason:'not-evaluated'};
@@ -660,6 +594,62 @@ try{
  const stationGround=(x,z)=>{const h=Math.max(hydroGround(x,z),fillBed(x,z),apronHeight(x,z));return !townAt(x,z)&&dryPhysicalMain(x,z)==='main'&&Math.abs(h)<1e-8?-.005:h;};
  const stationRoadEnvelope=routeFootprintIndex([...finishedRoads.map((points,i)=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.008,kind:'road',name:roads[i]?.name??'main-road'})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.008,kind:'road',name:'dry-tail'}]);
  const stationTransport=[...stationRoadEnvelope,...built.railEnvelope];
+ // Source-anchored lighthouse, with original tower silhouette and real model plinth.
+ // Use physical dry terrain rather than a bridge height or an arbitrary nearby point.
+ const capeTransport=[...stationTransport,...routeFootprintIndex(PRIMARY_ROAD_SOURCE.flatMap(s=>s.parts.map(p=>({points:p.map(q=>geo(...q)),halfWidth:.087,buffer:.025,kind:'source-road',name:s.name}))))];
+ towerPlacement=planLighthouseAtAnchor(towerAnchor,{groundAt:stationGround,landAt:dryPhysicalMain,townAt,footprintCheck:ring=>footprintConflict(ring,capeTransport),cover:exactCellCover,skirt:foundationSkirt});
+ if(towerPlacement.placed){towerPos=towerPlacement.point;towerScale=towerPlacement.scale;}
+ if(towerPos){
+  const g=new T.Group();g.position.set(towerPos[0],towerPlacement.y,towerPos[1]);g.scale.setScalar(towerScale);sc.add(g);towerTarget=g;
+  const add=(geometry,y,col,z=0)=>{const m=new T.Mesh(geometry,mat(col));m.position.set(0,y,z);g.add(m);};
+  add(new T.BoxGeometry(3.1,.22,3.1),.11,'#c8c2a6');
+  add(new T.CylinderGeometry(.94,1.08,.43,32),.435,'#f5edda');
+  add(new T.CylinderGeometry(.68,.87,3.45,32),2.36,'#fff8e8');
+  add(new T.BoxGeometry(.43,.66,.12),.99,'#395f63',.765);
+  add(new T.BoxGeometry(.20,.48,.10),2.95,'#426365',.693);
+  add(new T.CylinderGeometry(1.03,1.03,.16,32),4.20,'#465d58');
+  add(new T.CylinderGeometry(.56,.56,.73,12),4.62,'#86ada4');
+  for(let i=0;i<8;i++){
+   const angle=i*Math.PI/4;
+   const m=new T.Mesh(new T.BoxGeometry(.09,.76,.09),mat('#3f5652'));
+   m.position.set(.55*Math.cos(angle),4.62,.55*Math.sin(angle));g.add(m);
+  }
+  add(new T.ConeGeometry(.79,.36,24),5.135,'#3f5652');
+  add(new T.SphereGeometry(.075,10,6),5.36,'#bb8847');
+  const buffer={positions:[],indices:[]};appendSkirt(buffer,towerPlacement.foundation);mountSkirts(sc,buffer,new T.MeshStandardMaterial({color:'#c8c2a6',roughness:.94,side:T.DoubleSide}),'鵝鑾鼻燈塔原位地基');
+  modelOnGround=true;
+ }
+
+ // Retain the old illustrative game trail only when its entire new strip can rest on dry natural ground.
+ // This is never a mapped road or a claim of an actual park path.
+ const trailStart=dryEnd.at(-1)?.[1],trailRange=2.55*Math.sqrt(towerScale);
+ if(trailStart&&modelOnGround){
+  for(let i=0;i<20;i++){
+   const a=i*Math.PI/10,end=[towerPos[0]+Math.cos(a)*trailRange,towerPos[1]+Math.sin(a)*trailRange];
+   const path=groundedFootpath(trailStart,end,(x,z)=>Math.hypot(x-towerPos[0],z-towerPos[1])<2.08*towerScale?null:townAt(x,z)==='T04'&&dryPhysicalMain(x,z)==='main'?'main':null);
+   if(path.length&&(!parkPath.length||measureRoute(path).length<measureRoute(parkPath).length))parkPath=path;
+  }
+ }
+ if(parkPath.length>1){
+  const dense=[parkPath[0]],positions=[],indices=[];
+  for(let i=1;i<parkPath.length;i++){const a=parkPath[i-1],b=parkPath[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.06));for(let k=1;k<=n;k++)dense.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]);}
+  let valid=true;
+  for(let i=0;i<dense.length;i++){const p=dense[i],a=dense[Math.max(0,i-1)],b=dense[Math.min(dense.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);if(!(len>1e-8)){valid=false;break;}for(const w of [-.31,0,.31]){const x=p[0]-w*dz/len,z=p[1]+w*dx/len,h=stationGround(x,z);if(dryPhysicalMain(x,z)!=='main'||townAt(x,z)!=='T04'||!Number.isFinite(h)){valid=false;break;}positions.push(x,h+.025,z);}if(!valid)break;if(i){const k=(i-1)*3;for(let j=0;j<2;j++)indices.push(k+j,k+j+3,k+j+1,k+j+1,k+j+3,k+j+4);}}
+  if(valid&&indices.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();const trail=new T.Mesh(g,new T.MeshStandardMaterial({color:'#d6c99e',roughness:.96,side:T.DoubleSide}));trail.name='鵝鑾鼻遊戲示意步道（非實地路線）';trail.receiveShadow=true;sc.add(trail);const route={points:parkPath,halfWidth:.33,buffer:.3};routes.push(route);protection.push(route);}
+  else parkPath=[];
+ }
+ host.dataset.capeFootpath=String(parkPath.length);
+ host.dataset.capeLandmarkScale=towerPos?towerScale.toFixed(3):'0';
+ if(modelOnGround&&parkPath.length){
+  outerBird:for(const radius of [3.65,4.25,5,5.8])for(let k=0;k<24;k++){
+   const a=k*Math.PI/12,p=[towerPos[0]+radius*Math.cos(a),towerPos[1]+radius*Math.sin(a)],y=stationGround(...p);
+   if(Number.isFinite(y)&&[[0,0],[-.55,0],[.55,0],[0,-.55],[0,.55]].every(([dx,dz])=>townAt(p[0]+dx,p[1]+dz)==='T04'&&dryPhysicalMain(p[0]+dx,p[1]+dz)==='main')&&hasClearFootprint(p,.73,routes)){birdPos=p;capeBird=placeCapeBird(sc,p,y);break outerBird;}
+  }
+ }
+ host.dataset.capeResidentBird=String(Boolean(capeBird));host.dataset.lighthouse=String(modelOnGround);
+ const {foundation:towerFoundation,...towerEvidence}=towerPlacement;
+ host.dataset.lighthousePlacement=JSON.stringify({...towerEvidence,reference:ELUANBI_REFERENCE,modelGrounded:modelOnGround,trailMode:parkPath.length?'illustrative-terrain-strip':'unplaced'});
+
  const fittedRailPiers=mountRailPierSupports(sc,built.pierCandidates,(x,z)=>gaoping.inWater(x,z)?{kind:'waterline',y:gaoping.surface(z)}:stationLand(x,z)==='main'?{kind:'ground',y:stationGround(x,z)}:null);
  host.dataset.railPierSupport=JSON.stringify(fittedRailPiers);host.dataset.linbianPiers=String(fittedRailPiers.linbianPiers);host.dataset.pingtungPiers=String(fittedRailPiers.otherPiers);
  const stationBuffer={positions:[],indices:[]},stationReceipts=[];
@@ -996,13 +986,14 @@ try{
  const placesV541=mountV541Places(sc,{geo,townAt,landAt,heightAt,reserved,shore:mainlandShore.map(p=>mapToWorld(...p)),nearWater:(x,z)=>gaoping.inWater(x,z)||[[.4,0],[-.4,0],[0,.4],[0,-.4]].some(([dx,dz])=>gaoping.inWater(x+dx,z+dz)),reduceMotion:()=>reduceMotion.matches,
   clear:(x,z,r)=>plotClear(x,z,r)&&hasClearFootprint([x,z],r,routes)&&hasClearFootprint([x,z],r,v541RoadKeepout),
   clearFixed:(x,z,r)=>plotClear(x,z,r)&&hasClearFootprint([x,z],r,fixedVisualRoads)&&hasClearFootprint([x,z],r,v541RoadKeepout),
-  existing:[{id:'eluanbi',name:'鵝鑾鼻燈塔',town:'T04',point:towerPos??geo(120.85383,21.9015),target:towerTarget,yaw:0},{id:'donglong',name:'東港東隆宮黃金牌樓',town:'T03',point:gatePos??gateAnchor,anchor:gateAnchor,offset:gateGround?0:undefined,scale:gatePlacement.scale,placementMode:gateGround?'fixed-source-anchor':'source-reference-only',reason:gatePlacement.reason,referenceLabel:!gateGround,target:gateTarget,yaw:0},{id:'vase-rock',name:'小琉球花瓶岩',town:'T22',point:vase??vaseRef,target:vaseTarget,yaw:.23,offshore:true},{id:'dajian-peak',name:'墾丁大尖山（岩峰參考）',town:'T04',point:geo(120.8065,21.9565),referenceLabel:true,source:'V5.40 QA M-05a'}]});
+  existing:[{id:'eluanbi',name:'鵝鑾鼻燈塔',town:'T04',point:towerAnchor,anchor:towerAnchor,offset:0,scale:towerPlacement.scale,placementMode:towerPlacement.mode,reason:towerPlacement.reason,referenceLabel:!modelOnGround,source:ELUANBI_REFERENCE.source,target:towerTarget,yaw:0},{id:'donglong',name:'東港東隆宮黃金牌樓',town:'T03',point:gatePos??gateAnchor,anchor:gateAnchor,offset:gateGround?0:undefined,scale:gatePlacement.scale,placementMode:gateGround?'fixed-source-anchor':'source-reference-only',reason:gatePlacement.reason,referenceLabel:!gateGround,target:gateTarget,yaw:0},{id:'vase-rock',name:'小琉球花瓶岩',town:'T22',point:vase??vaseRef,target:vaseTarget,yaw:.23,offshore:true},{id:'dajian-peak',name:'墾丁大尖山（岩峰參考）',town:'T04',point:geo(120.8065,21.9565),referenceLabel:true,source:'V5.40 QA M-05a'}]});
  host.dataset.v541Places=JSON.stringify(placesV541.entries.map(({id,name,placed,point,anchor,offset,scale,placementMode,reason})=>({id,name,placed,point,anchor,offset,scale,placementMode,reason})));host.dataset.fixedLandmarkAudit=JSON.stringify(placesV541.fixedAudit);
  host.dataset.v541BoundaryEdges=String(placesV541.segments);
  host.dataset.landmarkLodAudit=JSON.stringify(placesV541.lod.audit());
  const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>plotWet(x,z)?null:townAt(x,z),heightAt,reserved,plotClear});
  host.dataset.plotWaterAudit=JSON.stringify({accepted:originalArt.plots.length,rejected:rejectedWaterPlots,unsafe:originalArt.plots.filter(p=>!dryPlotFootprint(...p.point,p.radius,plotWet,hydroCorridors)).length});
  originalArt.footprints.push(...placesV541.footprints,...harborSource.footprints.map(f=>({x:f.point[0],z:f.point[1],radius:f.radius})),...(gateGround?[{x:gatePos[0],z:gatePos[1],radius:gatePlacement.radius}]:[]));
+ if(modelOnGround)originalArt.footprints.push({x:towerAnchor[0],z:towerAnchor[1],radius:towerPlacement.radius});
  if(fangliao)originalArt.footprints.push(fangliao.footprint);
  if(landPilot)for(const n of [0,1.18,2.35])originalArt.footprints.push({x:fangshanPortal.point[0]+Math.sin(fangshanPortal.direction)*n,z:fangshanPortal.point[1]+Math.cos(fangshanPortal.direction)*n,radius:1.64});
  host.dataset.venueLayouts=JSON.stringify(originalArt.venueLayouts);

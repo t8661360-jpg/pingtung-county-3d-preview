@@ -6,8 +6,8 @@ export const CAPE_BIRD_INFO=Object.freeze({
  url:'https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21310'
 });
 /** A miniature bird on a planted perch; park-scale gesture, not a population simulation. */
-export function placeCapeBird(scene,point){
- const shrub=new T.Group();shrub.position.set(point[0],0,point[1]);scene.add(shrub);
+export function placeCapeBird(scene,point,groundY=0){
+ const shrub=new T.Group();shrub.position.set(point[0],groundY,point[1]);scene.add(shrub);
  function part(owner,geo,color,x,y,z,sx=1,sy=1,sz=1){
   const m=new T.Mesh(geo,mat(color));m.scale.set(sx,sy,sz);m.position.set(x,y,z);owner.add(m);return m;
  }

@@ -1,3 +1,4 @@
+import {ELUANBI_REFERENCE} from './eluanbi-source-v579.js';
 export const ATLAS_PROFILE='https://www.i-pingtung.com/townshipintroduction';
 export const FERRY_INFO='https://www.dbnsa.gov.tw/zh-TW/PlanTrip/articles?a=162';
 export const RAIL_INFO='https://www.railway.gov.tw/tra-tip-web/tip/tip001/tip126/query';
@@ -65,5 +66,5 @@ export const LOCAL_SIGHTS={
  T01:{name:'勝利星村創意生活園區',description:'屏東市青島街一帶，從黑瓦、低矮磚牆與庭院看舊眷舍。這裡是可走近的遊戲街廓縮景，不代表真實住家或園區室內動線。',source:'https://www.tad.gov.tw/m1.aspx?id=A12-00501&sNo=0001016',at:[120.48449,22.678632],model:'victory-village'},
  T03:{name:'東港東隆宮金牌樓',description:'從金牌樓認識東港迎王平安祭典。東隆宮位在東隆街 21-1 號。此處為遊戲縮景，並非船頭路的屏東縣王船文化館。',source:'https://www.dbnsa.gov.tw/zh-tw/attraction/AttractionPage?a=181',at:[120.44852,22.46314],model:'donggang-gate'},
  T21:{name:'佳冬蕭宅（蕭家古厝）',description:'沿著庭院與堂屋的中軸看五進合院，認識六堆客庄的大宅格局。屏東縣定古蹟；開放狀態請查管理單位。',source:'https://nchdb.boch.gov.tw/assets/advanceSearch/monument/19851127000088',at:[120.5485,22.4108]},
- T04:{name:'鵝鑾鼻燈塔',description:'位於恆春半島南端岬角，1883年竣工啟用，2024年指定為國定古蹟。可沿遊戲步道靠近燈塔。步道與外觀為縮景，不是實地導航或開放資訊。',source:'https://nchdb.boch.gov.tw/assets/overview/monument/20240318000001',at:[120.85383,21.9015],model:'eluanbi'}
+ T04:{name:'鵝鑾鼻燈塔',description:'位於恆春半島南端岬角，1883年竣工啟用，2024年指定為國定古蹟。依遊戲陸地及交通淨空決定是否可呈現步道。步道與外觀為縮景，不是實地導航或開放資訊。',source:'https://nchdb.boch.gov.tw/assets/overview/monument/20240318000001',at:[...ELUANBI_REFERENCE.at],model:'eluanbi'}
 };
