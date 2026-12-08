@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {marketRoof} from './market-roof-v556.js?v=v556';
+import {marketFacadePlan,MARKET_FACADE_COLORS} from './market-facade-v586.js?v=v586';
 import {planWaterBanks} from './shore-transition-model.js?v=v538';
 import {inShape,exteriorWallSegments} from './waterfront-v524-model.js?v=v530';
 import {HARBOR_FOOTPRINTS} from './harbor-source-v564.js?v=v564';
@@ -79,11 +80,27 @@ export function mountWaterfront(scene,m,bay,geo){
   labels.push(sign(g,[(a[0]+end[0])/2,(a[1]+end[1])/2],b.name));
  }
  // The actual mapped footprint replaces the invented rectangular market.
- const walls=new T.ExtrudeGeometry(shape(m.market),{depth:.10,bevelEnabled:false});walls.rotateX(-Math.PI/2);const building=new T.Mesh(walls,mat('#e6d5b6'));building.name='華僑市場來源建築輪廓（牆面示意）';building.position.y=.012;g.add(building);
+ const facade=marketFacadePlan(m.market);
+ if(!facade)throw Error('invalid archived market facade');
+ const wallPos=[],wallColors=[],wallIndex=[],facadePalette=Object.fromEntries(Object.entries(MARKET_FACADE_COLORS).map(([k,c])=>[k,new T.Color(c)]));
+ for(const q of facade.quads){
+  const o=wallPos.length/3,c=facadePalette[q.kind];
+  for(const p of q.vertices){wallPos.push(...p);wallColors.push(c.r,c.g,c.b);}
+  wallIndex.push(o,o+1,o+2,o,o+2,o+3);
+ }
+ // Cap the original volume without moving any wall or roof coordinates.
+ const capTriangles=T.ShapeUtils.triangulateShape(m.market.map(p=>new T.Vector2(...p)),[]);
+ for(const y of [facade.bottom,facade.top])for(const tri of capTriangles){
+  const o=wallPos.length/3,c=facadePalette.trim;
+  for(const i of tri){const [x,z]=m.market[i];wallPos.push(x,y,z);wallColors.push(c.r,c.g,c.b);}wallIndex.push(o,o+1,o+2);
+ }
+ const walls=new T.BufferGeometry();walls.setAttribute('position',new T.Float32BufferAttribute(wallPos,3));walls.setAttribute('color',new T.Float32BufferAttribute(wallColors,3));walls.setIndex(wallIndex);walls.computeVertexNormals();
+ const building=new T.Mesh(walls,new T.MeshStandardMaterial({vertexColors:true,roughness:.88,side:T.DoubleSide}));building.name='華僑市場來源建築輪廓（兩層立面色帶縮景）';g.add(building);
+ const {quads:facadeQuads,...facadeReceipt}=facade;
  const triangles=T.ShapeUtils.triangulateShape(m.market.map(p=>new T.Vector2(...p)),[]);
  const roof=marketRoof(m.market,triangles);
  const surface=(faces,color,name)=>{if(!faces.length)return;const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(faces.flat(2),3));q.computeVertexNormals();const mesh=new T.Mesh(q,new T.MeshStandardMaterial({color,roughness:.86,side:T.DoubleSide}));mesh.name=name;g.add(mesh);};
  surface(roof.faces,'#557c7e','華僑市場雙坡屋頂（美術示意，來源輪廓內）');surface(roof.edgeFaces,'#d9c9a9','華僑市場山牆（美術示意）');
  labels.push(sign(g,geo(120.43733,22.47047),'鹽埔漁港'),sign(g,geo(120.4442,22.4669),'東港漁港'));
- return {setLabelsVisible(visible){for(const label of labels)label.visible=Boolean(visible);return labels.filter(label=>label.visible).length;},labelCount:labels.length,coast:m.coast.length,bridges:m.bridges.length,piers:m.piers.length,quayAudit,breakwaters:m.breakwaters.length,market:m.market.length,jindeBridgeStyle:jindeArch?.style??'source-outline-only',jindeFootprintVertices:jindeFootprint.length,jindeCables:0,jindeArch,donggangBridgeFootprint:{id:donggangSource.id,version:donggangSource.version,vertices:donggangRing.length,approachSpans:donggangApproaches,mode:'source-planform-existing-illustrative-deck-height'},marketRoofFaces:roof.faces.length,marketRoofStyle:'footprint-clipped-gable-illustrative',marketCenter:roof.center,lagoonSlopeEdges:banks.banks.length,lagoonFallbackEdges:banks.fallback.length};
+ return {setLabelsVisible(visible){for(const label of labels)label.visible=Boolean(visible);return labels.filter(label=>label.visible).length;},labelCount:labels.length,coast:m.coast.length,bridges:m.bridges.length,piers:m.piers.length,quayAudit,breakwaters:m.breakwaters.length,market:m.market.length,jindeBridgeStyle:jindeArch?.style??'source-outline-only',jindeFootprintVertices:jindeFootprint.length,jindeCables:0,jindeArch,donggangBridgeFootprint:{id:donggangSource.id,version:donggangSource.version,vertices:donggangRing.length,approachSpans:donggangApproaches,mode:'source-planform-existing-illustrative-deck-height'},marketFacade:{...facadeReceipt,faces:wallIndex.length/3,wallQuads:facadeQuads.length,capTriangles:capTriangles.length*2,meshes:1,illustrative:true,entranceOrientationVerified:false},marketRoofFaces:roof.faces.length,marketRoofStyle:'footprint-clipped-gable-illustrative',marketCenter:roof.center,lagoonSlopeEdges:banks.banks.length,lagoonFallbackEdges:banks.fallback.length};
 }
