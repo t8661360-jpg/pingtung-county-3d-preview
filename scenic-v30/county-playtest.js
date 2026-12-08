@@ -92,7 +92,7 @@ import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527
 import {makeGangkouRiver} from './gangkou-river-model.js';
 import {SHUIDILIAO_JUNCTION} from './official-road-patches.js?v=v523-north-approaches';
 import {buildAvatarModel} from './v48-art/avatar-model.js?v=v565';
-import {settleContact,roadTopSampler} from './ground-contact-v560-art.js?v=v575';
+import {settleContact,roadTopSampler} from './ground-contact-v560-art.js?v=v584';
 import {AVATAR_DEFAULTS,AVATAR_OPTIONS,normalizeAvatar} from './v48-art/avatar-wardrobe.js';
 import {mountInterior} from './v48-art/interior.js?v=20261205-hengchun-food-stage';
 
@@ -1544,6 +1544,7 @@ try{
   for(const [i,leg] of limbs.legs.entries())leg.rotation.x=moving&&player.mobility!=='輪椅'?Math.sin(clock*11+i*Math.PI)*.42:0;
   for(const [i,arm] of limbs.arms.entries())arm.rotation.x=moving?Math.sin(clock*11+(i+1)*Math.PI)*.25:bikeRide?-.35:0;
 bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode==='scooter';
+  human.quaternion.identity(); // reset visual chair tilt; pawn yaw is unchanged
   human.scale.setScalar(bikeRide?1:1.17);host.dataset.avatarScale=String(human.scale.x);
   let contact={status:'excluded',mode:'ferry'};
   if(bikeRide){
@@ -1552,7 +1553,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    contact=settleContact(v,scooter?scooterContacts:bikeContacts,walkSupport,true,{pitch:true});
    const seat=new T.Vector3(0,scooter?.34:.51,0).applyQuaternion(v.quaternion).add(v.position);
    pawn.position.copy(seat);pawn.quaternion.copy(v.quaternion);
-  }else if(!ride){contact=settleContact(pawn,limbs.contacts,walkSupport,player.mobility==='輪椅');}
+  }else if(!ride){contact=settleContact(pawn,limbs.contacts,walkSupport,player.mobility==='輪椅',{chairPose:human});}
   host.dataset.groundContact=JSON.stringify({...contact,mode:ride?'ferry':bikeRide?.mode??(player.mobility==='輪椅'?'wheelchair':'walk')});
   host.dataset.travelMode=bikeRide?.mode??'walk';host.dataset.walkHeight=String(capeHeight.toFixed(3));
   const trainFrame=driveOriginalTrain(clock);

@@ -1,9 +1,9 @@
 import * as T from 'three';
 import {triangleSupportIndex} from './ground-contact-v560.js?v=v562';
-import {groupContactPlan,wheelPitchProposal,betterContactPose} from './mobile-contact-v575.js?v=v575';
+import {groupContactPlan,wheelPitchProposal,betterContactPose,wheelchairTiltProposal} from './mobile-contact-v575.js?v=v584';
 // Cache unique geometry vertices, transform after all pose updates. Shoes use all
 // corners; round tyres sample the lower half plus the equator (not just lowest ring).
-const cached=new WeakMap(),v=new T.Vector3(),axisX=new T.Vector3(1,0,0);
+const cached=new WeakMap(),v=new T.Vector3(),axisX=new T.Vector3(1,0,0),axisZ=new T.Vector3(0,0,1);
 function contactVertices(mesh){
  let points=cached.get(mesh.geometry);if(points)return points;
  const a=mesh.geometry.getAttribute('position'),seen=new Set();points=[];
@@ -19,11 +19,11 @@ function sampleGroups(root,meshes,tyres){
   return points.filter(p=>p[1]<=(lo+hi)*.5+.005);
  });
 }
-export function settleContact(root,meshes,heightAt,tyres=false,{pitch=false}={}){
+export function settleContact(root,meshes,heightAt,tyres=false,{pitch=false,chairPose=null}={}){
  const original=root.quaternion.clone();
  let groups=sampleGroups(root,meshes,tyres),plan=groupContactPlan(groups,heightAt);
  if(!plan)return {status:'unresolved',samples:groups.reduce((n,g)=>n+g.length,0)};
- const baseGap=plan.worstContactGap;let appliedPitch=0;
+ const baseGap=plan.worstContactGap;let appliedPitch=0,appliedRoll=0,chairFit=null;
  if(pitch&&tyres&&meshes.length===2&&baseGap>.004){
   const proposed=wheelPitchProposal(plan,meshes[0].position.z,meshes[1].position.z);
   if(Math.abs(proposed)>.002){
@@ -32,8 +32,29 @@ export function settleContact(root,meshes,heightAt,tyres=false,{pitch=false}={})
    if(betterContactPose(plan,trial)){plan=trial;appliedPitch=proposed;}else{root.quaternion.copy(original);root.updateWorldMatrix(true,true);}
   }
  }
+ // Wheelchair: tilt the visual child, not the navigation root, preserving heading
+ // and the actual horizontal pawn position. One candidate per frame, no forced fit.
+ if(tyres&&meshes.length===4&&chairPose?.parent===root){
+  const centres=meshes.map(mesh=>{const p=root.worldToLocal(mesh.getWorldPosition(new T.Vector3()));return [p.x,p.z];});
+  const proposal=wheelchairTiltProposal(plan,centres);
+  chairFit={mode:'rigid-four-wheel-bounded-tilt-v584',attempted:false,accepted:false,proposal,candidateGap:null,baseGap};
+  if(proposal&&baseGap>.004&&Math.hypot(proposal.pitch,proposal.roll)>.002){
+   chairFit.attempted=true;
+   const upright=chairPose.quaternion.clone();
+   chairPose.quaternion.copy(upright).multiply(new T.Quaternion().setFromAxisAngle(axisX,proposal.pitch)).multiply(new T.Quaternion().setFromAxisAngle(axisZ,proposal.roll));
+   const trial=groupContactPlan(sampleGroups(root,meshes,true),heightAt);
+   chairFit.candidateGap=trial?.worstContactGap??null;
+   if(betterContactPose(plan,trial)){
+    plan=trial;appliedPitch=proposal.pitch;appliedRoll=proposal.roll;chairFit.accepted=true;
+   }else{chairPose.quaternion.copy(upright);root.updateWorldMatrix(true,true);}
+  }
+  chairFit.residual=plan.worstContactGap;
+  chairFit.state=plan.worstContactGap<=.004?'sampled-treads-close':'residual-gap';
+  // maxGap still describes the lower tyre envelope, not a floating tyre.
+  chairFit.treadEnvelopeMaxGap=plan.maxGapAfter;
+ }
  root.position.y+=plan.shift;root.updateWorldMatrix(true,true);
- return {status:'supported',contactMeshes:meshes.length,samples:plan.valid,correction:plan.shift,minGap:plan.minGapAfter,maxGap:plan.maxGapAfter,worstContactGap:plan.worstContactGap,contacts:plan.groupsAfter,baseWorstContactGap:baseGap,pitchRadians:appliedPitch,supportModel:'analytic-terrain-and-road-triangles',mode:'contact-vertices-on-model-support'};
+ return {status:'supported',contactMeshes:meshes.length,samples:plan.valid,correction:plan.shift,minGap:plan.minGapAfter,maxGap:plan.maxGapAfter,worstContactGap:plan.worstContactGap,contacts:plan.groupsAfter,baseWorstContactGap:baseGap,pitchRadians:appliedPitch,rollRadians:appliedRoll,...(chairFit?{chairFit}:{}),supportModel:'analytic-terrain-and-road-triangles',mode:'contact-vertices-on-model-support'};
 }
 export function roadTopSampler(scene){
  const triangles=[];
