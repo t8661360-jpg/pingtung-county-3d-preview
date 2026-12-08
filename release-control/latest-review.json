@@ -65,31 +65,36 @@
   ],
   "notes": "24個重點畫面已檢視；其餘圖像未逐一審查。不將全域美術判定通過。公開版不變。",
   "currentCandidate": {
-    "version": "V5.68",
-    "sha": "f532b1c4dd0d86292fa7de4536945e3bbe3700e4",
-    "ci_run_id": 47797051726,
-    "regression": "passed",
+    "version": "V5.78",
+    "sha": "4523b3246b2fd1869765de25e06d21fb04a55efe",
+    "ci_run_id": 47950808867,
+    "regression": "passed-255-of-255",
+    "terrain": "passed",
+    "qaPerf": "passed",
     "browser": "in_progress",
+    "officialInputs": "skipped",
     "release": "not-approved",
-    "notes": "Four region styles and support sample geometry, bounded height haze. Browser version assertion aligned; do not infer visual approval from regression."
+    "notes": "Actual art-remaster head and jobs read 2026-12-08. No same-SHA browser artifact yet."
   },
   "maintenance": {
     "last_observed_scheduled_run": 47688519394,
     "last_observed_scheduled_completion": "2026-12-06T18:58:56Z",
     "latest_observed_main_pages_run": 47775419805,
     "latest_observed_main_pages_result": "success for separate V5.65 public test path",
-    "notes": "V5.67 completed CI and read actual browser receipts. V5.68 promoted at exact commit, regression successful, browser in progress. V5.69 staged independent of current CI. Ten-minute cadence and existing release approval unchanged, no duplicate schedule. V5.69 QA and terrain jobs must complete successfully before publication, and actual visual/position review still required.",
+    "notes": "Keep existing cadence. No production approval; no competing art-remaster push while browser is active.",
     "latest_observed_maintenance_run": 47770471576,
-    "latest_observed_maintenance_result": "success; publish skipped"
+    "latest_observed_maintenance_result": "success; publish skipped",
+    "last_observed_maintenance_run": 47861788039,
+    "last_observed_maintenance_result": "success; publish skipped; prior V5.68 location receipt two lighthouse issues"
   },
   "nextStagedCandidate": {
-    "version": "V5.69",
-    "branch": "staging/v569-qa-perf-assets",
-    "sha": "6841d6795c250153cf1ce37980d6d406cdc17b8b",
-    "base": "f532b1c4dd0d86292fa7de4536945e3bbe3700e4",
-    "state": "staged-not-ci-verified",
-    "checks": 12,
-    "notes": "Explicit memory-only QA session routes known county avatar, passport name/photo/stamps, ambient audio and manual QA notes storage. Separate Shadow DOM telemetry, normal player/developer overlay retained. Raw frame wall-clock mean and p95, drawcall/triangle/texture counts, 3-tier DPR-only adaptation; context lost pauses one RAF, restore LOW automatic. Dedicated QA smoke with sentinel and tier checks. Source artifact 15967612938 actually downloaded; two pinned grids 660x1200 (791340 valid/660 nodata/max3051m) and 220x400 (88000 valid/max2955m), exact local PNG and lossless WebP roundtrips. Added read-only CI source raster pipeline and exact raw tile reconstruction fallback, 249 pond source ring export and local raster mask, raw ESA class map. Source assets not yet built by CI or installed in scene. Missing independent river/coast/road layers reported explicitly, no unsafe terrain edits or compressed numeric heights."
+    "version": "V5.79",
+    "branch": "staging/v579-eluanbi-source-anchor",
+    "sha": "b8958e064b7d6d6285734783fab722a475095501",
+    "base": "4523b3246b2fd1869765de25e06d21fb04a55efe",
+    "state": "staged-not-full-ci-verified",
+    "checks": 3,
+    "notes": "Executed the three current fetched lighthouse test bodies in a V8 harness with adapted imports and minimal assert implementation; passed. Not a native Node full regression or actual WebGL review. Independent main location audit now checks WGS84 official source and actual world plinth vertices, without relaxing existing release checks. All P0-P5 review pending."
   },
   "lastCompletedCandidate": {
     "version": "V5.67",

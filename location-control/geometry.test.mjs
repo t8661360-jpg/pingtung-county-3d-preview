@@ -1,2 +1,13 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {meters,distLine,toLL,auditPoint} from './geometry.mjs';
 test('position error, missing placement and projection are checked',()=>{assert.equal(meters([120.5,22.5],[120.5,22.5]),0);assert.ok(meters([120.5,22.5],[120.501,22.5])>100);assert.ok(distLine([120.5,22.5],[[[120.49,22.5],[120.51,22.5]]])<.001);assert.ok(distLine([120.5,22.51],[[[120.49,22.5],[120.51,22.5]]])>1000);assert.equal(auditPoint([120.5,22.5],null,30).status,'missing');assert.equal(auditPoint([120.5,22.5],[120.501,22.5],30).status,'review-required');assert.ok(meters(toLL([(88+(120.5-120.3)*872-312)*.42,(66+(22.90-22.5)*945-532)*.42]),[120.5,22.5])<.001);});
+
+import {auditLighthouseWorld} from './geometry.mjs';
+test('lighthouse release audit uses measured vertices and rejects incomplete or inconsistent support',()=>{
+ const expected=[120.8526666667,21.90225],c=[(88+(expected[0]-120.3)*872-312)*.42,(66+(22.90-expected[1])*945-532)*.42],scale=.2,half=1.55*scale,by=.12,ty=by+.22*scale;
+ const bottomCorners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z])=>[c[0]+x*half,by,c[1]+z*half]),topCorners=bottomCorners.map(([x,y,z])=>[x,ty,z]);
+ const w={ok:true,mode:'actual-plinth-world-vertices',center:c,bottom:by,top:ty,bottomCorners,topCorners,positionError:0,cornerError:0,verticalError:0,geometry:{ok:true},groundSamples:90,cellSamples:10,maxGap:.04,maxIntrusion:0,skirtTriangles:8,expectedSkirtTriangles:8,skirtVertices:16,expectedSkirtVertices:16};
+ const d={placed:true,modelGrounded:true,anchor:c,point:c,scale,worldReceipt:w};const run=x=>auditLighthouseWorld(expected,{lighthousePlacement:JSON.stringify(x)});
+ assert.equal(run(d).status,'within-review-threshold');assert.equal(run({...d,worldReceipt:null}).status,'missing');assert.equal(run({...d,placed:false}).status,'missing');assert.equal(run({...d,worldReceipt:{...w,bottomCorners:[]}}).status,'missing');
+ assert.equal(run({...d,worldReceipt:{...w,center:[c[0]+.01,c[1]]}}).status,'review-required');assert.equal(run({...d,worldReceipt:{...w,maxIntrusion:.01}}).status,'review-required');assert.equal(run({...d,worldReceipt:{...w,groundSamples:1}}).status,'review-required');assert.equal(run({...d,worldReceipt:{...w,skirtVertices:0}}).status,'review-required');assert.equal(run({...d,worldReceipt:{...w,maxGap:null}}).status,'review-required');
+ const shift=.25,m=p=>[p[0]+shift,p[1]],v=p=>[p[0]+shift,p[1],p[2]],out=run({...d,point:m(c),anchor:m(c),worldReceipt:{...w,center:m(c),bottomCorners:bottomCorners.map(v),topCorners:topCorners.map(v)}});assert.equal(out.status,'review-required');assert.ok(out.offsetM>30);
+});
