@@ -56,3 +56,12 @@ export function compactMesh(positions,classes,indices){
  for(let i=0;i<used.length;i++){const old=used[i];c[i]=classes[old];for(let j=0;j<3;j++){const v=positions[old*3+j];p[i*3+j]=v;min[j]=Math.min(min[j],v);max[j]=Math.max(max[j],v);}}
  return {positions:p,classes:c,indices:compactIndices,bounds:{min,max}};
 }
+
+// Archived 2021 mainland outline for visual context, not a surveyed shoreline.
+export function makeMainlandMask(rings){
+ if(!Array.isArray(rings)||!rings.length)throw Error('missing mainland reference');
+ return makeLandMask(rings.map((ring,i)=>{
+  if(ring.length<3||ring.some(p=>p.length!==2||!p.every(Number.isFinite)))throw Error('invalid mainland ring');
+  return {id:'mainland-'+i,shape:ring.map(([lon,lat],j)=>(j?'L':'M')+(88+(lon-120.30)*872)+','+(66+(22.90-lat)*945)).join('')+'Z'};
+ }));
+}
