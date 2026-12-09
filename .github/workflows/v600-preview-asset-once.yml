@@ -1,0 +1,31 @@
+name: Package V6.00 preview terrain (one time)
+on:
+  push:
+    branches: [staging/v600-preview-assets-20261210]
+    paths: ['.github/workflows/v600-preview-asset-once.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Retrieve and validate exact terrain from reviewed CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api repos/t8661360-jpg/pingtung-county-3d-preview/actions/artifacts/16309640325/zip > /tmp/v600-terrain.zip
+          mkdir -p terrain-source-output
+          unzip -p /tmp/v600-terrain.zip county-dsm-1milli-degree-u16.bin > terrain-source-output/county-dsm-1milli-degree-u16.bin
+          echo '78516052b47f6074c5c58f40b2791535403392a62d882cfa3fdf8ce728b59536  terrain-source-output/county-dsm-1milli-degree-u16.bin' | sha256sum -c -
+          test "$(git hash-object terrain-source-output/county-dsm-1milli-degree-u16.bin)" = 11e03c7c976dd18daf9584a4d8f5206fba61cfa0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f terrain-source-output/county-dsm-1milli-degree-u16.bin
+          git commit -m 'Package exact V6 DSM artifact for independent preview'
+          git push origin HEAD:refs/heads/staging/v600-preview-assets-20261210
