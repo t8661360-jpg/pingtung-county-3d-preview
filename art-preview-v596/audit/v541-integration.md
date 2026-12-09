@@ -1,0 +1,8 @@
+# V5.41 candidate: compatibility integration
+- Keeps the existing coordinate projection, route centerlines, original train geometry, water and WorldCover, and 44-point V5.40 audit system.
+- Adds five conditional miniature models, four conceptual roadside welcome gateways, and shared quick navigation for three existing landmark models. Placement is bounded, rejects water, slopes, wrong town and reserved/transport footprints; unplaced sites show reference only. Models are not replicas. Clicking previews only; existing safe teleport remains the only teleport path.
+- County boundary reference uses existing model outline fragments near modeled Gaoping water, not a newly surveyed legal boundary or a guessed river centerline.
+- Slower illustrative shuttle uses projected arc-distance stops and smooth station approach, keeps consist positions continuous at direction changes. It is not an actual timetable; stations outside the rendered/usable rail range do not get invented routes.
+- Resize coalescing avoids repeated identical allocations without changing near plane or original depth datum.
+- Official references: https://www.thb.gov.tw/News_ExpresswaySection.aspx?PageSize=20&n=151&page=1&sms=13790 (Tai88 ends at Zhutian); https://www.freeway.gov.tw/Southernarchives/publish.aspx?NID=3332&P=12890 (A-shaped asymmetrical cable bridge). No supplied sketch is accepted as surveyed centerline.
+- Pending: six complete Kaohsiung-side connected routes, source-confirmed bridge decks and 11 bridge models, full county DSM and coastline verification, first-person ride, all mobile GPU/visual checks. No acceptance claim before browser evidence and source checks.

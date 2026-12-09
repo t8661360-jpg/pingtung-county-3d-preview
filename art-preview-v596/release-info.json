@@ -1,0 +1,27 @@
+{
+  "version": "V5.96",
+  "channel": "public-test-preview",
+  "release_approved": false,
+  "candidate_sha": "2f7bcfeee05696ebd8c317eb62049629a686b50c",
+  "ci_run_id": 48182005506,
+  "browser_artifact_id": 16228832010,
+  "regression": {
+    "passed": 316,
+    "failed": 0
+  },
+  "desktop_automated": "passed",
+  "mobile_automated": "passed",
+  "terrain_source_assets": "passed",
+  "official_inputs": "skipped",
+  "qa_perf_smoke": "passed-not-performance-target",
+  "known_issues": [
+    "32 of 249 mapped ponds unresolved",
+    "93 national road edges have unknown structure type",
+    "Full county geographical and artistic accuracy not independently certified",
+    "Rendering cost remains above draw call targets; physical-device performance unverified",
+    "QA source DSM assets not packaged in public player preview"
+  ],
+  "original_public_path": "../art-preview/",
+  "previous_test_preview": "../art-preview-v565/",
+  "note": "User-authorized independent public test preview. Exact source scene and vendor trees preserved. Only index preview label/limitations changed; release gates and existing public paths unchanged."
+}

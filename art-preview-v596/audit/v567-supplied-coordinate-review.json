@@ -1,0 +1,809 @@
+{
+  "crs": "EPSG:4326",
+  "order": "longitude, latitude",
+  "origin": "user-supplied V5.66 proposed seed, 2026-12-07",
+  "status": "comparison-only; no automatic moves; user verified labels not independently established",
+  "townships": [
+    {
+      "id": "T01",
+      "name": "屏東市",
+      "seed": [
+        120.4879,
+        22.6713
+      ],
+      "current": [
+        120.4929,
+        22.6762
+      ],
+      "seedDistanceM": 748,
+      "archStyle": "urban_core",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T08",
+      "name": "九如鄉",
+      "seed": [
+        120.4896,
+        22.7318
+      ],
+      "current": [
+        120.4875,
+        22.7322
+      ],
+      "seedDistanceM": 220,
+      "archStyle": "rural_hakka_mixed",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T09",
+      "name": "里港鄉",
+      "seed": [
+        120.4945,
+        22.7794
+      ],
+      "current": [
+        120.4945,
+        22.7792
+      ],
+      "seedDistanceM": 22,
+      "archStyle": "rural_plain",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T10",
+      "name": "鹽埔鄉",
+      "seed": [
+        120.5734,
+        22.7544
+      ],
+      "current": [
+        120.5718,
+        22.7545
+      ],
+      "seedDistanceM": 165,
+      "archStyle": "rural_plain",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T11",
+      "name": "高樹鄉",
+      "seed": [
+        120.6006,
+        22.8266
+      ],
+      "current": [
+        120.6012,
+        22.8265
+      ],
+      "seedDistanceM": 63,
+      "archStyle": "rural_hakka_mixed",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T06",
+      "name": "長治鄉",
+      "seed": [
+        120.5273,
+        22.678
+      ],
+      "current": [
+        120.5278,
+        22.6775
+      ],
+      "seedDistanceM": 76,
+      "archStyle": "hakka_village",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T07",
+      "name": "麟洛鄉",
+      "seed": [
+        120.5269,
+        22.6505
+      ],
+      "current": [
+        120.5268,
+        22.6505
+      ],
+      "seedDistanceM": 10,
+      "archStyle": "hakka_village",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T05",
+      "name": "萬丹鄉",
+      "seed": [
+        120.4844,
+        22.5896
+      ],
+      "current": [
+        120.4878,
+        22.5892
+      ],
+      "seedDistanceM": 352,
+      "archStyle": "rural_plain",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T13",
+      "name": "內埔鄉",
+      "seed": [
+        120.5666,
+        22.6119
+      ],
+      "current": [
+        120.5665,
+        22.6135
+      ],
+      "seedDistanceM": 178,
+      "archStyle": "hakka_village",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T14",
+      "name": "竹田鄉",
+      "seed": [
+        120.5441,
+        22.5868
+      ],
+      "current": [
+        120.5442,
+        22.5868
+      ],
+      "seedDistanceM": 10,
+      "archStyle": "hakka_village",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T12",
+      "name": "萬巒鄉",
+      "seed": [
+        120.567,
+        22.5732
+      ],
+      "current": [
+        120.5675,
+        22.5735
+      ],
+      "seedDistanceM": 61,
+      "archStyle": "hakka_village",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T02",
+      "name": "潮州鎮",
+      "seed": [
+        120.5427,
+        22.5504
+      ],
+      "current": [
+        120.5422,
+        22.5503
+      ],
+      "seedDistanceM": 53,
+      "archStyle": "urban_core",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T17",
+      "name": "新園鄉",
+      "seed": [
+        120.4614,
+        22.5439
+      ],
+      "current": [
+        120.4615,
+        22.5432
+      ],
+      "seedDistanceM": 78,
+      "archStyle": "coastal_town",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T18",
+      "name": "崁頂鄉",
+      "seed": [
+        120.5146,
+        22.5142
+      ],
+      "current": [
+        120.5142,
+        22.5138
+      ],
+      "seedDistanceM": 60,
+      "archStyle": "rural_plain",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T03",
+      "name": "東港鎮",
+      "seed": [
+        120.4542,
+        22.4651
+      ],
+      "current": [
+        120.4488,
+        22.4651
+      ],
+      "seedDistanceM": 556,
+      "archStyle": "coastal_urban",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T20",
+      "name": "南州鄉",
+      "seed": [
+        120.5094,
+        22.4906
+      ],
+      "current": [
+        120.5095,
+        22.4905
+      ],
+      "seedDistanceM": 15,
+      "archStyle": "rural_plain",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T15",
+      "name": "新埤鄉",
+      "seed": [
+        120.5489,
+        22.4685
+      ],
+      "current": [
+        120.5492,
+        22.4705
+      ],
+      "seedDistanceM": 224,
+      "archStyle": "hakka_village",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T19",
+      "name": "林邊鄉",
+      "seed": [
+        120.5152,
+        22.4342
+      ],
+      "current": [
+        120.5152,
+        22.4342
+      ],
+      "seedDistanceM": 0,
+      "archStyle": "coastal_aquaculture",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T21",
+      "name": "佳冬鄉",
+      "seed": [
+        120.5521,
+        22.4167
+      ],
+      "current": [
+        120.5518,
+        22.4175
+      ],
+      "seedDistanceM": 94,
+      "archStyle": "hakka_coastal",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T16",
+      "name": "枋寮鄉",
+      "seed": [
+        120.5936,
+        22.3653
+      ],
+      "current": [
+        120.5935,
+        22.3652
+      ],
+      "seedDistanceM": 15,
+      "archStyle": "coastal_town",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T25",
+      "name": "枋山鄉",
+      "seed": [
+        120.654,
+        22.2602
+      ],
+      "current": [
+        120.6562,
+        22.2608
+      ],
+      "seedDistanceM": 236,
+      "archStyle": "coastal_slope",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T23",
+      "name": "車城鄉",
+      "seed": [
+        120.7136,
+        22.0725
+      ],
+      "current": [
+        120.7138,
+        22.0725
+      ],
+      "seedDistanceM": 21,
+      "archStyle": "coastal_town",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T04",
+      "name": "恆春鎮",
+      "seed": [
+        120.7438,
+        22.0042
+      ],
+      "current": [
+        120.7438,
+        22.0042
+      ],
+      "seedDistanceM": 0,
+      "archStyle": "southern_resort",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T24",
+      "name": "滿州鄉",
+      "seed": [
+        120.8384,
+        22.0211
+      ],
+      "current": [
+        120.8385,
+        22.0212
+      ],
+      "seedDistanceM": 15,
+      "archStyle": "southern_rural",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T26",
+      "name": "三地門鄉",
+      "seed": [
+        120.6546,
+        22.714
+      ],
+      "current": [
+        120.6538,
+        22.7145
+      ],
+      "seedDistanceM": 99,
+      "archStyle": "indigenous_slate",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T27",
+      "name": "霧臺鄉",
+      "seed": [
+        120.7301,
+        22.7484
+      ],
+      "current": [
+        120.7318,
+        22.7465
+      ],
+      "seedDistanceM": 274,
+      "archStyle": "indigenous_slate",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T28",
+      "name": "瑪家鄉",
+      "seed": [
+        120.6468,
+        22.7077
+      ],
+      "current": [
+        120.6472,
+        22.7068
+      ],
+      "seedDistanceM": 108,
+      "archStyle": "indigenous_slate",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T29",
+      "name": "泰武鄉",
+      "seed": [
+        120.631,
+        22.592
+      ],
+      "current": [
+        120.6318,
+        22.5915
+      ],
+      "seedDistanceM": 99,
+      "archStyle": "indigenous_slate",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T30",
+      "name": "來義鄉",
+      "seed": [
+        120.6352,
+        22.5256
+      ],
+      "current": [
+        120.6315,
+        22.5255
+      ],
+      "seedDistanceM": 381,
+      "archStyle": "indigenous_slate",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T31",
+      "name": "春日鄉",
+      "seed": [
+        120.6285,
+        22.3709
+      ],
+      "current": [
+        120.6295,
+        22.3712
+      ],
+      "seedDistanceM": 108,
+      "archStyle": "indigenous_slate",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T32",
+      "name": "獅子鄉",
+      "seed": [
+        120.7056,
+        22.2016
+      ],
+      "current": [
+        120.7048,
+        22.2015
+      ],
+      "seedDistanceM": 83,
+      "archStyle": "indigenous_slate",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T33",
+      "name": "牡丹鄉",
+      "seed": [
+        120.781,
+        22.1257
+      ],
+      "current": [
+        120.7815,
+        22.1268
+      ],
+      "seedDistanceM": 132,
+      "archStyle": "indigenous_slate",
+      "status": "user-supplied-unverified-not-applied"
+    },
+    {
+      "id": "T22",
+      "name": "琉球鄉",
+      "seed": [
+        120.3698,
+        22.345
+      ],
+      "current": [
+        120.3698,
+        22.3428
+      ],
+      "seedDistanceM": 244,
+      "archStyle": "island_coastal",
+      "status": "user-supplied-unverified-not-applied"
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "gaoping_cable_bridge",
+      "name": "高屏溪斜張橋",
+      "point": [
+        120.44996,
+        22.76585
+      ],
+      "type": "tower-claimed",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "guchuan_bridge",
+      "name": "霧臺谷川大橋",
+      "point": [
+        120.70506,
+        22.74772
+      ],
+      "type": "bridge-centre-claimed",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "dapeng_bay_bridge",
+      "name": "鵬灣跨海大橋",
+      "point": [
+        120.45487,
+        22.44898
+      ],
+      "type": "outlet-claimed",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "liuli_suspension_bridge",
+      "name": "山川琉璃吊橋",
+      "point": [
+        120.65347,
+        22.70917
+      ],
+      "type": "bridge",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "qingzhou_bay",
+      "name": "青洲灣",
+      "point": [
+        120.45581,
+        22.44716
+      ],
+      "type": "attraction",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "oyster_shell_island",
+      "name": "蚵殼島",
+      "point": [
+        120.4675,
+        22.4472
+      ],
+      "type": "attraction",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "binwan_wharf",
+      "name": "濱灣碼頭",
+      "point": [
+        120.4658,
+        22.4538
+      ],
+      "type": "attraction",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "dapeng_visitor_center",
+      "name": "大鵬灣遊客中心",
+      "point": [
+        120.4835,
+        22.4552
+      ],
+      "type": "attraction",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "pingtung_station",
+      "name": "屏東站",
+      "point": [
+        120.48515,
+        22.66934
+      ],
+      "type": "station",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "zhutian_station",
+      "name": "竹田站",
+      "point": [
+        120.5375,
+        22.58194
+      ],
+      "type": "station",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "chaozhou_depot",
+      "name": "潮州車輛基地",
+      "point": [
+        120.52642,
+        22.52231
+      ],
+      "type": "depot",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "fangliao_station",
+      "name": "枋寮站",
+      "point": [
+        120.595,
+        22.36833
+      ],
+      "type": "station",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "neishi_station",
+      "name": "內獅站",
+      "point": [
+        120.64361,
+        22.30333
+      ],
+      "type": "station",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "fangshan_station",
+      "name": "枋山站",
+      "point": [
+        120.65833,
+        22.26778
+      ],
+      "type": "station",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "liudui_hakka_park",
+      "name": "六堆客家文化園區",
+      "point": [
+        120.55903,
+        22.65837
+      ],
+      "type": "attraction",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "wanjin_basilica",
+      "name": "萬金聖母聖殿",
+      "point": [
+        120.61111,
+        22.595
+      ],
+      "type": "attraction",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "donglong_temple",
+      "name": "東隆宮",
+      "point": [
+        120.44881,
+        22.46303
+      ],
+      "type": "attraction",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "vase_rock",
+      "name": "花瓶岩",
+      "point": [
+        120.3812,
+        22.3563
+      ],
+      "type": "attraction",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "nmmba",
+      "name": "海生館",
+      "point": [
+        120.69714,
+        22.04635
+      ],
+      "type": "attraction",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "mudan_reservoir",
+      "name": "牡丹水庫大壩",
+      "point": [
+        120.78444,
+        22.13306
+      ],
+      "type": "dam",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "hengchun_south_gate",
+      "name": "恆春南門",
+      "point": [
+        120.7448,
+        22.0014
+      ],
+      "type": "attraction",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "dajian_mountain",
+      "name": "大尖山",
+      "point": [
+        120.795,
+        21.9647
+      ],
+      "type": "peak",
+      "status": "user-supplied-unverified"
+    },
+    {
+      "id": "eluanbi_lighthouse",
+      "name": "鵝鑾鼻燈塔",
+      "point": [
+        120.85264,
+        21.90221
+      ],
+      "type": "attraction",
+      "status": "user-supplied-unverified",
+      "officialComparison": {
+        "point": [
+          120.85266666666666,
+          21.90225
+        ],
+        "source": "https://www.motcmpb.gov.tw/?NodeId=10132&SiteId=1",
+        "publishedPrecision": "decimal minutes, not surveyed building footprint",
+        "lightHeightAboveSeaM": 56.4,
+        "character": "white 1s on, 9s off",
+        "status": "official-reference-not-applied; actual tower anchor clearance and ground still pending",
+        "seedDistanceM": 5
+      }
+    }
+  ],
+  "bridgeFacts": [
+    {
+      "bridge": "高屏溪斜張橋",
+      "source": "https://www.freeway.gov.tw/Southernarchives/publish.aspx?NID=3332&P=12890",
+      "facts": {
+        "lengthM": 2617,
+        "mainBridgeM": 510,
+        "mainSpanM": 330,
+        "sideSpanM": 180,
+        "towerM": 183.5,
+        "widthM": 34.4,
+        "configuration": "west-end single tower single cable plane, red cables"
+      },
+      "pending": [
+        "tower survey coordinate",
+        "deck alignment and supports",
+        "actual height profile"
+      ]
+    },
+    {
+      "bridge": "霧臺谷川大橋",
+      "source": "https://www.thb.gov.tw/News_Content_table.aspx?n=87&s=45610",
+      "facts": {
+        "lengthM": 654,
+        "widthM": 10,
+        "mainPier": "P3",
+        "foundationToDeckM": 99,
+        "riverbedToDeckM": 62,
+        "mainSpanM": 140
+      },
+      "pending": [
+        "actual pier/abutment coordinates",
+        "girder and grade geometry",
+        "terrain support"
+      ]
+    },
+    {
+      "bridge": "鵬灣跨海大橋",
+      "source": "https://media.taiwan.net.tw/zh-tw/portal/travel/details/attraction_a15010400h_000441",
+      "facts": {
+        "lengthM": 579,
+        "widthM": 30,
+        "towerAboveWaterM": 71,
+        "clearanceM": 17,
+        "openingSpanM": 20,
+        "maximumAngleDeg": 75
+      },
+      "pending": [
+        "pivot exact position and direction",
+        "actual moving deck geometry",
+        "closed/open collision and traffic gating"
+      ],
+      "conflicts": "supplied 73m and 40m not adopted; official update 2026-11-29"
+    }
+  ],
+  "integrationReview": {
+    "bridge": "Fixed unit scale .05, fixed earth-axis bearing and guessed underground skirts cannot be used directly in existing anisotropic county projection or illustrative display-height datum.",
+    "rail": "Existing model uses one five-car shuttle; supplied dispatcher cannot guarantee safety. It ignores failed acquisition for current corridor, only checks one future corridor, releases based on locomotive not entire consist, and creates lateral siding offsets without corresponding rendered tracks. Implement verified track-specific routes and atomic swept occupancy before adding a second train.",
+    "shader": "Keep existing standard materials, source geometry, masks, color management and display-height composition. Do not map all WorldCover class 80 to fishponds; do not replace actual outlines by grid or random live dry-pond status. GLSL reversed smoothstep edges from supplied code replaced by 1-smoothstep(low,high,distance). Pond animation only applies to accepted source meshes.",
+    "terrain": "Do not apply blanket DSM smoothing below 50 m, fake 1.35x summit stretch or guessed 12–25 m foundation depth. Needs source DTM, protected riverbanks/embankments, source grade and actual mesh support.",
+    "performance": "60/30 FPS and <=150 draw calls are proposed targets only; no device measurements or proof yet."
+  }
+}
