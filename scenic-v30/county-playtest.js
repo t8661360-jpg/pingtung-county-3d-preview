@@ -90,7 +90,7 @@ import {COUNTY_SHORES} from './county-v48-shore.js?v=v535';
 import {mountCoastalDisplayDatum} from './coastal-render-datum-art.js?v=v592';
 import {countyLightRig} from './county-lighting-rig-v592.js?v=v592';
 import {mountOriginalCountyTrain} from './county-v48-train.js?v=v577';
-import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v589';
+import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=optional-street';
  import {decorativeRoadGuard} from './decorative-road-guard-v588.js?v=v588';
 import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
 import {makeGangkouRiver} from './gangkou-river-model.js';
@@ -1015,7 +1015,7 @@ try{
  const nationalSelection=selectNationalSurfacePaths(NATIONAL3_EDGES,geo,TRANSPORT_STYLE.roadFull/2);
  const decorativeGuard=decorativeRoadGuard([...referencePaths,...hengchunSurfaces,...nationalSelection.paths]);
  const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>plotWet(x,z)?null:townAt(x,z),heightAt,reserved,plotClear,sceneryClear:decorativeGuard.check});
- host.dataset.decorativeSourceRoadGuard=JSON.stringify(decorativeGuard.audit());host.dataset.greenbeltBatching=JSON.stringify(originalArt.greenbeltBatching);
+ host.dataset.decorativeSourceRoadGuard=JSON.stringify(decorativeGuard.audit());host.dataset.greenbeltBatching=JSON.stringify(originalArt.greenbeltBatching);host.dataset.optionalStreetBatching=JSON.stringify(originalArt.optionalStreetBatching);
  host.dataset.plotWaterAudit=JSON.stringify({accepted:originalArt.plots.length,rejected:rejectedWaterPlots,unsafe:originalArt.plots.filter(p=>!dryPlotFootprint(...p.point,p.radius,plotWet,hydroCorridors)).length});
  originalArt.footprints.push(...placesV541.footprints,...harborSource.footprints.map(f=>({x:f.point[0],z:f.point[1],radius:f.radius,sourceId:f.sourceId,kind:f.kind})),...(gateGround?[{x:gatePos[0],z:gatePos[1],radius:gatePlacement.radius}]:[]));
  if(modelOnGround)originalArt.footprints.push({x:towerAnchor[0],z:towerAnchor[1],radius:towerPlacement.radius});

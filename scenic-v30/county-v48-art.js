@@ -6,7 +6,8 @@ import {hasClearFootprint} from './county-world-model.js';
 import {foundationSkirt} from './ground-contact-v560.js?v=v560';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v560';
 import {chooseVenueLayout} from './venue-compact-layout.js?v=v528';
-import {mountGreenbeltInstances} from './greenbelt-instances-v589.js?v=v589';
+import {mountGreenbeltInstances} from './greenbelt-instances-v589.js?v=optional-street';
+import {makeOptionalBoxCache,optionalHouseParts} from './optional-street-batches.js';
 const R=[
 {id:'yanpu',name:'鹽埔區域',theme:'果園與山麓',districts:'鹽埔 高樹 里港 三地門 霧臺',phone:'08-793-0669',desc:'認識屏北活動空間與家庭支持服務。',x:0,z:-3.22,color:'#a6c776',venues:[['yanpu_hall','鹽埔社福館','鹽埔鄉勝利路193號','08-793-0669']]},
 {id:'pingtung',name:'屏東區域',theme:'城市與綠園',districts:'屏東 萬丹 長治 麟洛',phone:'08-738-5188',desc:'探索親子活動與身心障礙支持資源。',x:-.93,z:-1.61,color:'#d9c386',venues:[['pingtung_hall','屏東社福綜合館','屏東市華正路95號','08-738-5188'],['disability','身心障礙福利服務中心','屏東市建豐路180巷35號','08-737-8402'],['pingtung_elder','屏東縣老人文康中心','屏東市華正路97號','08-737-0359']]},
@@ -29,6 +30,7 @@ const VENUE_OFFSETS={
 export const ORIGINAL_STYLE_REV='a41f12ba91838b7cfc317cc2b799aab98eb3bf74';
 export function mountOriginalTownArt(world,{centers,localities,routes,raster,heightAt,reserved=[],plotClear=()=>true,sceneryClear=()=>true}){
  const footprints=[],landmarks=[],siteSpots=[],used=[],venueLayouts=[],foundations=[],greenbeltParts=[];
+ const optionalParts=[],optionalParks=new WeakSet(),optionalHouses=new WeakSet(),boxCache=makeOptionalBoxCache((w,h,d)=>new THREE.BoxGeometry(w,h,d));
  const tier=2.25;
  const ringSamples=(x,z,r)=>Array.from({length:12},(_,k)=>[x+Math.cos(k*Math.PI/6)*r,z+Math.sin(k*Math.PI/6)*r]);
  const findPlot=(center,town,r,range,optionalScenery=false)=>{
@@ -50,7 +52,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
  const mat=(c,roughness=.85)=>new THREE.MeshStandardMaterial({color:c,roughness});
  const m={ocean:mat('#76c7c7'),sand:mat('#f1ddab'),earth:mat('#bcae7f'),grass:mat('#9bc88c'),green:mat('#76b99a'),pale:mat('#b8d7a0'),road:mat('#f2d9b4'),line:mat('#fff8df'),trunk:mat('#936c53'),leaf:mat('#4d9878'),leaf2:mat('#77b98b'),roof:mat('#ed9978'),roof2:mat('#e5ba70'),roof3:mat('#5a9a95'),wall:mat('#fff0d7'),wall2:mat('#f8cfab'),wall3:mat('#dce9cf'),window:mat('#78b9b9'),door:mat('#ad856d'),white:mat('#fffaf0'),wood:mat('#bf9475'),mountain:mat('#83b29a'),hill:mat('#a4c69d'),stone:mat('#d9c8a9'),seaFoam:mat('#dcf7df'),gold:mat('#f9d07a')};
  const mesh=(parent,geo,material,x=0,y=0,z=0)=>{const a=new THREE.Mesh(geo,material);a.position.set(x,y,z);a.castShadow=true;a.receiveShadow=true;parent.add(a);return a};
- const box=(parent,w,h,d,material,x=0,y=0,z=0)=>mesh(parent,new THREE.BoxGeometry(w,h,d),material,x,y,z);
+ const box=(parent,w,h,d,material,x=0,y=0,z=0)=>mesh(parent,optionalHouses.has(parent)?boxCache.get(w,h,d):new THREE.BoxGeometry(w,h,d),material,x,y,z);
  const ball=(parent,r,material,x,y,z,detail=1)=>mesh(parent,new THREE.IcosahedronGeometry(r,detail),material,x,y,z);
  const cylinder=(parent,rt,rb,h,n,material,x=0,y=0,z=0)=>mesh(parent,new THREE.CylinderGeometry(rt,rb,h,n),material,x,y,z);
  const path=(parent,coords,radius,material)=>{const curve=new THREE.CatmullRomCurve3(coords.map(p=>new THREE.Vector3(...p)));return mesh(parent,new THREE.TubeGeometry(curve,Math.max(24,coords.length*12),radius,7,false),material)};
@@ -76,6 +78,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
   const top=mesh(parent,treeUpper,upperShade[k],x+Math.cos(a)*.12*size,.65*size*stretch,z+Math.sin(a)*.12*size);
   top.scale.set(size*.96,size*stretch,size);top.rotation.y=a+.8;
   if(greenbelt)greenbeltParts.push(trunk,main,top);
+  else if(optionalParks.has(parent))optionalParts.push(trunk,main,top);
  }
 
  function palm(parent,x,z,size=1){parent.updateWorldMatrix(true,false);const pos=parent.localToWorld(new THREE.Vector3(x,0,z));if(isRoadClearance(pos.x,pos.z,.47)||!sceneryClear(pos.x,pos.z,Math.max(.47*tier,.15*size*tier),'palm'))return;registerObstacle(pos.x,pos.z,.15*size,'palm');const trunk=cylinder(parent,.035*size,.06*size,.67*size,8,m.trunk,x,.34*size,z);trunk.rotation.z=.12;for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=mesh(parent,new THREE.ConeGeometry(.13*size,.56*size,3),i%2?m.leaf:m.leaf2,x+Math.sin(a)*.18*size,.76*size,z+Math.cos(a)*.18*size);leaf.rotation.z=Math.sin(a)*1.1;leaf.rotation.x=Math.cos(a)*1.1}}
@@ -96,6 +99,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
  const sideGlass=new THREE.BoxGeometry(.025,.16,.21);
  function building(parent,x,z,style=0,scale=1,venueId=''){
   const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);parent.add(g);
+  if(!venueId)optionalHouses.add(g);
   const floors=style===2?3:style===3?2:style===4?4:2;
   const h=.36*floors, wall=[m.wall,m.wall2,m.wall3][style%3],roof=[m.roof,m.roof2,m.roof3][style%3];
   const eave=.26+h;
@@ -159,6 +163,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
    }
   }
   if(style===3){cylinder(g,.2,.2,.15,10,m.roof3,-.55,.14,.42);box(g,.1,.42,.12,m.wood,-.58,.34,.43)}
+  optionalParts.push(...optionalHouseParts(g,plinth,venueId));
   return g;
  }
  R.forEach((region,i)=>{
@@ -226,7 +231,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
  for(const [i,t] of localities.entries()){
   if(siteSpots.some(x=>x.town===t.id))continue;
   const p=findPlot(t.center,t.id,2.8,9,true);if(!p)continue;
-  const g=new THREE.Group();g.position.set(p[0],heightAt(...p),p[1]);g.scale.setScalar(tier*.76);world.add(g);
+  const g=new THREE.Group();g.position.set(p[0],heightAt(...p),p[1]);g.scale.setScalar(tier*.76);world.add(g);optionalParks.add(g);
   cylinder(g,1.35,1.35,.065,32,m.pale,0,.01,0);
   for(let j=0;j<3;j++){
     const a=j*2.39996+i;
@@ -244,7 +249,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
    const aim=[t.point[0]+Math.cos(a)*dist,t.point[1]+Math.sin(a)*dist];
    const point=findPlot(aim,t.town,1.55,3.4,true);
    if(!point)continue;
-   const park=new THREE.Group();park.position.set(point[0],heightAt(...point),point[1]);world.add(park);
+   const park=new THREE.Group();park.position.set(point[0],heightAt(...point),point[1]);world.add(park);optionalParks.add(park);
    cylinder(park,1.03,1.03,.055,32,m.pale,0,.026,0);
    const house=building(park,0,-.13,(i+k)%5,.98);
    house.rotation.y=(i+k)%2?Math.PI/7:0;
@@ -286,5 +291,6 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
  }
  mountSkirts(world,foundationBuffer,new THREE.MeshStandardMaterial({color:'#cbbd9d',roughness:.93,side:THREE.DoubleSide}),'原創建物底座貼地補面');
  const greenbeltBatching=mountGreenbeltInstances(world,greenbeltParts);
- return {landmarks,footprints,siteSpots,plots:used,venueLayouts,foundationAudit,greenbeltBatching,artRev:ORIGINAL_STYLE_REV};
+ const optionalStreetBatching={...mountGreenbeltInstances(world,optionalParts,{name:'原創非互動街屋與公園分區實例'}),mode:'explicit-optional-street-instances',cachedBoxDimensions:boxCache.count(),interactiveVenuesEnrolled:0,plinthsEnrolled:0};
+ return {landmarks,footprints,siteSpots,plots:used,venueLayouts,foundationAudit,greenbeltBatching,optionalStreetBatching,artRev:ORIGINAL_STYLE_REV};
 }
