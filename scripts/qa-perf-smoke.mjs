@@ -16,3 +16,6 @@ try{
  result={status:'passed',storageSentinelsUnchanged:Object.keys(sentinels).length,measuredFrame:perf,manualLow:true,dsmReceipt,contextRestore:'not-tested',note:'Headless SwiftShader rolling sample of at least 30 intervals; not physical-device FPS or draw-call target acceptance.'};await context.close();
 }catch(e){result.error=String(e);if(page)await page.screenshot({path:'qa-output/failure.png',timeout:10000}).catch(()=>{});}
 finally{await browser.close();writeFileSync('qa-output/qa-perf.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result));}if(result.status!=='passed')process.exitCode=1;
+
+// Independent V6 candidate; preserve V5 result and exit code.
+await import('./v600-browser-smoke.mjs');

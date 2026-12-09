@@ -1,5 +1,6 @@
 import {project,unproject,elevation,resample} from './geo.js';
-export const DSM=Object.freeze({width:220,height:400,west:120.33,north:22.93,step:.003,sha256:'d42b3651c02e7ad812085b73ebb5cbf9807316cc17cda36a80bd92dd6dc4068f',valid:88000,minM:-1,maxM:2955});
+import {compactMesh} from './geometry.js';
+export const DSM=Object.freeze({width:660,height:1200,west:120.33,north:22.93,step:.001,sha256:'78516052b47f6074c5c58f40b2791535403392a62d882cfa3fdf8ce728b59536',valid:791340,minM:-1,maxM:3051});
 export function decodeDSM(buffer,s=DSM){
  if(buffer.byteLength!==s.width*s.height*2)throw Error('DSM byte length mismatch');
  const d=new DataView(buffer),m=new Float32Array(s.width*s.height);let valid=0,min=Infinity,max=-Infinity;
@@ -8,7 +9,7 @@ export function decodeDSM(buffer,s=DSM){
  return m;
 }
 export async function loadDSM(){
- const r=await fetch('../terrain-source-output/county-dsm-3milli-degree-u16.bin');
+ const r=await fetch(new URL('../terrain-source-output/county-dsm-1milli-degree-u16.bin',import.meta.url));
  if(!r.ok)throw Error('Pinned DSM asset unavailable: '+r.status);
  const b=await r.arrayBuffer(),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
  if(hash!==DSM.sha256)throw Error('Pinned DSM checksum mismatch');
@@ -30,7 +31,8 @@ export function buildTerrain(m,land,cover,s=DSM){
   const a=j*w+i,b=a+1,c=a+w,d=c+1,k=(j*(w-1)+i)*2,y=q=>p[q*3+1];
   return f+g<=1?(included[k]?y(a)*(1-f-g)+y(b)*f+y(c)*g:NaN):(included[k+1]?y(b)*(1-g)+y(c)*(1-f)+y(d)*(f+g-1):NaN);
  };
- return {positions:p,indices:Uint32Array.from(idx),classes,ground,receipt:{triangles:idx.length/3,missing,outside,grid:[w,h],pixelCentre:true,mask:'existing generalized administrative polygons at triangle centroids; not surveyed coastline',source:'pinned Copernicus DSM EGM2008 metres',vertical:'piecewise illustrative scale',sha256:s.sha256}};
+ const compact=compactMesh(p,classes,idx);
+ return {...compact,ground,receipt:{triangles:idx.length/3,vertices:compact.classes.length,missing,outside,grid:[w,h],pixelCentre:true,mask:'existing generalized administrative vector polygons at triangle centroids; not surveyed coastline',source:'pinned Copernicus DSM EGM2008 metres',vertical:'piecewise illustrative scale',sha256:s.sha256}};
 }
 // Overlay only; no assertion of pavement, rail grade, bridge or tunnel elevation.
 export function traceOverlay(parts,ground,step=.8,lift=.10){
