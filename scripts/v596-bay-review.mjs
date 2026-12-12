@@ -17,7 +17,9 @@ export function checkBayScene(roads,visitor){
   const approach=roads.find(r=>r.name.endsWith(' OSM '+id));
   assert.ok(approach?.shownLength>.8,'missing paved bridge approach '+id);
  }
- assert.ok(visible>=22&&shown>=74.44);
+ const under=roads.find(r=>r.name.endsWith(' OSM 308058455'));
+ assert.ok(under?.shownLength>3.15&&under.pendingLength<1e-6);
+ assert.ok(visible>=23&&shown>=77.59);
  assert.equal(visitor.id,641918269);
  assert.equal(visitor.placed,true);
  assert.ok(visitor.plan.samples>0&&visitor.plan.base<visitor.plan.top);

@@ -11,7 +11,9 @@ export function checkHighways(status){
  assert.equal(x.unmatchedGrade,0);
  assert.equal(new Set(x.seats.map(s=>s.id)).size,41);
  const joined=x.seats.filter(s=>s.delta);
- assert.ok(joined.length>=29);
+ assert.ok(joined.length>=36);
+ for(const id of [2335445711,2335445708,2335445663,640047182,2335445649,2335445661,5103354300])
+  assert.ok(joined.some(s=>s.id===id),'missing underpass street contact '+id);
  assert.ok(joined.every(s=>s.street.length&&s.delta.length===2&&s.delta.every(d=>Number.isFinite(d)&&Math.abs(d)<=.012)));
  for(const name of ['長治交流道','九如交流道'])assert.equal(joined.filter(s=>s.name===name).length,4);
  assert.equal(JSON.parse(status.national3Ground).rendered,false);
