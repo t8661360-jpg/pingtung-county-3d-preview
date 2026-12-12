@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "1aed2dd382d2b323b303e5da5433a1b43e1b54ac",
-  "ci_run_id": 49031926924,
+  "candidate_sha": "ade7aec4c2ebd83560df70ad2e16983b025df3a0",
+  "ci_run_id": 49035452957,
   "browser_artifact_id": null,
   "regression": {
-    "passed": 343,
+    "passed": 346,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Fangshan No. 2 west portal aligned to mapped track. Eastern alignment follows 17 OSM ways. Portal geometry, lighting and concealed turn are illustrative. Tunnels 3–5 are alignment only. See CI for full remote checks.",
+  "note": "Fangshan No. 1 tunnel follows the existing railway at OSM way 107157358. Two portal rims, lining and terrain are illustrative. Dedicated close view under Tools. See CI for full remote checks.",
   "browser_verification": "Local Chromium 1280x800 and 390x844 passed. See CI run for full browser suite status."
 }

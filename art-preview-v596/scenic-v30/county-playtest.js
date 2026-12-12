@@ -1,3 +1,4 @@
+import {mountFirstBore} from './first-bore-art-v596.js';
 import {provincialSeats} from './provincial-seat-v596.js';
 import {deckClearance,bayContactPaths} from './underpass-v596.js';
 import {streetContacts} from './ramp-contact-v596.js';
@@ -325,6 +326,8 @@ try{
  host.dataset.fangshanRailExtension=String(Boolean(fangshanPortal));
  const footingClear=routes.slice(1).map(p=>({...p,halfWidth:.58,buffer:.10}));
  const north=makeNorthRailProfile(rail,NORTH_RAIL_TRACK),gaopingGrade=bridgeGrade(geo,rail),hillGrade=d=>{if(!illustrativeArt)return 0;const p=sampleRoute(rail,d);return p?hillside.grade(p.x,p.z):0;},heightOnTrack=d=>Math.max(linbian.height(d),north.height(d),gaopingGrade.height(d),hillGrade(d),neishiBridge.height(d));
+ const firstBore=mountFirstBore(sc,rail,geo,heightOnTrack);
+ host.dataset.firstBore=JSON.stringify(firstBore);
  const railArtScale=railScale;
  const combined={...linbian,miniatureAt:railArtScale,surfaceEnd:Math.min(rail.length,portalAt+(fangshanPortal?.renderEnd??1.30)),otherAnchors:[...north.anchors,...gaopingGrade.anchors,...neishiBridge.anchors],otherPierIntervals:[[north.riseStart,north.releaseEnd],[gaopingGrade.start,gaopingGrade.end],...neishiBridge.pierIntervals],scaledTrack:railArtScale,groundedAt:d=>{const p=sampleRoute(rail,d);return p&&hillGrade(d)>.012&&creekModel.distanceTo([p.x,p.z])>.18;},section:d=>{const at=sampleRoute(rail,d);return at?{...at,rise:heightOnTrack(d)}:null;}};
  const northStation=addPingtungNorthStations(sc,north);
@@ -1462,6 +1465,13 @@ try{
  bindPeek('#donggang-mid-river-view',[donggangMid.center[0],donggangMid.center[1]-.23],'東港溪跨溪橋',.78);
  if(westShore.center)$('#southwest-shore-view').onclick=()=>{$('#play-tools').open=false;modelPeek(westShore.center,'枋寮以南礫岸',mobileArt?.82:.75);};
  if(eastShore.center)$('#jialeshui-shore-view').onclick=()=>{$('#play-tools').open=false;modelPeek(eastShore.center,'佳樂水砂岩海岸',mobileArt?.85:.75);};
+ const firstTitle='枋山一號隧道｜洞口及山形示意';
+ if(firstBore){
+  const button=document.createElement('button');
+  button.type='button';button.id='fangshan-first-view';button.textContent='枋山一號隧道';
+  button.onclick=()=>{$('#play-tools').open=false;modelPeek(firstBore.point,firstTitle,mobileArt?1.38:1);};
+  $('#fangshan-rail-view').after(button);
+ }
  if(fangshanPortal)$('#fangshan-rail-view').onclick=()=>{$('#play-tools').open=false;modelPeek(fangshanPortal.point,'枋山站以東｜南迴線入山',mobileArt?1.15:.95);};
  if(gangkou.riverMouth)$('#gangkou-river-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gangkou.riverMouth,'港口溪河口',mobileArt?.90:.83);};
  if(gangkou.riverBend)$('#gangkou-bend-view').onclick=()=>{$('#play-tools').open=false;modelPeek(gangkou.riverBend,'港口溪滿州河灣',mobileArt?.95:.87);};
@@ -1692,6 +1702,11 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   }
   let cameraTarget=[p[0],focusHeight+(marketView?.09:stationView?.28:harborView?-.07:0),p[1]];
    let targetCamera=new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z);
+   if(firstBore&&peekName===firstTitle&&!overview){
+    const o=applyMapOrbit(-1.74*cameraZoom,-1.31*cameraZoom,.76*cameraZoom,viewYaw,viewTilt);
+    cameraTarget=[p[0],firstBore.base+.15,p[1]];
+    targetCamera.set(p[0]+o.x,cameraTarget[1]+o.height,p[1]+o.z);
+   }
    if(activeLandmark?.bounds&&!overview){
     const fit=fitLandmarkFront(activeLandmark.bounds,{fov:cam.fov,aspect:cam.aspect,yaw:activeLandmark.yaw??0,zoom:cameraZoom});
     cameraTarget=fit.center;const o=applyMapOrbit(fit.x,fit.z,fit.height,viewYaw,viewTilt);
