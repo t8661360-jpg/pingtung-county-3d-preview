@@ -27,7 +27,7 @@ export function junctions(paths){
 // Model heights only. OSM layer gives relative order at crossings, not elevation.
 // Insert independent samples at geometric crossings. Only a shared OSM node
 // joins two roads, including where a ramp meets the middle of a mainline way.
-export function elevatedPlan(paths,heightAt){
+export function elevatedPlan(paths,heightAt,seats=new Map()){
  const ids=new Map(),nodes=[],segments=[],crossings=[],bins=new Map();
  const make=(p,id)=>{
   if(id!=null&&ids.has(id)){
@@ -97,6 +97,11 @@ export function elevatedPlan(paths,heightAt){
  const exits=roads.flatMap(({w,line})=>w.route==='ramp'?[line[0],line.at(-1)].filter(n=>n.next.length===1):[]);
  const pending=exits.slice();
  for(const n of exits)n.ceiling=n.ground+.052;
+ for(const [id,seat] of seats){
+  const n=ids.get(id);
+  if(!exits.includes(n))continue;
+  n.seat=seat;n.ceiling=seat.y;
+ }
  for(let i=0;i<pending.length;i++){
   const n=pending[i];
   for(const [adj,delta] of n.next){
@@ -105,7 +110,7 @@ export function elevatedPlan(paths,heightAt){
    if(limit<(adj.ceiling??Infinity)-1e-9){adj.ceiling=limit;pending.push(adj);}
   }
  }
- for(const n of nodes)n.y=Math.max(n.ground+.052,Math.min(n.y,n.ceiling??Infinity));
+ for(const n of nodes)n.y=Math.max(n.seat?.y??(n.ground+.052),Math.min(n.y,n.ceiling??Infinity));
  // Propagate grade and clearance constraints along the actual network.
  const queue=nodes.slice();
  for(let i=0;i<queue.length;i++){

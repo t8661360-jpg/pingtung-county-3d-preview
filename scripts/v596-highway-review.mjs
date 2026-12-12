@@ -11,6 +11,15 @@ export function checkHighways(status){
  assert.equal(x.unmatchedGrade,0);
  assert.equal(new Set(x.seats.map(s=>s.id)).size,41);
  const joined=x.seats.filter(s=>s.delta);
+ const paved=x.seats.filter(s=>s.provincial);
+ assert.equal(joined.length+paved.length,41);
+ for(const id of [742682185,2096671084,742682175,742682215,3131259618]){
+  const seam=paved.find(s=>s.id===id)?.provincial;
+  assert.equal(seam?.route,id===3131259618?27:17);
+  assert.equal(seam.heights.length,3);
+  assert.ok(seam.heights.every(y=>Number.isFinite(y)&&Math.abs(y-seam.target)<1e-6));
+  assert.ok(Math.abs(seam.approach-seam.target)<=seam.run*.2+1e-6);
+ }
  assert.ok(joined.length>=36);
  for(const id of [2335445711,2335445708,2335445663,640047182,2335445649,2335445661,5103354300])
   assert.ok(joined.some(s=>s.id===id),'missing underpass street contact '+id);
