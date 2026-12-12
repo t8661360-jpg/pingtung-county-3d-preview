@@ -1,8 +1,4 @@
-// Ground alignment from NLSC EMAP, 2026-11. WGS84 frame:
-// 120.648,22.234–120.747,22.295, 1500x925.
-// Dotted section and first visible approach are kept separate. The game can
-// hide its shuttle turn in the corridor; the railway itself continues east.
-const ll=([x,y])=>[+(120.648+x*.099/1500).toFixed(6),+(22.295-y*.061/925).toFixed(6)];
+// NLSC EMAP 2026-11 station anchor, OSM Taiwan 2026-12-11 eastbound track.
 export const FANGSHAN_ANCHOR=[120.659669,22.267211];
 // Eastbound from the existing station anchor to the west end of Fangshan
 // No. 2 tunnel. Preserve shared endpoints and keep the hidden game turn.
@@ -19,10 +15,24 @@ for(const id of APPROACH_WAYS){
  }else approach.push(...points.filter(p=>p[0]>FANGSHAN_ANCHOR[0]));
 }
 export const FANGSHAN_PORTAL=approach.at(-1);
-const east=[
- [384,430],[407,417],[431,405],[454,391],[477,376],[505,359],[523,345],
- [543,328],[557,311],[573,290],[584,270],[596,246],[607,226],[620,214],
- [638,206],[654,201],[679,196],[701,193],[722,193],
-].map(ll);
+// Continue through Fangshan No. 2–5 and the bridge just east of No. 5.
+// The concealed turn is a game convention, not a real line terminus.
+export const EAST_WAYS=[107157284,107157324,107157293,836959570,836959571,
+ 870547748,870547749,1350422191,1350422192,107157317,107157302,107157294,
+ 107157321,107157299,107157315,107157312,107157291];
 export const FANGSHAN_GAME_APPROACH=[FANGSHAN_ANCHOR,...approach];
-export const FANGSHAN_MAPPED_EAST=[FANGSHAN_PORTAL,...east];
+export const FANGSHAN_MAPPED_EAST=[FANGSHAN_PORTAL];
+for(const id of EAST_WAYS){
+ const points=sourceLayers.rail.find(w=>w.id===id).points.slice().reverse();
+ const last=FANGSHAN_MAPPED_EAST.at(-1);
+ if(points[0][0]!==last[0]||points[0][1]!==last[1])throw Error('Disconnected east rail '+id);
+ FANGSHAN_MAPPED_EAST.push(...points.slice(1));
+}
+export const SECOND_EXIT=sourceLayers.rail.find(w=>w.id===EAST_WAYS[0]).points[0];
+export function portalFrame(project){
+ const [x,z]=project(...FANGSHAN_PORTAL),[u,v]=project(...SECOND_EXIT);
+ const length=Math.hypot(u-x,v-z),dx=(u-x)/length,dz=(v-z)/length;
+ // The front of the cast arch is .51 ahead of its local origin.
+ const front=.51;
+ return {x:x-front*dx,z:z-front*dz,heading:Math.atan2(dx,dz),front,length};
+}

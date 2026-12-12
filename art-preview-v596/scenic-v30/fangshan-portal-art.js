@@ -1,25 +1,32 @@
 import * as T from 'three';
 import {sampleRoute} from './county-world-model.js';
+import {geo} from './county-geography.js?v=v579';
+import {portalFrame} from './fangshan-rail-continuation.js?v=20261205-fangshan-continuation';
 import {portalMeshSupport} from './fangshan-portal-support-v580.js';
 export function addFangshanRailEntry(scene,route,portalAt){
- // Recess the visible entrance along the existing tunnel corridor to the
- // first higher sampled ridge; the source railway and station do not move.
- const interiorOffset=.83;
- const p=sampleRoute(route,portalAt+.08+interiorOffset);if(!p)return null;
+ // Pin the front rim to the same control point as the track. Keep the
+ // dark screen inside the tunnel and the liner overlap hidden behind it.
+ const p=portalFrame(geo),entry=sampleRoute(route,portalAt);
+ if(!entry||Math.hypot(entry.x-p.x-p.front*Math.sin(p.heading),entry.z-p.z-p.front*Math.cos(p.heading))>1e-6)
+  throw Error('Fangshan west portal does not match the game track');
+ const renderEnd=p.length-.08;
  const group=new T.Group();group.name='枋山以東南迴線入山口（遊戲縮景）';group.rotation.y=p.heading;group.position.set(p.x,0,p.z);scene.add(group);
  const throat=.58,opening=.78,spring=.94,crown=1.76;
  const shadow=new T.Shape();
  shadow.moveTo(-opening,-.05);shadow.lineTo(opening,-.05);shadow.lineTo(opening,spring);
  shadow.absellipse(0,spring,opening,crown-spring,0,Math.PI,false,0);
  shadow.lineTo(-opening,-.05);shadow.closePath();
- const darkness=new T.Mesh(new T.ShapeGeometry(shadow),new T.MeshBasicMaterial({color:'#242e2a',side:T.FrontSide}));darkness.position.z=3.45;darkness.rotation.y=Math.PI;group.add(darkness);
+ const darkness=new T.Mesh(new T.ShapeGeometry(shadow),new T.MeshBasicMaterial({color:'#242e2a',side:T.FrontSide}));darkness.position.z=p.front+renderEnd+.01;darkness.rotation.y=Math.PI;group.add(darkness);
  // V5.14: cover the previously exposed interval between the arch and
  // interior sleeve. This is a miniature material/mesh correction, not a
  // surveyed tunnel cross-section. Keep the source route and rail height.
  const linerStart=throat+.12,linerEnd=3.51;
- const floorEnd=3.44,floorLength=floorEnd-linerStart;
- const interiorFloor=new T.Mesh(new T.PlaneGeometry(opening*1.96,floorLength),new T.MeshStandardMaterial({color:'#384039',roughness:1}));
- interiorFloor.rotation.x=-Math.PI/2;interiorFloor.position.set(0,-.012,linerStart+floorLength/2);interiorFloor.receiveShadow=true;group.add(interiorFloor);
+ // Lift the floor just above the meadow, below the sleepers. Fade into the bore.
+ const floorStart=p.front,floorEnd=darkness.position.z,floorLength=floorEnd-floorStart;
+ const interiorFloor=new T.Mesh(new T.PlaneGeometry(opening*1.96,floorLength),new T.MeshStandardMaterial({vertexColors:true,roughness:1}));
+ const near=new T.Color('#66665a').toArray(),far=new T.Color('#242e2a').toArray();
+ interiorFloor.geometry.setAttribute('color',new T.Float32BufferAttribute([...near,...near,...far,...far],3));
+ interiorFloor.rotation.x=-Math.PI/2;interiorFloor.position.set(0,.005,floorStart+floorLength/2);interiorFloor.receiveShadow=true;group.add(interiorFloor);
  // Open-bottom sleeve starts at the rear edge of the concrete arch.
  // Do not create an opaque panel or threshold across the entrance.
  const intrados=new T.Path();
@@ -185,5 +192,5 @@ export function addFangshanRailEntry(scene,route,portalAt){
   terrainHeight.receipt=indexed.receipt;
   return terrainHeight;
  }
- return {fittedShoulders,opening,crown,miniatureScale:.62,linerStart,linerEnd,linerSectionCount:linerSections.length,coverDepth:throat,renderEnd:interiorOffset+3.44,point:[p.x,p.z],direction:p.heading,approach:[-10*Math.sin(p.heading)-5*Math.cos(p.heading),-10*Math.cos(p.heading)+5*Math.sin(p.heading)]};
+ return {fittedShoulders,opening,crown,miniatureScale:.62,linerStart,linerEnd,linerSectionCount:linerSections.length,coverDepth:throat,renderEnd,point:[p.x,p.z],direction:p.heading,approach:[-10*Math.sin(p.heading)-5*Math.cos(p.heading),-10*Math.cos(p.heading)+5*Math.sin(p.heading)]};
 }
