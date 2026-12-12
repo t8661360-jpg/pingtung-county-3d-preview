@@ -210,6 +210,13 @@ try{
    // Nominal model dimensions are not a mesh occlusion or survey test;
    // keep the same screenshot views for visual review.
    await page.locator('#play-tools > summary').click();
+   const first=JSON.parse(status.firstBore);
+   assert.equal(first.way,107157358);
+   assert.ok(first.triangles>3100&&first.errors.every(v=>v<.003));
+   await clickGrouped('fangshan-first-view');
+   await page.waitForTimeout(1200);
+   await page.screenshot({path:'audit-output/screens/'+label+'-fangshan-first.png',timeout:30000});
+   await page.locator('#play-tools > summary').click();
    await clickGrouped('fangshan-rail-view');
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-fangshan-portal.png',timeout:30000});
