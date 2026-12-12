@@ -217,6 +217,14 @@ try{
    assert.equal(estuary.way,477689057);
    assert.ok(estuary.sections>130&&estuary.baseGap<.02&&estuary.shoreGap<.1);
    assert.ok(estuary.deckRise-estuary.waterTop>.17);
+   const eastLink=JSON.parse(status.bayJunction);
+   assert.equal(eastLink.way,922785993);
+   assert.ok(eastLink.shown>.31&&eastLink.pending<1e-6);
+   assert.ok(eastLink.heights.every(y=>Math.abs(y-.036695)<.002));
+   await clickGrouped('bay-junction-view');
+   await page.waitForTimeout(1200);
+   await page.screenshot({path:'audit-output/screens/'+label+'-bay-junction.png',timeout:30000});
+   await page.locator('#play-tools > summary').click();
    await clickGrouped('fangshan-mouth-view');
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-fangshan-mouth.png',timeout:30000});

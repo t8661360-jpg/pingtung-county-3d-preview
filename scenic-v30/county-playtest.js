@@ -1,3 +1,4 @@
+import {bayJunction,bayUnderpass} from './bay-junction-v596.js';
 import {fangshanMouth} from './fangshan-mouth-model-v596.js';
 import {mountFangshanMouth} from './fangshan-mouth-art-v596.js';
 import {mountFirstBore} from './first-bore-art-v596.js';
@@ -1137,7 +1138,7 @@ try{
   classifyClearance:(x,z,r)=>[...sourceClearanceClasses(x,z,r,bayGuard.sites),...(!provincialClear([x,z],r)?['provincial-source']:[]),...(!nationalClear([x,z],r)?['national-road']:[]),...(bayLand.withinDeck(x,z)?['bay-deck']:[])]
  };
  const bayStats=mountSourceRoads(sc,bayRoads,{...bayOptions,forWay:name=>{
-  if(!bayContacts.some(p=>p.name===name))return bayOptions;
+  if(!bayUnderpass(name)&&!bayContacts.some(p=>p.name===name))return bayOptions;
   return {...bayOptions,clear:(x,z,r)=>sourceClear(x,z,r,bayGuard.sites)&&provincialClear([x,z],r)&&deckFree(x,z,r)&&!bayLand.withinDeck(x,z),
    classifyClearance:(x,z,r)=>bayOptions.classifyClearance(x,z,r).filter(k=>k!=='national-road'||!deckFree(x,z,r))};
  }});
@@ -1158,11 +1159,25 @@ try{
  const surfaceClear=makeRouteClearance([...referencePaths,...hengchunSurfaces]
   .filter(p=>!(p.route===88&&p.status==='horizontal-reference-only')).map(p=>({...p,buffer:.04})));
  const streetPavementFree=(x,z,r)=>surfaceClear([x,z],r)&&(provincialClear([x,z],r)||deckFree(x,z,r));
- const streetStats=mountSourceRoads(sc,localStreets,{onPlan:p=>streetPlans.push(p),
+ const junction=bayJunction(localStreets,bayContacts,sc.children.filter(m=>m.name==='道路連續表面-asphalt'),heightAt);
+ const streetOptions={onPlan:p=>streetPlans.push(p),
   heightAt,refineClearance:3,clearPolygon:buildingPolygonClear,
   clear:(x,z,r)=>sourceClear(x,z,r)&&streetPavementFree(x,z,r)&&bayClear([x,z],r),
   classifyClearance:(x,z,r)=>[...sourceClearanceClasses(x,z,r),...(!streetPavementFree(x,z,r)?['provincial-source']:[]),...(!bayClear([x,z],r)?['bay-road']:[])],classifyPolygon:buildingRoadClearance.polygonReasons
+ };
+ const streetStats=mountSourceRoads(sc,localStreets.map(w=>w.name===junction?.path.name?junction.path:w),{
+  ...streetOptions,forWay:name=>{
+   if(name!==junction?.path.name)return streetOptions;
+   const otherBay=makeRouteClearance(bayRoads.filter(w=>!w.name.endsWith(' OSM 308058455')));
+   const otherTransport=makeRouteClearance([{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.04},
+    ...finishedRoads.flatMap((points,i)=>roads[i].name.startsWith('台17線')?[]:[{points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04}])]);
+   return {...streetOptions,heightAt:junction.heightAt,clear:(x,z,r)=>
+    sourceClearanceClasses(x,z,r).every(k=>k==='existing-road-or-rail')&&otherTransport([x,z],r)&&
+    streetPavementFree(x,z,r)&&otherBay([x,z],r)&&deckFree(x,z,r)};
+  }
  });
+ const ringLink=streetStats.find(s=>s.name===junction?.path.name);
+ host.dataset.bayJunction=JSON.stringify(junction?{...junction.receipt,shown:ringLink.shownLength,pending:ringLink.pendingLength}:null);
  host.dataset.junctionStreets=JSON.stringify(streetStats.map(({name,shown,sourceLength,shownLength,pendingLength})=>({name,shown,sourceLength,shownLength,pendingLength})));
  const streetClear=makeRouteClearance(localStreets);
  host.dataset.expressways=JSON.stringify(mountExpressways(sc,expresswayPaths,heightAt,(x,z,r)=>
@@ -1470,6 +1485,13 @@ try{
  bindPeek('#donggang-mid-river-view',[donggangMid.center[0],donggangMid.center[1]-.23],'東港溪跨溪橋',.78);
  if(westShore.center)$('#southwest-shore-view').onclick=()=>{$('#play-tools').open=false;modelPeek(westShore.center,'枋寮以南礫岸',mobileArt?.82:.75);};
  if(eastShore.center)$('#jialeshui-shore-view').onclick=()=>{$('#play-tools').open=false;modelPeek(eastShore.center,'佳樂水砂岩海岸',mobileArt?.85:.75);};
+ const ringTitle='環灣道路與台17線｜林邊交流道';
+ if(junction){
+  const ringButton=document.createElement('button');
+  ringButton.id='bay-junction-view';ringButton.type='button';ringButton.textContent='環灣道路接台17線';
+  ringButton.onclick=()=>{$('#play-tools').open=false;modelPeek(junction.path.points[1],ringTitle,mobileArt?1.5:1);};
+  $('#fangshan-rail-view').after(ringButton);
+ }
  const mouthTitle='枋山溪出海口｜河寬及橋高示意';
  const mouthButton=document.createElement('button');
  mouthButton.id='fangshan-mouth-view';mouthButton.type='button';mouthButton.textContent='枋山溪出海口';
@@ -1712,6 +1734,10 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   }
   let cameraTarget=[p[0],focusHeight+(marketView?.09:stationView?.28:harborView?-.07:0),p[1]];
    let targetCamera=new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z);
+   if(peekName===ringTitle&&!overview){
+    const o=applyMapOrbit(-.58*cameraZoom,.66*cameraZoom,1.46*cameraZoom,viewYaw,viewTilt);
+    cameraTarget=[p[0],.035,p[1]];targetCamera.set(p[0]+o.x,o.height,p[1]+o.z);
+   }
    if(peekName===mouthTitle&&!overview){
     const o=applyMapOrbit(-2.7*cameraZoom,3.7*cameraZoom,3.2*cameraZoom,viewYaw,viewTilt);
     cameraTarget=[p[0],.04,p[1]];targetCamera.set(p[0]+o.x,o.height,p[1]+o.z);
