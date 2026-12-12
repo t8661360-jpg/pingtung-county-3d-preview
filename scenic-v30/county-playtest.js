@@ -1077,7 +1077,7 @@ try{
  // Use actual existing visual widths, not the much larger gameplay collision
  // reserve. Never assume a crossing with existing roads is at grade.
  const existingRoadClear=makeRouteClearance([{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.04},...finishedRoads.map((points,i)=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04}]);
- const roadPlans=[],buildingRoadClearance=sourceBuildingRoadClearance(harborSource.footprints);
+ const roadPlans=[],buildingRoadClearance=sourceBuildingRoadClearance(harborSource.footprints,reserved);
  const buildingPolygonClear=ring=>buildingRoadClearance.polygonReasons(ring).length===0;
  const sourceClear=(x,z,r)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&originalArt.footprints.every(f=>!buildingRoadClearance.blocks(f,x,z,r))&&reserved.every(f=>!buildingRoadClearance.blocks(f,x,z,r));
  const sourceClearanceClasses=(x,z,r)=>{const reasons=[];if(landAt(x,z)!=='main'||plotWet(x,z))reasons.push('water-or-outside-land');if(hydroCorridors.some(c=>c(x,z,r)))reasons.push('river-corridor');if(!existingRoadClear([x,z],r))reasons.push('existing-road-or-rail');if(originalArt.footprints.some(f=>buildingRoadClearance.blocks(f,x,z,r)))reasons.push('existing-object');if(reserved.some(f=>buildingRoadClearance.blocks(f,x,z,r)))reasons.push('reserved-site');return reasons;};
