@@ -213,6 +213,14 @@ try{
    const first=JSON.parse(status.firstBore);
    assert.equal(first.way,107157358);
    assert.ok(first.triangles>3100&&first.errors.every(v=>v<.003));
+   const estuary=JSON.parse(status.fangshanMouth);
+   assert.equal(estuary.way,477689057);
+   assert.ok(estuary.sections>130&&estuary.baseGap<.02&&estuary.shoreGap<.1);
+   assert.ok(estuary.deckRise-estuary.waterTop>.17);
+   await clickGrouped('fangshan-mouth-view');
+   await page.waitForTimeout(1200);
+   await page.screenshot({path:'audit-output/screens/'+label+'-fangshan-mouth.png',timeout:30000});
+   await page.locator('#play-tools > summary').click();
    await clickGrouped('fangshan-first-view');
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-fangshan-first.png',timeout:30000});
