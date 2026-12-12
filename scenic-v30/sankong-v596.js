@@ -1,0 +1,57 @@
+import {sourceLayers} from './county-osm-v596.js';
+
+// OSM direction, last approach segment, first departure segment.
+// Only the horizontal trace is sourced. Camber and parapets are illustrative.
+const pairs=[[430892177,171702744,522537914],[430892178,522537912,539567262]];
+const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+export function sankong(plans,geo,heightAt,clear){
+ const segments=id=>plans.find(p=>p.name.endsWith(' OSM '+id))?.result.segments;
+ const decks=[];
+ for(const [id,before,after] of pairs){
+  const way=sourceLayers.bay.find(w=>w.id===id&&w.kind==='bridge');
+  const a=segments(before)?.at(-1),b=segments(after)?.[0];
+  if(!way||!a||!b||a.halfWidth!==b.halfWidth)return null;
+  const path=way.points.map(p=>geo(...p));
+  if(distance(path[0],a.q)>1e-7||distance(path.at(-1),b.p)>1e-7)return null;
+  const length=path.slice(1).reduce((s,p,i)=>s+distance(p,path[i]),0);
+  const rows=[];
+  let run=0;
+  for(let i=1;i<path.length;i++){
+   const [x,z]=path[i-1],dx=path[i][0]-x,dz=path[i][1]-z;
+   const len=Math.hypot(dx,dz),n=Math.ceil(len/.016);
+   if(!(len>0))return null;
+   for(let j=i===1?0:1;j<=n;j++){
+    const t=j/n,f=(run+t*len)/length;
+    const {nx,nz}=!j?a:i===path.length-1&&j===n?b:{nx:-dz/len,nz:dx/len};
+    const row=[];
+    for(const k of [-1,0,1]){
+     const u=x+t*dx+k*a.halfWidth*nx,v=z+t*dz+k*a.halfWidth*nz;
+     const h=heightAt(u,v)+.052+.012*Math.sin(Math.PI*f);
+     const prev=rows.at(-1)?.[k+1];
+     if(!clear(u,v,.004)||!Number.isFinite(h)||prev&&Math.abs(h-prev[1])>.16*Math.hypot(u-prev[0],v-prev[2]))return null;
+     row.push([u,h,v]);
+    }
+    rows.push(row);
+   }
+   run+=len;
+  }
+  decks.push({id,length,rows});
+ }
+ return decks;
+}
+
+export function bridgeFaces(decks){
+ const asphalt=[],concrete=[];
+ function quad(out,a,b,c,d){out.push(...a,...b,...c,...a,...c,...d);}
+ for(const {rows} of decks)for(let i=1;i<rows.length;i++){
+  const a=rows[i-1],b=rows[i];
+  for(let j=0;j<2;j++)quad(asphalt,a[j],b[j],b[j+1],a[j+1]);
+  for(const j of [0,2]){
+   const edge=(r,y,inset=0)=>r[j].map((v,k)=>v+(k===1?y:inset*(r[1][k]-v)));
+   quad(concrete,edge(a,-.026),edge(b,-.026),edge(b,.009),edge(a,.009));
+   quad(concrete,edge(a,.009),edge(b,.009),edge(b,.009,.12),edge(a,.009,.12));
+   quad(concrete,edge(a,.009,.12),edge(b,.009,.12),edge(b,0,.12),edge(a,0,.12));
+  }
+ }
+ return {asphalt,concrete};
+}

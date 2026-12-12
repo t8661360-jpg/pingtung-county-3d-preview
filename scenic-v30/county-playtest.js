@@ -1,3 +1,4 @@
+import {sankong,bridgeFaces} from './sankong-v596.js';
 import {bayJunction,bayUnderpass} from './bay-junction-v596.js';
 import {fangshanMouth} from './fangshan-mouth-model-v596.js';
 import {mountFangshanMouth} from './fangshan-mouth-art-v596.js';
@@ -1143,6 +1144,19 @@ try{
    classifyClearance:(x,z,r)=>bayOptions.classifyClearance(x,z,r).filter(k=>k!=='national-road'||!deckFree(x,z,r))};
  }});
 
+ const spans=sankong(roadPlans,geo,heightAt,(x,z,r)=>
+  sourceClearanceClasses(x,z,r,bayGuard.sites).every(k=>k==='water-or-outside-land'||k==='river-corridor')&&
+  provincialClear([x,z],r)&&nationalClear([x,z],r));
+ if(spans){
+  const {asphalt,concrete}=bridgeFaces(spans);
+  for(const [coords,color] of [[asphalt,'#817f70'],[concrete,'#d9d6bd']]){
+   const g=new T.BufferGeometry();
+   g.setAttribute('position',new T.Float32BufferAttribute(coords,3));g.computeVertexNormals();
+   const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:.94}));
+   mesh.name='三孔橋｜鵬灣大道一、二段';sc.add(mesh);
+  }
+ }
+ host.dataset.sankong=JSON.stringify(spans?.map(({id,length,rows})=>({id,length,sections:rows.length}))??[]);
  const visitor=visitorPlan(visitorRing,bayLand,(x,z,r)=>sourceClear(x,z,r,bayGuard.sites)&&
   dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&bayClear([x,z],r)&&provincialClear([x,z],r)&&nationalClear([x,z],r),heightAt);
  if(visitor){
@@ -1485,6 +1499,14 @@ try{
  bindPeek('#donggang-mid-river-view',[donggangMid.center[0],donggangMid.center[1]-.23],'東港溪跨溪橋',.78);
  if(westShore.center)$('#southwest-shore-view').onclick=()=>{$('#play-tools').open=false;modelPeek(westShore.center,'枋寮以南礫岸',mobileArt?.82:.75);};
  if(eastShore.center)$('#jialeshui-shore-view').onclick=()=>{$('#play-tools').open=false;modelPeek(eastShore.center,'佳樂水砂岩海岸',mobileArt?.85:.75);};
+ const sankongTitle='三孔橋｜鵬灣大道一、二段（橋高示意）';
+ if(spans){
+  const button=document.createElement('button');
+  button.id='sankong-view';button.type='button';button.textContent='鵬灣大道三孔橋';
+  const rows=spans[0].rows,[x,,z]=rows[Math.floor(rows.length/2)][1];
+  button.onclick=()=>{$('#play-tools').open=false;modelPeek([x,z],sankongTitle,mobileArt?1.24:.68);};
+  $('#fangshan-rail-view').after(button);
+ }
  const ringTitle='環灣道路與台17線｜林邊交流道';
  if(junction){
   const ringButton=document.createElement('button');
@@ -1734,7 +1756,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   }
   let cameraTarget=[p[0],focusHeight+(marketView?.09:stationView?.28:harborView?-.07:0),p[1]];
    let targetCamera=new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z);
-   if(peekName===ringTitle&&!overview){
+   if((peekName===ringTitle||peekName===sankongTitle)&&!overview){
     const o=applyMapOrbit(-.58*cameraZoom,.66*cameraZoom,1.46*cameraZoom,viewYaw,viewTilt);
     cameraTarget=[p[0],.035,p[1]];targetCamera.set(p[0]+o.x,o.height,p[1]+o.z);
    }

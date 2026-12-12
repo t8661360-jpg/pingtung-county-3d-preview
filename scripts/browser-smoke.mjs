@@ -217,6 +217,13 @@ try{
    assert.equal(estuary.way,477689057);
    assert.ok(estuary.sections>130&&estuary.baseGap<.02&&estuary.shoreGap<.1);
    assert.ok(estuary.deckRise-estuary.waterTop>.17);
+   const sankongDecks=JSON.parse(status.sankong);
+   assert.deepEqual(sankongDecks.map(d=>d.id),[430892177,430892178]);
+   assert.ok(sankongDecks.every(d=>d.length>.41&&d.length<.43&&d.sections>25));
+   await clickGrouped('sankong-view');
+   await page.waitForTimeout(1200);
+   await page.screenshot({path:'audit-output/screens/'+label+'-sankong.png',timeout:30000});
+   await page.locator('#play-tools > summary').click();
    const eastLink=JSON.parse(status.bayJunction);
    assert.equal(eastLink.way,922785993);
    assert.ok(eastLink.shown>.31&&eastLink.pending<1e-6);
