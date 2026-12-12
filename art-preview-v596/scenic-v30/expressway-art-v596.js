@@ -1,8 +1,9 @@
+import {rampSeat} from './ramp-contact-v596.js';
 import * as T from 'three';
 import {elevatedPlan,junctions} from './expressway-model-v596.js';
 import {pointSegmentDistance} from './footprint-support-v566.js';
 
-export function mountExpressways(scene,paths,heightAt,clearPier){
+export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map()){
  const {roads,crossings,nodes,exits}=elevatedPlan(paths,heightAt);
  const positions=[],colors=[],indices=[],piers=[],bins=new Map();
  const palette=['#505b63','#6c747a','#faf0ca','#d3c8ad','#aaa38e','#dcac54'].map(c=>new T.Color(c).toArray());
@@ -20,6 +21,7 @@ export function mountExpressways(scene,paths,heightAt,clearPier){
   const dx=b.p[0]-a.p[0],dz=b.p[1]-a.p[1],d=Math.hypot(dx,dz);
   return [dx/d,dz/d];
  };
+ const seats=[],exitSet=new Set(exits);
  let rejected=0,spans=0;
  for(const {w,line} of roads){
   const ramp=w.route==='ramp',width=w.halfWidth;
@@ -29,15 +31,29 @@ export function mountExpressways(scene,paths,heightAt,clearPier){
    const den=Math.max(1,1+a[0]*b[0]+a[1]*b[1]);
    return section(n,(a[0]+b[0])/den,(a[1]+b[1])/den,width);
   });
+  const joined=new Set();
+  if(ramp)for(const i of [0,line.length-1]){
+   if(!exitSet.has(line[i]))continue;
+   const id=w.nodes[i===0?0:w.nodes.length-1];
+   const fit=rampSeat(line[i],id,contacts,sections[i],heightAt);
+   seats.push({id,way:w.id,name:w.name,street:contacts.get(id)?.ways??[],delta:fit?.delta??null});
+   if(fit){sections[i]=fit.section;joined.add(i);}
+  }
   let run=0;
   for(let i=1;i<line.length;i++){
    const a=sections[i-1],b=sections[i],p=line[i-1],q=line[i];
    const len=Math.hypot(q.p[0]-p.p[0],q.p[1]-p.p[1]);
    const mid=run+len/2;
-   quad(a(-1),b(-1),b(1),a(1),ramp?1:0);
+   if(joined.has(i-1)||joined.has(i)){
+    quad(a(-1),b(-1),b(0),a(0),1);quad(a(0),b(0),b(1),a(1),1);
+   }else quad(a(-1),b(-1),b(1),a(1),ramp?1:0);
    for(const side of [-1,1]){
     quad(a(side),b(side),b(side,-.032),a(side,-.032),3);
-    quad(a(side*.82,.001),b(side*.82,.001),b(side*.94,.001),a(side*.94,.001),side<0?5:2);
+    // Stop the edge paint at the mouth, without erasing a whole long span.
+    const start=joined.has(i-1)?Math.min(.5,.018/len):0;
+    const end=joined.has(i)?Math.max(.5,1-.018/len):1;
+    const mark=(u,t)=>a(side*u,.001).map((v,k)=>v+(b(side*u,.001)[k]-v)*t);
+    if(end>start)quad(mark(.82,start),mark(.82,end),mark(.94,end),mark(.94,start),side<0?5:2);
    }
    quad(a(-1,-.032),a(1,-.032),b(1,-.032),b(-1,-.032),4);
    if(!ramp&&Math.floor(mid/.13)%2===0)quad(a(-.035,.001),b(-.035,.001),b(.035,.001),a(.035,.001),2);
@@ -84,7 +100,7 @@ export function mountExpressways(scene,paths,heightAt,clearPier){
  pillars.name='高架道路示意橋墩';scene.add(pillars);
  return {mode:'osm-horizontal-illustrative-grade',main:paths.filter(w=>w.route!=='ramp').length,
   ramps:paths.filter(w=>w.route==='ramp').length,taggedBridges:paths.filter(w=>w.bridge).length,
-  openRampEnds:exits.length,unmatchedGrade:exits.filter(n=>Math.abs(n.y-n.ground-.052)>1e-6).length,
+  seats,openRampEnds:exits.length,unmatchedGrade:exits.filter(n=>Math.abs(n.y-n.ground-.052)>1e-6).length,
   crossings:crossings.length,minDeckGap:Math.min(...crossings.map(c=>c.upper.y-c.lower.y))-.032,
   maxLift:Math.max(...nodes.map(n=>n.y-n.ground)),piers:piers.length,rejectedPierSamples:rejected,spans};
 }

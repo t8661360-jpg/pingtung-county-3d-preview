@@ -1,3 +1,4 @@
+import {streetContacts} from './ramp-contact-v596.js';
 import {deckTie} from './bay-deck-ties-v596.js';
 import {expressways,junctionStreets} from './expressway-model-v596.js';
 import {mountExpressways,addJunctionMenu} from './expressway-art-v596.js';
@@ -1135,7 +1136,8 @@ try{
  host.dataset.national3Ground=JSON.stringify({...summarizeNationalGround(nationalSelection,nationalGround),rendered:false});
  // Surface streets at actual ramp nodes. Do not extend a rejected strip
  // through an existing object, road, river, or steep slope.
- const streetStats=mountSourceRoads(sc,localStreets,{
+ const streetPlans=[];
+ const streetStats=mountSourceRoads(sc,localStreets,{onPlan:p=>streetPlans.push(p),
   heightAt,refineClearance:3,clearPolygon:buildingPolygonClear,
   clear:(x,z,r)=>sourceClear(x,z,r)&&provincialClear([x,z],r)&&bayClear([x,z],r),
   classifyClearance:nationalClearanceClasses,classifyPolygon:buildingRoadClearance.polygonReasons
@@ -1143,7 +1145,7 @@ try{
  host.dataset.junctionStreets=JSON.stringify(streetStats.map(({name,shown,sourceLength,shownLength,pendingLength})=>({name,shown,sourceLength,shownLength,pendingLength})));
  const streetClear=makeRouteClearance(localStreets);
  host.dataset.expressways=JSON.stringify(mountExpressways(sc,expresswayPaths,heightAt,(x,z,r)=>
-  streetClear([x,z],r)&&sourceClear(x,z,r)&&provincialClear([x,z],r)&&bayClear([x,z],r)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)));
+  streetClear([x,z],r)&&sourceClear(x,z,r)&&provincialClear([x,z],r)&&bayClear([x,z],r)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors),streetContacts(localStreets,streetPlans)));
  host.dataset.sourceBuildingRoadClearance=JSON.stringify(buildingRoadClearance.audit());host.dataset.sourceRoadGapLedger=JSON.stringify(geographicRoadGapLedger(roadPlans,geo));
  host.dataset.sourceRoadSurfaceDetail=JSON.stringify({mode:'source-strip-midpoint-drape-and-clearance-ledger',routes:[...sourceRoadStats,...nationalGround,...bayStats].map(({name,shown,pendingLength,drape,obstructions,turnSupport})=>({name,shown,pendingLength,drape,obstructions,turnSupport}))});
  const coverRoadClear=makeRouteClearance([...protection,...localStreets,...expresswayPaths,...acceptedNational,...bayRoads,...[...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:.14,buffer:.14}))]);
