@@ -9,6 +9,11 @@ export function checkHighways(status){
  assert.ok(x.piers>0&&x.spans>0);
  assert.equal(x.openRampEnds,41);
  assert.equal(x.unmatchedGrade,0);
+ assert.equal(new Set(x.seats.map(s=>s.id)).size,41);
+ const joined=x.seats.filter(s=>s.delta);
+ assert.ok(joined.length>=29);
+ assert.ok(joined.every(s=>s.street.length&&s.delta.length===2&&s.delta.every(d=>Number.isFinite(d)&&Math.abs(d)<=.012)));
+ for(const name of ['長治交流道','九如交流道'])assert.equal(joined.filter(s=>s.name===name).length,4);
  assert.equal(JSON.parse(status.national3Ground).rendered,false);
  assert.deepEqual(JSON.parse(status.venueHighwayConflicts),[]);
  assert.equal(JSON.parse(status.venueLayouts).flatMap(v=>v.ids??[]).length,12);
