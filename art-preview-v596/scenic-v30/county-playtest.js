@@ -1,3 +1,5 @@
+import {fangshanMouth} from './fangshan-mouth-model-v596.js';
+import {mountFangshanMouth} from './fangshan-mouth-art-v596.js';
 import {mountFirstBore} from './first-bore-art-v596.js';
 import {provincialSeats} from './provincial-seat-v596.js';
 import {deckClearance,bayContactPaths} from './underpass-v596.js';
@@ -292,14 +294,15 @@ try{
  const fangliaoOverpass=makeFangliaoOverpass(FANG_LIAO_OVERPASS_W,roads[arterial].points);
  const northernApproaches=Object.values(NORTHERN_ROAD_EXTENSIONS).map(r=>northernApproachProfile(r.points.map(p=>geo(...p)),gaoping.inWater));
  const northRoadHeight=(x,z)=>Math.max(0,...northernApproaches.map(a=>a.height(x,z)));
- const bridgeRise=(x,z)=>Math.max(northRoadHeight(x,z),fangliaoOverpass.height([x,z]),projectedBridgeElevation([x,z],LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.57));
+ const mouth596=fangshanMouth(geo,coastOriginal,mainlandShore.map(p=>mapToWorld(...p)));
+ const bridgeRise=(x,z)=>Math.max(mouth596.rise(x,z),northRoadHeight(x,z),fangliaoOverpass.height([x,z]),projectedBridgeElevation([x,z],LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation([x,z],DONGGANG_PROVINCE1_BRIDGE,.57));
  const finishedRoads=roads.map(r=>densifyRoute(r.points));
  // Width is a cartographic convention, not dependent on bridge, station,
  // latitude, rail proximity or camera; preserve original source centerlines.
  const roadVisual=TRANSPORT_STYLE.roadScale;
  const narrowed=roadScale,widthForRoad=roadScale;
  const roadJunctions=[FENGGANG_MAIN_JUNCTION,geo(...SHUIDILIAO_JUNCTION),modelRoads.find(x=>x.name.startsWith('台26線')).points[0]];
- const arterialReport=addGroundedRoadFinish(sc,[finishedRoads[arterial]],(_,p)=>bridgeRise(...p),narrowed,{arterial:true,bridgeDeckAt:p=>fangliaoOverpass.height(p),junctions:roadJunctions});
+ const arterialReport=addGroundedRoadFinish(sc,[finishedRoads[arterial]],(_,p)=>bridgeRise(...p),narrowed,{arterial:true,bridgeDeckAt:p=>Math.max(fangliaoOverpass.height(p),mouth596.rise(...p)),junctions:roadJunctions});
  host.dataset.fangliaoRoadSurface=sc.getObjectByName('道路連續表面-bridgeStructure')?'shared-ribbon':'missing';
  const otherRoadReport=addGroundedRoadFinish(sc,[...finishedRoads.filter((_,i)=>i!==arterial),dryTail],(_,p)=>Math.max(northRoadHeight(...p),projectedBridgeElevation(p,LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation(p,DONGGANG_PROVINCE1_BRIDGE,.57)),widthForRoad,{junctions:roadJunctions});
  host.dataset.roadRibbonAudit=JSON.stringify([...arterialReport,...otherRoadReport]);
@@ -592,6 +595,7 @@ try{
  // Use the natural relief, never the drivable bridge deck, as the
  // river elevation. Leave the existing road and rail geometry untouched.
  const hydroGround=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),candidate?.heightAt(x,z)??0);
+ host.dataset.fangshanMouth=JSON.stringify(mountFangshanMouth(sc,mouth596,hydroGround));
  const linbianRiver=mountLinbianRiver(sc,linbianWaterModel,landAt,hydroGround);
  host.dataset.linbianContinuousSections=String(linbianRiver.count);
  const laisheModel=makeLaisheRiver(geo,linbianWaterModel);
@@ -990,6 +994,7 @@ try{
  // Source-derived water corridors exclude decorative footprints without
  // changing the ferry, route geometry, or the shared movement mask.
  const hydroCorridors=[
+  waterCorridor(mouth596.line.map(p=>[...p,.35])),
   waterCorridor(donggangMid.points.map((p,i)=>[...p,donggangMid.halfWidth(donggangMid.lengths[i])+.08])),
   ...[linbianWaterModel,laisheModel].map(m=>waterCorridor(m.route.map(p=>[p.x,p.z,p.w*p.tail+.08]))),
   ...creekModel.channels.map(c=>waterCorridor(c.route.points.map(p=>[...p,c.id==='river'?.40:.12]))),
@@ -1465,6 +1470,11 @@ try{
  bindPeek('#donggang-mid-river-view',[donggangMid.center[0],donggangMid.center[1]-.23],'東港溪跨溪橋',.78);
  if(westShore.center)$('#southwest-shore-view').onclick=()=>{$('#play-tools').open=false;modelPeek(westShore.center,'枋寮以南礫岸',mobileArt?.82:.75);};
  if(eastShore.center)$('#jialeshui-shore-view').onclick=()=>{$('#play-tools').open=false;modelPeek(eastShore.center,'佳樂水砂岩海岸',mobileArt?.85:.75);};
+ const mouthTitle='枋山溪出海口｜河寬及橋高示意';
+ const mouthButton=document.createElement('button');
+ mouthButton.id='fangshan-mouth-view';mouthButton.type='button';mouthButton.textContent='枋山溪出海口';
+ mouthButton.onclick=()=>{$('#play-tools').open=false;modelPeek([mouth596.bridge.x-.36,mouth596.bridge.z+.29],mouthTitle,mobileArt?1.43:1);};
+ $('#neishi-mouth-view').after(mouthButton);
  const firstTitle='枋山一號隧道｜洞口及山形示意';
  if(firstBore){
   const button=document.createElement('button');
@@ -1702,6 +1712,10 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   }
   let cameraTarget=[p[0],focusHeight+(marketView?.09:stationView?.28:harborView?-.07:0),p[1]];
    let targetCamera=new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z);
+   if(peekName===mouthTitle&&!overview){
+    const o=applyMapOrbit(-2.7*cameraZoom,3.7*cameraZoom,3.2*cameraZoom,viewYaw,viewTilt);
+    cameraTarget=[p[0],.04,p[1]];targetCamera.set(p[0]+o.x,o.height,p[1]+o.z);
+   }
    if(firstBore&&peekName===firstTitle&&!overview){
     const o=applyMapOrbit(-1.74*cameraZoom,-1.31*cameraZoom,.76*cameraZoom,viewYaw,viewTilt);
     cameraTarget=[p[0],firstBore.base+.15,p[1]];

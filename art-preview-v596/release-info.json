@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "ade7aec4c2ebd83560df70ad2e16983b025df3a0",
-  "ci_run_id": 49035452957,
+  "candidate_sha": "5cb9f7cf3d2a35106968d303cf3fdf34900bd754",
+  "ci_run_id": 49038165203,
   "browser_artifact_id": null,
   "regression": {
-    "passed": 346,
+    "passed": 349,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Fangshan No. 1 tunnel follows the existing railway at OSM way 107157358. Two portal rims, lining and terrain are illustrative. Dedicated close view under Tools. See CI for full remote checks.",
+  "note": "Lower Fangshan Creek follows OSM 477689057. Model bridge at Highway 1 crossing and gravel banks at the outlet. Widths, elevation and shore profile are illustrative. Upper reach incomplete. See CI for full remote checks.",
   "browser_verification": "Local Chromium 1280x800 and 390x844 passed. See CI run for full browser suite status."
 }
