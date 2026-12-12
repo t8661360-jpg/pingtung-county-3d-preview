@@ -2,16 +2,16 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "7955cf8920b1b59f0148ec7691130ea66e2957d0",
-  "ci_run_id": 49038902662,
+  "candidate_sha": "4b4d2cde94d71d32a12c3232797b97a322f53d0f",
+  "ci_run_id": 49041102193,
   "browser_artifact_id": null,
   "regression": {
-    "passed": 352,
+    "passed": 354,
     "failed": 0
   },
   "desktop_automated": "passed",
   "mobile_automated": "passed",
-  "terrain_source_assets": "unchanged-from-5cb9f7c-pending-ci",
+  "terrain_source_assets": "unchanged-from-7955cf8-pending-ci",
   "official_inputs": "skipped",
   "qa_perf_smoke": "pending-at-publication",
   "known_issues": [
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Four ring road gaps beneath the elevated highway restored. Eastern link fitted to Highway 17 pavement. Model grades only. See CI for full remote checks.",
+  "note": "Sankong Bridge joins both directions of Pengwan Boulevard sections 1 and 2. OSM 430892177 and 430892178. Heights and parapets illustrative. Remote checks pending.",
   "browser_verification": "Local Chromium 1280x800 and 390x844 passed. See CI run for full browser suite status."
 }
