@@ -1,3 +1,6 @@
+import {deckTie} from './bay-deck-ties-v596.js';
+import {expressways,junctionStreets} from './expressway-model-v596.js';
+import {mountExpressways,addJunctionMenu} from './expressway-art-v596.js';
 import {bayApproachGuard,visitorLL,visitorPlan} from './bay-approach-v596.js';
 import {addVisitorCenter} from './bay-visitor-art-v596.js';
 import {bayRoadPaths,mountComparison} from './county-comparison-v596.js';
@@ -339,8 +342,9 @@ try{
  }
 
  const visitorRing=visitorLL.map(p=>geo(...p));
+ const bayRoads=bayRoadPaths(geo),bayClear=makeRouteClearance(bayRoads);
  const qingzhou=qingzhouShore(geo,landAt,p=>hasClearFootprint(p,.14,routes)&&distanceToRoute(p,modelFerry)>.9);
- const animateQing=qingzhou?mountQingzhouMainBeach(sc,qingzhou,(x,z)=>pointRingDistance([x,z],visitorRing)>.075&&landAt(x,z)==='main'&&hasClearFootprint([x,z],.19,routes)):null;
+ const animateQing=qingzhou?mountQingzhouMainBeach(sc,qingzhou,(x,z)=>bayClear([x,z],.075)&&pointRingDistance([x,z],bayLand.footprint)>.09&&pointRingDistance([x,z],visitorRing)>.075&&landAt(x,z)==='main'&&hasClearFootprint([x,z],.19,routes)):null;
  host.dataset.qingzhouShoreSamples=String(qingzhou?.chain.length??0);
  if(!qingzhou)$('#qingzhou-swash-view').hidden=true;
  const donggangMesh=mountDonggangMidRiver(sc,donggangMid);
@@ -1018,9 +1022,11 @@ try{
  const hengchunReferences=hengchunRoadReferences();
  const hengchunSurfaces=hengchunReferences.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:v.points.map(p=>geo(...p))}));
  const nationalSelection=selectNationalSurfacePaths(NATIONAL3_EDGES,geo,TRANSPORT_STYLE.roadFull/2);
- const bayRoads=bayRoadPaths(geo);
- const decorativeGuard=decorativeRoadGuard([...bayRoads,...referencePaths,...hengchunSurfaces,...nationalSelection.paths]);
- const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>plotWet(x,z)?null:townAt(x,z),heightAt,reserved,plotClear,sceneryClear:decorativeGuard.check});
+
+ const expresswayPaths=expressways(geo),localStreets=junctionStreets(geo);
+ const decorativeGuard=decorativeRoadGuard([...localStreets,...expresswayPaths,...bayRoads,...referencePaths,...hengchunSurfaces,...nationalSelection.paths]);
+ const expresswayClear=makeRouteClearance([...expresswayPaths,...localStreets]);
+ const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>plotWet(x,z)?null:townAt(x,z),heightAt,reserved,plotClear:(x,z,r)=>expresswayClear([x,z],r)&&plotClear(x,z,r),sceneryClear:decorativeGuard.check});
  host.dataset.decorativeSourceRoadGuard=JSON.stringify(decorativeGuard.audit());host.dataset.greenbeltBatching=JSON.stringify(originalArt.greenbeltBatching);
  host.dataset.plotWaterAudit=JSON.stringify({accepted:originalArt.plots.length,rejected:rejectedWaterPlots,unsafe:originalArt.plots.filter(p=>!dryPlotFootprint(...p.point,p.radius,plotWet,hydroCorridors)).length});
  originalArt.footprints.push(...placesV541.footprints,...harborSource.footprints.map(f=>({x:f.point[0],z:f.point[1],radius:f.radius,sourceId:f.sourceId,kind:f.kind})),...(gateGround?[{x:gatePos[0],z:gatePos[1],radius:gatePlacement.radius}]:[]));
@@ -1028,6 +1034,7 @@ try{
  if(fangliao)originalArt.footprints.push(fangliao.footprint);
  if(landPilot)for(const n of [0,1.18,2.35])originalArt.footprints.push({x:fangshanPortal.point[0]+Math.sin(fangshanPortal.direction)*n,z:fangshanPortal.point[1]+Math.cos(fangshanPortal.direction)*n,radius:1.64});
  host.dataset.venueLayouts=JSON.stringify(originalArt.venueLayouts);
+ host.dataset.venueHighwayConflicts=JSON.stringify(originalArt.venueLayouts.filter(v=>v.point&&!expresswayClear(v.point,v.radius)).map(v=>v.region));
  host.dataset.originalVenueCount=String(originalArt.landmarks.length);host.dataset.originalVenueIds=originalArt.landmarks.map(x=>x.id).join(',');
  host.dataset.originalTownCount=String(originalArt.siteSpots.length);
  const kitchen=originalArt.landmarks.find(v=>v.id==='hengchun_hall')?.point??null;
@@ -1096,17 +1103,26 @@ try{
  const provincialClear=makeRouteClearance([...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:p.halfWidth,buffer:.04})));
  const acceptedNational=[];
  const nationalClearanceClasses=(x,z,r)=>{const reasons=sourceClearanceClasses(x,z,r);if(!provincialClear([x,z],r))reasons.push('provincial-source');return reasons;};
- const nationalGround=mountSourceRoads(sc,nationalSelection.paths,{heightAt,maxGrade:.12,maxCrossSlope:.20,refineClearance:3,onPlan:p=>roadPlans.push(p),color:'#656b6b',meshName:'國道3號地表分類縮景（非實測標高）',onAccepted:s=>acceptedNational.push(s),classifyClearance:nationalClearanceClasses,clear:(x,z,r)=>sourceClear(x,z,r)&&provincialClear([x,z],r),clearPolygon:buildingPolygonClear,classifyPolygon:buildingRoadClearance.polygonReasons});
+ // Retain the NLSC ground feasibility ledger, without drawing a second road below the viaduct.
+ const nationalGround=mountSourceRoads(sc,nationalSelection.paths,{analysisOnly:true,heightAt,maxGrade:.12,maxCrossSlope:.20,refineClearance:3,onPlan:p=>roadPlans.push(p),color:'#656b6b',meshName:'國道3號地表分類縮景（非實測標高）',onAccepted:s=>acceptedNational.push(s),classifyClearance:nationalClearanceClasses,clear:(x,z,r)=>sourceClear(x,z,r)&&provincialClear([x,z],r),clearPolygon:buildingPolygonClear,classifyPolygon:buildingRoadClearance.polygonReasons});
  // Screen the bay independently. Never pave tagged bridges or join separate ways.
  const nationalClear=makeRouteClearance(nationalSelection.paths.map(p=>({...p,buffer:.04})));
  const bayGuard=bayApproachGuard({reserved,trigger:bayTrigger,buildings:harborSource.footprints,bay:bayLand,visitor:visitorRing});
+ const tieReceipts=[];
  const bayStats=mountSourceRoads(sc,bayRoads,{
+  deckTie:input=>{
+   const tie=deckTie({...input,bay:bayLand,geo,heightAt,
+    clear:(x,z,r)=>sourceClear(x,z,r,bayGuard.sites)&&provincialClear([x,z],r)&&nationalClear([x,z],r),
+    polygonSafe:poly=>bayGuard.polygonReasons(poly).every(reason=>reason==='reserved-site:bay-deck')});
+   if(tie)tieReceipts.push({way:tie.id,bridge:tie.bridgeId,span:tie.span,cap:tie.cap});
+   return tie;
+  },
   heightAt,refineClearance:3,onPlan:p=>roadPlans.push(p),
   clear:(x,z,r)=>sourceClear(x,z,r,bayGuard.sites)&&provincialClear([x,z],r)&&nationalClear([x,z],r)&&!bayLand.withinDeck(x,z),
   clearPolygon:ring=>!bayGuard.polygonReasons(ring).length,classifyPolygon:bayGuard.polygonReasons,
   classifyClearance:(x,z,r)=>[...sourceClearanceClasses(x,z,r,bayGuard.sites),...(!provincialClear([x,z],r)?['provincial-source']:[]),...(!nationalClear([x,z],r)?['national-road']:[]),...(bayLand.withinDeck(x,z)?['bay-deck']:[])]
  });
- const bayClear=makeRouteClearance(bayRoads);
+
  const visitor=visitorPlan(visitorRing,bayLand,(x,z,r)=>sourceClear(x,z,r,bayGuard.sites)&&
   dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&bayClear([x,z],r)&&provincialClear([x,z],r)&&nationalClear([x,z],r),heightAt);
  if(visitor){
@@ -1114,11 +1130,23 @@ try{
   originalArt.footprints.push({x:visitor.point[0],z:visitor.point[1],radius:visitor.radius});
  }
  host.dataset.qingzhouVisitor=JSON.stringify({id:641918269,placed:!!visitor,plan:visitor,illustrativeHeight:true});
+ host.dataset.bayDeckTies=JSON.stringify(tieReceipts);
  host.dataset.bayRoadSurfaces=JSON.stringify(bayStats);
- host.dataset.national3Ground=JSON.stringify(summarizeNationalGround(nationalSelection,nationalGround));
+ host.dataset.national3Ground=JSON.stringify({...summarizeNationalGround(nationalSelection,nationalGround),rendered:false});
+ // Surface streets at actual ramp nodes. Do not extend a rejected strip
+ // through an existing object, road, river, or steep slope.
+ const streetStats=mountSourceRoads(sc,localStreets,{
+  heightAt,refineClearance:3,clearPolygon:buildingPolygonClear,
+  clear:(x,z,r)=>sourceClear(x,z,r)&&provincialClear([x,z],r)&&bayClear([x,z],r),
+  classifyClearance:nationalClearanceClasses,classifyPolygon:buildingRoadClearance.polygonReasons
+ });
+ host.dataset.junctionStreets=JSON.stringify(streetStats.map(({name,shown,sourceLength,shownLength,pendingLength})=>({name,shown,sourceLength,shownLength,pendingLength})));
+ const streetClear=makeRouteClearance(localStreets);
+ host.dataset.expressways=JSON.stringify(mountExpressways(sc,expresswayPaths,heightAt,(x,z,r)=>
+  streetClear([x,z],r)&&sourceClear(x,z,r)&&provincialClear([x,z],r)&&bayClear([x,z],r)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)));
  host.dataset.sourceBuildingRoadClearance=JSON.stringify(buildingRoadClearance.audit());host.dataset.sourceRoadGapLedger=JSON.stringify(geographicRoadGapLedger(roadPlans,geo));
  host.dataset.sourceRoadSurfaceDetail=JSON.stringify({mode:'source-strip-midpoint-drape-and-clearance-ledger',routes:[...sourceRoadStats,...nationalGround,...bayStats].map(({name,shown,pendingLength,drape,obstructions,turnSupport})=>({name,shown,pendingLength,drape,obstructions,turnSupport}))});
- const coverRoadClear=makeRouteClearance([...protection,...acceptedNational,...bayRoads,...[...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:.14,buffer:.14}))]);
+ const coverRoadClear=makeRouteClearance([...protection,...localStreets,...expresswayPaths,...acceptedNational,...bayRoads,...[...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:.14,buffer:.14}))]);
  const mappedPondBlocker=(x,z,r)=>!coverRoadClear([x,z],r+.025)?'transport-envelope':!dryPlotFootprint(x,z,r,plotWet,hydroCorridors)?'water-or-hydrographic-envelope':!originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.025)?'existing-scene-footprint':!reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.025)?'reserved-location':null;
  const mappedWater=mountMappedPonds(sc,{geo,landAt,heightAt,clear:(x,z,r)=>mappedPondBlocker(x,z,r)===null,diagnose:mappedPondBlocker});
  const {footprints:mappedFootprints,setSeconds:setPondSeconds,...mappedReceipt}=mappedWater;originalArt.footprints.push(...mappedFootprints);host.dataset.mappedPonds=JSON.stringify(mappedReceipt);
@@ -1359,6 +1387,13 @@ try{
  mountComparison({visitor,panel:v541Panel,scene:sc,host,geo,heightAt,canFocus:()=>!siteOpen&&!ride&&!bikeRide,
   focus:(...args)=>{tapStop();$('#play-tools').open=false;modelPeek(...args);},
   overview:()=>{tapStop();$('#play-tools').open=false;overview=true;look=null;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();requestCameraJump();}
+ });
+ addJunctionMenu(v541Panel,expresswayPaths,({center,name,span})=>{
+  if(siteOpen||ride||bikeRide)return;
+  const comparison=$('#county-source-view');
+  if(comparison.value){comparison.value='';comparison.onchange();}
+  tapStop();$('#play-tools').open=false;
+  modelPeek(center,name+'｜高架與匝道示意',Math.max(.125,span*(mobileArt?.09:.045)));
  });
  function bindPeek(id,point,name,zoom){
   $(id).onclick=()=>modelPeek(point,name,zoom);

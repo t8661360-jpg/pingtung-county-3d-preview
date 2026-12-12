@@ -1,0 +1,108 @@
+import * as T from 'three';
+import {elevatedPlan,junctions} from './expressway-model-v596.js';
+import {pointSegmentDistance} from './footprint-support-v566.js';
+
+export function mountExpressways(scene,paths,heightAt,clearPier){
+ const {roads,crossings,nodes,exits}=elevatedPlan(paths,heightAt);
+ const positions=[],colors=[],indices=[],piers=[],bins=new Map();
+ const palette=['#505b63','#6c747a','#faf0ca','#d3c8ad','#aaa38e','#dcac54'].map(c=>new T.Color(c).toArray());
+ function quad(a,b,c,d,tint){
+  const ix=positions.length/3;
+  positions.push(...a,...b,...c,...d);
+  for(let i=0;i<4;i++)colors.push(...palette[tint]);
+  indices.push(ix,ix+1,ix+2,ix,ix+2,ix+3);
+ }
+ function section(n,dx,dz,width){
+  const [x,z]=n.p;
+  return (u,h=0)=>[x-dz*width*u,n.y+h,z+dx*width*u];
+ }
+ const norm=(a,b)=>{
+  const dx=b.p[0]-a.p[0],dz=b.p[1]-a.p[1],d=Math.hypot(dx,dz);
+  return [dx/d,dz/d];
+ };
+ let rejected=0,spans=0;
+ for(const {w,line} of roads){
+  const ramp=w.route==='ramp',width=w.halfWidth;
+  const sections=line.map((n,i)=>{
+   const a=norm(line[Math.max(0,i-1)],line[Math.max(i,1)]);
+   const b=norm(line[Math.min(i,line.length-2)],line[Math.min(i+1,line.length-1)]);
+   const den=Math.max(1,1+a[0]*b[0]+a[1]*b[1]);
+   return section(n,(a[0]+b[0])/den,(a[1]+b[1])/den,width);
+  });
+  let run=0;
+  for(let i=1;i<line.length;i++){
+   const a=sections[i-1],b=sections[i],p=line[i-1],q=line[i];
+   const len=Math.hypot(q.p[0]-p.p[0],q.p[1]-p.p[1]);
+   const mid=run+len/2;
+   quad(a(-1),b(-1),b(1),a(1),ramp?1:0);
+   for(const side of [-1,1]){
+    quad(a(side),b(side),b(side,-.032),a(side,-.032),3);
+    quad(a(side*.82,.001),b(side*.82,.001),b(side*.94,.001),a(side*.94,.001),side<0?5:2);
+   }
+   quad(a(-1,-.032),a(1,-.032),b(1,-.032),b(-1,-.032),4);
+   if(!ramp&&Math.floor(mid/.13)%2===0)quad(a(-.035,.001),b(-.035,.001),b(.035,.001),a(.035,.001),2);
+   run+=len;spans++;
+   // A second road below a deck, including another ramp, must remain clear.
+   const key=Math.floor(q.p[0])+','+Math.floor(q.p[1]);
+   if(!bins.has(key))bins.set(key,[]);
+   bins.get(key).push({p,q,width});
+  }
+ }
+ for(const {w,line} of roads){
+  let distance=0;
+  for(let i=1;i<line.length;i++){
+   const p=line[i-1],q=line[i];
+   const [x,z]=q.p;
+   distance+=Math.hypot(x-p.p[0],z-p.p[1]);
+   if(distance<.32||q.y-q.ground<.115)continue;
+   const radius=w.route==='ramp'?.007:.011;
+   let safe=clearPier(x,z,radius);
+   for(let u=Math.floor(x)-1;safe&&u<=Math.floor(x)+1;u++)
+   for(let v=Math.floor(z)-1;safe&&v<=Math.floor(z)+1;v++){
+    for(const s of bins.get(u+','+v)??[]){
+     if(Math.min(s.p.y,s.q.y)<q.y-.04&&pointSegmentDistance(q.p,s.p.p,s.q.p)<s.width+radius+.012){safe=false;break;}
+    }
+   }
+   if(!safe){rejected++;continue;}
+   distance=0;piers.push({x,z,base:q.ground,top:q.y-.032,radius});
+  }
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ g.setIndex(indices);g.computeVertexNormals();
+ const deck=new T.Mesh(g,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.9}));
+ deck.name='國3、國10、台88及匝道｜OSM 線形，橋高示意';
+ scene.add(deck);
+ const pillars=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,8),new T.MeshStandardMaterial({color:'#c7bda8'}),piers.length);
+ const transform=new T.Object3D();
+ piers.forEach(({x,z,base,top,radius},i)=>{
+  transform.position.set(x,(base+top)/2,z);
+  transform.scale.set(radius,top-base,radius);
+  transform.updateMatrix();pillars.setMatrixAt(i,transform.matrix);
+ });
+ pillars.name='高架道路示意橋墩';scene.add(pillars);
+ return {mode:'osm-horizontal-illustrative-grade',main:paths.filter(w=>w.route!=='ramp').length,
+  ramps:paths.filter(w=>w.route==='ramp').length,taggedBridges:paths.filter(w=>w.bridge).length,
+  openRampEnds:exits.length,unmatchedGrade:exits.filter(n=>Math.abs(n.y-n.ground-.052)>1e-6).length,
+  crossings:crossings.length,minDeckGap:Math.min(...crossings.map(c=>c.upper.y-c.lower.y))-.032,
+  maxLift:Math.max(...nodes.map(n=>n.y-n.ground)),piers:piers.length,rejectedPierSamples:rejected,spans};
+}
+
+export function addJunctionMenu(panel,paths,focus){
+ const menu=document.createElement('select');
+ menu.id='expressway-junction';
+ menu.style.cssText='max-width:100%;width:100%;min-width:0';
+ menu.setAttribute('aria-label','交流道近景');
+ const items=junctions(paths);
+ menu.add(new Option('交流道近景｜國3・國10・台88',''));
+ for(const item of items)menu.add(new Option(item.name,item.name));
+ menu.onchange=()=>{
+  const item=items.find(j=>j.name===menu.value);
+  if(item)focus(item);
+  menu.value='';
+ };
+ const note=document.createElement('small');
+ note.textContent='高架與匝道採 OSM 線形，橋高、引坡和橋墩為示意。';
+ panel.prepend(menu,note);
+}

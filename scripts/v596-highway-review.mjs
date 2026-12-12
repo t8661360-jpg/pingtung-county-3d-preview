@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+export function checkHighways(status){
+ const x=JSON.parse(status.expressways);
+ assert.equal(x.main,101);
+ assert.equal(x.ramps,155);
+ assert.equal(x.taggedBridges,123);
+ assert.equal(x.crossings,34);
+ assert.ok(x.minDeckGap>=.093-1e-7);
+ assert.ok(x.piers>0&&x.spans>0);
+ assert.equal(x.openRampEnds,41);
+ assert.equal(x.unmatchedGrade,0);
+ assert.equal(JSON.parse(status.national3Ground).rendered,false);
+ assert.deepEqual(JSON.parse(status.venueHighwayConflicts),[]);
+ assert.equal(JSON.parse(status.venueLayouts).flatMap(v=>v.ids??[]).length,12);
+ const streets=JSON.parse(status.junctionStreets);
+ assert.equal(streets.length,51);
+ assert.ok(streets.every(s=>Math.abs(s.shownLength+s.pendingLength-s.sourceLength)<1e-6));
+ const jiuru=streets.filter(s=>s.name.startsWith('九如路三段 OSM '));
+ assert.equal(jiuru.length,8);
+ assert.ok(jiuru.every(s=>s.shownLength>0));
+ const ties=JSON.parse(status.bayDeckTies);
+ assert.deepEqual(ties.map(t=>t.way).sort(),[430892180,446832754,446832756,560222952]);
+ assert.ok(ties.every(t=>t.span>0&&t.span<=.24&&t.cap.every(Number.isFinite)));
+}

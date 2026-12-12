@@ -46,3 +46,29 @@ test('visitor building keeps its source ring and rejects unsafe support',()=>{
  assert.equal(visitorPlan(visitor,bay,()=>true,x=>x),null);
  assert.equal(visitorPlan(bay.footprint,bay,()=>true,()=>0),null);
 });
+
+import {deckTie} from '../scenic-v30/bay-deck-ties-v596.js';
+import {pointSegmentDistance} from '../scenic-v30/footprint-support-v566.js';
+test('four approach seams terminate on actual end edges and retain the safety veto',()=>{
+ for(const id of [430892180,560222952,446832754,446832756]){
+  const edge=sourceLayers.bay.find(w=>w.id===id);
+  const result=planSourceRoad(edge.points.map(p=>geo(...p)),{heightAt:bay.deckY,halfWidth:.012,clear:()=>true});
+  const inputs={name:edge.name+' OSM '+id,result,width:.012,bay,geo,heightAt:bay.deckY,
+   clear:()=>true,polygonSafe:p=>guard.polygonReasons(p).every(r=>r==='reserved-site:bay-deck')};
+  const tie=deckTie(inputs);
+  assert.ok(tie,String(id));
+  const k=id===430892180||id===560222952?0:15;
+  const a=bay.footprint[k],b=bay.footprint[k+1];
+  for(const [x,y,z] of tie.rows.at(-1)){
+   assert.ok(pointSegmentDistance([x,z],a,b)<1e-8);
+   const t=Math.hypot(x-a[0],z-a[1])/Math.hypot(b[0]-a[0],b[1]-a[1]);
+   assert.ok(Math.abs(y-(bay.gradeAt(...a)*(1-t)+bay.gradeAt(...b)*t))<1e-8);
+  }
+  for(let i=1;i<tie.rows.length;i++)for(let j=0;j<3;j++){
+   const [x,y,z]=tie.rows[i-1][j],[u,v,w]=tie.rows[i][j];
+   assert.ok(Math.abs(y-v)<=.20*Math.hypot(x-u,z-w)+1e-7);
+  }
+  assert.equal(deckTie({...inputs,clear:()=>false}),null);
+  assert.equal(deckTie({...inputs,polygonSafe:()=>false}),null);
+ }
+});
