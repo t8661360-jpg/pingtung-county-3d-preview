@@ -1,3 +1,4 @@
+import {provincialSeats} from './provincial-seat-v596.js';
 import {deckClearance,bayContactPaths} from './underpass-v596.js';
 import {streetContacts} from './ramp-contact-v596.js';
 import {deckTie} from './bay-deck-ties-v596.js';
@@ -1111,7 +1112,7 @@ try{
  const nationalClear=makeRouteClearance(nationalSelection.paths.map(p=>({...p,buffer:.04})));
  const bayGuard=bayApproachGuard({reserved,trigger:bayTrigger,buildings:harborSource.footprints,bay:bayLand,visitor:visitorRing});
  const tieReceipts=[];
- const deckPlan=elevatedPlan(expresswayPaths,heightAt);
+ const deckPlan=elevatedPlan(expresswayPaths,heightAt,provincialSeats(sc,expresswayPaths,heightAt));
  const deckFree=deckClearance(deckPlan,heightAt);
  const bayContacts=bayContactPaths(bayRoads,geo);
  const bayOptions={

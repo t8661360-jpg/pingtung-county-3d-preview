@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "a256229032688284fecde59de0e4080a27f4753a",
-  "ci_run_id": 49011076379,
+  "candidate_sha": "3543aaec3eef5cf78ff7ad1fea2ff16e70a616bd",
+  "ci_run_id": 49013895872,
   "browser_artifact_id": null,
   "regression": {
-    "passed": 337,
+    "passed": 340,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "36 of 41 ramp endpoints touch accepted street pavement. Restored Wandan, Zhutian and Dapeng Bay approaches under elevated roads. Model clearance only. See CI for remote browser and performance checks.",
+  "note": "36 street node contacts and 5 provincial pavement triangle checks. Four illustrative Linbian tapers and one Wandan edge paint correction. Other ground road gaps remain. See CI for full remote browser and performance checks.",
   "browser_verification": "Local Chromium 1280x800 and 390x844 passed. See CI run for full browser suite status."
 }
