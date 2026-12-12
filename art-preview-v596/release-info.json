@@ -2,16 +2,16 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "5cb9f7cf3d2a35106968d303cf3fdf34900bd754",
-  "ci_run_id": 49038165203,
+  "candidate_sha": "7955cf8920b1b59f0148ec7691130ea66e2957d0",
+  "ci_run_id": 49038902662,
   "browser_artifact_id": null,
   "regression": {
-    "passed": 349,
+    "passed": 352,
     "failed": 0
   },
   "desktop_automated": "passed",
   "mobile_automated": "passed",
-  "terrain_source_assets": "passed",
+  "terrain_source_assets": "unchanged-from-5cb9f7c-pending-ci",
   "official_inputs": "skipped",
   "qa_perf_smoke": "pending-at-publication",
   "known_issues": [
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Lower Fangshan Creek follows OSM 477689057. Model bridge at Highway 1 crossing and gravel banks at the outlet. Widths, elevation and shore profile are illustrative. Upper reach incomplete. See CI for full remote checks.",
+  "note": "Four ring road gaps beneath the elevated highway restored. Eastern link fitted to Highway 17 pavement. Model grades only. See CI for full remote checks.",
   "browser_verification": "Local Chromium 1280x800 and 390x844 passed. See CI run for full browser suite status."
 }
