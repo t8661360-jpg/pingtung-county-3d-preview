@@ -3,8 +3,8 @@ import * as T from 'three';
 import {elevatedPlan,junctions} from './expressway-model-v596.js';
 import {pointSegmentDistance} from './footprint-support-v566.js';
 
-export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map()){
- const {roads,crossings,nodes,exits}=elevatedPlan(paths,heightAt);
+export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map(),plan=elevatedPlan(paths,heightAt)){
+ const {roads,crossings,nodes,exits}=plan;
  const positions=[],colors=[],indices=[],piers=[],bins=new Map();
  const palette=['#505b63','#6c747a','#faf0ca','#d3c8ad','#aaa38e','#dcac54'].map(c=>new T.Color(c).toArray());
  function quad(a,b,c,d,tint){

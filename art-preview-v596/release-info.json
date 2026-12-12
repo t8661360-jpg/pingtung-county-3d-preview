@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "9fb607dd931721cbc23743c454cc0fca4eadf49c",
-  "ci_run_id": 49007890500,
+  "candidate_sha": "a256229032688284fecde59de0e4080a27f4753a",
+  "ci_run_id": 49011076379,
   "browser_artifact_id": null,
   "regression": {
-    "passed": 334,
+    "passed": 337,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "29 of 41 ramp ends share a node with accepted local pavement. Trimmed edge paint and fitted four Changzhi crossfalls. Check CI for full browser and performance results. Heights and paint illustrative.",
+  "note": "36 of 41 ramp endpoints touch accepted street pavement. Restored Wandan, Zhutian and Dapeng Bay approaches under elevated roads. Model clearance only. See CI for remote browser and performance checks.",
   "browser_verification": "Local Chromium 1280x800 and 390x844 passed. See CI run for full browser suite status."
 }

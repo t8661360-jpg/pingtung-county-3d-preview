@@ -1,6 +1,7 @@
+import {deckClearance,bayContactPaths} from './underpass-v596.js';
 import {streetContacts} from './ramp-contact-v596.js';
 import {deckTie} from './bay-deck-ties-v596.js';
-import {expressways,junctionStreets} from './expressway-model-v596.js';
+import {expressways,junctionStreets,elevatedPlan} from './expressway-model-v596.js';
 import {mountExpressways,addJunctionMenu} from './expressway-art-v596.js';
 import {bayApproachGuard,visitorLL,visitorPlan} from './bay-approach-v596.js';
 import {addVisitorCenter} from './bay-visitor-art-v596.js';
@@ -1110,7 +1111,10 @@ try{
  const nationalClear=makeRouteClearance(nationalSelection.paths.map(p=>({...p,buffer:.04})));
  const bayGuard=bayApproachGuard({reserved,trigger:bayTrigger,buildings:harborSource.footprints,bay:bayLand,visitor:visitorRing});
  const tieReceipts=[];
- const bayStats=mountSourceRoads(sc,bayRoads,{
+ const deckPlan=elevatedPlan(expresswayPaths,heightAt);
+ const deckFree=deckClearance(deckPlan,heightAt);
+ const bayContacts=bayContactPaths(bayRoads,geo);
+ const bayOptions={
   deckTie:input=>{
    const tie=deckTie({...input,bay:bayLand,geo,heightAt,
     clear:(x,z,r)=>sourceClear(x,z,r,bayGuard.sites)&&provincialClear([x,z],r)&&nationalClear([x,z],r),
@@ -1122,7 +1126,12 @@ try{
   clear:(x,z,r)=>sourceClear(x,z,r,bayGuard.sites)&&provincialClear([x,z],r)&&nationalClear([x,z],r)&&!bayLand.withinDeck(x,z),
   clearPolygon:ring=>!bayGuard.polygonReasons(ring).length,classifyPolygon:bayGuard.polygonReasons,
   classifyClearance:(x,z,r)=>[...sourceClearanceClasses(x,z,r,bayGuard.sites),...(!provincialClear([x,z],r)?['provincial-source']:[]),...(!nationalClear([x,z],r)?['national-road']:[]),...(bayLand.withinDeck(x,z)?['bay-deck']:[])]
- });
+ };
+ const bayStats=mountSourceRoads(sc,bayRoads,{...bayOptions,forWay:name=>{
+  if(!bayContacts.some(p=>p.name===name))return bayOptions;
+  return {...bayOptions,clear:(x,z,r)=>sourceClear(x,z,r,bayGuard.sites)&&provincialClear([x,z],r)&&deckFree(x,z,r)&&!bayLand.withinDeck(x,z),
+   classifyClearance:(x,z,r)=>bayOptions.classifyClearance(x,z,r).filter(k=>k!=='national-road'||!deckFree(x,z,r))};
+ }});
 
  const visitor=visitorPlan(visitorRing,bayLand,(x,z,r)=>sourceClear(x,z,r,bayGuard.sites)&&
   dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&bayClear([x,z],r)&&provincialClear([x,z],r)&&nationalClear([x,z],r),heightAt);
@@ -1137,15 +1146,18 @@ try{
  // Surface streets at actual ramp nodes. Do not extend a rejected strip
  // through an existing object, road, river, or steep slope.
  const streetPlans=[];
+ const surfaceClear=makeRouteClearance([...referencePaths,...hengchunSurfaces]
+  .filter(p=>!(p.route===88&&p.status==='horizontal-reference-only')).map(p=>({...p,buffer:.04})));
+ const streetPavementFree=(x,z,r)=>surfaceClear([x,z],r)&&(provincialClear([x,z],r)||deckFree(x,z,r));
  const streetStats=mountSourceRoads(sc,localStreets,{onPlan:p=>streetPlans.push(p),
   heightAt,refineClearance:3,clearPolygon:buildingPolygonClear,
-  clear:(x,z,r)=>sourceClear(x,z,r)&&provincialClear([x,z],r)&&bayClear([x,z],r),
-  classifyClearance:nationalClearanceClasses,classifyPolygon:buildingRoadClearance.polygonReasons
+  clear:(x,z,r)=>sourceClear(x,z,r)&&streetPavementFree(x,z,r)&&bayClear([x,z],r),
+  classifyClearance:(x,z,r)=>[...sourceClearanceClasses(x,z,r),...(!streetPavementFree(x,z,r)?['provincial-source']:[]),...(!bayClear([x,z],r)?['bay-road']:[])],classifyPolygon:buildingRoadClearance.polygonReasons
  });
  host.dataset.junctionStreets=JSON.stringify(streetStats.map(({name,shown,sourceLength,shownLength,pendingLength})=>({name,shown,sourceLength,shownLength,pendingLength})));
  const streetClear=makeRouteClearance(localStreets);
  host.dataset.expressways=JSON.stringify(mountExpressways(sc,expresswayPaths,heightAt,(x,z,r)=>
-  streetClear([x,z],r)&&sourceClear(x,z,r)&&provincialClear([x,z],r)&&bayClear([x,z],r)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors),streetContacts(localStreets,streetPlans)));
+  streetClear([x,z],r)&&sourceClear(x,z,r)&&provincialClear([x,z],r)&&bayClear([x,z],r)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors),streetContacts([...localStreets,...bayContacts],[...streetPlans,...roadPlans.filter(p=>bayContacts.some(b=>b.name===p.name))]),deckPlan));
  host.dataset.sourceBuildingRoadClearance=JSON.stringify(buildingRoadClearance.audit());host.dataset.sourceRoadGapLedger=JSON.stringify(geographicRoadGapLedger(roadPlans,geo));
  host.dataset.sourceRoadSurfaceDetail=JSON.stringify({mode:'source-strip-midpoint-drape-and-clearance-ledger',routes:[...sourceRoadStats,...nationalGround,...bayStats].map(({name,shown,pendingLength,drape,obstructions,turnSupport})=>({name,shown,pendingLength,drape,obstructions,turnSupport}))});
  const coverRoadClear=makeRouteClearance([...protection,...localStreets,...expresswayPaths,...acceptedNational,...bayRoads,...[...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:.14,buffer:.14}))]);
