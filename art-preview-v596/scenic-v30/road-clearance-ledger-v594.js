@@ -1,7 +1,7 @@
 import {validRing,pointRingDistance,ringDistance,bounds,overlaps} from './footprint-support-v566.js?v=v566';
 // Only exact archived source buildings qualify. Other scene reservations remain
 // circles; never treat an arbitrary landmark or its buffer as empty space.
-export function sourceBuildingRoadClearance(footprints){
+export function sourceBuildingRoadClearance(footprints,reserved=[]){
  const rings=new Map(),stats={pointCircleOnly:0,pointBlocked:0,polygonBlocked:0};
  for(const f of footprints){
   if(f.kind!=='source-harbor-building'||typeof f.sourceId!=='string'||!validRing(f.ring)||!Array.isArray(f.point)||f.point.length!==2||!f.point.every(Number.isFinite)||!Number.isFinite(f.radius)||f.radius<=0)continue;
@@ -13,6 +13,15 @@ export function sourceBuildingRoadClearance(footprints){
   const g=rings.get(f.sourceId),x=f.point?.[0]??f.x,z=f.point?.[1]??f.z;
   return g&&Math.abs(g.x-x)<1e-8&&Math.abs(g.z-z)<1e-8&&Math.abs(g.radius-f.radius)<1e-8?g:null;
  };
+ // Cover the space between road samples without replacing exact harbor outlines
+ // with their larger bounding circles. Site radii are model reservations.
+ const sites=reserved.flatMap((f,index)=>{
+  if(resolve(f))return [];
+  const [x,z]=f.point??[f.x,f.z];
+  if(![x,z,f.radius].every(Number.isFinite)||f.radius<0)throw Error('invalid reserved site '+index);
+  const pad=f.radius+.05+1e-9;
+  return [{index,point:[x,z],pad,box:[x-pad,z-pad,x+pad,z+pad]}];
+ });
  function blocks(f,x,z,r){
   const dx=f.point?.[0]??f.x,dz=f.point?.[1]??f.z;
   if(Math.hypot(x-dx,z-dz)>f.radius+r+.025)return false;
@@ -29,10 +38,14 @@ export function sourceBuildingRoadClearance(footprints){
    const d=ringDistance(poly,g.ring);
    if(!Number.isFinite(d)||d<=.05+1e-9)hits.push('source-building:'+id);
   }
+  for(const site of sites){
+   if(overlaps(box,site.box)&&pointRingDistance(site.point,poly)<=site.pad)
+    hits.push('reserved-site:'+site.index);
+  }
   if(hits.length)stats.polygonBlocked++;
   return hits;
  }
- return {blocks,polygonReasons,audit:()=>({mode:'exact-source-building-road-clearance-v594',sourceIds:[...rings.keys()],margin:.05,...stats,geometryChanged:false,legacyOtherReservations:true,continuousStripAndJoin:true})};
+ return {blocks,polygonReasons,audit:()=>({mode:'exact-source-building-road-clearance-v594',sourceIds:[...rings.keys()],margin:.05,reservedCircles:sites.length,...stats,geometryChanged:false,legacyOtherReservations:true,continuousStripAndJoin:true})};
 }
 // Invert the existing affine world projection using its own basis. Not a new
 // geographic dataset or surveyed coordinate. Retain full model positions.

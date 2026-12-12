@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "2f7bcfeee05696ebd8c317eb62049629a686b50c",
-  "ci_run_id": 48182005506,
-  "browser_artifact_id": 16228832010,
+  "candidate_sha": "0c70d26e1df914c7b74821f1f2a742ac6c39f376",
+  "ci_run_id": 49002443111,
+  "browser_artifact_id": null,
   "regression": {
-    "passed": 316,
+    "passed": 331,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,5 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "User-authorized independent public test preview. Exact source scene and vendor trees preserved. Only index preview label/limitations changed; release gates and existing public paths unchanged."
+  "note": "V5.96 public playtest. Highway and ramp alignments from OSM, elevations and piers illustrative. Updated Dapeng Bay and rail approaches. Public entry uses versioned module URLs. Not for navigation.",
+  "browser_verification": "Local Chromium 1280x800 and 390x844 passed. See CI run for full browser suite status."
 }

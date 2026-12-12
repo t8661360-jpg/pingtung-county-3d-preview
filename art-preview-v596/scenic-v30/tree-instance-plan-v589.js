@@ -31,3 +31,15 @@ export function affineBoxError(a,b,min,max,anchor=[0,0,0]){
  }
  return worst;
 }
+
+// Secondary pass: combine only singleton primary groups in a bounded 32-unit tile.
+// Keep the 16-unit primary grouping and exact render-state key unchanged. Centre
+// each secondary tile to keep Float32 translation error bounded; the runtime
+// must still pass its existing world-corner error check before removing originals.
+export function coalesceSingletonTreeGroups(plan,cell=32){
+ if(!Number.isFinite(cell)||cell<=0)throw Error('invalid secondary tree tile size');
+ const primary=plan.groups.filter(g=>g.parts.length>1);
+ const singletons=plan.groups.filter(g=>g.parts.length===1).flatMap(g=>g.parts);
+ const secondary=treeInstanceGroups(singletons,cell);
+ return {groups:[...primary,...secondary.groups.map(g=>g.parts.length>1?{...g,anchor:[g.anchor[0]+cell/2,0,g.anchor[2]+cell/2],secondary:true}:g)],retained:[...plan.retained,...secondary.retained]};
+}

@@ -51,8 +51,16 @@ export function addDapengLagoon(scene,model){
  pos.needsUpdate=true;deckGeo.computeVertexNormals();
  const bridgeMesh=new T.Mesh(deckGeo,new T.MeshStandardMaterial({color:'#797d75',roughness:.88,side:T.DoubleSide}));bridgeMesh.name='跨海大橋來源平面輪廓（橋高示意）';group.add(bridgeMesh);
  const steel=new T.MeshStandardMaterial({color:'#eeeccd',roughness:.62});
- const border=model.footprint.concat([model.footprint[0]]).map(([x,z])=>new T.Vector3(x,model.gradeAt(x,z)+.038,z));
- const curb=new T.Line(new T.BufferGeometry().setFromPoints(border),new T.LineBasicMaterial({color:0xf1e4c8}));group.add(curb);
+ // Open the two end cross-sections for the approach lanes. Keep each
+ // side stripe on its actual triangulated deck edge, not above the roadway.
+ const border=[];
+ for(let i=0;i<model.footprint.length;i++){
+  if(i===0||i===15)continue;
+  for(const [x,z] of [model.footprint[i],model.footprint[(i+1)%model.footprint.length]]){
+   border.push(new T.Vector3(x,model.gradeAt(x,z)+.002,z));
+  }
+ }
+ const curb=new T.LineSegments(new T.BufferGeometry().setFromPoints(border),new T.LineBasicMaterial({color:0xf1e4c8}));group.add(curb);
  // Source coordinates anchor the recognizable silhouette; mast height and
  // cable geometry are explicitly illustrative, not an engineering survey.
  const frame=bridgeFrame(model.deck,model.footprint,model.gradeAt);

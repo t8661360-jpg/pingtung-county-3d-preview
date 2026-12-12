@@ -1,0 +1,128 @@
+import {links} from './expressway-data-v596.js';
+import {sourceLayers} from './county-osm-v596.js';
+
+export function expressways(geo){
+ const shared=new Map([...sourceLayers.n3,...sourceLayers.t88].map(w=>[w.id,w]));
+ return links.map(w=>{
+  const source=w.points?w:shared.get(w.id);
+  if(source?.v!==w.v||source.points.length!==w.nodes.length)throw Error('OSM revision mismatch '+w.id);
+  return {...w,points:source.points.map(p=>geo(...p)),halfWidth:w.route==='ramp'?.012:.019,buffer:.04};
+ });
+}
+
+export function junctions(paths){
+ const groups=new Map();
+ for(const w of paths){
+  if(w.route!=='ramp'||!w.name)continue;
+  if(!groups.has(w.name))groups.set(w.name,[]);
+  groups.get(w.name).push(...w.points);
+ }
+ return Array.from(groups,([name,pts])=>{
+  const x=pts.map(p=>p[0]),z=pts.map(p=>p[1]);
+  const center=[(Math.min(...x)+Math.max(...x))/2,(Math.min(...z)+Math.max(...z))/2];
+  return {name,center,span:Math.max(Math.max(...x)-Math.min(...x),Math.max(...z)-Math.min(...z))};
+ }).sort((a,b)=>a.center[1]-b.center[1]);
+}
+
+// Model heights only. OSM layer gives relative order at crossings, not elevation.
+// Insert independent samples at geometric crossings. Only a shared OSM node
+// joins two roads, including where a ramp meets the middle of a mainline way.
+export function elevatedPlan(paths,heightAt){
+ const ids=new Map(),nodes=[],segments=[],crossings=[],bins=new Map();
+ const make=(p,id)=>{
+  if(id!=null&&ids.has(id)){
+   const old=ids.get(id);
+   if(Math.hypot(p[0]-old.p[0],p[1]-old.p[1])>1e-7)throw Error('inconsistent OSM node '+id);
+   return old;
+  }
+  const ground=heightAt(...p);
+  if(!Number.isFinite(ground))throw Error('invalid ground');
+  const node={p,ground,y:ground+.052,next:[]};
+  nodes.push(node);if(id!=null)ids.set(id,node);
+  return node;
+ };
+ const roads=paths.map(w=>({w,line:[]}));
+ for(const road of roads){
+  const {w}=road;
+  for(let i=1;i<w.points.length;i++){
+   const a=make(w.points[i-1],w.nodes[i-1]),b=make(w.points[i],w.nodes[i]);
+   const [x,z]=a.p,dx=b.p[0]-x,dz=b.p[1]-z,len=Math.hypot(dx,dz);
+   if(len<1e-8)throw Error('zero length road '+w.id);
+   const at=t=>make([x+t*dx,z+t*dz]);
+   const s={a,b,dx,dz,len,road,at,cuts:[[0,a],[1,b]]};
+   const seen=new Set();
+   for(let u=Math.floor(Math.min(x,b.p[0]));u<=Math.max(x,b.p[0]);u++)
+   for(let v=Math.floor(Math.min(z,b.p[1]));v<=Math.max(z,b.p[1]);v++){
+    const key=u+','+v;
+    if(!bins.has(key))bins.set(key,[]);
+    for(const r of bins.get(key)){
+     if(seen.has(r)||r.a===a||r.b===a||r.a===b||r.b===b)continue;
+     seen.add(r);
+     const det=dx*r.dz-dz*r.dx;
+     if(Math.abs(det)<1e-12)continue;
+     const ex=r.a.p[0]-x,ez=r.a.p[1]-z;
+     const t=(ex*r.dz-ez*r.dx)/det,k=(ex*dz-ez*dx)/det;
+     if(t<=0||t>=1||k<=0||k>=1)continue;
+     if(w.layer===r.road.w.layer)throw Error('unresolved crossing '+w.id+' '+r.road.w.id);
+     const m=at(t),n=r.at(k);
+     s.cuts.push([t,m]);r.cuts.push([k,n]);
+     const [upper,lower]=w.layer>r.road.w.layer?[m,n]:[n,m];
+     crossings.push({upper,lower,ways:[w.id,r.road.w.id]});
+     lower.next.push([upper,.125]);
+    }
+    bins.get(key).push(s);
+   }
+   segments.push(s);
+  }
+ }
+ for(const s of segments){
+  const {w,line}=s.road,parts=Math.ceil(s.len/.11);
+  for(let j=1;j<parts;j++)s.cuts.push([j/parts,s.at(j/parts)]);
+  s.cuts.sort((a,b)=>a[0]-b[0]);
+  for(const [,n] of s.cuts){
+   if(n===line.at(-1))continue;
+   const target=w.bridge?.31+.19*(w.layer-1):w.route==='ramp'?.052:w.embankment?.145:.18;
+   n.y=Math.max(n.y,n.ground+target);
+   if(line.length){
+    const prev=line.at(-1),d=Math.hypot(n.p[0]-prev.p[0],n.p[1]-prev.p[1]);
+    const drop=-d*(w.route==='ramp'?.20:.12);
+    prev.next.push([n,drop]);n.next.push([prev,drop]);
+   }
+   line.push(n);
+  }
+ }
+ // At the boundary with ordinary streets, fit the approach to pavement
+ // height. Propagate the grade limit back through shared nodes before
+ // applying crossing constraints. Never draw an invented continuation.
+ const exits=roads.flatMap(({w,line})=>w.route==='ramp'?[line[0],line.at(-1)].filter(n=>n.next.length===1):[]);
+ const pending=exits.slice();
+ for(const n of exits)n.ceiling=n.ground+.052;
+ for(let i=0;i<pending.length;i++){
+  const n=pending[i];
+  for(const [adj,delta] of n.next){
+   if(delta>0)continue;
+   const limit=n.ceiling-delta;
+   if(limit<(adj.ceiling??Infinity)-1e-9){adj.ceiling=limit;pending.push(adj);}
+  }
+ }
+ for(const n of nodes)n.y=Math.max(n.ground+.052,Math.min(n.y,n.ceiling??Infinity));
+ // Propagate grade and clearance constraints along the actual network.
+ const queue=nodes.slice();
+ for(let i=0;i<queue.length;i++){
+  if(i>nodes.length*100)throw Error('infeasible expressway grades');
+  for(const [n,delta] of queue[i].next){
+   const h=queue[i].y+delta;
+   if(h>n.y+1e-9){n.y=h;queue.push(n);}
+  }
+ }
+ return {roads,crossings,nodes,exits};
+}
+
+import {streets} from './junction-streets-v596.js';
+
+export function junctionStreets(geo){
+ const bayIds=new Set(sourceLayers.bay.map(w=>w.id));
+ return streets.filter(w=>!bayIds.has(w.id)).map(w=>({
+  name:w.name+' OSM '+w.id,points:w.points.map(p=>geo(...p)),halfWidth:.016,buffer:.04
+ }));
+}
