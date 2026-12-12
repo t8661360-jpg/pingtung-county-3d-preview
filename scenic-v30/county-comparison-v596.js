@@ -9,7 +9,7 @@ export function bayRoadPaths(geo){
  }));
 }
 
-export function mountComparison({panel,scene,host,geo,heightAt,focus,overview,canFocus}){
+export function mountComparison({visitor,panel,scene,host,geo,heightAt,focus,overview,canFocus}){
  const modes={
   bay:['大鵬灣｜藍 道路・綠 自行車道・橙 橋梁',['bay','bike']],
   rail:['鐵路｜藍 軌道・橙 橋梁・紫 隧道',['rail']],
@@ -40,6 +40,10 @@ export function mountComparison({panel,scene,host,geo,heightAt,focus,overview,ca
   clear();active=value;host.dataset.sourceView=value;
   if(!value)return;
   const site=baySites.find(s=>String(s.id)===value);
+  if(site?.id===641918269&&visitor){
+   focus(geo(...site.point),'青洲遊客中心｜來源輪廓・立面示意',.68);
+   return;
+  }
   const mode=site?'bay':value;
   const positions=[],colors=[];
   for(const [layerIndex,key] of modes[mode][1].entries()){
