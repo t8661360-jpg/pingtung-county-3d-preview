@@ -19,7 +19,8 @@ export function makeFangshanRelief(project,isLand,base,portal,protectedRoutes){
    const approaches=along<1.5?1-ease((1.9-Math.abs(side))/1.17)*(1-ease((along-.18)/1.1))*ease((along+7)/4):1;
    const metres=meters[k];
    const natural=Math.max(0,metres)*.00331*ease((metres-24)/121);
-   const portalOnly=(1-ease((Math.abs(along-1)-3.5)/3.2))*(1-ease((Math.abs(side)-2.9)/2.5));
+   // Fade the added relief into the base before the western edge, including a grid-cell margin.
+   const portalOnly=ease((along+4.7)/1.2)*(1-ease((Math.abs(along-1)-3.5)/3.2))*(1-ease((Math.abs(side)-2.9)/2.5));
    const blend=border*ease((road-pad)/1.15)*approaches*portalOnly;
    // Use the same height scale as the whole county. The extra mesh only
    // contributes a bounded high-frequency refinement, not a second hill.
