@@ -1,5 +1,24 @@
+import {nominalTrainHeight} from './rail-contact-v565.js?v=v565';
+import {TRANSPORT_STYLE} from './unified-transport-scale.js?v=v537';
 import {sourceLayers} from './county-osm-v596.js';
 import {sampleRoute} from './county-world-model.js';
+
+// Half width of the widest scaled wheel plus lateral allowance. Check
+// the polygon chords, not just the ideal circular vault, against the
+// conservative full-height steam chimney envelope used by the train tests.
+export function firstBoreProfile(style=TRANSPORT_STYLE){
+ const {railGauge:g,railScale:s,railDeckFull:deck}=style;
+ if(![g,s,deck].every(v=>Number.isFinite(v)&&v>0))return null;
+ const edge=2.05*.27*s+.015,top=2.05*1.015*s+nominalTrainHeight(0,s,.13);
+ const half=Math.max(2.68*g,1.02*s),spring=1.73*s,outer=half+.58*g;
+ const segments=20;
+ if(edge>=half||deck/2>=half)return null;
+ // Inscribed circle gives a lower bound throughout the tessellated arch.
+ const inner=half*Math.cos(Math.PI/(2*segments));
+ const clearance=spring+Math.sqrt(inner*inner-edge*edge)-top;
+ if(!(clearance>=.01))return null;
+ return {half,spring,outer,segments,edge,top,clearance,crown:spring+half};
+}
 
 // OSM Taiwan 2026-12-11, way 107157358 v10. Only the horizontal alignment
 // is sourced. Fit both portals to the already rounded player railway.
@@ -26,5 +45,7 @@ export function firstBore(route,geo,rise){
   return {x,z,t,y:rise(at),yaw:Math.atan2(b.x-a.x,b.z-a.z)};
  });
  if(rows.some(r=>!Number.isFinite(r.y+r.yaw)))return null;
- return {way:way.id,length,errors:[west.error,mid.error,east.error],rows,half:.116,spring:.173};
+ const profile=firstBoreProfile();
+ if(!profile)return null;
+ return {way:way.id,length,errors:[west.error,mid.error,east.error],rows,...profile};
 }

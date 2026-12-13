@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "5de92b9fcb93d4664e10ec633ce4d0ff267993b0",
-  "ci_run_id": 49163736300,
-  "browser_artifact_id": 16697493580,
+  "candidate_sha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+  "ci_run_id": 49167086466,
+  "browser_artifact_id": 16700105165,
   "regression": {
-    "passed": 402,
+    "passed": 404,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Aligned 166 shared highway seams including 81 ramp seams. Closed underside and end faces on four Highway 17 approaches. Elevation and thickness illustrative.",
-  "browser_verification": "GitHub Actions 49163736300 desktop 1440x900 and mobile 390x844 Chromium screenshots and rendered-pixel checks at Linbian and Zhutian System interchanges passed."
+  "note": "Fangshan No. 1 tunnel portals: reduced arch width and headwall depth, narrowed hillside flanks. Nominal model clearance only. Dynamic and surveyed clearance not verified.",
+  "browser_verification": "GitHub Actions 49167086466 desktop 1440x900 and mobile 390x844 Chromium screenshots and rendered-pixel checks at Fangshan No. 1 and No. 2 portals passed."
 }
