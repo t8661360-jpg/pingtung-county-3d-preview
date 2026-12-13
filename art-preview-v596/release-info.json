@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "660dfcea44b1cfffc83d5196b95db359b8f4e9a1",
-  "ci_run_id": 49043854356,
+  "candidate_sha": "b8778f95a38ee6af1c9ca105184bdac31367c048",
+  "ci_run_id": 49046756137,
   "browser_artifact_id": null,
   "regression": {
-    "passed": 356,
+    "passed": 359,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Four eastern Pengwan Boulevard spans at sections 1 and 6, fitted to eight approach ends. Heights and parapets illustrative. Underlying channels unresolved. See CI for remote checks.",
+  "note": "Both National 3 terminals meet the bay road. Twin eastern spans and western portion of OSM river 1273953910 added. Elevations and eastern water cut illustrative. See CI for remote checks.",
   "browser_verification": "Local Chromium 1280x800 and 390x844 passed. See CI run for full browser suite status."
 }

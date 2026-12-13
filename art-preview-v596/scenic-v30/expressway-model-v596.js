@@ -95,7 +95,18 @@ export function elevatedPlan(paths,heightAt,seats=new Map()){
  // height. Propagate the grade limit back through shared nodes before
  // applying crossing constraints. Never draw an invented continuation.
  const exits=roads.flatMap(({w,line})=>w.route==='ramp'?[line[0],line.at(-1)].filter(n=>n.next.length===1):[]);
- const pending=exits.slice();
+ // National 3 ends directly at the two Round-the-bay Road nodes.
+ // Keep these mainline terminals out of the ramp audit.
+ const terminals=[];
+ for(const {w,line} of roads){
+  const i=w.id===1539475214?0:w.id===1539475215?-1:null;
+  if(i===null||w.route!=='n3')continue;
+  const id=w.nodes.at(i),n=line.at(i);
+  if(id!==(i===0?1826935059:8226862348)||n.next.length!==1)continue;
+  n.terminal=id;n.ceiling=n.ground+.052;
+  terminals.push(n);
+ }
+ const pending=[...exits,...terminals];
  for(const n of exits)n.ceiling=n.ground+.052;
  for(const [id,seat] of seats){
   const n=ids.get(id);
@@ -120,7 +131,7 @@ export function elevatedPlan(paths,heightAt,seats=new Map()){
    if(h>n.y+1e-9){n.y=h;queue.push(n);}
   }
  }
- return {roads,crossings,nodes,exits};
+ return {roads,crossings,nodes,exits,terminals};
 }
 
 import {streets} from './junction-streets-v596.js';

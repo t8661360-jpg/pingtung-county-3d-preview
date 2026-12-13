@@ -29,7 +29,7 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
    const a=norm(line[Math.max(0,i-1)],line[Math.max(i,1)]);
    const b=norm(line[Math.min(i,line.length-2)],line[Math.min(i+1,line.length-1)]);
    const den=Math.max(1,1+a[0]*b[0]+a[1]*b[1]);
-   return section(n,(a[0]+b[0])/den,(a[1]+b[1])/den,width);
+   return section(n,(a[0]+b[0])/den,(a[1]+b[1])/den,n.terminal?.012:width);
   });
   const joined=new Set();
   if(ramp)for(const i of [0,line.length-1]){
@@ -112,6 +112,7 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
  pillars.name='高架道路示意橋墩';scene.add(pillars);
  return {mode:'osm-horizontal-illustrative-grade',main:paths.filter(w=>w.route!=='ramp').length,
   ramps:paths.filter(w=>w.route==='ramp').length,taggedBridges:paths.filter(w=>w.bridge).length,
+  bayTerminals:plan.terminals.map(n=>({id:n.terminal,lift:n.y-n.ground})),
   seats,openRampEnds:exits.length,unmatchedGrade:exits.filter(n=>Math.abs(n.y-(n.seat?.y??(n.ground+.052)))>1e-6).length,
   crossings:crossings.length,minDeckGap:Math.min(...crossings.map(c=>c.upper.y-c.lower.y))-.032,
   maxLift:Math.max(...nodes.map(n=>n.y-n.ground)),piers:piers.length,rejectedPierSamples:rejected,spans};

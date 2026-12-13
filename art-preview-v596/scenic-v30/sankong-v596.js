@@ -3,6 +3,7 @@ import {sourceLayers} from './county-osm-v596.js';
 // OSM direction, last approach segment, first departure segment.
 // Only the horizontal trace is sourced. Camber and parapets are illustrative.
 const crossings={
+ ringEast:[[1014326536,522538888,1014326535],[1014326537,1014326538,443173720]],
  first:[[1274413050,539567262,1274413049],[1274413052,1274413051,171702744]],
  sixth:[[852338280,224228580,416885053],[852338282,308058457,852338281]],
  sankong:[[430892177,171702744,522537914],[430892178,522537912,539567262]]
@@ -36,7 +37,7 @@ export function bayCrossing(key,plans,geo,heightAt,clear){
      const u=x+t*dx+k*a.halfWidth*nx,v=z+t*dz+k*a.halfWidth*nz;
      const h=heightAt(u,v)+.052+Math.min(.012,length*.03)*Math.sin(Math.PI*f);
      const prev=rows.at(-1)?.[k+1];
-     if(!clear(u,v,.004)||!Number.isFinite(h)||prev&&Math.abs(h-prev[1])>.16*Math.hypot(u-prev[0],v-prev[2]))return null;
+     if(!clear(u,v,.004,id)||!Number.isFinite(h)||prev&&Math.abs(h-prev[1])>.16*Math.hypot(u-prev[0],v-prev[2]))return null;
      row.push([u,h,v]);
     }
     rows.push(row);
@@ -62,4 +63,27 @@ export function bridgeFaces(decks){
   }
  }
  return {asphalt,concrete};
+}
+
+// © OpenStreetMap contributors, ODbL. Western part of water=river
+// way 1273953910 v1, vertices 0–9 and 102–107. Eastern cut is illustrative.
+export function sixthChannel(geo){
+ return [
+  [120.4892513, 22.4428931],
+  [120.4928702, 22.4412668],
+  [120.4933664, 22.4413114],
+  [120.49375, 22.4414602],
+  [120.4937824, 22.4414343],
+  [120.4936999, 22.4413011],
+  [120.4935396, 22.441309],
+  [120.4934818, 22.4412775],
+  [120.4934865, 22.4412415],
+  [120.4936326, 22.441224],
+  [120.4936364, 22.440961],
+  [120.4934486, 22.4409716],
+  [120.4931072, 22.4409523],
+  [120.4928303, 22.4409768],
+  [120.4921722, 22.4411398],
+  [120.4891811, 22.4425719],
+ ].map(p=>geo(...p));
 }

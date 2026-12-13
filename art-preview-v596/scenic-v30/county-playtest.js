@@ -1,4 +1,4 @@
-import {bayCrossing,bridgeFaces} from './sankong-v596.js';
+import {bayCrossing,bridgeFaces,sixthChannel} from './sankong-v596.js';
 import {bayJunction,bayUnderpass} from './bay-junction-v596.js';
 import {fangshanMouth} from './fangshan-mouth-model-v596.js';
 import {mountFangshanMouth} from './fangshan-mouth-art-v596.js';
@@ -1138,21 +1138,43 @@ try{
   clearPolygon:ring=>!bayGuard.polygonReasons(ring).length,classifyPolygon:bayGuard.polygonReasons,
   classifyClearance:(x,z,r)=>[...sourceClearanceClasses(x,z,r,bayGuard.sites),...(!provincialClear([x,z],r)?['provincial-source']:[]),...(!nationalClear([x,z],r)?['national-road']:[]),...(bayLand.withinDeck(x,z)?['bay-deck']:[])]
  };
+ const terminalJoin=name=>{
+  const way=/(?: OSM )(1014326535|308058455|1014326536)$/.test(name)?1539475214:
+   / OSM (1014326538|1014326537)$/.test(name)?1539475215:null;
+  if(!way)return null;
+  const n=deckPlan.terminals.find(n=>n.terminal===(way===1539475214?1826935059:8226862348));
+  return n&&Math.abs(n.y-n.ground-.052)<1e-7?{way,p:n.p}:null;
+ };
  const bayStats=mountSourceRoads(sc,bayRoads,{...bayOptions,forWay:name=>{
   if(!bayUnderpass(name)&&!bayContacts.some(p=>p.name===name))return bayOptions;
-  return {...bayOptions,clear:(x,z,r)=>sourceClear(x,z,r,bayGuard.sites)&&provincialClear([x,z],r)&&deckFree(x,z,r)&&!bayLand.withinDeck(x,z),
-   classifyClearance:(x,z,r)=>bayOptions.classifyClearance(x,z,r).filter(k=>k!=='national-road'||!deckFree(x,z,r))};
+  const join=terminalJoin(name);
+  const fits=(x,z,r)=>deckFree(x,z,join ? .004 : r,join);
+  return {...bayOptions,clear:(x,z,r)=>sourceClear(x,z,r,bayGuard.sites)&&provincialClear([x,z],r)&&fits(x,z,r)&&!bayLand.withinDeck(x,z),
+   classifyClearance:(x,z,r)=>bayOptions.classifyClearance(x,z,r).filter(k=>k!=='national-road'||!fits(x,z,r))};
  }});
 
+ // Test the highest possible parapet, including camber, against the underside.
+ const bridgeFree=deckClearance(deckPlan,(x,z)=>heightAt(x,z)+.012+.009);
  const bayBridges=[
-  ['sankong','鵬灣大道三孔橋'],['first','鵬灣大道一段橋梁'],['sixth','鵬灣大道六段橋梁']
+  ['sankong','鵬灣大道三孔橋'],['first','鵬灣大道一段橋梁'],['sixth','鵬灣大道六段橋梁'],
+  ['ringEast','環灣道路東側雙橋']
  ].map(([key,label])=>{
-  const decks=bayCrossing(key,roadPlans,geo,heightAt,(x,z,r)=>
+  const decks=bayCrossing(key,roadPlans,geo,heightAt,(x,z,r,id)=>
    sourceClearanceClasses(x,z,r,bayGuard.sites).every(k=>k==='water-or-outside-land'||k==='river-corridor')&&
-   provincialClear([x,z],r)&&nationalClear([x,z],r));
+   provincialClear([x,z],r)&&(key==='ringEast'?bridgeFree(x,z,r,terminalJoin('bridge OSM '+id)):nationalClear([x,z],r)));
   return {key,label,title:label+'（橋高示意）',decks:decks??[]};
  });
  const allDecks=bayBridges.flatMap(b=>b.decks);
+ const channel=sixthChannel(geo);
+ const channelFaces=T.ShapeUtils.triangulateShape(channel.map(p=>new T.Vector2(...p)),[]);
+ if(bayBridges.find(b=>b.key==='sixth').decks.length===2&&channelFaces.length===channel.length-2){
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(channel.flatMap(([x,z])=>[x,heightAt(x,z)+.007,z]),3));
+  g.setIndex(channelFaces.flat());g.computeVertexNormals();
+  const water=new T.Mesh(g,new T.MeshBasicMaterial({color:'#69babe',side:T.DoubleSide}));
+  water.name='鵬灣大道六段｜橋下水域 OSM 1273953910';sc.add(water);
+  host.dataset.sixthChannel=String(channelFaces.length);
+ }
  if(allDecks.length){
   const {asphalt,concrete}=bridgeFaces(allDecks);
   for(const [coords,color] of [[asphalt,'#817f70'],[concrete,'#d9d6bd']]){
@@ -1203,6 +1225,7 @@ try{
  host.dataset.junctionStreets=JSON.stringify(streetStats.map(({name,shown,sourceLength,shownLength,pendingLength})=>({name,shown,sourceLength,shownLength,pendingLength})));
  const streetClear=makeRouteClearance(localStreets);
  host.dataset.expressways=JSON.stringify(mountExpressways(sc,expresswayPaths,heightAt,(x,z,r)=>
+  allDecks.every(d=>d.rows.every(row=>Math.hypot(row[1][0]-x,row[1][2]-z)>r+.024))&&
   streetClear([x,z],r)&&sourceClear(x,z,r)&&provincialClear([x,z],r)&&bayClear([x,z],r)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors),streetContacts([...localStreets,...bayContacts],[...streetPlans,...roadPlans.filter(p=>bayContacts.some(b=>b.name===p.name))]),deckPlan));
  host.dataset.sourceBuildingRoadClearance=JSON.stringify(buildingRoadClearance.audit());host.dataset.sourceRoadGapLedger=JSON.stringify(geographicRoadGapLedger(roadPlans,geo));
  host.dataset.sourceRoadSurfaceDetail=JSON.stringify({mode:'source-strip-midpoint-drape-and-clearance-ledger',routes:[...sourceRoadStats,...nationalGround,...bayStats].map(({name,shown,pendingLength,drape,obstructions,turnSupport})=>({name,shown,pendingLength,drape,obstructions,turnSupport}))});
