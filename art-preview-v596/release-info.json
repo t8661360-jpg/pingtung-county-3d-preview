@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "1d9e045138b98825e59cb44641e9ac2571ee33d2",
-  "ci_run_id": 49077549839,
-  "browser_artifact_id": 16661788433,
+  "candidate_sha": "a744f3443c310844644d6cb3e4e3f9d698e2744d",
+  "ci_run_id": 49085003883,
+  "browser_artifact_id": 16664772447,
   "regression": {
-    "passed": 373,
+    "passed": 375,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Dapeng Bay intake footway to cycleway and Pengwan Blvd Section 1, plus a separate motor link. Grades, widths and markings illustrative. Walking limits unchanged.",
-  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49077549839 completed successfully."
+  "note": "Restored the lagoon-side lane of Pengwan Boulevard Section 1 beside Highway 17. Opposite carriageway partially unresolved. Widths and heights illustrative. Walking limits unchanged.",
+  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49085003883 completed successfully."
 }

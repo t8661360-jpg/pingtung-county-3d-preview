@@ -35,3 +35,31 @@ export function bayJunction(streets,bay,asphalt,ground){
 export function bayUnderpass(name){
  return [443173720,522538888,1014326535,1014326538].some(id=>name.endsWith(' OSM '+id));
 }
+
+// The lagoon-side carriageway parallels Highway 17 at Chuántóu Road.
+// In this window test the full strip and turn polygons against the actual
+// shoulder triangles. Keep the normal reservation on every other road.
+import {bounds,ringDistance} from './footprint-support-v566.js';
+export function parallelShoulder(meshes,geo){
+ const [west,north]=geo(120.4796,22.4573),[east,south]=geo(120.4862,22.4548);
+ const inside=(x,z)=>x>=west&&x<=east&&z>=north&&z<=south;
+ const faces=[];
+ for(const {geometry:g} of meshes){
+  const v=g.attributes.position.array,ix=g.index.array;
+  for(let i=0;i<ix.length;i+=3){
+   const face=[0,1,2].map(j=>[v[ix[i+j]*3],v[ix[i+j]*3+2]]);
+   const [l,t,r,b]=bounds(face);
+   if(r>=west-.2&&l<=east+.2&&b>=north-.2&&t<=south+.2)faces.push(face);
+  }
+ }
+ if(!faces.length)return null;
+ let minimum=Infinity;
+ function clear(ring){
+  if(!ring.some(p=>inside(...p)))return true;
+  const d=Math.min(...faces.map(f=>ringDistance(ring,f)));
+  if(!(d>.008))return false;
+  minimum=Math.min(minimum,d);
+  return true;
+ }
+ return {inside,clear,receipt:()=>({way:539567262,triangles:faces.length,minimum})};
+}
