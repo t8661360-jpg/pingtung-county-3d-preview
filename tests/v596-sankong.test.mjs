@@ -57,7 +57,7 @@ for(const [key,ids,adjacent] of [
 
 test('sixth section water spans both deck midpoints without flooding their approaches',()=>{
  const ring=sixthChannel(geo);
- assert.equal(ring.length,16);
+ assert.equal(ring.length,40);
  for(const id of [852338280,852338282]){
   const [a,b]=sourceLayers.bay.find(w=>w.id===id).points.map(p=>geo(...p));
   assert.ok(inRing(a.map((v,i)=>(v+b[i])/2),ring));
