@@ -2,18 +2,18 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "c3d5e5f3bb172ee643cac12a1ab2ec07f6278d60",
-  "ci_run_id": 49065154881,
-  "browser_artifact_id": null,
+  "candidate_sha": "a44b803da74cd9c96ed523783fc5dd460304f5a4",
+  "ci_run_id": 49067519601,
+  "browser_artifact_id": 16656718531,
   "regression": {
-    "passed": 367,
+    "passed": 369,
     "failed": 0
   },
   "desktop_automated": "passed",
   "mobile_automated": "passed",
   "terrain_source_assets": "passed",
   "official_inputs": "skipped",
-  "qa_perf_smoke": "pending-at-publication",
+  "qa_perf_smoke": "passed",
   "known_issues": [
     "32 of 249 mapped ponds unresolved",
     "93 national road edges have unknown structure type",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Wetland footbridge OSM 971256813 and adjoining footpaths beneath three bridge decks. Elevations and railings illustrative. Walk limits unchanged. See CI for remote checks.",
-  "browser_verification": "Local Chromium 1280x800 and 390x844 passed. See CI run for full browser suite status."
+  "note": "Six wetland paths and six seasonal basins from OSM. Water levels and path widths illustrative. Walk limits unchanged. See CI for remote checks.",
+  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49067519601 completed successfully."
 }
