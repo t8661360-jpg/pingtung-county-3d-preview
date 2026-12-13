@@ -1,6 +1,6 @@
 import {kandingCrossings} from './kanding-crossings-v596.js';
 import {crossingWater} from './junction-streets-v596.js';
-import {fangshanLayout} from './civic-footprints-v596.js';
+import {fangshanLayout,hallInsideTown} from './civic-footprints-v596.js';
 import {wetlandWalk,intakeAccess} from './bay-footway-v596.js';
 import {linbianPump} from './linbian-pump-v596.js';
 import {yingxia,bayCycleLink,cycleBasin} from './yingxia-v596.js';
@@ -88,7 +88,7 @@ import {LEGACY_PLATFORM_NAMES,stationPlatformLayout} from './county-station-clea
 import {addClearStation} from './county-station-clearance-art.js?v=20261205-station-foundation';
 import {fitCountyPlatform} from './county-platform-foundation.js';
 import {stationPad,planStationPad} from './station-support-v565.js?v=v566';
-import {exactCellCover,footprintConflict,routeFootprintIndex,ringDistance,pointRingDistance} from './footprint-support-v566.js?v=v566';
+import {inRing,exactCellCover,footprintConflict,routeFootprintIndex,ringDistance,pointRingDistance} from './footprint-support-v566.js?v=v566';
 import {polygonCellCover} from './continuity-v563.js?v=v563';
 import {ZHUTIAN_HERITAGE,placeZhutianHeritage} from './zhutian-heritage-layout.js?v=20261204-zhutian-historic';
 import {addZhutianHeritage} from './zhutian-heritage.js?v=20261204-zhutian-historic';
@@ -1045,8 +1045,19 @@ try{
  // Replace the market's enclosing circle only for source polygons. Keep the
  // exact same traffic buffers, true market ring, reserved sites and water masks.
  const harborRoadEnvelope=routeFootprintIndex([...fixedVisualRoads.map((v,i)=>({...v,buffer:.035,kind:i===0?'rail':'road',name:'existing-'+i})),...v541RoadKeepout.map((v,i)=>({...v,halfWidth:.087,buffer:.025,kind:'source-road',name:'primary-'+i}))]);
+ const referencePaths=[{name:'台24線',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:TAI24_SOURCE.points.map(p=>geo(...p))},{name:'台9線東段',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:TAI9_EAST.points.map(p=>geo(...p))},...EXTRA_PROVINCIAL.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:v.points.map(p=>geo(...p))}))];
+ const hengchunReferences=hengchunRoadReferences();
+ const hengchunSurfaces=hengchunReferences.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:v.points.map(p=>geo(...p))}));
+ const nationalSelection=selectNationalSurfacePaths(NATIONAL3_EDGES,geo,TRANSPORT_STYLE.roadFull/2);
+
+ const expresswayPaths=expressways(geo),localStreets=junctionStreets(geo);
+ const hallRoadEnvelope=routeFootprintIndex([...localStreets,...expresswayPaths,...bayRoads,...referencePaths,...hengchunSurfaces].map(w=>({...w,buffer:.012,kind:'hall-road'})));
  const harborFootprintCheck=(ring,source)=>{
   const g=footprintConflict(ring,harborRoadEnvelope),marketDistance=ringDistance(ring,waterfront.market),conflicts=[...g.conflicts];
+  if(source.town){
+   if(!hallInsideTown(ring,countyTowns.find(t=>t.id===source.town)?.shape,mapToWorld,inRing))conflicts.push('town-boundary-review');
+   conflicts.push(...footprintConflict(ring,hallRoadEnvelope).conflicts);
+  }
   if(!Number.isFinite(marketDistance)||marketDistance<=.008)conflicts.push('market-original-polygon');
   for(const [i,f] of reserved.entries())if(pointRingDistance(f.point,ring)<=f.radius+.008)conflicts.push('reserved-site-'+i);
   return {...g,ok:conflicts.length===0,conflicts,marketDistance,mode:'exact-source-ring'};
@@ -1064,12 +1075,6 @@ try{
  host.dataset.v541Places=JSON.stringify(placesV541.entries.map(({id,name,placed,point,anchor,offset,scale,placementMode,reason})=>({id,name,placed,point,anchor,offset,scale,placementMode,reason})));host.dataset.fixedLandmarkAudit=JSON.stringify(placesV541.fixedAudit);
  host.dataset.v541BoundaryEdges=String(placesV541.segments);
  host.dataset.landmarkLodAudit=JSON.stringify(placesV541.lod.audit());
- const referencePaths=[{name:'台24線',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:TAI24_SOURCE.points.map(p=>geo(...p))},{name:'台9線東段',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:TAI9_EAST.points.map(p=>geo(...p))},...EXTRA_PROVINCIAL.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:v.points.map(p=>geo(...p))}))];
- const hengchunReferences=hengchunRoadReferences();
- const hengchunSurfaces=hengchunReferences.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:v.points.map(p=>geo(...p))}));
- const nationalSelection=selectNationalSurfacePaths(NATIONAL3_EDGES,geo,TRANSPORT_STYLE.roadFull/2);
-
- const expresswayPaths=expressways(geo),localStreets=junctionStreets(geo);
  const decorativeGuard=decorativeRoadGuard([...localStreets,...expresswayPaths,...bayRoads,...referencePaths,...hengchunSurfaces,...nationalSelection.paths]);
  const expresswayClear=makeRouteClearance([...expresswayPaths,...localStreets]);
  const originalArt=mountOriginalTownArt(sc,{centers,localities:countyTowns,routes,raster:(x,z)=>plotWet(x,z)?null:townAt(x,z),heightAt,reserved,plotClear:(x,z,r)=>expresswayClear([x,z],r)&&plotClear(x,z,r),sceneryClear:decorativeGuard.check});
@@ -1758,6 +1763,25 @@ try{
   button.onclick=()=>{$('#play-tools').open=false;modelPeek(view.point,view.title,view.zoom*(mobileArt?1.65:1));};
   $('#fangshan-rail-view').after(button);
  }
+ const offices=harborSource.receipt.filter(h=>h.town&&h.placed);
+ if(offices.length){
+  const select=document.createElement('select');
+  select.id='district-office-view';select.setAttribute('aria-label','鄉鎮市公所近景');
+  select.add(new Option('公所近景（高度示意）',''));
+  for(const h of offices){
+   const title=h.name+'｜原位輪廓，'+(h.levels?'樓層依圖資，高度示意':'樓層與高度示意');
+   civicViews.push({id:h.id,town:h.town,title,point:h.point,base:h.base});
+   select.add(new Option(h.name,title));
+  }
+  select.onchange=()=>{
+   const v=civicViews.find(v=>v.title===select.value);
+   if(!v)return;
+   const h=offices.find(h=>h.id===v.id);
+   select.value='';$('#play-tools').open=false;
+   modelPeek(h.point,v.title,Math.max(.24,h.radius*3.1)*(mobileArt?1.95:1));
+  };
+  $('#donggang-office-view').after(select);
+ }
  const deckTitle='鵬灣跨海大橋｜橋面標線與橋塔示意';
  if(bands){
   const button=document.createElement('button');
@@ -2055,7 +2079,10 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    }
    const civic=civicViews.find(v=>v.title===peekName);
    if(civic&&!overview){
-    const o=civic.id==='wetland-east'
+    // Look away from the elevated railway at Linbian, including portrait views.
+    const o=civic.town==='T19'
+     ?applyMapOrbit(-.42*cameraZoom,-.8*cameraZoom,.9*cameraZoom,viewYaw,viewTilt)
+     :civic.id==='wetland-east'
      ?applyMapOrbit(.08*cameraZoom,.42*cameraZoom,1.05*cameraZoom,viewYaw,viewTilt)
      :civic.id==='pt75-level'
      ?applyMapOrbit(.31*cameraZoom,.75*cameraZoom,Math.min(.218,.54*cameraZoom),viewYaw,viewTilt)

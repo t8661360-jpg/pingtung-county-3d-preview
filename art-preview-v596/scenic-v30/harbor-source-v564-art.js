@@ -1,4 +1,4 @@
-import {townHall} from './civic-footprints-v596.js';
+import {townHall,districtHalls} from './civic-footprints-v596.js';
 import * as T from 'three';
 import {HARBOR_FOOTPRINTS,planHarborBuilding} from './harbor-source-v564.js?v=v566';
 import {polygonCellCover} from './continuity-v563.js?v=v563';
@@ -11,22 +11,26 @@ function slab(group,ring,y,depth,m,name){
  const mesh=new T.Mesh(geo,m);mesh.name=name;mesh.position.y=y;mesh.receiveShadow=true;mesh.castShadow=true;group.add(mesh);
 }
 export function mountHarborBuildings(scene,{geo,heightAt,landAt,clear,footprintCheck,cover=polygonCellCover}){
- const g=new T.Group();g.name='東港鹽埔來源建築輪廓（外觀及高度示意）';scene.add(g);
+ const g=new T.Group();g.name='港區與公所來源建築輪廓（外觀及高度示意）';scene.add(g);
  const buffer={positions:[],indices:[]},receipt=[],footprints=[];
  const wall=material('#ddd1b8'),baseMat=material('#aaa28b'),roof=material('#778b86'),templeRoof=material('#99634e');
- for(const source of [...HARBOR_FOOTPRINTS.filter(s=>s.kind==='building'),townHall]){
+ for(const source of [...HARBOR_FOOTPRINTS.filter(s=>s.kind==='building'),townHall,...districtHalls]){
   const p=planHarborBuilding(source,{geo,heightAt,landAt,clear,cover,footprintCheck,skirt:foundationSkirt});
-  const info={id:source.id,version:source.version,name:source.name,source:'https://www.openstreetmap.org/way/'+source.id,sourceVertices:source.ring.length,levels:source.levels,mode:'source-footprint-illustrative-exterior'};
+  const info={town:source.town,id:source.id,version:source.version,name:source.name,source:'https://www.openstreetmap.org/way/'+source.id,sourceVertices:source.ring.length,levels:source.levels,mode:'source-footprint-illustrative-exterior'};
   if(!p.placed){receipt.push({...info,placed:false,reason:p.reason,geometry:p.geometry??null,supportFailure:p.supportFailure??null,failedPoint:p.failedPoint??null});continue;}
   appendSkirt(buffer,p.foundation);
-  slab(g,p.ring,p.base,p.height,wall,source.name+'來源外牆');
-  if(source===townHall)civicWindows(g,p.ring,p.base,p.height,3);
-  if(source.levels===3)for(let i=1;i<3;i++)slab(g,p.ring,p.base+p.height*i/3,.004,baseMat,source.name+'樓層色帶示意');
-  slab(g,p.ring,p.base+p.height,.009,source.id==='1137160962'?templeRoof:roof,source.name+'屋頂示意');
+  // Approximate storey pitch 3.6 m at the local horizontal scale.
+  // Two rows when no storey count is tagged. No vertical survey implied.
+  const civic=source===townHall||!!source.town;
+  const rows=source.levels??2,height=civic?rows*.013:p.height;
+  slab(g,p.ring,p.base,height,wall,source.name+'來源外牆');
+  if(civic)civicWindows(g,p.ring,p.base,height,rows);
+  else if(source.levels===3)for(let i=1;i<3;i++)slab(g,p.ring,p.base+height*i/3,.004,baseMat,source.name+'樓層色帶示意');
+  slab(g,p.ring,p.base+height,civic?.003:.009,source.id==='1137160962'?templeRoof:roof,source.name+'屋頂示意');
   footprints.push({point:[p.x,p.z],radius:p.radius,kind:'source-harbor-building',sourceId:source.id,ring:p.ring.map(q=>[...q])});
-  receipt.push({...info,placed:true,point:[p.x,p.z],sourceArea:p.sourceArea,cellSamples:p.sourceCellSamples,foundationSamples:p.foundation.samples,maxOriginalGap:p.foundation.maxGap,geometry:p.geometry??null,supportMode:p.supportMode,offset:0});
+  receipt.push({...info,placed:true,base:p.base,radius:p.radius,height,point:[p.x,p.z],sourceArea:p.sourceArea,cellSamples:p.sourceCellSamples,foundationSamples:p.foundation.samples,maxOriginalGap:p.foundation.maxGap,geometry:p.geometry??null,supportMode:p.supportMode,offset:0});
  }
- mountSkirts(g,buffer,baseMat,'東港鹽埔來源建築貼地基礎');
+ mountSkirts(g,buffer,baseMat,'港區與公所來源建築貼地基礎');
  return {receipt,footprints};
 }
 

@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "90430c3d6224b627cefda0be3c02f43506d14c32",
-  "ci_run_id": 49119355088,
-  "browser_artifact_id": 16679970871,
+  "candidate_sha": "23cbe64be0801660ce288e275e79a65480e4e92c",
+  "ci_run_id": 49126658230,
+  "browser_artifact_id": 16683489584,
   "regression": {
-    "passed": 386,
+    "passed": 388,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Dapeng Bay right-bank wetland: 50 additional path segments and two intermittent basins. Unverified water crossings omitted. Widths and heights illustrative. Walking limits unchanged.",
-  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49119355088 completed successfully."
+  "note": "Nine additional township offices at OSM footprints. Donggang height revised. Heights and facades illustrative. Eight additional footprints deferred for clearance or boundary review.",
+  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49126658230 completed successfully."
 }
