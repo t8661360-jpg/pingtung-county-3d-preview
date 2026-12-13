@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "9fb99f97c913aa0f234da91f65256510a70ef341",
-  "ci_run_id": 49157707757,
-  "browser_artifact_id": 16695737318,
+  "candidate_sha": "5de92b9fcb93d4664e10ec633ce4d0ff267993b0",
+  "ci_run_id": 49163736300,
+  "browser_artifact_id": 16697493580,
   "regression": {
-    "passed": 400,
+    "passed": 402,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Highway 27 Liucuo Bridge: both OSM carriageways represented on a shared NLSC centerline over a local section of the Shashe River. Deck height, width, abutments and water width illustrative. Eight unrelated gaps remain.",
-  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49157707757 completed successfully."
+  "note": "Aligned 166 shared highway seams including 81 ramp seams. Closed underside and end faces on four Highway 17 approaches. Elevation and thickness illustrative.",
+  "browser_verification": "GitHub Actions 49163736300 desktop 1440x900 and mobile 390x844 Chromium screenshots and rendered-pixel checks at Linbian and Zhutian System interchanges passed."
 }
