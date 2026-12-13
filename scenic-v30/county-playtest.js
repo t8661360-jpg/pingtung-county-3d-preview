@@ -1770,7 +1770,7 @@ try{
   select.add(new Option('公所近景（高度示意）',''));
   for(const h of offices){
    const title=h.name+'｜原位輪廓，'+(h.levels?'樓層依圖資，高度示意':'樓層與高度示意');
-   civicViews.push({id:h.id,title,point:h.point,base:h.base});
+   civicViews.push({id:h.id,town:h.town,title,point:h.point,base:h.base});
    select.add(new Option(h.name,title));
   }
   select.onchange=()=>{
@@ -1778,7 +1778,7 @@ try{
    if(!v)return;
    const h=offices.find(h=>h.id===v.id);
    select.value='';$('#play-tools').open=false;
-   modelPeek(h.point,v.title,Math.max(.24,h.radius*3.1)*(mobileArt?1.65:1));
+   modelPeek(h.point,v.title,Math.max(.24,h.radius*3.1)*(mobileArt?1.95:1));
   };
   $('#donggang-office-view').after(select);
  }
@@ -2079,7 +2079,10 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    }
    const civic=civicViews.find(v=>v.title===peekName);
    if(civic&&!overview){
-    const o=civic.id==='wetland-east'
+    // Look away from the elevated railway at Linbian, including portrait views.
+    const o=civic.town==='T19'
+     ?applyMapOrbit(-.42*cameraZoom,-.8*cameraZoom,.9*cameraZoom,viewYaw,viewTilt)
+     :civic.id==='wetland-east'
      ?applyMapOrbit(.08*cameraZoom,.42*cameraZoom,1.05*cameraZoom,viewYaw,viewTilt)
      :civic.id==='pt75-level'
      ?applyMapOrbit(.31*cameraZoom,.75*cameraZoom,Math.min(.218,.54*cameraZoom),viewYaw,viewTilt)
