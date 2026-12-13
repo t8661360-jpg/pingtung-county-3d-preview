@@ -18,6 +18,24 @@ try{
   const recordContact=(name,data)=>{partialContact.stages[name]=data;const path='audit-output/contact-'+label+'.json';writeFileSync(path+'.tmp',JSON.stringify(partialContact,null,2));renameSync(path+'.tmp',path);};
   const viewRevision=async()=>Number(await page.locator('#world').getAttribute('data-camera-request'));
   const waitView=async(before)=>page.waitForFunction(previous=>{const d=document.querySelector('#world')?.dataset;return d&&Number(d.cameraRequest)>previous&&d.cameraRendered===d.cameraRequest&&Number(d.cameraSettleError)<=.02;},before,{timeout:30000});
+  const checkRenderedMap=async(shot,name)=>{
+    // Check the rendered map area, excluding the surrounding controls and page text.
+    const rendered=await page.evaluate(async data=>{
+     const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+     const canvas=document.createElement('canvas');canvas.width=96;canvas.height=96;
+     const ctx=canvas.getContext('2d');
+     const r=document.querySelector('#world > canvas').getBoundingClientRect();
+     const l=Math.max(0,r.left),t=Math.max(0,r.top);
+     const w=Math.min(innerWidth,r.right)-l,h=Math.min(innerHeight,r.bottom)-t;
+     if(w<64||h<64)return 0;
+     const sx=img.width/innerWidth,sy=img.height/innerHeight;
+     ctx.drawImage(img,(l+w*.1)*sx,(t+h*.1)*sy,w*.8*sx,h*.8*sy,0,0,96,96);
+     const pixels=ctx.getImageData(0,0,96,96).data,colors=new Set();
+     for(let i=0;i<pixels.length;i+=4)colors.add((pixels[i]>>3)*1024+(pixels[i+1]>>3)*32+(pixels[i+2]>>3));
+     return colors.size;
+    },shot.toString('base64'));
+    assert.ok(rendered>8,name+' rendered map is blank or missing');
+  };
   const clickGrouped=async id=>{const item=page.locator('#'+id);await item.evaluate(el=>{for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS'&&p.id!=='play-tools')p.open=true;});await item.click();};
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
@@ -219,6 +237,8 @@ try{
    await page.locator('#play-tools > summary').click();
    const first=JSON.parse(status.firstBore);
    assert.equal(first.way,107157358);
+   assert.ok(first.profile.clearance>.01&&first.profile.half<.116&&first.profile.rim>first.profile.half);
+   console.log(label,'Fangshan No. 1',JSON.stringify(first.profile));
    assert.ok(first.triangles>3100&&first.errors.every(v=>v<.003));
    const estuary=JSON.parse(status.fangshanMouth);
    assert.equal(estuary.way,477689057);
@@ -342,22 +362,7 @@ try{
     await page.locator('#expressway-junction').selectOption({label:name});
     await waitView(prior);
     const shot=await page.screenshot({path:'audit-output/screens/'+label+'-'+name+'.png',timeout:30000});
-    // Check the rendered map area, excluding the surrounding controls and page text.
-    const rendered=await page.evaluate(async data=>{
-     const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
-     const canvas=document.createElement('canvas');canvas.width=96;canvas.height=96;
-     const ctx=canvas.getContext('2d');
-     const r=document.querySelector('#world > canvas').getBoundingClientRect();
-     const l=Math.max(0,r.left),t=Math.max(0,r.top);
-     const w=Math.min(innerWidth,r.right)-l,h=Math.min(innerHeight,r.bottom)-t;
-     if(w<64||h<64)return 0;
-     const sx=img.width/innerWidth,sy=img.height/innerHeight;
-     ctx.drawImage(img,(l+w*.1)*sx,(t+h*.1)*sy,w*.8*sx,h*.8*sy,0,0,96,96);
-     const pixels=ctx.getImageData(0,0,96,96).data,colors=new Set();
-     for(let i=0;i<pixels.length;i+=4)colors.add((pixels[i]>>3)*1024+(pixels[i+1]>>3)*32+(pixels[i+2]>>3));
-     return colors.size;
-    },shot.toString('base64'));
-    assert.ok(rendered>8,name+' rendered map is blank or missing');
+    await checkRenderedMap(shot,name);
     await page.locator('#play-tools > summary').click();
    }
    const beforeDeck=await viewRevision();
@@ -389,14 +394,15 @@ try{
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-fangshan-mouth.png',timeout:30000});
    await page.locator('#play-tools > summary').click();
+   const priorBore=await viewRevision();
    await clickGrouped('fangshan-first-view');
-   await page.waitForTimeout(1200);
-   await page.screenshot({path:'audit-output/screens/'+label+'-fangshan-first.png',timeout:30000});
+   await waitView(priorBore);
+   await checkRenderedMap(await page.screenshot({path:'audit-output/screens/'+label+'-fangshan-first.png',timeout:30000}),'Fangshan No. 1');
    await page.locator('#play-tools > summary').click();
    const beforePortal=await viewRevision();
    await clickGrouped('fangshan-rail-view');
    await waitView(beforePortal);
-   await page.screenshot({path:'audit-output/screens/'+label+'-fangshan-portal.png',timeout:30000});
+   await checkRenderedMap(await page.screenshot({path:'audit-output/screens/'+label+'-fangshan-portal.png',timeout:30000}),'Fangshan No. 2');
    await page.locator('#play-tools > summary').click();
    await setDev(true);await clickGrouped('audit-reference');
    assert.equal(await page.locator('#audit-reference').getAttribute('aria-pressed'),'true');
