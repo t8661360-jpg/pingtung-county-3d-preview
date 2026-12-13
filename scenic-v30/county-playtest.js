@@ -1,3 +1,4 @@
+import {kandingCrossings} from './kanding-crossings-v596.js';
 import {crossingWater} from './junction-streets-v596.js';
 import {fangshanLayout} from './civic-footprints-v596.js';
 import {wetlandWalk,intakeAccess} from './bay-footway-v596.js';
@@ -32,7 +33,7 @@ import {PingtungAmbientAudio} from './PingtungAmbientAudio.js?v=v562';
 import {mountCountyEcology} from './county-ecology-v562.js?v=v564';
 import {planGateAtAnchor} from './landmark-focus-v564.js?v=v564';
 import {ELUANBI_REFERENCE,planLighthouseAtAnchor,inspectLighthousePlinth} from './eluanbi-source-v579.js?v=world-receipt';
-import {foundationSkirt} from './ground-contact-v560.js?v=v562';
+import {foundationSkirt,triangleSupportIndex} from './ground-contact-v560.js?v=v562';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v593-chair';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
 import {mountV541Places} from './v541-place-art.js?v=v571';
@@ -1319,8 +1320,21 @@ try{
   clear:(x,z,r)=>sourceClear(x,z,r)&&streetPavementFree(x,z,r)&&bayClear([x,z],r),
   classifyClearance:(x,z,r)=>[...sourceClearanceClasses(x,z,r),...(!streetPavementFree(x,z,r)?['provincial-source']:[]),...(!bayClear([x,z],r)?['bay-road']:[])],classifyPolygon:buildingRoadClearance.polygonReasons
  };
+ const crossingFaces=[];
+ const crossing=kandingCrossings(localStreets,railwayPoints,TRANSPORT_STYLE.railScale);
+ const roadsOnly=makeRouteClearance([...finishedRoads,dryTail].map(points=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04})));
  const streetStats=mountSourceRoads(sc,localStreets.map(w=>w.name===junction?.path.name?junction.path:w),{
   ...streetOptions,forWay:name=>{
+   const profile=crossing?.forWay(name);
+   if(profile)return {...streetOptions,step:.032,paintFilter:profile.paint,
+    onSurface:patch=>{
+     if(patch.vertices.some(([x,,z])=>profile.permits(x,z)))
+      for(const triangle of patch.triangles)crossingFaces.push(triangle.map(i=>patch.vertices[i]));
+    },
+    heightAt:(x,z)=>heightAt(x,z)-profile.drop(x,z),
+    clear:(x,z,r)=>streetOptions.clear(x,z,r)||(
+     profile.permits(x,z)&&roadsOnly([x,z],r)&&deckFree(x,z,r)&&streetPavementFree(x,z,r)&&bayClear([x,z],r)&&
+     sourceClearanceClasses(x,z,r).every(k=>k==='existing-road-or-rail'))};
    if(name!==junction?.path.name)return streetOptions;
    const otherBay=makeRouteClearance(bayRoads.filter(w=>!w.name.endsWith(' OSM 308058455')));
    const otherTransport=makeRouteClearance([{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.04},
@@ -1330,6 +1344,11 @@ try{
     streetPavementFree(x,z,r)&&otherBay([x,z],r)&&deckFree(x,z,r)};
   }
  });
+ const crossingTop=triangleSupportIndex(crossingFaces);
+ if(crossing)host.dataset.pt75Crossings=JSON.stringify(crossing.entries.map(({id,node,point,offset,probes})=>{
+  const stats=streetStats.find(s=>s.name==='屏75 OSM '+id);
+  return {id,node,offset,pending:stats.pendingLength,ground:heightAt(...point),contacts:probes.map(p=>({pavement:crossingTop(...p),railTop:built.railTop(...p)}))};
+ }));
  const crossingReceipts=[];
  for(const way of crossingWater){
   const supported=way.bridges.every(id=>streetStats.some(w=>w.name.endsWith(' OSM '+id)&&w.shown>0&&!w.pending));
@@ -1727,6 +1746,7 @@ try{
   $('#fangshan-rail-view').after(button);
  }
  const civicViews=[
+  ['pt75-level','屏75平交道','屏東線雙向路口，坡度示意',crossing?.entries[0].point.map((v,j)=>(v+crossing.entries[1].point[j])/2),0,.38],
   ['jiuru-span','台3線九如橋','武洛溪，河寬及橋高示意',geo(120.48864,22.72458),0,.66],
   ['donggang-office','東港鎮公所','建築輪廓，外觀示意',harborSource.receipt.find(x=>x.id==='929277203'&&x.placed)?.point,0,.45],
   ['fangshan-station','枋山車站','站房與雙月台，側移及高度示意',stationParts[0].point,JSON.parse(host.dataset.fangshanModels)[0].bottom,.8]
@@ -2034,7 +2054,9 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    }
    const civic=civicViews.find(v=>v.title===peekName);
    if(civic&&!overview){
-    const o=applyMapOrbit(.42*cameraZoom,.8*cameraZoom,.8*cameraZoom,viewYaw,viewTilt);
+    const o=civic.id==='pt75-level'
+     ?applyMapOrbit(.31*cameraZoom,.75*cameraZoom,Math.min(.218,.54*cameraZoom),viewYaw,viewTilt)
+     :applyMapOrbit(.42*cameraZoom,.8*cameraZoom,.8*cameraZoom,viewYaw,viewTilt);
     cameraTarget=[p[0],civic.base+.028,p[1]];targetCamera.set(p[0]+o.x,civic.base+o.height,p[1]+o.z);
    }
    if(peekName===deckTitle&&!overview){

@@ -27,6 +27,8 @@ export function mountSourceRoads(scene,paths,defaults){
    const patch=drapeRoadSpan(s,surface);
    if(!patch)throw Error('accepted road span lost finite support: '+name);
    const o=vertices.length/3;vertices.push(...patch.vertices.flat());indices.push(...patch.triangles.flat().map(i=>i+o));
+   opts.onSurface?.(patch);
+   if(opts.paintFilter)patch.markings=patch.markings.filter(opts.paintFilter);
    addFaces(paint,paintIndices,patch.markings);
    if(tie)for(const face of patch.skirts)for(const p of face){
     const base=opts.heightAt(p[0],p[2]);
@@ -46,7 +48,7 @@ export function mountSourceRoads(scene,paths,defaults){
   }
   const join=sourceRoadJoins(result.segments,opts.clear,opts.clearPolygon);
   let fittedJoins=0,joinFaces=0,joinPaintFaces=0,unknownJoins=0,maxJoinMidpointAdjustment=0;
-  for(const face of join.joins){const patch=drapeRoadJoin(face,surface);if(!patch){unknownJoins++;continue;}const o=vertices.length/3;vertices.push(...patch.vertices.flat());indices.push(...patch.triangles.flat().map(i=>i+o));addFaces(paint,paintIndices,patch.markings);fittedJoins++;joinFaces+=patch.triangles.length;joinPaintFaces+=patch.markings.length;maxJoinMidpointAdjustment=Math.max(maxJoinMidpointAdjustment,patch.midpointError);}
+  for(const face of join.joins){const patch=drapeRoadJoin(face,surface);if(!patch){unknownJoins++;continue;}const o=vertices.length/3;vertices.push(...patch.vertices.flat());indices.push(...patch.triangles.flat().map(i=>i+o));if(opts.paintFilter)patch.markings=patch.markings.filter(opts.paintFilter);addFaces(paint,paintIndices,patch.markings);fittedJoins++;joinFaces+=patch.triangles.length;joinPaintFaces+=patch.markings.length;maxJoinMidpointAdjustment=Math.max(maxJoinMidpointAdjustment,patch.midpointError);}
   const reasons={},obstructionLengths={};let clearancePendingLength=0;
   for(const s of result.unresolved){reasons[s.reason]=(reasons[s.reason]??0)+1;if(s.reason!=='water-or-clearance'||!opts.classifyClearance)continue;const dx=s.q[0]-s.p[0],dz=s.q[1]-s.p[1],l=Math.hypot(dx,dz);if(!(l>0))continue;const samples=[0,.5,1].flatMap(t=>[-1,0,1].map(f=>[s.p[0]+dx*t-dz/l*halfWidth*f,s.p[1]+dz*t+dx/l*halfWidth*f,.025]));const classes=clearanceReason(samples,opts.classifyClearance),polygon=[samples[2].slice(0,2),samples[8].slice(0,2),samples[6].slice(0,2),samples[0].slice(0,2)];for(const hit of opts.classifyPolygon?.(polygon)??[]){const kind=hit.startsWith('reserved-site:')?'reserved-site':'existing-object';if(!classes.includes(kind))classes.push(kind);}classes.sort();const key=classes.length?classes.join('+'):'undetermined';obstructionLengths[key]=(obstructionLengths[key]??0)+l;clearancePendingLength+=l;}
   stats.push({name,halfWidth,shown:result.shown,pending:result.pending,joins:fittedJoins,rejectedJoins:join.rejected+unknownJoins,turnSupport:{mode:'exterior-only-shared-cross-section',fittedJoins,joinFaces,joinPaintFaces,unknownJoins,maxJoinMidpointAdjustment},reasons,baseShown:result.baseShown,basePending:result.basePending,baseReasons:result.baseReasons,sourceLength:result.sourceLength,shownLength:result.shownLength,pendingLength:result.pendingLength,recoveredLength:result.recoveredLength,drape:{mode:'nine-sample-accepted-source-strip',spans:draped,topFaces,paintFaces,edgeFaces,maxMidpointAdjustment},obstructions:{clearancePendingLength,byCombinedClass:obstructionLengths},mode:'horizontal-source-surface-approximation'});

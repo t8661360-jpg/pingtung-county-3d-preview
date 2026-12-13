@@ -302,7 +302,7 @@ try{
    assert.ok(stationParts.every(x=>x.placed&&Math.abs(x.shift)<.08));
    const waterCrossings=JSON.parse(status.crossingWater);
    assert.deepEqual(waterCrossings.map(w=>w.way),[1423877951,347958633,524135076]);
-   for(const id of ['kanding-stream','jiuru-span','fangshan-station','donggang-office']){
+   for(const id of ['pt75-level','kanding-stream','jiuru-span','fangshan-station','donggang-office']){
     const before=await viewRevision();
     await clickGrouped(id+'-view');
     await waitView(before);

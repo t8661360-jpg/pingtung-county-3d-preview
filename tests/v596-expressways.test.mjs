@@ -126,3 +126,34 @@ test('Fangshan platforms and station preserve source dimensions and clear rail',
   for(const other of parts.slice(i+1))assert.ok(ringDistance(p.ring,other.ring)>0);
  }
 });
+
+import {kandingCrossings} from '../scenic-v30/kanding-crossings-v596.js';
+import {TRANSPORT_STYLE} from '../scenic-v30/unified-transport-scale.js';
+import {planSourceRoad} from '../scenic-v30/source-road-v530.js';
+import {drapeRoadSpan} from '../scenic-v30/surface-detail-v565.js';
+test('PT75 crossing mesh stays between sleepers and rail heads, without paint over rails',()=>{
+ const ways=junctionStreets(geo),scale=TRANSPORT_STYLE.railScale;
+ const crossing=kandingCrossings(ways,railwayPoints,scale);
+ assert.deepEqual(crossing.entries.map(e=>e.node),[8571552809,8571552810]);
+ assert.equal(kandingCrossings(ways,[],scale),null);
+ const [a,b]=[224120459,923366729].map(id=>ways.find(w=>w.name.endsWith(' OSM '+id)));
+ assert.equal(crossing.forWay(a.name).drop(...a.points.at(-1)),crossing.forWay(b.name).drop(...b.points[0]));
+ assert.equal(crossing.forWay(a.name).permits(...b.points[1]),false);
+ for(const e of crossing.entries){
+  const w=ways.find(w=>w.nodes.includes(e.node)),profile=crossing.forWay(w.name);
+  const heightAt=(x,z)=>-profile.drop(x,z);
+  assert.ok(!profile.permits(...w.points.at(-1)));
+  const plan=planSourceRoad(w.points,{heightAt,halfWidth:w.halfWidth,step:.032,clear:()=>true});
+  assert.equal(plan.pendingLength,0);
+  let checked=0;
+  for(const s of plan.segments){
+   const patch=drapeRoadSpan(s,heightAt);
+   if(Math.hypot(s.p[0]-e.point[0],s.p[1]-e.point[1])>.25)continue;
+   for(const [x,y,z] of patch.vertices)if(e.distance([x,z])<.04){
+    assert.ok(y>.2525*scale&&y<.2835*scale);checked++;
+   }
+   for(const face of patch.markings.filter(profile.paint))assert.ok(face.every(([x,,z])=>e.distance([x,z])>.052));
+  }
+  assert.ok(checked>8);
+ }
+});

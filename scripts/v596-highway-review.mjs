@@ -33,6 +33,18 @@ export function checkHighways(status){
  const streets=JSON.parse(status.junctionStreets);
  assert.equal(streets.length,68);
  assert.ok(streets.every(s=>Math.abs(s.shownLength+s.pendingLength-s.sourceLength)<1e-6));
+ const pt75=streets.filter(s=>s.name.startsWith('屏75 OSM '));
+ assert.equal(pt75.length,9);
+ assert.ok(pt75.every(s=>s.pendingLength===0&&s.shownLength>0));
+ const crossings=JSON.parse(status.pt75Crossings);
+ assert.deepEqual(crossings.map(c=>c.node),[8571552809,8571552810]);
+ for(const c of crossings){
+  assert.ok(c.offset<.003&&c.pending===0&&c.ground===0);
+  assert.equal(c.contacts.length,2);
+  for(const {pavement,railTop} of c.contacts){
+   assert.ok(Math.abs(pavement-.0267)<1e-6&&Math.abs(railTop-.02835)<1e-6);
+  }
+ }
  const jiuru=streets.filter(s=>s.name.startsWith('九如路三段 OSM '));
  assert.equal(jiuru.length,8);
  assert.ok(jiuru.every(s=>s.shownLength>0));
