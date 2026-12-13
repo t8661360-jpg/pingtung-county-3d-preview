@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "91fcf6f3f97789bbe3f60da567ec32f56cd2264b",
-  "ci_run_id": 49100147719,
-  "browser_artifact_id": 16670757841,
+  "candidate_sha": "d92060aff4c260b91d1477411923a46c064d26f0",
+  "ci_run_id": 49113730509,
+  "browser_artifact_id": 16676864316,
   "regression": {
-    "passed": 383,
+    "passed": 384,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Highway 3 and PT75 approaches, six bridge spans, three waterway centerlines, Fangshan portal and station, Donggang town hall. Two PT75 gaps remain. Heights, building facades and waterways are illustrative. Station footprints translated for rail clearance.",
-  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49100147719 completed successfully."
+  "note": "Both PT75 level crossings near Kanding connected at OSM nodes. Four rendered rail and pavement contacts tested. Grades and heights illustrative. No change to walking limits.",
+  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49113730509 completed successfully."
 }
