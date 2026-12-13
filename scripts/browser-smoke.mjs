@@ -217,6 +217,15 @@ try{
    assert.equal(estuary.way,477689057);
    assert.ok(estuary.sections>130&&estuary.baseGap<.02&&estuary.shoreGap<.1);
    assert.ok(estuary.deckRise-estuary.waterTop>.17);
+   const eastDecks=JSON.parse(status.eastBridges);
+   assert.deepEqual(eastDecks.map(d=>d.id),[1274413050,1274413052,852338280,852338282]);
+   assert.ok(eastDecks.every(d=>d.length>.13&&d.length<.33&&d.sections>=10));
+   for(const section of ['first','sixth']){
+    await clickGrouped(section+'-view');
+    await page.waitForTimeout(1200);
+    await page.screenshot({path:'audit-output/screens/'+label+'-pengwan-'+section+'.png',timeout:30000});
+    await page.locator('#play-tools > summary').click();
+   }
    const sankongDecks=JSON.parse(status.sankong);
    assert.deepEqual(sankongDecks.map(d=>d.id),[430892177,430892178]);
    assert.ok(sankongDecks.every(d=>d.length>.41&&d.length<.43&&d.sections>25));
