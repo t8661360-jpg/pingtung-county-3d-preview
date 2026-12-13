@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "d92060aff4c260b91d1477411923a46c064d26f0",
-  "ci_run_id": 49113730509,
-  "browser_artifact_id": 16676864316,
+  "candidate_sha": "90430c3d6224b627cefda0be3c02f43506d14c32",
+  "ci_run_id": 49119355088,
+  "browser_artifact_id": 16679970871,
   "regression": {
-    "passed": 384,
+    "passed": 386,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Both PT75 level crossings near Kanding connected at OSM nodes. Four rendered rail and pavement contacts tested. Grades and heights illustrative. No change to walking limits.",
-  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49113730509 completed successfully."
+  "note": "Dapeng Bay right-bank wetland: 50 additional path segments and two intermittent basins. Unverified water crossings omitted. Widths and heights illustrative. Walking limits unchanged.",
+  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49119355088 completed successfully."
 }

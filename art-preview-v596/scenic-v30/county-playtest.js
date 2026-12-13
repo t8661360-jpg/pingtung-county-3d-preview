@@ -1257,7 +1257,7 @@ try{
     })]);
     host.dataset.intakeSite=JSON.stringify({id:887892474,faces:pondTris.length,
      points:loop.length,wetPoints:loop.filter(p=>bayLand.water(...p)).length,bridge:short.length});
-    host.dataset.wetlandPaths=JSON.stringify({links:walk.links.map(l=>l.id),areas});
+    host.dataset.wetlandPaths=JSON.stringify({links:walk.links.map(l=>l.id),areas,dryFraction:walk.links.find(l=>l.id===1028558094)?.dryFraction});
     host.dataset.wetlandWalk=JSON.stringify({way:971256813,gaps:walk.gaps,faces:walk.faces.length});
    }
    host.dataset.bayCycleLink=JSON.stringify({way:1274413048,length:cycleLink.length,sections:cycleLink.rows.length,basinFaces:triangles.length});
@@ -1746,6 +1746,7 @@ try{
   $('#fangshan-rail-view').after(button);
  }
  const civicViews=[
+  ['wetland-east','右岸濕地東側','季節性水域示意，跨水構造待核實',walk?.links.find(l=>l.id===1028558094)&&geo(120.49179,22.44322),0,.94],
   ['pt75-level','屏75平交道','屏東線雙向路口，坡度示意',crossing?.entries[0].point.map((v,j)=>(v+crossing.entries[1].point[j])/2),0,.38],
   ['jiuru-span','台3線九如橋','武洛溪，河寬及橋高示意',geo(120.48864,22.72458),0,.66],
   ['donggang-office','東港鎮公所','建築輪廓，外觀示意',harborSource.receipt.find(x=>x.id==='929277203'&&x.placed)?.point,0,.45],
@@ -2054,7 +2055,9 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    }
    const civic=civicViews.find(v=>v.title===peekName);
    if(civic&&!overview){
-    const o=civic.id==='pt75-level'
+    const o=civic.id==='wetland-east'
+     ?applyMapOrbit(.08*cameraZoom,.42*cameraZoom,1.05*cameraZoom,viewYaw,viewTilt)
+     :civic.id==='pt75-level'
      ?applyMapOrbit(.31*cameraZoom,.75*cameraZoom,Math.min(.218,.54*cameraZoom),viewYaw,viewTilt)
      :applyMapOrbit(.42*cameraZoom,.8*cameraZoom,.8*cameraZoom,viewYaw,viewTilt);
     cameraTarget=[p[0],civic.base+.028,p[1]];targetCamera.set(p[0]+o.x,civic.base+o.height,p[1]+o.z);
