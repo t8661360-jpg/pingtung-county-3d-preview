@@ -5,7 +5,7 @@ import {drapeRoadSpan,clearanceReason} from './surface-detail-v565.js?v=v565b';
 export function mountSourceRoads(scene,paths,defaults){
  const vertices=[],indices=[],paint=[],paintIndices=[],edge=[],edgeIndices=[],stats=[];
  const addFaces=(dest,ix,faces)=>{for(const face of faces){const o=dest.length/3;dest.push(...face.flat());ix.push(o,o+1,o+2);}};
- for(const {name,points,halfWidth=.11,status} of paths){
+ for(const {name,points,halfWidth=.11,status,bridge=false} of paths){
   if(status==='horizontal-reference-only')continue;
   const opts=defaults.forWay?.(name)??defaults;
   const result=planSourceRoad(points,{...opts,halfWidth});opts.onPlan?.({name,result});
@@ -32,8 +32,17 @@ export function mountSourceRoads(scene,paths,defaults){
     const base=opts.heightAt(p[0],p[2]);
     if(Math.abs(p[1]-surface(p[0],p[2])-.008)<1e-7)p[1]=base-.005;
    }
-   addFaces(edge,edgeIndices,patch.skirts);
-   draped++;topFaces+=patch.triangles.length;paintFaces+=patch.markings.length;edgeFaces+=patch.skirts.length;maxMidpointAdjustment=Math.max(maxMidpointAdjustment,patch.maxMidpointAdjustment);
+   if(bridge){
+    // A shallow closed slab, open below. Retain the same road top and edge paint.
+    const lower=([x,y,z])=>[x,y-.009,z];
+    addFaces(edge,edgeIndices,patch.triangles.map(t=>t.map(i=>lower(patch.vertices[i])).reverse()));
+    for(const j of [0,2])for(const i of [0,3]){
+     const a=patch.vertices[i+j],b=patch.vertices[i+j+3];
+     const rail=p=>[p[0],p[1]+.005,p[2]];
+     addFaces(edge,edgeIndices,[[rail(a),lower(a),rail(b)],[rail(b),lower(a),lower(b)]]);
+    }
+   }else addFaces(edge,edgeIndices,patch.skirts);
+   draped++;topFaces+=patch.triangles.length;paintFaces+=patch.markings.length;edgeFaces+=bridge?patch.triangles.length+8:patch.skirts.length;maxMidpointAdjustment=Math.max(maxMidpointAdjustment,patch.maxMidpointAdjustment);
   }
   const join=sourceRoadJoins(result.segments,opts.clear,opts.clearPolygon);
   let fittedJoins=0,joinFaces=0,joinPaintFaces=0,unknownJoins=0,maxJoinMidpointAdjustment=0;

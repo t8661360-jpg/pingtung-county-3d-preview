@@ -1,3 +1,5 @@
+import {crossingWater} from './junction-streets-v596.js';
+import {fangshanLayout} from './civic-footprints-v596.js';
 import {wetlandWalk,intakeAccess} from './bay-footway-v596.js';
 import {linbianPump} from './linbian-pump-v596.js';
 import {yingxia,bayCycleLink,cycleBasin} from './yingxia-v596.js';
@@ -142,7 +144,7 @@ import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
 import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v587-batch';
 import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
-import {mountHarborBuildings} from './harbor-source-v564-art.js?v=v594';
+import {mountHarborBuildings,civicWindows} from './harbor-source-v564-art.js?v=v594';
 import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v585';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v562';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
@@ -342,7 +344,7 @@ try{
  host.dataset.pingtungStationHeight=northStation.rise.toFixed(3);host.dataset.chaozhouStationHeight=northStation.chao.rise.toFixed(3);
  const built=plantRailSection(sc,rail,combined,(x,z,r)=>(landAt(x,z)==='main'||gaoping.inWater(x,z))&&!donggangMid.sample(x,z,r+.08)&&creekModel.distanceTo([x,z])>r+.16&&hasClearFootprint([x,z],r+.08,footingClear));
  host.dataset.coastalArtRevision='v515-continuous-portal-liner';
- if(fangshanPortal)host.dataset.portalArt=JSON.stringify({opening:fangshanPortal.opening,crown:fangshanPortal.crown,scale:fangshanPortal.miniatureScale,coverDepth:fangshanPortal.coverDepth,linerStart:fangshanPortal.linerStart,linerEnd:fangshanPortal.linerEnd,linerSections:fangshanPortal.linerSectionCount});
+ if(fangshanPortal)host.dataset.portalArt=JSON.stringify({opening:fangshanPortal.opening,spring:fangshanPortal.spring,crown:fangshanPortal.crown,scale:fangshanPortal.miniatureScale,coverDepth:fangshanPortal.coverDepth,linerStart:fangshanPortal.linerStart,linerEnd:fangshanPortal.linerEnd,linerSections:fangshanPortal.linerSectionCount});
  host.dataset.railWidthAudit=JSON.stringify(built.width);host.dataset.railSleepers=String(built.ties);
  host.dataset.linbianTrackHeight=linbian.height(linbian.station).toFixed(3);
  const linbianScene=addLinbianStation(sc,linbian);
@@ -365,9 +367,14 @@ try{
  host.dataset.donggangRiverGravel=String(donggangMesh.getObjectByName('東港溪彎內礫灘').userData.barCount);
  host.dataset.donggangRiverReflections=String(donggangMesh.getObjectByName('東港溪流向細紋').userData.strokeCount);
  host.dataset.donggangRiverCrossing=donggangMid.center.map(x=>x.toFixed(3)).join(',');
+ const stationParts=fangshanLayout(geo,railwayPoints,distanceToRoute);
  const clearPlatforms=[];
  for(const d of railwayStations){
   if(!LEGACY_PLATFORM_NAMES.includes(d.name))continue;
+  if(d.name==='枋山'){
+   clearPlatforms.push({name:d.name,position:stationParts[0].point,length:.8,width:.32,parts:stationParts});
+   continue;
+  }
   const dimensions=d.name==='枋寮'?{length:2.15,width:.64}:{length:1.72,width:.53};
   const displayPin=illustrativeArt&&d.name==='內獅'?(hillside.pointAt(d.point[1])??d.point):d.point;
   const fit=stationPlatformLayout(displayPin,railwayPoints,routes.slice(1),p=>landAt(...p)==='main',dimensions);
@@ -711,6 +718,28 @@ try{
  for(const p of [...northStation.supportPads,...linbianScene.supportPads])recordStationPad(p);
  for(const name of LEGACY_PLATFORM_NAMES)if(!clearPlatforms.some(d=>d.name===name))stationReceipts.push({name,kind:'side-platform',status:'unresolved',reason:'platform-layout-not-placed',installed:false});
  for(const d of clearPlatforms){
+  if(d.parts){
+   const receipts=[];
+   for(const part of d.parts){
+    const {kind,ring,point,id,version,shift}=part;
+    const bottom=Math.max(...[point,...ring].map(q=>stationGround(...q)));
+    const top=bottom+(kind==='building'?.034:.014);
+    const fit=recordStationPad({name:d.name,kind:part.name,point,ring,bottom,top});
+    const placed=fit.status!=='unresolved';
+    receipts.push({id,version,shift,placed,bottom,vertices:ring.length});
+    if(!placed)continue;
+    const shape=new T.Shape(ring.map(([x,z])=>new T.Vector2(x,-z)));
+    function layer(y,depth,color){
+     const mesh=new T.Mesh(new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false}),new T.MeshStandardMaterial({color,roughness:.86}));
+     mesh.rotation.x=-Math.PI/2;mesh.position.y=y;mesh.name=part.name+'（高度及側移示意）';sc.add(mesh);
+    }
+    layer(bottom,top-bottom,kind==='building'?'#ddcfa9':'#b4a083');
+    if(kind==='building')civicWindows(sc,ring,bottom,top-bottom,1);
+    layer(top,.003,kind==='building'?'#598486':'#ebd8a6');
+   }
+   host.dataset.fangshanModels=JSON.stringify(receipts);
+   continue;
+  }
   if(d.name==='枋寮'&&fangliao?.onPlatform){recordFrontage();continue;}
   const base=Math.max(heightAt(...d.position),illustrativeArt?hillside.grade(...d.anchor):0);
   const footing=d.name==='內獅'?fitCountyPlatform(d,heightAt,base):null,top=footing?.top??base;
@@ -1301,6 +1330,25 @@ try{
     streetPavementFree(x,z,r)&&otherBay([x,z],r)&&deckFree(x,z,r)};
   }
  });
+ const crossingReceipts=[];
+ for(const way of crossingWater){
+  const supported=way.bridges.every(id=>streetStats.some(w=>w.name.endsWith(' OSM '+id)&&w.shown>0&&!w.pending));
+  if(!supported)continue;
+  const line=way.points.map(p=>geo(...p));
+  const vertices=[],indices=[];
+  for(const [i,[x,z]] of line.entries()){
+   const a=line[i-1]??line[i],b=line[i+1]??line[i];
+   const dx=b[0]-a[0],dz=b[1]-a[1],k=way.halfWidth/Math.hypot(dx,dz);
+   for(const sign of [-1,1])vertices.push(x-sign*k*dz,heightAt(x,z)+.006,z+sign*k*dx);
+   const n=i*2;
+   if(i)indices.push(n-2,n-1,n,n,n-1,n+1);
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);
+  const stream=new T.Mesh(g,new T.MeshBasicMaterial({color:0x64acb2,side:T.DoubleSide}));
+  stream.name=way.name+'｜寬度示意';sc.add(stream);
+  crossingReceipts.push({way:way.way,points:line.length,bridges:way.bridges});
+ }
+ host.dataset.crossingWater=JSON.stringify(crossingReceipts);
  const ringLink=streetStats.find(s=>s.name===junction?.path.name);
  host.dataset.bayJunction=JSON.stringify(junction?{...junction.receipt,shown:ringLink.shownLength,pending:ringLink.pendingLength}:null);
  host.dataset.junctionStreets=JSON.stringify(streetStats.map(({name,shown,sourceLength,shownLength,pendingLength})=>({name,shown,sourceLength,shownLength,pendingLength})));
@@ -1671,6 +1719,24 @@ try{
   button.onclick=()=>{$('#play-tools').open=false;modelPeek(pavilion.center,pavilionTitle,mobileArt?1.04:.74);};
   $('#fangshan-rail-view').after(button);
  }
+ const kandingTitle='崁頂交流道北側｜屏75雙橋（高度示意）';
+ if(crossingReceipts.some(x=>x.way===1423877951)){
+  const button=document.createElement('button');
+  button.type='button';button.id='kanding-stream-view';button.textContent='屏75雙橋';
+  button.onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.52205,22.52461),kandingTitle,mobileArt?.69:.4);};
+  $('#fangshan-rail-view').after(button);
+ }
+ const civicViews=[
+  ['jiuru-span','台3線九如橋','武洛溪，河寬及橋高示意',geo(120.48864,22.72458),0,.66],
+  ['donggang-office','東港鎮公所','建築輪廓，外觀示意',harborSource.receipt.find(x=>x.id==='929277203'&&x.placed)?.point,0,.45],
+  ['fangshan-station','枋山車站','站房與雙月台，側移及高度示意',stationParts[0].point,JSON.parse(host.dataset.fangshanModels)[0].bottom,.8]
+ ].filter(v=>v[3]).map(([id,name,caption,point,base,zoom])=>({id,name,title:name+'｜'+caption,point,base,zoom}));
+ for(const view of civicViews){
+  const button=document.createElement('button');
+  button.type='button';button.id=view.id+'-view';button.textContent=view.name;
+  button.onclick=()=>{$('#play-tools').open=false;modelPeek(view.point,view.title,view.zoom*(mobileArt?1.65:1));};
+  $('#fangshan-rail-view').after(button);
+ }
  const deckTitle='鵬灣跨海大橋｜橋面標線與橋塔示意';
  if(bands){
   const button=document.createElement('button');
@@ -1922,8 +1988,8 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   // These shelters are game markers, not surveyed port buildings. Keep ferry logic intact.
   for(const h of harborSigns){const visible=!(cleanCoast&&h.idx===0);h.marker.visible=visible;h.sign.visible=visible;}
   host.dataset.coastalSceneLabels=JSON.stringify({clean:cleanCoast,waterfront:shownWaterLabels,mainlandFerryMarkers:harborSigns.filter(h=>h.idx===0&&h.marker.visible).length,market:marketLabel.visible});
-   const h=(overview?555:visitorView?.85:marketView?1.7:harborView?6.8:slopeView?8.8:coastView?5.7:portalView?5.25:stationView?1.7:21)*framedZoom,back=(overview?272:visitorView?1.1:marketView?1.8:harborView?1.28:slopeView?11:coastView?6.8:portalView?fangshanPortal.approach[1]:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
-  const focusHeight=overview||portalView?0:heightAt(...p);
+   const h=(overview?555:visitorView?.85:marketView?1.7:harborView?6.8:slopeView?8.8:coastView?5.7:portalView?.72:stationView?1.7:21)*framedZoom,back=(overview?272:visitorView?1.1:marketView?1.8:harborView?1.28:slopeView?11:coastView?6.8:portalView?fangshanPortal.approach[1]:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
+  const focusHeight=overview?0:portalView?.14:heightAt(...p);
   const xOffset=(overview?38:visitorView?.52:marketView?.75:harborView?-1.8:slopeView?-19:coastView?-9.2:portalView?fangshanPortal.approach[0]:stationView?fangliao.n[0]*6.8:12)*framedZoom;
   let orientation=applyMapOrbit(xOffset,back,h,viewYaw,viewTilt);
   if(overview){
@@ -1961,6 +2027,15 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    if(peekName===pavilionTitle&&!overview){
     const o=applyMapOrbit(.38*cameraZoom,.26*cameraZoom,.19*cameraZoom,viewYaw,viewTilt);
     cameraTarget=[p[0],pavilion.base+.012,p[1]];targetCamera.set(p[0]+o.x,o.height+pavilion.base,p[1]+o.z);
+   }
+   if(peekName===kandingTitle&&!overview){
+    const o=applyMapOrbit(.55*cameraZoom,.85*cameraZoom,.68*cameraZoom,viewYaw,viewTilt);
+    cameraTarget=[p[0],.035,p[1]];targetCamera.set(p[0]+o.x,o.height,p[1]+o.z);
+   }
+   const civic=civicViews.find(v=>v.title===peekName);
+   if(civic&&!overview){
+    const o=applyMapOrbit(.42*cameraZoom,.8*cameraZoom,.8*cameraZoom,viewYaw,viewTilt);
+    cameraTarget=[p[0],civic.base+.028,p[1]];targetCamera.set(p[0]+o.x,civic.base+o.height,p[1]+o.z);
    }
    if(peekName===deckTitle&&!overview){
     const o=applyMapOrbit((smallView?.64:-.78)*cameraZoom,(smallView?1.16:.78)*cameraZoom,1.08*cameraZoom,viewYaw,viewTilt);

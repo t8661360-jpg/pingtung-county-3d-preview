@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "13af71c83cecbfc7ff2b699aa4f9061571589f6d",
-  "ci_run_id": 49094063211,
-  "browser_artifact_id": 16667979798,
+  "candidate_sha": "91fcf6f3f97789bbe3f60da567ec32f56cd2264b",
+  "ci_run_id": 49100147719,
+  "browser_artifact_id": 16670757841,
   "regression": {
-    "passed": 380,
+    "passed": 383,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Dapeng Bay bridge lane markings aligned with eight OSM bridge ways and four approach ties. Median supports, markings and grades illustrative. Walking limits unchanged.",
-  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49094063211 completed successfully."
+  "note": "Highway 3 and PT75 approaches, six bridge spans, three waterway centerlines, Fangshan portal and station, Donggang town hall. Two PT75 gaps remain. Heights, building facades and waterways are illustrative. Station footprints translated for rail clearance.",
+  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49100147719 completed successfully."
 }

@@ -1,3 +1,4 @@
+import {townHall} from './civic-footprints-v596.js';
 import * as T from 'three';
 import {HARBOR_FOOTPRINTS,planHarborBuilding} from './harbor-source-v564.js?v=v566';
 import {polygonCellCover} from './continuity-v563.js?v=v563';
@@ -13,12 +14,13 @@ export function mountHarborBuildings(scene,{geo,heightAt,landAt,clear,footprintC
  const g=new T.Group();g.name='東港鹽埔來源建築輪廓（外觀及高度示意）';scene.add(g);
  const buffer={positions:[],indices:[]},receipt=[],footprints=[];
  const wall=material('#ddd1b8'),baseMat=material('#aaa28b'),roof=material('#778b86'),templeRoof=material('#99634e');
- for(const source of HARBOR_FOOTPRINTS.filter(s=>s.kind==='building')){
+ for(const source of [...HARBOR_FOOTPRINTS.filter(s=>s.kind==='building'),townHall]){
   const p=planHarborBuilding(source,{geo,heightAt,landAt,clear,cover,footprintCheck,skirt:foundationSkirt});
   const info={id:source.id,version:source.version,name:source.name,source:'https://www.openstreetmap.org/way/'+source.id,sourceVertices:source.ring.length,levels:source.levels,mode:'source-footprint-illustrative-exterior'};
   if(!p.placed){receipt.push({...info,placed:false,reason:p.reason,geometry:p.geometry??null,supportFailure:p.supportFailure??null,failedPoint:p.failedPoint??null});continue;}
   appendSkirt(buffer,p.foundation);
   slab(g,p.ring,p.base,p.height,wall,source.name+'來源外牆');
+  if(source===townHall)civicWindows(g,p.ring,p.base,p.height,3);
   if(source.levels===3)for(let i=1;i<3;i++)slab(g,p.ring,p.base+p.height*i/3,.004,baseMat,source.name+'樓層色帶示意');
   slab(g,p.ring,p.base+p.height,.009,source.id==='1137160962'?templeRoof:roof,source.name+'屋頂示意');
   footprints.push({point:[p.x,p.z],radius:p.radius,kind:'source-harbor-building',sourceId:source.id,ring:p.ring.map(q=>[...q])});
@@ -26,4 +28,23 @@ export function mountHarborBuildings(scene,{geo,heightAt,landAt,clear,footprintC
  }
  mountSkirts(g,buffer,baseMat,'東港鹽埔來源建築貼地基礎');
  return {receipt,footprints};
+}
+
+// A single decorative mesh per building. Window spacing and levels are illustrative.
+export function civicWindows(group,ring,base,height,rows){
+ const vertices=[];
+ for(const [i,a] of ring.entries()){
+  const b=ring[(i+1)%ring.length],dx=b[0]-a[0],dz=b[1]-a[1];
+  const count=Math.floor(Math.hypot(dx,dz)/.014);
+  const point=(t,y)=>[a[0]+t*dx,base+height*y,a[1]+t*dz];
+  for(let j=0;j<count;j++)for(let k=0;k<rows;k++){
+   const left=(j+.19)/count,right=(j+.81)/count,low=(k+.33)/rows,high=(k+.77)/rows;
+   const p=point(left,low),q=point(right,low),r=point(right,high),s=point(left,high);
+   vertices.push(...p,...q,...r,...p,...r,...s);
+  }
+ }
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+ const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({color:'#547271',side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
+ mesh.name='窗帶示意';group.add(mesh);
 }
