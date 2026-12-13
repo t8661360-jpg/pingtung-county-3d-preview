@@ -1,9 +1,10 @@
+import {inRing} from '../scenic-v30/footprint-support-v566.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {geo} from '../scenic-v30/county-geography.js';
 import {sourceLayers} from '../scenic-v30/county-osm-v596.js';
 import {planSourceRoad} from '../scenic-v30/source-road-v530.js';
-import {sankong,bridgeFaces,bayCrossing} from '../scenic-v30/sankong-v596.js';
+import {sankong,bridgeFaces,bayCrossing,sixthChannel} from '../scenic-v30/sankong-v596.js';
 const heightAt=()=>0,clear=()=>true;
 const plans=[171702744,522537914,522537912,539567262].map(id=>{
  const w=sourceLayers.bay.find(w=>w.id===id);
@@ -31,6 +32,7 @@ test('missing or obstructed approaches and steep terrain suppress the pair',()=>
  assert.equal(sankong(plans,geo,x=>x,clear),null);
 });
 for(const [key,ids,adjacent] of [
+ ['ringEast',[1014326536,1014326537],[522538888,1014326535,1014326538,443173720]],
  ['first',[1274413050,1274413052],[539567262,1274413049,1274413051,171702744]],
  ['sixth',[852338280,852338282],[224228580,416885053,308058457,852338281]]
 ])test(key+' bridge ends match all approach edges and cap the slope',()=>{
@@ -51,4 +53,15 @@ for(const [key,ids,adjacent] of [
   }
  }
  for(const p of roads)assert.equal(bayCrossing(key,roads.filter(v=>v!==p),geo,heightAt,clear),null);
+});
+
+test('sixth section water spans both deck midpoints without flooding their approaches',()=>{
+ const ring=sixthChannel(geo);
+ assert.equal(ring.length,16);
+ for(const id of [852338280,852338282]){
+  const [a,b]=sourceLayers.bay.find(w=>w.id===id).points.map(p=>geo(...p));
+  assert.ok(inRing(a.map((v,i)=>(v+b[i])/2),ring));
+  const outside=t=>a.map((v,i)=>v+t*(b[i]-v));
+  assert.ok(!inRing(outside(-.25),ring)&&!inRing(outside(1.25),ring));
+ }
 });

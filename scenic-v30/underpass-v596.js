@@ -17,10 +17,11 @@ export function deckClearance(plan,heightAt){
    }
   }
  }
- return (x,z,r)=>{
+ return (x,z,r,join=null)=>{
   if(!(r>=0&&r<=.04))return false;
   const base=heightAt(x,z)+.052;
   return Number.isFinite(base)&&(cells.get(Math.floor(x)+','+Math.floor(z))??[]).every(({a,b,w})=>
+   (join&&w.id===join.way&&Math.hypot(x-join.p[0],z-join.p[1])<.24)||
    pointSegmentDistance([x,z],a.p,b.p)>w.halfWidth+r||Math.min(a.y,b.y)-.032-base>=.08);
  };
 }

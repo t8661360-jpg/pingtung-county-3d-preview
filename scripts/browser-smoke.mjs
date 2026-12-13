@@ -218,9 +218,11 @@ try{
    assert.ok(estuary.sections>130&&estuary.baseGap<.02&&estuary.shoreGap<.1);
    assert.ok(estuary.deckRise-estuary.waterTop>.17);
    const eastDecks=JSON.parse(status.eastBridges);
-   assert.deepEqual(eastDecks.map(d=>d.id),[1274413050,1274413052,852338280,852338282]);
-   assert.ok(eastDecks.every(d=>d.length>.13&&d.length<.33&&d.sections>=10));
-   for(const section of ['first','sixth']){
+   assert.deepEqual(eastDecks.map(d=>d.id),[1274413050,1274413052,852338280,852338282,1014326536,1014326537]);
+   assert.ok(eastDecks.slice(0,4).every(d=>d.length>.13&&d.length<.33&&d.sections>=10));
+   assert.ok(eastDecks.slice(4).every(d=>d.length>.09&&d.length<.094&&d.sections===7));
+   assert.equal(Number(status.sixthChannel),14);
+   for(const section of ['first','sixth','ringEast']){
     await clickGrouped(section+'-view');
     await page.waitForTimeout(1200);
     await page.screenshot({path:'audit-output/screens/'+label+'-pengwan-'+section+'.png',timeout:30000});

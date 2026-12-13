@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 export function checkHighways(status){
  const x=JSON.parse(status.expressways);
  assert.equal(x.main,101);
+ assert.deepEqual(x.bayTerminals.map(t=>t.id).sort(),[1826935059,8226862348]);
+ assert.ok(x.bayTerminals.every(t=>Math.abs(t.lift-.052)<1e-7));
  assert.equal(x.ramps,155);
  assert.equal(x.taggedBridges,123);
  assert.equal(x.crossings,34);

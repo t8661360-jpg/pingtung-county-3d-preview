@@ -1,3 +1,4 @@
+import {sourceLayers} from '../scenic-v30/county-osm-v596.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {geo} from '../scenic-v30/county-geography.js';
@@ -27,7 +28,11 @@ test('shared OSM nodes join at the same height while crossings keep their tagged
    const a=line[i-1],b=line[i];
    const d=Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1]);
    assert.ok(Math.abs(a.y-b.y)<=d*(w.route==='ramp'?.20:.12)+1e-8);
-   if(w.route!=='ramp')assert.ok(b.y-b.ground>.14);
+   if(w.route!=='ramp'&&b.y-b.ground<=.14){
+    assert.ok([1539475214,1539475215,612035219,922785991].includes(w.id));
+    assert.ok(b.y-b.ground>=.052-1e-8);
+    assert.ok(plan.terminals.some(n=>Math.hypot(n.p[0]-b.p[0],n.p[1]-b.p[1])<.85));
+   }
   }
  }
  assert.ok(shared>100);
@@ -64,5 +69,16 @@ test('both Jiuru Road carriageways pass continuously under the freeway',()=>{
  for(const ids of [[348128062,524145962,991761422,524145961],[524145965,524145963,991761417,502057195]]){
   const chain=ids.map(id=>streets.find(s=>s.id===id));
   for(let i=1;i<chain.length;i++)assert.equal(chain[i-1].nodes.at(-1),chain[i].nodes[0]);
+ }
+});
+
+test('both National 3 terminal nodes descend to the exact bay road ends',()=>{
+ const plan=elevatedPlan(paths,()=>0);
+ assert.equal(plan.terminals.length,2);
+ for(const [id,way,i] of [[1826935059,1014326535,-1],[8226862348,1014326538,0]]){
+  const n=plan.terminals.find(n=>n.terminal===id);
+  const point=sourceLayers.bay.find(w=>w.id===way).points.at(i);
+  assert.deepEqual(n.p,geo(...point));
+  assert.equal(n.y,.052);
  }
 });
