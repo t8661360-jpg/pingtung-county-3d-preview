@@ -119,3 +119,60 @@ export function wetlandWalk(geo,ground,bike,decks,isWater=()=>false){
  const intakeSite={loop,cross,short,pond,canal,sideWalls,focus:pond[8]};
  return {intakeSite,path,branch,links,basins,faces,gaps,focus:path[4].map((v,i)=>(v+path[5][i])/2)};
 }
+
+// © OpenStreetMap contributors. 887892471 v1 meets 651983164 and
+// 539567262. Only 884638616 v2 continues to the second carriageway.
+import {drapeRoadSpan} from './surface-detail-v565.js?v=v565b';
+export function intakeAccess(geo,ground,loop,bike,roads){
+ const points=[[120.4876681,22.4445007],[120.4878271,22.4445841],
+  [120.4878761,22.4445987],[120.4879743,22.4446269]].map(p=>geo(...p));
+ const same=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<1e-7;
+ if(!same(loop[14],points[0])||!same(bike.points[9],points[1]))return null;
+ const edges=rows=>rows.slice(1).flatMap((row,i)=>[0,1].map(j=>[rows[i][j],row[j]]));
+ function shoulder(id,node){
+  const road=roads.find(r=>r.name.endsWith(' OSM '+id));
+  return (road?.result.segments??[]).flatMap(s=>{
+   if(![s.p,s.q].some(p=>Math.hypot(p[0]-node[0],p[1]-node[1])<.007))return [];
+   const v=drapeRoadSpan(s,ground)?.vertices;
+   return v?edges([[v[0],v[2]],[v[3],v[5]],[v[6],v[8]]]):[];
+  });
+ }
+ const cycle=edges(bike.rows.slice(8,11)),near=shoulder(539567262,points[2]),far=shoulder(171702744,points[3]);
+ const faces=[],strips=[];
+ function section(i,start,end,w,color){
+  const [x,z]=points[i],dx=points[i+1][0]-x,dz=points[i+1][1]-z,len=Math.hypot(dx,dz);
+  // Intersect each rail with the rendered edges and interpolate its mesh height.
+  const rails=[-w,0,w].map(offset=>{
+   const a=x-offset*dz/len,b=z+offset*dx/len;
+   function hit(lines,reverse){
+    if(!lines)return [a,ground(x,z)+.012,b];
+    let best=null;
+    for(const [p,q] of lines){
+     const ex=q[0]-p[0],ez=q[2]-p[2],det=dx*ez-dz*ex;
+     if(Math.abs(det)<1e-12)continue;
+     const t=((p[0]-a)*ez-(p[2]-b)*ex)/det,u=((p[0]-a)*dz-(p[2]-b)*dx)/det;
+     if(t<0||t>1||u<0||u>1)continue;
+     if(!best||(reverse?t<best.t:t>best.t))best={t,p:p.map((v,k)=>v+u*(q[k]-v))};
+    }
+    return best?.p;
+   }
+   return [hit(start,false),hit(end,true)];
+  });
+  for(const [p,q] of rails){
+   if(!p||!q||![...p,...q].every(Number.isFinite))return false;
+   const run=((q[0]-p[0])*dx+(q[2]-p[2])*dz)/len;
+   if(run<=0||Math.abs(q[1]-p[1])>run*.75)return false;
+  }
+  const quad=(c,a,b,d,e)=>faces.push([c,a,b,d],[c,a,d,e]);
+  for(let j=0;j<2;j++)quad(color,...rails[j],rails[j+1][1],rails[j+1][0]);
+  const foot=([x,,z])=>[x,ground(x,z),z];
+  for(const j of [0,2]){
+   const [p,q]=rails[j];quad(0x957557,p,q,foot(q),foot(p));
+  }
+  strips.push(rails);
+  return true;
+ }
+ if(!section(0,null,cycle,.0025,0xc4ac83)||!section(1,cycle,near,.0025,0xc4ac83)||
+    !section(2,near,far,.004,0x868784))return null;
+ return {points,faces,strips};
+}

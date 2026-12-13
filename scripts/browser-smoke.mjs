@@ -224,6 +224,17 @@ try{
    assert.equal(Number(status.sixthChannel),38);
    const intake=JSON.parse(status.intakeSite);
    assert.deepEqual(intake,{id:887892474,faces:17,points:24,wetPoints:0,bridge:3});
+   const access=JSON.parse(status.intakeAccess);
+   assert.equal(access.length,3);
+   for(const [a,b] of access){
+    const span=Math.hypot(a[0]-b[0],a[2]-b[2]);
+    assert.ok(span>.002&&span<.07&&Math.abs(a[1]-b[1])<=span*.75);
+   }
+   const beforeAccess=await viewRevision();
+   await clickGrouped('intake-access-view');
+   await waitView(beforeAccess);
+   await page.screenshot({path:'audit-output/screens/'+label+'-intake-access.png',timeout:30000});
+   await page.locator('#play-tools > summary').click();
    const beforeIntake=await viewRevision();
    await clickGrouped('intake-view');
    await waitView(beforeIntake);

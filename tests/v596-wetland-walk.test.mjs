@@ -6,7 +6,7 @@ import {sourceLayers} from '../scenic-v30/county-osm-v596.js';
 import {planSourceRoad} from '../scenic-v30/source-road-v530.js';
 import {bayCrossing} from '../scenic-v30/sankong-v596.js';
 import {bayCycleLink,cycleBasin} from '../scenic-v30/yingxia-v596.js';
-import {wetlandWalk} from '../scenic-v30/bay-footway-v596.js';
+import {wetlandWalk,intakeAccess} from '../scenic-v30/bay-footway-v596.js';
 import {inRing,segmentDistance,segmentRingDistance,ringDistance} from '../scenic-v30/footprint-support-v566.js';
 const heightAt=()=>0,clear=()=>true;
 const roads=[539567262,1274413049,1274413051,171702744].map(id=>{
@@ -72,4 +72,21 @@ test('all pond path edges clear the restored shoreline and intake pond',()=>{
   assert.ok(segmentRingDistance(line[i-1],line[i],bay.outline)>.003);
   assert.ok(segmentRingDistance(line[i-1],line[i],pond)>.003);
  }
+});
+test('intake footway meets the bike lane and stops before the median link',()=>{
+ const {loop}=wetlandWalk(geo,heightAt,bike,decks).intakeSite;
+ const link=intakeAccess(geo,heightAt,loop,bike,roads);
+ assert.ok(link);
+ assert.deepEqual(link.points.slice(0,2),[loop[14],bike.points[9]]);
+ assert.equal(link.strips.length,3);
+ assert.equal(link.strips[0][1][0][1],.012);
+ for(const strip of link.strips)for(const [a,b] of strip){
+  assert.ok(Math.abs(b[1]-.052)<.0006);
+  if(strip!==link.strips[0])assert.ok(Math.abs(a[1]-.052)<.0006);
+ }
+});
+test('no floating connector if either carriageway is missing',()=>{
+ const {loop}=wetlandWalk(geo,heightAt,bike,decks).intakeSite;
+ for(const id of [539567262,171702744])
+  assert.equal(intakeAccess(geo,heightAt,loop,bike,roads.filter(r=>!r.name.endsWith(String(id)))),null);
 });
