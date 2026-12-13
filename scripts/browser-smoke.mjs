@@ -300,7 +300,12 @@ try{
    const hall=harborModels.find(x=>x.id==='929277203');
    assert.ok(hall.placed&&hall.sourceVertices===12&&hall.offset===0);
    const offices=harborModels.filter(h=>h.town&&h.placed);
-   assert.deepEqual(offices.map(h=>h.town),['T04','T05','T06','T13','T14','T19','T21','T24','T25']);
+   assert.deepEqual(offices.map(h=>h.town),['T04','T05','T06','T11','T13','T14','T17','T19','T21','T24','T25']);
+   const wallGaps=JSON.parse(status.pt27Frontages);
+   assert.deepEqual(wallGaps.map(s=>s.id),["307878076","555223577"]);
+   assert.ok(wallGaps.every(s=>s.spans>0&&s.minGap>s.margin&&s.illustrative));
+   const highway27=gaps.routes.find(r=>r.name==="台27線");
+   assert.ok(highway27.spans.length<=8&&highway27.pendingLength<=20.73805);
    for(const h of [...offices,hall])assert.equal(h.height,(h.levels??2)*.013);
    const officeMenu=page.locator('#district-office-view');
    assert.equal(await officeMenu.locator('option').count(),offices.length+1);

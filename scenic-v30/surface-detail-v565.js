@@ -1,10 +1,10 @@
 // Render-scale source strip and boundary detail; no new surveyed geometry.
-export function drapeRoadSpan(s,heightAt,lift=.052){
+export function drapeRoadSpan(s,heightAt,lift=.052,groundAt=null){
  const {p,q,nx,nz,halfWidth:w}=s;
  if(!p||!q||![...p,...q,nx,nz,w,lift].every(Number.isFinite)||w<=0||Math.hypot(q[0]-p[0],q[1]-p[1])<1e-9)return null;
  const v=[],triangles=[],markings=[],skirts=[];
  for(let i=0;i<3;i++)for(let j=0;j<3;j++){
-  const t=i/2,f=j-1,x=p[0]+(q[0]-p[0])*t+nx*w*f,z=p[1]+(q[1]-p[1])*t+nz*w*f,h=heightAt(x,z);
+  const t=i/2,f=j-1,width=(s.startWidth??w)*(1-t)+(s.endWidth??w)*t,x=p[0]+(q[0]-p[0])*t+nx*width*f,z=p[1]+(q[1]-p[1])*t+nz*width*f,h=heightAt(x,z);
   if(!Number.isFinite(h))return null;v.push({t,f,p:[x,h+lift,z]});
  }
  for(let i=0;i<2;i++)for(let j=0;j<2;j++){const k=i*3+j;triangles.push([k,k+3,k+1],[k+1,k+3,k+4]);}
@@ -20,7 +20,7 @@ export function drapeRoadSpan(s,heightAt,lift=.052){
   const poly=clip(clip(tri.map(i=>v[i]),lo,true),hi,false);
   for(let j=1;j+1<poly.length;j++)markings.push([poly[0],poly[j],poly[j+1]].map(a=>[a.p[0],a.p[1]+.004,a.p[2]]));
  }
- for(const j of [0,2])for(let i=0;i<2;i++){const a=v[i*3+j].p,b=v[(i+1)*3+j].p,lower=p=>[p[0],p[1]-lift+.008,p[2]],c=lower(a),d=lower(b);skirts.push([a,c,b],[b,c,d]);}
+ for(const j of [0,2])for(let i=0;i<2;i++){const a=v[i*3+j].p,b=v[(i+1)*3+j].p,lower=p=>[p[0],groundAt?groundAt(p[0],p[2]):p[1]-lift+.008,p[2]],c=lower(a),d=lower(b);skirts.push([a,c,b],[b,c,d]);}
  const prior=(i,j)=>{const t=i/2,f=j/2;return (1-t)*((1-f)*v[0].p[1]+f*v[2].p[1])+t*((1-f)*v[6].p[1]+f*v[8].p[1]);};
  return {vertices:v.map(a=>a.p),triangles,markings,skirts,maxMidpointAdjustment:Math.max(...v.map((a,k)=>Math.abs(a.p[1]-prior(Math.floor(k/3),k%3))))};
 }

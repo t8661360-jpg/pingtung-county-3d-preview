@@ -1,7 +1,7 @@
 import {validRing,pointRingDistance,ringDistance,bounds,overlaps} from './footprint-support-v566.js?v=v566';
 // Only exact archived source buildings qualify. Other scene reservations remain
 // circles; never treat an arbitrary landmark or its buffer as empty space.
-export function sourceBuildingRoadClearance(footprints,reserved=[]){
+export function sourceBuildingRoadClearance(footprints,reserved=[],margins=new Map()){
  const rings=new Map(),stats={pointCircleOnly:0,pointBlocked:0,polygonBlocked:0};
  for(const f of footprints){
   if(f.kind!=='source-harbor-building'||typeof f.sourceId!=='string'||!validRing(f.ring)||!Array.isArray(f.point)||f.point.length!==2||!f.point.every(Number.isFinite)||!Number.isFinite(f.radius)||f.radius<=0)continue;
@@ -26,7 +26,7 @@ export function sourceBuildingRoadClearance(footprints,reserved=[]){
   const dx=f.point?.[0]??f.x,dz=f.point?.[1]??f.z;
   if(Math.hypot(x-dx,z-dz)>f.radius+r+.025)return false;
   const g=resolve(f);if(!g)return true;
-  const hit=pointRingDistance([x,z],g.ring)<=r+.025+1e-9;
+  const hit=pointRingDistance([x,z],g.ring)<=(margins.get(f.sourceId)??(r+.025))+1e-9;
   if(hit)stats.pointBlocked++;else stats.pointCircleOnly++;
   return hit;
  }
@@ -36,7 +36,7 @@ export function sourceBuildingRoadClearance(footprints,reserved=[]){
   for(const [id,g] of rings){
    if(!overlaps(box,g.box,.05))continue;
    const d=ringDistance(poly,g.ring);
-   if(!Number.isFinite(d)||d<=.05+1e-9)hits.push('source-building:'+id);
+   if(!Number.isFinite(d)||d<=(margins.get(id)??.05)+1e-9)hits.push('source-building:'+id);
   }
   for(const site of sites){
    if(overlaps(box,site.box)&&pointRingDistance(site.point,poly)<=site.pad)
