@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "e84b1fce2721d4af923ff34d516e119baff92afd",
-  "ci_run_id": 49059578907,
+  "candidate_sha": "a8b49667d08f757f03a6da98a2b3eaba2255c005",
+  "ci_run_id": 49062457117,
   "browser_artifact_id": null,
   "regression": {
-    "passed": 363,
+    "passed": 365,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Linbian pumping station grounds and channel crossing based on OSM 646139558 and 646139557. Buildings and heights illustrative. See CI for remote checks.",
+  "note": "Yingxia cycleway linked to OSM 1274413048 bridge over intermittent basin 1274413045. Model widths, railings and elevations illustrative. Ride limits unchanged. See CI for remote checks.",
   "browser_verification": "Local Chromium 1280x800 and 390x844 passed. See CI run for full browser suite status."
 }
