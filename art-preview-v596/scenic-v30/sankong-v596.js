@@ -2,9 +2,17 @@ import {sourceLayers} from './county-osm-v596.js';
 
 // OSM direction, last approach segment, first departure segment.
 // Only the horizontal trace is sourced. Camber and parapets are illustrative.
-const pairs=[[430892177,171702744,522537914],[430892178,522537912,539567262]];
+const crossings={
+ first:[[1274413050,539567262,1274413049],[1274413052,1274413051,171702744]],
+ sixth:[[852338280,224228580,416885053],[852338282,308058457,852338281]],
+ sankong:[[430892177,171702744,522537914],[430892178,522537912,539567262]]
+};
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 export function sankong(plans,geo,heightAt,clear){
+ return bayCrossing('sankong',plans,geo,heightAt,clear);
+}
+export function bayCrossing(key,plans,geo,heightAt,clear){
+ const pairs=crossings[key];
  const segments=id=>plans.find(p=>p.name.endsWith(' OSM '+id))?.result.segments;
  const decks=[];
  for(const [id,before,after] of pairs){
@@ -26,7 +34,7 @@ export function sankong(plans,geo,heightAt,clear){
     const row=[];
     for(const k of [-1,0,1]){
      const u=x+t*dx+k*a.halfWidth*nx,v=z+t*dz+k*a.halfWidth*nz;
-     const h=heightAt(u,v)+.052+.012*Math.sin(Math.PI*f);
+     const h=heightAt(u,v)+.052+Math.min(.012,length*.03)*Math.sin(Math.PI*f);
      const prev=rows.at(-1)?.[k+1];
      if(!clear(u,v,.004)||!Number.isFinite(h)||prev&&Math.abs(h-prev[1])>.16*Math.hypot(u-prev[0],v-prev[2]))return null;
      row.push([u,h,v]);

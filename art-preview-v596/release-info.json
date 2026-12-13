@@ -2,16 +2,16 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "4b4d2cde94d71d32a12c3232797b97a322f53d0f",
-  "ci_run_id": 49041102193,
+  "candidate_sha": "660dfcea44b1cfffc83d5196b95db359b8f4e9a1",
+  "ci_run_id": 49043854356,
   "browser_artifact_id": null,
   "regression": {
-    "passed": 354,
+    "passed": 356,
     "failed": 0
   },
   "desktop_automated": "passed",
   "mobile_automated": "passed",
-  "terrain_source_assets": "unchanged-from-7955cf8-pending-ci",
+  "terrain_source_assets": "passed",
   "official_inputs": "skipped",
   "qa_perf_smoke": "pending-at-publication",
   "known_issues": [
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Sankong Bridge joins both directions of Pengwan Boulevard sections 1 and 2. OSM 430892177 and 430892178. Heights and parapets illustrative. Remote checks pending.",
+  "note": "Four eastern Pengwan Boulevard spans at sections 1 and 6, fitted to eight approach ends. Heights and parapets illustrative. Underlying channels unresolved. See CI for remote checks.",
   "browser_verification": "Local Chromium 1280x800 and 390x844 passed. See CI run for full browser suite status."
 }
