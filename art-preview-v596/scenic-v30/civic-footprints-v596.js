@@ -63,3 +63,49 @@ export function hallInsideTown(ring,shape,mapToWorld,inRing){
  });
  return ring.length>=3&&ring.every(p=>polygons.filter(r=>inRing(p,r)).length%2===1);
 }
+
+// © OpenStreetMap contributors, Geofabrik Taiwan 2026-12-11, ODbL.
+// axisEnd selects the long platform edge. side groups parts sharing a
+// lateral translation, not a surveyed track or boarding designation.
+export const stationSites=[
+ {"station":"崁頂","axisEnd":3,"parts":[{"id":"530977645","version":4,"name":"月台 1","kind":"platform","side":1,"ring":[[120.5151539,22.5134004],[120.515126,22.5134231],[120.5141728,22.5124218],[120.5142007,22.5123991]]},{"id":"1228838480","version":1,"name":"崁頂站房","kind":"building","side":1,"ring":[[120.5147262,22.5130596],[120.5147666,22.5131055],[120.5148097,22.5130731],[120.5147693,22.5130272]]}]},
+ {"station":"佳冬","axisEnd":3,"parts":[{"id":"530977657","version":3,"name":"月台 1","kind":"platform","side":-1,"ring":[[120.5454937,22.4150028],[120.5455208,22.4150456],[120.5477827,22.4138186],[120.5477556,22.4137758]]},{"id":"800278931","version":2,"name":"月台 2","kind":"platform","side":1,"ring":[[120.5477068,22.4137141],[120.5476821,22.4136749],[120.5453902,22.4149115],[120.5454149,22.4149506]]},{"id":"593366022","version":5,"name":"佳冬車站","kind":"building","side":-1,"ring":[[120.5476625,22.4141642],[120.5479202,22.4140454],[120.5478665,22.413946],[120.5476088,22.4140648]]}]},
+ {"station":"加祿","axisEnd":1,"parts":[{"id":"564743107","version":2,"name":"第一月台","kind":"platform","side":1,"ring":[[120.624089,22.3320961],[120.6255898,22.3300585],[120.6255389,22.3300264],[120.6240377,22.3320637]]},{"id":"564743109","version":2,"name":"第二月台","kind":"platform","side":1,"ring":[[120.6241929,22.3321662],[120.6241446,22.3321359],[120.6256483,22.3300884],[120.6256962,22.3301184]]},{"id":"564743102","version":3,"name":"加祿站房","kind":"building","side":1,"ring":[[120.6245769,22.3311559],[120.6244398,22.3310755],[120.6244877,22.3310056],[120.6244734,22.3309972],[120.6245924,22.3308237],[120.6246162,22.3308377],[120.6246882,22.3307328],[120.6248158,22.3308077],[120.6247774,22.3308637],[120.6248177,22.3308874],[120.6246832,22.3310835],[120.6246428,22.3310598]]}]}
+];
+
+export function stationLayout(site,geo,rail,segmentRingDistance,ringDistance){
+ const rings=site.parts.map(w=>w.ring.map(q=>geo(...q)));
+ const a=rings[0][0],b=rings[0][site.axisEnd],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+ const normal=[-dz/len,dx/len];
+ const move=(ring,t)=>ring.map(q=>q.map((x,i)=>x+t*normal[i]));
+ const offsets=new Map(),placed=[];
+ // Keep all corners and edge lengths. Clear the display railway with
+ // the smallest .005 step per side, including the inside of bends.
+ for(const {side} of site.parts){
+  if(offsets.has(side))continue;
+  const group=rings.filter((_,i)=>site.parts[i].side===side);
+  for(let k=0;k<=40;k++){
+   const t=side*k*.005;
+   if(group.every(r=>{
+    const ring=move(r,t);
+    return rail.every((p,i)=>!i||segmentRingDistance(rail[i-1],p,ring)>=.078);
+   })){offsets.set(side,t);break;}
+  }
+  if(!offsets.has(side))return null;
+ }
+ for(const [i,source] of site.parts.entries()){
+  let shift=offsets.get(source.side),ring=move(rings[i],shift);
+  // Kanding's source building overlaps the edge of the platform.
+  if(source.kind==='building'){
+   for(let k=0;k<6&&placed.some(p=>ringDistance(p.ring,ring)<.002);k++){
+    shift+=source.side*.005;ring=move(rings[i],shift);
+   }
+  }
+  if(placed.some(p=>ringDistance(p.ring,ring)<.002))return null;
+  const point=[0,1].map(j=>ring.reduce((s,q)=>s+q[j],0)/ring.length);
+  placed.push({...source,ring,point,shift});
+ }
+ const position=placed[0].point;
+ const radius=Math.max(...placed.flatMap(w=>w.ring.map(q=>Math.hypot(q[0]-position[0],q[1]-position[1]))));
+ return {name:site.station,position,radius,normal,parts:placed};
+}

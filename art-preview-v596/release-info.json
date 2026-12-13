@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "23cbe64be0801660ce288e275e79a65480e4e92c",
-  "ci_run_id": 49126658230,
-  "browser_artifact_id": 16683489584,
+  "candidate_sha": "31e0b4d17e406314a7b6170a93f812748125b922",
+  "ci_run_id": 49135438228,
+  "browser_artifact_id": 16685339605,
   "regression": {
-    "passed": 388,
+    "passed": 391,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Nine additional township offices at OSM footprints. Donggang height revised. Heights and facades illustrative. Eight additional footprints deferred for clearance or boundary review.",
-  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49126658230 completed successfully."
+  "note": "Kanding, Jiadong and Jialu station buildings and five platforms use translated OSM outlines with original dimensions. Heights, track spacing and facades illustrative. Single display track retained.",
+  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49135438228 completed successfully."
 }
