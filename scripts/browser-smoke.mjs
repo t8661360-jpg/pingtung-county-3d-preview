@@ -222,6 +222,13 @@ try{
    assert.ok(eastDecks.slice(0,4).every(d=>d.length>.13&&d.length<.33&&d.sections>=10));
    assert.ok(eastDecks.slice(4).every(d=>d.length>.09&&d.length<.094&&d.sections===7));
    assert.equal(Number(status.sixthChannel),38);
+   const cycle=JSON.parse(status.bayCycleLink);
+   assert.equal(cycle.way,1274413048);
+   assert.ok(cycle.sections===11&&cycle.basinFaces===16&&cycle.length>.339&&cycle.length<.34);
+   await clickGrouped('bay-cycle-link-view');
+   await page.waitForTimeout(1200);
+   await page.screenshot({path:'audit-output/screens/'+label+'-bay-cycle.png',timeout:30000});
+   await page.locator('#play-tools > summary').click();
    const pump=JSON.parse(status.linbianPump);
    assert.ok(pump.site===646139558&&pump.axis===646139557&&pump.faces>300);
    await clickGrouped('linbian-pump-view');

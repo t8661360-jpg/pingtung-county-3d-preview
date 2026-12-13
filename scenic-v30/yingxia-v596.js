@@ -61,3 +61,68 @@ export function yingxia(geo,ground){
  approach(north.slice(0,9).map(p=>geo(...p)),1);
  return {a,b,center,len,base,faces};
 }
+
+// Continue from the last cross section emitted by approach() above.
+// Narrow the model strip where the cycleway runs beside the motor bridge.
+export function bayCycleLink(geo,ground){
+ const line=id=>sourceLayers.bike.find(w=>w.id===id).points.map(p=>geo(...p));
+ const north=line(1274413047),span=line(1274413048),exit=line(651983164);
+ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ if(north.length!==12||span.length!==4||dist(north.at(-1),span[0])||dist(span.at(-1),exit[0]))return null;
+ const points=[...north.slice(8),...span.slice(1),...exit.slice(1,5)];
+ const rows=[],faces=[];
+ const quad=(c,a,b,d,e)=>faces.push([c,a,b,d],[c,a,d,e]);
+ for(const [i,p] of points.entries()){
+  const a=points[i-1]??north[7],b=i===0?p:points[i+1]??p;
+  const length=dist(a,b);
+  if(!length)return null;
+  const [x,z]=p,w=i===0?.012:i>=3&&i<=6?.0022:.0034;
+  const h=ground(x,z)+[.018,.018,.018,.031,.045,.037,.026,.018,.018,.018,.018][i];
+  if(!Number.isFinite(h))return null;
+  const row=[-1,1].map(k=>[x-k*w*(b[1]-a[1])/length,h,z+k*w*(b[0]-a[0])/length]);
+  const prev=rows.at(-1);
+  rows.push(row);
+  if(!prev)continue;
+  const bridge=i>3&&i<=6;
+  quad(bridge?0xb76a45:0x997963,prev[0],prev[1],row[1],row[0]);
+  for(const j of [0,1]){
+   const u=prev[j],v=row[j];
+   const foot=([x,y,z])=>[x,bridge?y-.006:ground(x,z),z];
+   quad(0xe5ca96,u,v,foot(v),foot(u));
+   if(!bridge)continue;
+   const lift=([x,y,z],dy)=>[x,y+dy,z];
+   quad(0xf6dfab,lift(u,.005),lift(v,.005),lift(v,.007),lift(u,.007));
+   const n=Math.ceil(dist(points[i-1],p)/.03);
+   for(let t=0;t<n;t++){
+    const at=f=>u.map((a,k)=>a+f*(v[k]-a));
+    const l=at(t/n),r=at((t+.09)/n);
+    quad(0x795d47,l,r,lift(r,.005),lift(l,.005));
+   }
+  }
+ }
+ return {rows,points,faces,focus:span[1],length:span.slice(1).reduce((s,p,i)=>s+dist(p,span[i]),0)};
+}
+
+// OSM 1274413045 v1, intermittent basin. No permanent water level implied.
+export function cycleBasin(geo){
+ return [
+  [120.489112, 22.4430469],
+  [120.4890852, 22.4431858],
+  [120.4892595, 22.4434535],
+  [120.4895143, 22.4433717],
+  [120.4895707, 22.4435998],
+  [120.4894872, 22.4436733],
+  [120.4896753, 22.443927],
+  [120.4893936, 22.4437981],
+  [120.4894365, 22.4436617],
+  [120.4892622, 22.4436072],
+  [120.4889698, 22.443746],
+  [120.4886967, 22.4439219],
+  [120.4883154, 22.44357],
+  [120.4884066, 22.4434808],
+  [120.4883697, 22.4434005],
+  [120.48842, 22.4433716],
+  [120.4884793, 22.4433374],
+  [120.4885729, 22.4433791],
+ ].map(p=>geo(...p));
+}
