@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "4c664b20bb134bb42a2588f7f990c26b271051b0",
-  "ci_run_id": 49145339528,
-  "browser_artifact_id": 16690586169,
+  "candidate_sha": "2e6f06212a0b5567733fe95b2f4097f5465a1973",
+  "ci_run_id": 49151036773,
+  "browser_artifact_id": 16692671897,
   "regression": {
-    "passed": 394,
+    "passed": 397,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Gaoshu and Xinyuan township offices use original OSM outlines. Highway 27 keeps its NLSC centerline with illustrative frontage widths and elevation. Building heights are illustrative. Eight road gaps remain.",
-  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49145339528 completed successfully."
+  "note": "Nanzhou and Zhenan now use four translated OSM platform footprints. Single display track, offsets and heights are illustrative. Station buildings still pending.",
+  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49151036773 completed successfully."
 }

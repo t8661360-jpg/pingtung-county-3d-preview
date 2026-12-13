@@ -733,7 +733,7 @@ try{
     const top=bottom+(kind==='building'?.034:.014);
     const fit=recordStationPad({name:d.name,kind:part.name,point,ring,bottom,top});
     const placed=fit.status!=='unresolved';
-    receipts.push({id,version,shift,placed,bottom,vertices:ring.length});
+    receipts.push({id,version,kind,shift,placed,bottom,vertices:ring.length});
     if(!placed)continue;
     const shape=new T.Shape(ring.map(([x,z])=>new T.Vector2(x,-z)));
     function layer(y,depth,color){
@@ -1766,7 +1766,7 @@ try{
  }
  const civicViews=[
   ...stationModels.filter(s=>s.parts.every(p=>p.placed)).map(s=>[
-   'station-'+s.parts[0].id,s.name+'車站','站房與月台輪廓，側移及高度示意',s.point,s.parts[0].bottom,Math.max(.58,s.span*1.12)]),
+   'station-'+s.parts[0].id,s.name+'車站',s.parts.some(p=>p.kind==='building')?'站房與月台輪廓，側移及高度示意':'雙月台輪廓，單線軌道、側移及高度示意',s.point,s.parts[0].bottom,Math.max(.58,s.span*1.12)]),
   ['wetland-east','右岸濕地東側','季節性水域示意，跨水構造待核實',walk?.links.find(l=>l.id===1028558094)&&geo(120.49179,22.44322),0,.94],
   ['pt75-level','屏75平交道','屏東線雙向路口，坡度示意',crossing?.entries[0].point.map((v,j)=>(v+crossing.entries[1].point[j])/2),0,.38],
   ['jiuru-span','台3線九如橋','武洛溪，河寬及橋高示意',geo(120.48864,22.72458),0,.66],
