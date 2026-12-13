@@ -29,10 +29,10 @@ test('do not render a walk with missing decks or insufficient headroom',()=>{
  assert.equal(wetlandWalk(geo,heightAt,bike,decks.slice(1)),null);
  assert.equal(wetlandWalk(geo,()=>.02,bike,decks),null);
 });
-test('all 23 new wetland segments are reachable via exact shared vertices',()=>{
+test('all 73 wetland segments are reachable via exact shared vertices',()=>{
  const {path,branch,links}=wetlandWalk(geo,heightAt,bike,decks);
  const reached=new Set([...path,...branch].map(p=>p.join()));
- assert.equal(links.reduce((n,l)=>n+l.points.length-1,0),23);
+ assert.equal(links.reduce((n,l)=>n+l.points.length-1,0),73);
  const pending=new Set(links);
  while(pending.size){
   const next=[...pending].find(l=>l.points.some(p=>reached.has(p.join())));
@@ -41,10 +41,10 @@ test('all 23 new wetland segments are reachable via exact shared vertices',()=>{
   pending.delete(next);
  }
 });
-test('six seasonal basin footprints stay separate and clear full trail widths',()=>{
+test('eight seasonal basin footprints stay separate and clear full trail widths',()=>{
  const {path,branch,links,basins}=wetlandWalk(geo,heightAt,bike,decks);
- assert.equal(basins.length,6);
- assert.equal(basins.reduce((n,b)=>n+b.ring.length,0),60);
+ assert.equal(basins.length,8);
+ assert.equal(basins.reduce((n,b)=>n+b.ring.length,0),84);
  for(const {ring,id} of basins){
   for(const other of basins)if(other.id!==id)assert.ok(ringDistance(ring,other.ring)>0);
   for(const line of [path,branch,...links.map(l=>l.points)]){
@@ -89,4 +89,32 @@ test('no floating connector if either carriageway is missing',()=>{
  const {loop}=wetlandWalk(geo,heightAt,bike,decks).intakeSite;
  for(const id of [539567262,171702744])
   assert.equal(intakeAccess(geo,heightAt,loop,bike,roads.filter(r=>!r.name.endsWith(String(id)))),null);
+});
+test('east wetland spur stops before basin 3060 and the fishpond gap remains open',()=>{
+ const bay=dapengLagoon(geo);
+ const {links,basins}=wetlandWalk(geo,heightAt,bike,decks,bay.water);
+ const basin=basins.find(b=>b.id===1274413060).ring;
+ const spur=links.find(l=>l.id===1028558094);
+ assert.ok(inRing(geo(120.4920499,22.4429634),basin));
+ assert.ok(spur.dryFraction>.951&&spur.dryFraction<.952);
+ assert.ok(Math.abs(segmentRingDistance(...spur.points,basin)-.006)<1e-8);
+ const parts=links.filter(l=>l.id===1028558087);
+ assert.deepEqual(parts.map(l=>l.points.length),[6,3]);
+ assert.deepEqual(parts[0].points.at(-1),geo(120.4914306,22.4432505));
+ assert.deepEqual(parts[1].points[0],geo(120.4922838,22.443477));
+ assert.deepEqual(parts[1].points[1],spur.points[0]);
+});
+test('east wetland paths stay off the lagoon and surrounding highway alignments',()=>{
+ const bay=dapengLagoon(geo);
+ const {links}=wetlandWalk(geo,heightAt,bike,decks,bay.water);
+ const lines=sourceLayers.bay.map(w=>w.points.map(p=>geo(...p)));
+ let length=0;
+ for(const l of links.slice(6))for(let i=1;i<l.points.length;i++){
+  const a=l.points[i-1],b=l.points[i];
+  length+=Math.hypot(a[0]-b[0],a[1]-b[1]);
+  for(let k=0;k<=15;k++)assert.ok(!bay.water(...a.map((x,j)=>x+(b[j]-x)*k/15)));
+  for(const line of lines)for(let j=1;j<line.length;j++)
+   assert.ok(segmentDistance(a,b,line[j-1],line[j])>.07);
+ }
+ assert.ok(Math.abs(length-2.7391822)<1e-6);
 });

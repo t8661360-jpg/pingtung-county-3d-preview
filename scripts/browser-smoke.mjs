@@ -243,8 +243,10 @@ try{
    await page.screenshot({path:'audit-output/screens/'+label+'-intake.png',timeout:30000});
    await page.locator('#play-tools > summary').click();
    const paths=JSON.parse(status.wetlandPaths);
-   assert.deepEqual(paths.links,[1028558091,1028558092,1028558093,1028558095,1028558096,1028558098]);
-   assert.equal(paths.areas.length,6);
+   assert.deepEqual(paths.links,[1028558091,1028558092,1028558093,1028558095,1028558096,1028558098,1028561765,1028558086,1028561764,1028561766,1028561767,1028561768,1028558087,1028558087,1028558094]);
+   assert.equal(paths.areas.length,8);
+   assert.ok(paths.dryFraction>.951&&paths.dryFraction<.952);
+   assert.deepEqual(paths.areas.slice(0,2).map(b=>[b.id,b.vertices]),[[1274413060,10],[1274413061,14]]);
    assert.ok(paths.areas.every(b=>b.triangles===b.vertices-2));
    await clickGrouped('wetland-paths-view');
    await page.waitForTimeout(1200);
@@ -302,7 +304,7 @@ try{
    assert.ok(stationParts.every(x=>x.placed&&Math.abs(x.shift)<.08));
    const waterCrossings=JSON.parse(status.crossingWater);
    assert.deepEqual(waterCrossings.map(w=>w.way),[1423877951,347958633,524135076]);
-   for(const id of ['pt75-level','kanding-stream','jiuru-span','fangshan-station','donggang-office']){
+   for(const id of ['wetland-east','pt75-level','kanding-stream','jiuru-span','fangshan-station','donggang-office']){
     const before=await viewRevision();
     await clickGrouped(id+'-view');
     await waitView(before);
