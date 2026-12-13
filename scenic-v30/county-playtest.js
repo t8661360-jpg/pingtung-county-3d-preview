@@ -1,6 +1,6 @@
 import {kandingCrossings} from './kanding-crossings-v596.js';
 import {crossingWater} from './junction-streets-v596.js';
-import {fangshanLayout,hallInsideTown} from './civic-footprints-v596.js';
+import {fangshanLayout,hallInsideTown,stationSites,stationLayout} from './civic-footprints-v596.js';
 import {wetlandWalk,intakeAccess} from './bay-footway-v596.js';
 import {linbianPump} from './linbian-pump-v596.js';
 import {yingxia,bayCycleLink,cycleBasin} from './yingxia-v596.js';
@@ -88,7 +88,7 @@ import {LEGACY_PLATFORM_NAMES,stationPlatformLayout} from './county-station-clea
 import {addClearStation} from './county-station-clearance-art.js?v=20261205-station-foundation';
 import {fitCountyPlatform} from './county-platform-foundation.js';
 import {stationPad,planStationPad} from './station-support-v565.js?v=v566';
-import {inRing,exactCellCover,footprintConflict,routeFootprintIndex,ringDistance,pointRingDistance} from './footprint-support-v566.js?v=v566';
+import {inRing,segmentRingDistance,exactCellCover,footprintConflict,routeFootprintIndex,ringDistance,pointRingDistance} from './footprint-support-v566.js?v=v566';
 import {polygonCellCover} from './continuity-v563.js?v=v563';
 import {ZHUTIAN_HERITAGE,placeZhutianHeritage} from './zhutian-heritage-layout.js?v=20261204-zhutian-historic';
 import {addZhutianHeritage} from './zhutian-heritage.js?v=20261204-zhutian-historic';
@@ -369,9 +369,14 @@ try{
  host.dataset.donggangRiverReflections=String(donggangMesh.getObjectByName('東港溪流向細紋').userData.strokeCount);
  host.dataset.donggangRiverCrossing=donggangMid.center.map(x=>x.toFixed(3)).join(',');
  const stationParts=fangshanLayout(geo,railwayPoints,distanceToRoute);
- const clearPlatforms=[];
+ const clearPlatforms=[],stationModels=[];
  for(const d of railwayStations){
   if(!LEGACY_PLATFORM_NAMES.includes(d.name))continue;
+  const site=stationSites.find(s=>s.station===d.name);
+  if(site){
+   const layout=stationLayout(site,geo,railwayPoints,segmentRingDistance,ringDistance);
+   if(layout){clearPlatforms.push(layout);continue;}
+  }
   if(d.name==='枋山'){
    clearPlatforms.push({name:d.name,position:stationParts[0].point,length:.8,width:.32,parts:stationParts});
    continue;
@@ -738,7 +743,8 @@ try{
     if(kind==='building')civicWindows(sc,ring,bottom,top-bottom,1);
     layer(top,.003,kind==='building'?'#598486':'#ebd8a6');
    }
-   host.dataset.fangshanModels=JSON.stringify(receipts);
+   if(d.name==='枋山')host.dataset.fangshanModels=JSON.stringify(receipts);
+   else stationModels.push({name:d.name,parts:receipts,point:d.position,span:2*d.radius,normal:d.normal});
    continue;
   }
   if(d.name==='枋寮'&&fangliao?.onPlatform){recordFrontage();continue;}
@@ -750,6 +756,7 @@ try{
   addClearStation(sc,d.name,d,top,footing?.ring);
   if(footing)host.dataset.neishiFoundation='terrain-fitted';
  }
+ host.dataset.stationModels=JSON.stringify(stationModels);
  if(!fangliao?.onPlatform)recordFrontage();
  host.dataset.fangliaoFoundationAudit=JSON.stringify(stationReceipts.find(p=>p.name==='枋寮'&&p.kind==='frontage-foundation'));
  mountSkirts(sc,stationBuffer,new T.MeshStandardMaterial({color:'#b6ac93',roughness:.96,side:T.DoubleSide}),'車站地面支撐與月台原位地基');
@@ -1023,7 +1030,7 @@ try{
  centers.xiaoliuqiu=['T22',...geo(120.374,22.339)];
  const bayTrigger=bay&&{point:bay,radius:3.0};
  const reserved=[zhOld&&{point:[zhOld.x,zhOld.z],radius:zhOld.radius},{point:[northStation.x,northStation.z],radius:3.7},{point:[northStation.chao.x,northStation.chao.z],radius:3.9},wanluanGate&&{point:wanluanGate,radius:2.5},villagePos&&{point:villagePos,radius:3.8},gatePos&&{point:gatePos,radius:3},towerPos&&{point:towerPos,radius:2.4*towerScale},bayTrigger].filter(Boolean);
- for(const p of clearPlatforms)reserved.push({point:p.position,radius:Math.hypot(p.length,p.width)*.5});
+ for(const p of clearPlatforms)reserved.push({point:p.position,radius:p.radius??Math.hypot(p.length,p.width)*.5});
  if(fangliao)reserved.push(fangliao.reserved);
  if(landPilot)reserved.push({point:fangshanPortal.point,radius:4.55});
  // Source-derived water corridors exclude decorative footprints without
@@ -1751,6 +1758,8 @@ try{
   $('#fangshan-rail-view').after(button);
  }
  const civicViews=[
+  ...stationModels.filter(s=>s.parts.every(p=>p.placed)).map(s=>[
+   'station-'+s.parts[0].id,s.name+'車站','站房與月台輪廓，側移及高度示意',s.point,s.parts[0].bottom,Math.max(.58,s.span*1.12)]),
   ['wetland-east','右岸濕地東側','季節性水域示意，跨水構造待核實',walk?.links.find(l=>l.id===1028558094)&&geo(120.49179,22.44322),0,.94],
   ['pt75-level','屏75平交道','屏東線雙向路口，坡度示意',crossing?.entries[0].point.map((v,j)=>(v+crossing.entries[1].point[j])/2),0,.38],
   ['jiuru-span','台3線九如橋','武洛溪，河寬及橋高示意',geo(120.48864,22.72458),0,.66],
@@ -2080,7 +2089,13 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    const civic=civicViews.find(v=>v.title===peekName);
    if(civic&&!overview){
     // Look away from the elevated railway at Linbian, including portrait views.
-    const o=civic.town==='T19'
+    // Use the platform's long axis across the wide viewport, or along
+    // the tall viewport, without changing the building or railway.
+    const station=stationModels.find(s=>'station-'+s.parts[0].id===civic.id);
+    const [nx,nz]=station?.normal??[0,0];
+    const o=station
+     ?applyMapOrbit((smallView?-nz:nx)*.86*cameraZoom,(smallView?nx:nz)*.86*cameraZoom,.85*cameraZoom,viewYaw,viewTilt)
+     :civic.town==='T19'
      ?applyMapOrbit(-.42*cameraZoom,-.8*cameraZoom,.9*cameraZoom,viewYaw,viewTilt)
      :civic.id==='wetland-east'
      ?applyMapOrbit(.08*cameraZoom,.42*cameraZoom,1.05*cameraZoom,viewYaw,viewTilt)
