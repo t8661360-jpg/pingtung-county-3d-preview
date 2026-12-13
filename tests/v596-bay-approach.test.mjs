@@ -72,3 +72,38 @@ test('four approach seams terminate on actual end edges and retain the safety ve
   assert.equal(deckTie({...inputs,polygonSafe:()=>false}),null);
  }
 });
+import * as T from '../scenic-v30/vendor/three/build/three.module.min.js';
+import {bridgeFrame} from '../scenic-v30/county-world-v562-model.js';
+import {bridgeBands,medianFrame} from '../scenic-v30/bay-deck-ties-v596.js';
+const g=new T.ShapeGeometry(new T.Shape(bay.footprint.map(([x,z])=>new T.Vector2(x,-z))));
+g.rotateX(-Math.PI/2);
+const pos=g.attributes.position,triangles=[];
+for(let i=0;i<pos.count;i++)pos.setY(i,bay.gradeAt(pos.getX(i),pos.getZ(i)));
+for(let i=0;i<g.index.count;i+=3)triangles.push([0,1,2].map(j=>new T.Vector3().fromBufferAttribute(pos,g.index.getX(i+j)).toArray()));
+const frame=medianFrame(bridgeFrame(bay.deck,bay.footprint,bay.gradeAt),bay.deck,geo,triangles);
+const ties=[430892180,560222952,446832754,446832756].map(id=>{
+ const edge=sourceLayers.bay.find(w=>w.id===id);
+ const result=planSourceRoad(edge.points.map(p=>geo(...p)),{heightAt:bay.deckY,halfWidth:.012,clear:()=>true});
+ return deckTie({name:edge.name+' OSM '+id,result,width:.012,bay,geo,heightAt:bay.deckY,clear:()=>true,polygonSafe:()=>true});
+});
+const bands=bridgeBands(ties,geo,triangles);
+
+import {pavementHeight} from '../scenic-v30/provincial-seat-v596.js';
+test('median supports land on the triangulated deck and clear both traffic strips',()=>{
+ assert.ok(frame.clearance>.0005);
+ assert.equal(frame.feet.length,2);
+ assert.equal(frame.cables.length,9);
+ for(const [x,y,z] of [...frame.feet,...frame.cables])
+  assert.ok(Math.abs(pavementHeight([{geometry:g}],x,z)-y)<1e-6);
+});
+test('all four ramp stripe pairs reach the deck and missing surfaces veto paint',()=>{
+ assert.ok(bands.length>500&&bands.flat(2).every(Number.isFinite));
+ for(const {rows} of ties)for(const row of [rows[0],rows.at(-1)])for(const j of [0,2]){
+  for(const fraction of [.68,.8]){
+   const p=row[1].map((v,i)=>v+(row[j][i]-v)*fraction+(i===1?.004:0));
+   assert.ok(bands.flat().some(q=>q.every((v,i)=>Math.abs(v-p[i])<1e-6)));
+  }
+ }
+ assert.equal(bridgeBands(ties.slice(1),geo,triangles),null);
+ assert.equal(bridgeBands(ties,geo,[]),null);
+});

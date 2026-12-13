@@ -70,3 +70,128 @@ export function deckTie({name,result,width,bay,geo,clear,polygonSafe,heightAt}){
  }
  return {id,bridgeId,rows,rise,span:distance(start,target),cap:target};
 }
+
+// © OpenStreetMap contributors, Taiwan 2026-12-11. Both chains run
+// from footprint edge 0 to edge 15 here, regardless of traffic direction.
+const chains=[
+ [430892180,[1014331013,560222950,224228579,1007578187],446832756],
+ [560222952,[1014331015,430892179,224228578,1007578186],446832754]
+];
+function tracks(geo){
+ return chains.map(([,ids],side)=>{
+  const line=[];
+  for(const id of ids){
+   const pts=sourceLayers.bay.find(w=>w.id===id&&w.kind==='bridge')?.points.map(p=>geo(...p));
+   if(!pts)return null;
+   if(side)pts.reverse();
+   if(line.length&&distance(line.at(-1),pts.shift())>1e-7)return null;
+   line.push(...pts);
+  }
+  return line;
+ });
+}
+const planar=([x,y,z])=>[x,z];
+const area=(a,b,c)=>cross(sub(b,a),sub(c,a));
+function surfaceY(tris,p){
+ for(const tri of tris){
+  const [a,b,c]=tri.map(planar),d=area(a,b,c);
+  if(Math.abs(d)<1e-12)continue;
+  const weights=[area(p,b,c)/d,area(a,p,c)/d,area(a,b,p)/d];
+  if(Math.min(...weights)>=-1e-6)return weights.reduce((s,w,i)=>s+w*tri[i][1],0);
+ }
+ return NaN;
+}
+// Put the illustrative two tower legs and cable anchors in the median.
+// Intersect the OSM paths, then use the rendered triangle, not the smooth
+// height function, which can differ between widely spaced mesh vertices.
+export function medianFrame(frame,deck,geo,tris){
+ const paths=tracks(geo);
+ if(!frame||paths.some(p=>!p))return null;
+ const [a,b]=deck.slice(-2),d=sub(b,a),l=distance(a,b),n=[-d[1]/l,d[0]/l];
+ function median(t){
+  const p=mix(a,b,t);
+  const hits=paths.map(line=>{
+   for(let i=1;i<line.length;i++){
+    const u=line[i-1],v=line[i],s=cross(sub(p,u),n)/cross(sub(v,u),n);
+    if(s>=0&&s<=1)return mix(u,v,s);
+   }
+  });
+  return hits.every(Boolean)?mix(...hits,.5):null;
+ }
+ const start=median(.14),end=median(.93);
+ if(!start||!end)return null;
+ // Bias the common plane toward the wider half of the curved median (model units only).
+ const at=t=>mix(start,end,(t-.14)/.79).map((v,i)=>v-.0024*n[i]);
+ const contacts=[.56,.58,.14,.23,.32,.41,.49,.66,.75,.84,.93].map(at);
+ const feet=[],cables=[];
+ let clearance=Infinity;
+ for(const [i,p] of contacts.entries()){
+  const y=surfaceY(tris,p),radius=i<2?.0045:.0026;
+  if(!Number.isFinite(y))return null;
+  for(const line of paths)for(let j=1;j<line.length;j++){
+   const u=line[j-1],v=line[j],delta=sub(v,u),q=sub(p,u);
+   const t=(delta[0]*q[0]+delta[1]*q[1])/(delta[0]**2+delta[1]**2);
+   clearance=Math.min(clearance,distance(p,mix(u,v,Math.max(0,Math.min(1,t))))-.012-radius);
+  }
+  (i<2?feet:cables).push([p[0],y,p[1]]);
+ }
+ if(!(clearance>0))return null;
+ const top=at(.57+.1/l);
+ return {feet,cables,clearance,top:[top[0],Math.max(...feet.map(p=>p[1]))+.58,top[1]],mastRadius:.0045,cableRadius:.0026};
+}
+
+// Clip a surface triangle against a paint band. Interpolate all three
+// coordinates at each cut to follow the actual facets across diagonal seams.
+function paint(tris,band,out){
+ const sign=Math.sign(area(...band));
+ let covered=0;
+ for(const tri of tris){
+  let poly=tri;
+  for(let k=0;k<3&&poly.length;k++){
+   const side=p=>sign*area(band[k],band[(k+1)%3],planar(p)),next=[];
+   for(let i=0;i<poly.length;i++){
+    const p=poly[i],q=poly[(i+1)%poly.length],x=side(p),y=side(q);
+    if(x>=0)next.push(p);
+    if((x>=0)!==(y>=0))next.push(mix(p,q,x/(x-y)));
+   }
+   poly=next;
+  }
+  for(let i=2;i<poly.length;i++){
+   const f=[poly[0],poly[i-1],poly[i]],size=Math.abs(area(...f.map(planar)));
+   if(size<1e-13)continue;
+   covered+=size;
+   out.push(f.map(([x,y,z])=>[x,y+.004,z]));
+  }
+ }
+ return Math.abs(covered-Math.abs(area(...band)))<1e-7;
+}
+export function bridgeBands(ties,geo,tris){
+ const paths=tracks(geo),faces=[];
+ if(paths.some(p=>!p))return null;
+ function mark(a,b,surface){
+  for(const j of [0,2]){
+   const [u,v]=[.68,.8].map(t=>mix(a[1],a[j],t));
+   const [p,q]=[.68,.8].map(t=>mix(b[1],b[j],t));
+   if(!paint(surface,[u,v,p],faces)||!paint(surface,[v,q,p],faces))return false;
+  }
+  return true;
+ }
+ for(const [index,[north,,south]] of chains.entries()){
+  const ends=[north,south].map(id=>ties.find(t=>t.id===id));
+  if(ends.some(t=>!t))return null;
+  for(const {rows} of ends)for(let i=1;i<rows.length;i++){
+   const a=rows[i-1],b=rows[i],surface=[];
+   for(let j=0;j<2;j++)surface.push([a[j],b[j],a[j+1]],[b[j],b[j+1],a[j+1]]);
+   if(!mark(a.map(planar),b.map(planar),surface))return null;
+  }
+  const path=[ends[0].cap,...paths[index].slice(1),ends[1].cap];
+  const rows=path.map((p,i)=>{
+   if(!i)return ends[0].rows.at(-1).map(planar);
+   if(i===path.length-1)return ends[1].rows.at(-1).map(planar).reverse();
+   const [x,z]=sub(path[i+1],path[i-1]),w=.012/Math.hypot(x,z);
+   return [-1,0,1].map(s=>[p[0]-z*w*s,p[1]+x*w*s]);
+  });
+  for(let i=1;i<rows.length;i++)if(!mark(rows[i-1],rows[i],tris))return null;
+ }
+ return faces;
+}

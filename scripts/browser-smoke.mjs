@@ -289,6 +289,16 @@ try{
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-sankong.png',timeout:30000});
    await page.locator('#play-tools > summary').click();
+   const deckBands=JSON.parse(status.bayBridgeBands);
+   assert.ok(bayArt.medianClearance>.0005&&deckBands.faces>500);
+   assert.equal(deckBands.linked,4);
+   assert.equal(deckBands.groundOnlyPending,4);
+   assert.equal(deckBands.pendingAfterTies,0);
+   const beforeDeck=await viewRevision();
+   await clickGrouped('bay-deck-view');
+   await waitView(beforeDeck);
+   await page.screenshot({path:'audit-output/screens/'+label+'-bay-deck.png',timeout:30000});
+   await page.locator('#play-tools > summary').click();
    const parallel=JSON.parse(status.bayParallel);
    const lagoonLane=JSON.parse(status.bayRoadSurfaces).find(r=>r.name.endsWith(' OSM 539567262'));
    assert.deepEqual(parallel.ways,[539567262,171702744]);
