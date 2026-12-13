@@ -1,3 +1,4 @@
+import {linbianPump} from './linbian-pump-v596.js';
 import {yingxia} from './yingxia-v596.js';
 import {bayCrossing,bridgeFaces,sixthChannel} from './sankong-v596.js';
 import {bayJunction,bayUnderpass} from './bay-junction-v596.js';
@@ -1177,9 +1178,10 @@ try{
   host.dataset.sixthChannel=String(channelFaces.length);
  }
  const pavilion=yingxia(geo,heightAt);
+ const pump=linbianPump(geo,heightAt);
  if(pavilion&&host.dataset.sixthChannel){
   const vertices=[],colors=[];
-  for(const [color,...triangle] of pavilion.faces){
+  for(const [color,...triangle] of [...pavilion.faces,...(pump?.faces??[])]){
    const rgb=new T.Color(color).toArray();
    vertices.push(...triangle.flat());colors.push(...rgb,...rgb,...rgb);
   }
@@ -1187,7 +1189,8 @@ try{
   g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
   const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.92}));
-  mesh.name='映霞橋亭｜環灣自行車道';sc.add(mesh);
+  mesh.name='映霞橋亭與林邊抽水站';sc.add(mesh);
+  if(pump)host.dataset.linbianPump=JSON.stringify({site:646139558,axis:646139557,faces:pump.faces.length});
   host.dataset.yingxia=JSON.stringify({way:651983167,length:pavilion.len,faces:pavilion.faces.length});
  }
  if(allDecks.length){
@@ -1554,6 +1557,13 @@ try{
   button.onclick=()=>{$('#play-tools').open=false;modelPeek(focus,title,mobileArt?1.24:.68);};
   $('#fangshan-rail-view').after(button);
  }
+ const pumpTitle='林邊抽水站｜站房及高度示意';
+ if(host.dataset.linbianPump){
+  const button=document.createElement('button');
+  button.id='linbian-pump-view';button.type='button';button.textContent='林邊抽水站';
+  button.onclick=()=>{$('#play-tools').open=false;modelPeek(pump.center,pumpTitle,mobileArt?1.26:.86);};
+  $('#fangshan-rail-view').after(button);
+ }
  const pavilionTitle='映霞橋亭｜環灣自行車道（亭頂與高度示意）';
  if(host.dataset.yingxia){
   const button=document.createElement('button');
@@ -1810,6 +1820,10 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   }
   let cameraTarget=[p[0],focusHeight+(marketView?.09:stationView?.28:harborView?-.07:0),p[1]];
    let targetCamera=new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z);
+   if(peekName===pumpTitle&&!overview){
+    const o=applyMapOrbit(-.32*cameraZoom,.37*cameraZoom,.46*cameraZoom,viewYaw,viewTilt);
+    cameraTarget=[p[0],pump.base+.007,p[1]];targetCamera.set(p[0]+o.x,o.height+pump.base,p[1]+o.z);
+   }
    if(peekName===pavilionTitle&&!overview){
     const o=applyMapOrbit(.38*cameraZoom,.26*cameraZoom,.19*cameraZoom,viewYaw,viewTilt);
     cameraTarget=[p[0],pavilion.base+.012,p[1]];targetCamera.set(p[0]+o.x,o.height+pavilion.base,p[1]+o.z);
