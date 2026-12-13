@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "4871224583c63bc0daf00ef1eadc85895e0a0cba",
-  "ci_run_id": 49049426017,
+  "candidate_sha": "e84b1fce2721d4af923ff34d516e119baff92afd",
+  "ci_run_id": 49059578907,
   "browser_artifact_id": null,
   "regression": {
-    "passed": 361,
+    "passed": 363,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Yingxia cycle bridge, short approach paths and extended water outline from OSM 651983167 and 1273953910. Pavilion, heights and eastern water cut illustrative. See CI for remote checks.",
+  "note": "Linbian pumping station grounds and channel crossing based on OSM 646139558 and 646139557. Buildings and heights illustrative. See CI for remote checks.",
   "browser_verification": "Local Chromium 1280x800 and 390x844 passed. See CI run for full browser suite status."
 }
