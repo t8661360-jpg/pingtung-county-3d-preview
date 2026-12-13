@@ -1,3 +1,4 @@
+import {liucuo,shashe} from './liucuo-v596.js';
 import {kandingCrossings} from './kanding-crossings-v596.js';
 import {crossingWater} from './junction-streets-v596.js';
 import {pt27Frontages} from './pt27-frontages-v596.js';
@@ -1156,7 +1157,10 @@ try{
  const sourceClearanceClasses=(x,z,r,sites=reserved)=>{const reasons=[];if(landAt(x,z)!=='main'||plotWet(x,z))reasons.push('water-or-outside-land');if(hydroCorridors.some(c=>c(x,z,r)))reasons.push('river-corridor');if(!existingRoadClear([x,z],r))reasons.push('existing-road-or-rail');if(originalArt.footprints.some(f=>buildingRoadClearance.blocks(f,x,z,r)))reasons.push('existing-object');if(sites.some(f=>buildingRoadClearance.blocks(f,x,z,r)))reasons.push('reserved-site');return reasons;};
  const roadDefaults={heightAt,refineClearance:3,onPlan:p=>roadPlans.push(p),classifyClearance:sourceClearanceClasses,clear:sourceClear,clearPolygon:buildingPolygonClear,classifyPolygon:buildingRoadClearance.polygonReasons};
  const pt27Checks=sourceBuildingRoadClearance(harborSource.footprints,reserved,frontages.margins);
- const pt27Options={...roadDefaults,widthAt:frontages.widthAt,liftAt:frontages.liftAt,clear:(x,z,r)=>sourceClear(x,z,r,reserved,pt27Checks),
+ const liucuoPlan=liucuo(geo,referencePaths.find(w=>w.route===27).points,frontages.widthAt);
+ let liucuoDeck=null;
+ const pt27Options={...roadDefaults,onPlan:p=>{liucuoDeck=liucuoPlan?.split(p.result);roadPlans.push(p);},
+  widthAt:liucuoPlan?.widthAt??frontages.widthAt,liftAt:frontages.liftAt,clear:(x,z,r)=>sourceClear(x,z,r,reserved,pt27Checks),
   clearPolygon:p=>!pt27Checks.polygonReasons(p).length,classifyPolygon:pt27Checks.polygonReasons,onSurface:frontages.inspect};
  const sourceRoadStats=mountSourceRoads(sc,[...referencePaths,...hengchunSurfaces],{...roadDefaults,forWay:name=>name==='台27線'?pt27Options:roadDefaults});
  host.dataset.pt27Frontages=JSON.stringify(frontages.receipt());
@@ -1369,8 +1373,9 @@ try{
   return {id,node,offset,pending:stats.pendingLength,ground:heightAt(...point),contacts:probes.map(p=>({pavement:crossingTop(...p),railTop:built.railTop(...p)}))};
  }));
  const crossingReceipts=[];
- for(const way of crossingWater){
-  const supported=way.bridges.every(id=>streetStats.some(w=>w.name.endsWith(' OSM '+id)&&w.shown>0&&!w.pending));
+ if(liucuoDeck)host.dataset.liucuoDeck=JSON.stringify(liucuoDeck);
+ for(const way of liucuoDeck?[...crossingWater,shashe]:crossingWater){
+  const supported=way===shashe||way.bridges.every(id=>streetStats.some(w=>w.name.endsWith(' OSM '+id)&&w.shown>0&&!w.pending));
   if(!supported)continue;
   const line=way.points.map(p=>geo(...p));
   const vertices=[],indices=[];
@@ -1769,6 +1774,7 @@ try{
    'station-'+s.parts[0].id,s.name+'車站',s.parts.some(p=>p.kind==='building')?'站房與月台輪廓，側移及高度示意':'雙月台輪廓，單線軌道、側移及高度示意',s.point,s.parts[0].bottom,Math.max(.58,s.span*1.12)]),
   ['wetland-east','右岸濕地東側','季節性水域示意，跨水構造待核實',walk?.links.find(l=>l.id===1028558094)&&geo(120.49179,22.44322),0,.94],
   ['pt75-level','屏75平交道','屏東線雙向路口，坡度示意',crossing?.entries[0].point.map((v,j)=>(v+crossing.entries[1].point[j])/2),0,.38],
+  ['liucuo-span','台27線劉厝橋','殺蛇溪局部，雙向合併，橋高及河寬示意',liucuoDeck?.center,liucuoDeck?heightAt(...liucuoDeck.center):0,.32],
   ['jiuru-span','台3線九如橋','武洛溪，河寬及橋高示意',geo(120.48864,22.72458),0,.66],
   ['donggang-office','東港鎮公所','建築輪廓，外觀示意',harborSource.receipt.find(x=>x.id==='929277203'&&x.placed)?.point,0,.45],
   ['fangshan-station','枋山車站','站房與雙月台，側移及高度示意',stationParts[0].point,JSON.parse(host.dataset.fangshanModels)[0].bottom,.8]

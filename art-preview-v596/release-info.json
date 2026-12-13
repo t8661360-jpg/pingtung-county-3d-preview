@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "2e6f06212a0b5567733fe95b2f4097f5465a1973",
-  "ci_run_id": 49151036773,
-  "browser_artifact_id": 16692671897,
+  "candidate_sha": "9fb99f97c913aa0f234da91f65256510a70ef341",
+  "ci_run_id": 49157707757,
+  "browser_artifact_id": 16695737318,
   "regression": {
-    "passed": 397,
+    "passed": 400,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Nanzhou and Zhenan now use four translated OSM platform footprints. Single display track, offsets and heights are illustrative. Station buildings still pending.",
-  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49151036773 completed successfully."
+  "note": "Highway 27 Liucuo Bridge: both OSM carriageways represented on a shared NLSC centerline over a local section of the Shashe River. Deck height, width, abutments and water width illustrative. Eight unrelated gaps remain.",
+  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49157707757 completed successfully."
 }

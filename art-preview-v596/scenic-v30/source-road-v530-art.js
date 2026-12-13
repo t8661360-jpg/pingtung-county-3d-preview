@@ -35,7 +35,7 @@ export function mountSourceRoads(scene,paths,defaults){
     const base=opts.heightAt(p[0],p[2]);
     if(Math.abs(p[1]-surface(p[0],p[2])-.008)<1e-7)p[1]=base-.005;
    }
-   if(bridge){
+   if(bridge||s.bridge){
     // A shallow closed slab, open below. Retain the same road top and edge paint.
     const lower=([x,y,z])=>[x,y-.009,z];
     addFaces(edge,edgeIndices,patch.triangles.map(t=>t.map(i=>lower(patch.vertices[i])).reverse()));
@@ -44,8 +44,18 @@ export function mountSourceRoads(scene,paths,defaults){
      const rail=p=>[p[0],p[1]+.005,p[2]];
      addFaces(edge,edgeIndices,[[rail(a),lower(a),rail(b)],[rail(b),lower(a),lower(b)]]);
     }
+    // Close the exposed ends of the embankments, never the channel between them.
+    for(const i of [0,6]){
+     if(!(i===0?s.abutStart:s.abutEnd))continue;
+     for(const j of [i,i+1]){
+      const a=lower(patch.vertices[j]),b=lower(patch.vertices[j+1]);
+      const foot=([x,y,z])=>[x,surface(x,z),z];
+      addFaces(edge,edgeIndices,[[a,foot(a),b],[b,foot(a),foot(b)]]);
+      edgeFaces+=2;
+     }
+    }
    }else addFaces(edge,edgeIndices,patch.skirts);
-   draped++;topFaces+=patch.triangles.length;paintFaces+=patch.markings.length;edgeFaces+=bridge?patch.triangles.length+8:patch.skirts.length;maxMidpointAdjustment=Math.max(maxMidpointAdjustment,patch.maxMidpointAdjustment);
+   draped++;topFaces+=patch.triangles.length;paintFaces+=patch.markings.length;edgeFaces+=(bridge||s.bridge)?patch.triangles.length+8:patch.skirts.length;maxMidpointAdjustment=Math.max(maxMidpointAdjustment,patch.maxMidpointAdjustment);
   }
   const join=sourceRoadJoins(result.segments,opts.clear,opts.clearPolygon);
   let fittedJoins=0,joinFaces=0,joinPaintFaces=0,unknownJoins=0,maxJoinMidpointAdjustment=0;
