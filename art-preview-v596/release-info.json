@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "31e0b4d17e406314a7b6170a93f812748125b922",
-  "ci_run_id": 49135438228,
-  "browser_artifact_id": 16685339605,
+  "candidate_sha": "4c664b20bb134bb42a2588f7f990c26b271051b0",
+  "ci_run_id": 49145339528,
+  "browser_artifact_id": 16690586169,
   "regression": {
-    "passed": 391,
+    "passed": 394,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Kanding, Jiadong and Jialu station buildings and five platforms use translated OSM outlines with original dimensions. Heights, track spacing and facades illustrative. Single display track retained.",
-  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49135438228 completed successfully."
+  "note": "Gaoshu and Xinyuan township offices use original OSM outlines. Highway 27 keeps its NLSC centerline with illustrative frontage widths and elevation. Building heights are illustrative. Eight road gaps remain.",
+  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49145339528 completed successfully."
 }

@@ -1,6 +1,7 @@
 import {kandingCrossings} from './kanding-crossings-v596.js';
 import {crossingWater} from './junction-streets-v596.js';
-import {fangshanLayout,hallInsideTown,stationSites,stationLayout} from './civic-footprints-v596.js';
+import {pt27Frontages} from './pt27-frontages-v596.js';
+import {districtHalls,fangshanLayout,hallInsideTown,stationSites,stationLayout} from './civic-footprints-v596.js';
 import {wetlandWalk,intakeAccess} from './bay-footway-v596.js';
 import {linbianPump} from './linbian-pump-v596.js';
 import {yingxia,bayCycleLink,cycleBasin} from './yingxia-v596.js';
@@ -1058,12 +1059,13 @@ try{
  const nationalSelection=selectNationalSurfacePaths(NATIONAL3_EDGES,geo,TRANSPORT_STYLE.roadFull/2);
 
  const expresswayPaths=expressways(geo),localStreets=junctionStreets(geo);
+ const frontages=pt27Frontages(geo,referencePaths.find(w=>w.route===27),districtHalls);
  const hallRoadEnvelope=routeFootprintIndex([...localStreets,...expresswayPaths,...bayRoads,...referencePaths,...hengchunSurfaces].map(w=>({...w,buffer:.012,kind:'hall-road'})));
  const harborFootprintCheck=(ring,source)=>{
   const g=footprintConflict(ring,harborRoadEnvelope),marketDistance=ringDistance(ring,waterfront.market),conflicts=[...g.conflicts];
   if(source.town){
    if(!hallInsideTown(ring,countyTowns.find(t=>t.id===source.town)?.shape,mapToWorld,inRing))conflicts.push('town-boundary-review');
-   conflicts.push(...footprintConflict(ring,hallRoadEnvelope).conflicts);
+   conflicts.push(...footprintConflict(ring,hallRoadEnvelope).conflicts.filter(c=>c!=='hall-road:台27線'||!frontages.supports(source)));
   }
   if(!Number.isFinite(marketDistance)||marketDistance<=.008)conflicts.push('market-original-polygon');
   for(const [i,f] of reserved.entries())if(pointRingDistance(f.point,ring)<=f.radius+.008)conflicts.push('reserved-site-'+i);
@@ -1150,9 +1152,14 @@ try{
  const existingRoadClear=makeRouteClearance([{points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.04},...finishedRoads.map((points,i)=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04})),{points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04}]);
  const roadPlans=[],buildingRoadClearance=sourceBuildingRoadClearance(harborSource.footprints,reserved);
  const buildingPolygonClear=ring=>buildingRoadClearance.polygonReasons(ring).length===0;
- const sourceClear=(x,z,r,sites=reserved)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&originalArt.footprints.every(f=>!buildingRoadClearance.blocks(f,x,z,r))&&sites.every(f=>!buildingRoadClearance.blocks(f,x,z,r));
+ const sourceClear=(x,z,r,sites=reserved,buildings=buildingRoadClearance)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&originalArt.footprints.every(f=>!buildings.blocks(f,x,z,r))&&sites.every(f=>!buildings.blocks(f,x,z,r));
  const sourceClearanceClasses=(x,z,r,sites=reserved)=>{const reasons=[];if(landAt(x,z)!=='main'||plotWet(x,z))reasons.push('water-or-outside-land');if(hydroCorridors.some(c=>c(x,z,r)))reasons.push('river-corridor');if(!existingRoadClear([x,z],r))reasons.push('existing-road-or-rail');if(originalArt.footprints.some(f=>buildingRoadClearance.blocks(f,x,z,r)))reasons.push('existing-object');if(sites.some(f=>buildingRoadClearance.blocks(f,x,z,r)))reasons.push('reserved-site');return reasons;};
- const sourceRoadStats=mountSourceRoads(sc,[...referencePaths,...hengchunSurfaces],{heightAt,refineClearance:3,onPlan:p=>roadPlans.push(p),classifyClearance:sourceClearanceClasses,clear:sourceClear,clearPolygon:buildingPolygonClear,classifyPolygon:buildingRoadClearance.polygonReasons});
+ const roadDefaults={heightAt,refineClearance:3,onPlan:p=>roadPlans.push(p),classifyClearance:sourceClearanceClasses,clear:sourceClear,clearPolygon:buildingPolygonClear,classifyPolygon:buildingRoadClearance.polygonReasons};
+ const pt27Checks=sourceBuildingRoadClearance(harborSource.footprints,reserved,frontages.margins);
+ const pt27Options={...roadDefaults,widthAt:frontages.widthAt,liftAt:frontages.liftAt,clear:(x,z,r)=>sourceClear(x,z,r,reserved,pt27Checks),
+  clearPolygon:p=>!pt27Checks.polygonReasons(p).length,classifyPolygon:pt27Checks.polygonReasons,onSurface:frontages.inspect};
+ const sourceRoadStats=mountSourceRoads(sc,[...referencePaths,...hengchunSurfaces],{...roadDefaults,forWay:name=>name==='台27線'?pt27Options:roadDefaults});
+ host.dataset.pt27Frontages=JSON.stringify(frontages.receipt());
  host.dataset.extraProvincial=JSON.stringify(EXTRA_PROVINCIAL.map(({name,route,lengthM,maxSampleDeviationM,points,status})=>({name,route,lengthM,maxSampleDeviationM,points:points.length,status})));
  host.dataset.sourceRoadSurfaces=JSON.stringify(sourceRoadStats.filter(v=>!hengchunReferences.some(h=>h.name===v.name)));
  host.dataset.hengchunRoadSurfaces=JSON.stringify(sourceRoadStats.filter(v=>hengchunReferences.some(h=>h.name===v.name)));
