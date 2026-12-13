@@ -316,15 +316,15 @@ try{
    await page.screenshot({path:'audit-output/screens/'+label+'-linbian-office.png',timeout:30000});
    await page.locator('#play-tools > summary').click();
    const sites=JSON.parse(status.stationModels);
-   assert.deepEqual(sites.map(s=>s.name),['崁頂','佳冬','加祿']);
-   assert.deepEqual(sites.map(s=>s.parts.length),[2,3,3]);
+   assert.deepEqual(sites.map(s=>s.name),['崁頂','南州','鎮安','佳冬','加祿']);
+   assert.deepEqual(sites.map(s=>s.parts.length),[2,2,2,3,3]);
    assert.ok(sites.every(s=>s.parts.every(p=>p.placed&&Math.abs(p.shift)<.081)));
    const stationParts=JSON.parse(status.fangshanModels);
    assert.deepEqual(stationParts.map(x=>x.id),['980070765','980070766','395071432']);
    assert.ok(stationParts.every(x=>x.placed&&Math.abs(x.shift)<.08));
    const waterCrossings=JSON.parse(status.crossingWater);
    assert.deepEqual(waterCrossings.map(w=>w.way),[1423877951,347958633,524135076]);
-   for(const id of ['station-530977645','station-530977657','station-564743107','wetland-east','pt75-level','kanding-stream','jiuru-span','fangshan-station','donggang-office']){
+   for(const id of ['station-1436786010','station-530977654','station-530977645','station-530977657','station-564743107','wetland-east','pt75-level','kanding-stream','jiuru-span','fangshan-station','donggang-office']){
     const before=await viewRevision();
     await clickGrouped(id+'-view');
     await waitView(before);
