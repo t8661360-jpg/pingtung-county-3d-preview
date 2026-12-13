@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "a744f3443c310844644d6cb3e4e3f9d698e2744d",
-  "ci_run_id": 49085003883,
-  "browser_artifact_id": 16664772447,
+  "candidate_sha": "c6cacca01425ac8e62af7dfa9395b7afe1f749c8",
+  "ci_run_id": 49088236911,
+  "browser_artifact_id": 16665454904,
   "regression": {
-    "passed": 375,
+    "passed": 378,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Restored the lagoon-side lane of Pengwan Boulevard Section 1 beside Highway 17. Opposite carriageway partially unresolved. Widths and heights illustrative. Walking limits unchanged.",
-  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49085003883 completed successfully."
+  "note": "Refined Highway 17 Chuantou Road using a derived midpoint between OSM carriageways. Both Pengwan Boulevard Section 1 parallel lanes now connected. Widths and heights illustrative. Walking limits unchanged.",
+  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49088236911 completed successfully."
 }

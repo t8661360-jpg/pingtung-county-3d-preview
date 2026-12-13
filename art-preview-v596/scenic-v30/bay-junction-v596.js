@@ -36,7 +36,7 @@ export function bayUnderpass(name){
  return [443173720,522538888,1014326535,1014326538].some(id=>name.endsWith(' OSM '+id));
 }
 
-// The lagoon-side carriageway parallels Highway 17 at Chuántóu Road.
+// Both carriageways parallel Highway 17 at Chuántóu Road.
 // In this window test the full strip and turn polygons against the actual
 // shoulder triangles. Keep the normal reservation on every other road.
 import {bounds,ringDistance} from './footprint-support-v566.js';
@@ -61,5 +61,16 @@ export function parallelShoulder(meshes,geo){
   minimum=Math.min(minimum,d);
   return true;
  }
- return {inside,clear,receipt:()=>({way:539567262,triangles:faces.length,minimum})};
+ return {inside,clear,receipt:()=>({ways:[539567262,171702744],triangles:faces.length,minimum})};
+}
+
+// Taper the lagoon-facing shoulder symbol to just beyond the asphalt.
+// World z increases southward. Preserve the opposite edge and all lane widths.
+export function chuantouShoulder(geo){
+ const [l,n]=geo(120.47949,22.458),[r,s]=geo(120.486075,22.455);
+ return ([x,z],edge)=>{
+  if(z<n||z>s||edge[1]<=z)return 1;
+  const t=Math.max(0,Math.min(1,(x-l)/.29,(r-x)/.29));
+  return 1-.165*t;
+ };
 }

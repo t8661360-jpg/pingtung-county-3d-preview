@@ -2,7 +2,7 @@ import {wetlandWalk,intakeAccess} from './bay-footway-v596.js';
 import {linbianPump} from './linbian-pump-v596.js';
 import {yingxia,bayCycleLink,cycleBasin} from './yingxia-v596.js';
 import {bayCrossing,bridgeFaces,sixthChannel} from './sankong-v596.js';
-import {bayJunction,bayUnderpass,parallelShoulder} from './bay-junction-v596.js';
+import {bayJunction,bayUnderpass,parallelShoulder,chuantouShoulder} from './bay-junction-v596.js';
 import {fangshanMouth} from './fangshan-mouth-model-v596.js';
 import {mountFangshanMouth} from './fangshan-mouth-art-v596.js';
 import {mountFirstBore} from './first-bore-art-v596.js';
@@ -309,7 +309,7 @@ try{
  const roadJunctions=[FENGGANG_MAIN_JUNCTION,geo(...SHUIDILIAO_JUNCTION),modelRoads.find(x=>x.name.startsWith('台26線')).points[0]];
  const arterialReport=addGroundedRoadFinish(sc,[finishedRoads[arterial]],(_,p)=>bridgeRise(...p),narrowed,{arterial:true,bridgeDeckAt:p=>Math.max(fangliaoOverpass.height(p),mouth596.rise(...p)),junctions:roadJunctions});
  host.dataset.fangliaoRoadSurface=sc.getObjectByName('道路連續表面-bridgeStructure')?'shared-ribbon':'missing';
- const otherRoadReport=addGroundedRoadFinish(sc,[...finishedRoads.filter((_,i)=>i!==arterial),dryTail],(_,p)=>Math.max(northRoadHeight(...p),projectedBridgeElevation(p,LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation(p,DONGGANG_PROVINCE1_BRIDGE,.57)),widthForRoad,{junctions:roadJunctions});
+ const otherRoadReport=addGroundedRoadFinish(sc,[...finishedRoads.filter((_,i)=>i!==arterial),dryTail],(_,p)=>Math.max(northRoadHeight(...p),projectedBridgeElevation(p,LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation(p,DONGGANG_PROVINCE1_BRIDGE,.57)),widthForRoad,{junctions:roadJunctions,shoulderEdge:chuantouShoulder(geo)});
  host.dataset.roadRibbonAudit=JSON.stringify([...arterialReport,...otherRoadReport]);
  // Render compact bridge supports only on the source-derived wet span. This
  // is an approximate county-side bridge approach, not the complete structure.
@@ -1154,7 +1154,7 @@ try{
   {points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04},
   ...finishedRoads.flatMap((points,i)=>roads[i].name.startsWith('台17線')?[]:[{points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04}])]);
  const bayStats=mountSourceRoads(sc,bayRoads,{...bayOptions,forWay:name=>{
-  if(parallel&&name.endsWith(' OSM 539567262')){
+  if(parallel&&/ OSM (539567262|171702744)$/.test(name)){
    const reasons=(x,z,r)=>bayOptions.classifyClearance(x,z,r).filter(k=>
     k!=='existing-road-or-rail'||!parallel.inside(x,z)||!otherRoadsClear([x,z],r));
    return {...bayOptions,clear:(x,z,r)=>!reasons(x,z,r).length,classifyClearance:reasons,
