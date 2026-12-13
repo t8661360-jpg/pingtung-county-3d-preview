@@ -98,7 +98,7 @@ export function addRailSleepers(scene,points){
  scene.add(mesh);
  return entries.length;
 }
-export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{arterial=false,bridgeDeckAt=()=>0,junctions=[]}={}){
+export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{arterial=false,bridgeDeckAt=()=>0,junctions=[],shoulderEdge=null}={}){
  const usable=paths.map(line=>renderRoadLine(line)).filter(x=>x.length>1),reports=[];
  const layers={shoulder:{pos:[],indices:[]},asphalt:{pos:[],indices:[]},edges:{pos:[],indices:[]},center:{pos:[],indices:[]},bridgeStructure:{pos:[],indices:[]},bridgeGuards:{pos:[],indices:[]}};
  const lerp=(a,b,t)=>a+(b-a)*t;
@@ -109,14 +109,17 @@ export function addGroundedRoadFinish(scene,paths,elevate=()=>0,widthAt=()=>1,{a
   const grade=line.map((p,i)=>elevate(line,p,i)),shell=line.map(p=>overpassShellSection(bridgeDeckAt(p)));
   const row=([a,b],i)=>{const p=line[i],half=Math.hypot(a[0]-b[0],a[1]-b[1])*.5,fit=Math.min(1,half/.58),lift=.35+.65*Math.min(1,Math.max(0,widthAt(line,p,i)));return {a,b,p,half,fit,lift,grade:grade[i],shell:shell[i]};};
   const at=(r,k,y)=>[lerp(r.a[0],r.b[0],(1+k)/2),r.grade+y*r.lift,lerp(r.a[1],r.b[1],(1+k)/2)];
-  const quad=(layer,a,b,l,r,y)=>{const o=layer.pos.length/3;layer.pos.push(...at(a,l,y),...at(a,r,y),...at(b,l,y),...at(b,r,y));layer.indices.push(o,o+2,o+1,o+1,o+2,o+3);};
+  // Only the outside of the shoulder can taper. Keep asphalt, lines and the center fixed.
+  const edge=(layer,r,k,y)=>at(r,layer===layers.shoulder&&shoulderEdge&&Math.abs(k)===1?
+   k*Math.max(.83,Math.min(1,shoulderEdge(r.p,k<0?r.a:r.b))):k,y);
+  const quad=(layer,a,b,l,r,y)=>{const o=layer.pos.length/3;layer.pos.push(...edge(layer,a,l,y),...edge(layer,a,r,y),...edge(layer,b,l,y),...edge(layer,b,r,y));layer.indices.push(o,o+2,o+1,o+1,o+2,o+3);};
   const patch=(layer,a,b,k0,k1,y0,y1)=>{const o=layer.pos.length/3;layer.pos.push(...at(a,k0,a.shell[y0]),...at(a,k1,a.shell[y1]),...at(b,k0,b.shell[y0]),...at(b,k1,b.shell[y1]));layer.indices.push(o,o+2,o+1,o+1,o+2,o+3);};
   const mixRow=(a,b,t)=>({a:a.a.map((v,i)=>lerp(v,b.a[i],t)),b:a.b.map((v,i)=>lerp(v,b.b[i],t)),grade:lerp(a.grade,b.grade,t),lift:lerp(a.lift,b.lift,t)});
   let d=0;
   const joinLayer=(layer,a,b,k,y)=>{
    // Both ends are centered on the same source vertex. Fill the outer bevel
    // with a triangle; never draw a diagonal across a missing source segment.
-   const center=at(a,0,y),u=at(a,k,y),v=at(b,k,y);
+   const center=at(a,0,y),u=edge(layer,a,k,y),v=edge(layer,b,k,y);
    const area=(u[0]-center[0])*(v[2]-center[2])-(u[2]-center[2])*(v[0]-center[0]);
    if(Math.abs(area)<1e-10)return;
    // Match the top-surface orientation for consistent lighting.

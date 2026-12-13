@@ -52,10 +52,14 @@ function joinTai1(stations){
  while(north.length>1&&Math.hypot(north.at(-1)[0]-shared[0],north.at(-1)[1]-shared[1])<.045)north.pop();
  return roundRoute([...north,...south],{radius:.68,keep:[...DONGGANG_PROVINCE1_BRIDGE,...FANG_LIAO_OVERPASS_W,fenggangJunction,capeJunction,geo(...SHUIDILIAO_JUNCTION)]});
 }
+// Between NLSC anchors 120.4739162 and 120.490389. Average the two
+// OSM carriageway latitudes at each eastbound vertex (490461478 v8,
+// 446835224 v12, © OpenStreetMap contributors, Taiwan 2026-12-11).
+export const chuantouMidline=[[120.4794901, 22.457683462], [120.4811289, 22.457163021], [120.481611, 22.457009762], [120.4825701, 22.456704942], [120.4826676, 22.45667396], [120.4836138, 22.456373984], [120.4845223, 22.456085882], [120.4846131, 22.456057714], [120.4860744, 22.455606226]];
 export const modelRoads=[...ROAD_SKETCH.map(({name,points})=>{
  const line=name.startsWith('台1線')?[...NORTHERN_ROAD_EXTENSIONS.tai1.points,...OFFICIAL_ROAD_PATCHES.tai1North.points.slice(3,-1),...DONGGANG_PROVINCE1.road,...FANG_LIAO_PROVINCE1]:
    name.startsWith('台26線')?HIGHWAY26:
-   name.startsWith('台17線')?[...NORTHERN_ROAD_EXTENSIONS.tai17.points.slice(0,-1),...OFFICIAL_ROAD_PATCHES.tai17North.points.slice(0,-1),...LINBIAN_ROAD.road,...OFFICIAL_ROAD_PATCHES.tai17South.points.slice(1)]:points;
+   name.startsWith('台17線')?[...NORTHERN_ROAD_EXTENSIONS.tai17.points.slice(0,-1),...OFFICIAL_ROAD_PATCHES.tai17North.points.slice(0,-1),...chuantouMidline,...LINBIAN_ROAD.road,...OFFICIAL_ROAD_PATCHES.tai17South.points.slice(1)]:points;
  const list=line.map(p=>geo(...p));
  return {name,points:name.startsWith('台1線')?joinTai1(line):name.startsWith('台17線')?roundRoute(list,{radius:.73,keep:[LINBIAN_ROAD_BRIDGE[0],LINBIAN_ROAD_BRIDGE.at(-1)]}):name.startsWith('台26線')?roundRoute(list,{radius:.3}):list};
  }),{name:'台9線｜楓港往南迴（已校對西段）',points:roundRoute(FENGGANG_ROADS.nine.map(p=>geo(...p)),{radius:.43,keep:[fenggangJunction]})}];

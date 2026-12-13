@@ -291,7 +291,10 @@ try{
    await page.locator('#play-tools > summary').click();
    const parallel=JSON.parse(status.bayParallel);
    const lagoonLane=JSON.parse(status.bayRoadSurfaces).find(r=>r.name.endsWith(' OSM 539567262'));
-   assert.ok(parallel.way===539567262&&parallel.triangles>0&&parallel.minimum>.008);
+   assert.deepEqual(parallel.ways,[539567262,171702744]);
+   assert.ok(parallel.triangles>0&&parallel.minimum>.008);
+   const opposite=JSON.parse(status.bayRoadSurfaces).find(r=>r.name.endsWith(' OSM 171702744'));
+   assert.ok(opposite.shownLength>9.93&&opposite.pending===0&&opposite.rejectedJoins===0);
    assert.ok(lagoonLane.shownLength>9.89&&lagoonLane.pending===0&&lagoonLane.rejectedJoins===0);
    const beforeParallel=await viewRevision();
    await clickGrouped('bay-parallel-view');
