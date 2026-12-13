@@ -222,6 +222,14 @@ try{
    assert.ok(eastDecks.slice(0,4).every(d=>d.length>.13&&d.length<.33&&d.sections>=10));
    assert.ok(eastDecks.slice(4).every(d=>d.length>.09&&d.length<.094&&d.sections===7));
    assert.equal(Number(status.sixthChannel),38);
+   const intake=JSON.parse(status.intakeSite);
+   assert.deepEqual(intake,{id:887892474,faces:17,points:24,wetPoints:0,bridge:3});
+   const beforeIntake=await viewRevision();
+   await clickGrouped('intake-view');
+   await waitView(beforeIntake);
+   assert.ok(Number((await page.locator('#world').getAttribute('data-camera-position')).split(',')[1])>.1,'intake camera above water');
+   await page.screenshot({path:'audit-output/screens/'+label+'-intake.png',timeout:30000});
+   await page.locator('#play-tools > summary').click();
    const paths=JSON.parse(status.wetlandPaths);
    assert.deepEqual(paths.links,[1028558091,1028558092,1028558093,1028558095,1028558096,1028558098]);
    assert.equal(paths.areas.length,6);

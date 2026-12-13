@@ -1,3 +1,4 @@
+import {dapengLagoon} from '../scenic-v30/dapeng-lagoon-model.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {geo} from '../scenic-v30/county-geography.js';
@@ -6,7 +7,7 @@ import {planSourceRoad} from '../scenic-v30/source-road-v530.js';
 import {bayCrossing} from '../scenic-v30/sankong-v596.js';
 import {bayCycleLink,cycleBasin} from '../scenic-v30/yingxia-v596.js';
 import {wetlandWalk} from '../scenic-v30/bay-footway-v596.js';
-import {inRing,segmentRingDistance,ringDistance} from '../scenic-v30/footprint-support-v566.js';
+import {inRing,segmentDistance,segmentRingDistance,ringDistance} from '../scenic-v30/footprint-support-v566.js';
 const heightAt=()=>0,clear=()=>true;
 const roads=[539567262,1274413049,1274413051,171702744].map(id=>{
  const w=sourceLayers.bay.find(w=>w.id===id);
@@ -49,5 +50,26 @@ test('six seasonal basin footprints stay separate and clear full trail widths',(
   for(const line of [path,branch,...links.map(l=>l.points)]){
    for(let i=1;i<line.length;i++)assert.ok(segmentRingDistance(line[i-1],line[i],ring)>.003);
   }
+ }
+});
+test('pond circuit closes across the intake bridge and joins the existing wetland access',()=>{
+ const bay=dapengLagoon(geo);
+ const {path,intakeSite:{loop,short,cross,canal,sideWalls}}=wetlandWalk(geo,heightAt,bike,decks,bay.water);
+ assert.deepEqual(path[0],loop[9]);
+ assert.deepEqual(loop[0],short.at(-1));
+ assert.deepEqual(loop.at(-1),short[0]);
+ assert.deepEqual(cross,[loop[12],loop[6]]);
+ assert.deepEqual(sideWalls.map(w=>w[1]),[short[2],short[1]]);
+ assert.equal(segmentDistance(short[1],short[2],...canal),0);
+ assert.ok(bay.water(...canal[0])&&!bay.water(...canal[1]));
+});
+test('all pond path edges clear the restored shoreline and intake pond',()=>{
+ const bay=dapengLagoon(geo);
+ const {loop,cross,short,pond}=wetlandWalk(geo,heightAt,bike,decks,bay.water).intakeSite;
+ assert.equal(loop.length,24);
+ assert.equal(pond.length,19);
+ for(const line of [loop,cross,short])for(let i=1;i<line.length;i++){
+  assert.ok(segmentRingDistance(line[i-1],line[i],bay.outline)>.003);
+  assert.ok(segmentRingDistance(line[i-1],line[i],pond)>.003);
  }
 });
