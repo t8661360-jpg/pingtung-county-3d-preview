@@ -26,7 +26,7 @@ try{
    await page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#world')?.dataset.previewStatus),null,{timeout:150000});
    const status=await page.locator('#world').evaluate(e=>({...e.dataset}));
    assert.equal(status.previewStatus,'ready');const wm=JSON.parse(status.waterRippleMaterial);assert.equal(wm.mode,'two-direction-visual-normal-v592');assert.ok(wm.compiledPrograms>=1&&Number.isFinite(wm.seconds));assert.equal(wm.maxSlope,.093);assert.deepEqual(wm.fadeFootprint,[.10,.48]);assert.equal(wm.maxRoughnessDelta,.055);assert.equal(wm.geometryChanged,false);assert.equal(wm.collisionChanged,false);assert.equal(wm.weatherObserved,false);recordContact('seaMaterial',wm);const fd=JSON.parse(status.forestDetailMaterial);assert.equal(fd.mode,'rotated-warped-class-gated-canopy-v596');assert.equal(fd.size,256);assert.equal(fd.cells,20);assert.equal(fd.period,8);assert.equal(fd.bytes,262144);assert.ok(fd.compiledPrograms>=1);assert.equal(fd.forestTextureLookups,1);assert.equal(fd.cropEdgeAntialias,true);assert.equal(fd.extraMeshes,0);assert.equal(fd.sourceClassificationChanged,false);assert.equal(fd.geometryChanged,false);assert.equal(fd.surveyedTrees,false);recordContact('forestDetailMaterial',fd);const cv=JSON.parse(status.coverTransition);assert.equal(cv.mode,'dry-cover-visual-transition-v590');assert.equal(cv.sourceCells,88000);assert.equal(cv.dryCells,47040);assert.equal(cv.protectedCells,40960);assert.equal(cv.blendedCells,8974);assert.equal(cv.mix,.36);assert.equal(cv.neighbourRadius,1);assert.equal(cv.sourceGridUnchanged,true);assert.equal(cv.waterAndNoDataTexelsUnchanged,true);assert.equal(cv.geographyChanged,false);assert.equal((await page.locator('#build-version').textContent()).trim(),candidate.hud);assert.equal(status.dsmQaState,undefined);assert.equal(await page.locator('#dsm-sample-focus').count(),0);const strata=JSON.parse(status.dioramaStrata);assert.equal(strata.meshes,Number(status.connectedLandmasses));assert.ok(strata.sideVertices>0);assert.equal(strata.extraMeshes,0);assert.equal(strata.physicalDatumChanged,false);assert.equal(status.sessionMode,'player');assert.equal(status.sessionStorageMode,'persistent-player');assert.equal(await page.locator('#county-qa-isolation').count(),0);
-   const harborModels=JSON.parse(status.harborSourceBuildings);assert.equal(harborModels.length,3);assert.equal(new Set(harborModels.map(x=>x.id)).size,3);for(const x of harborModels){assert.ok(x.source&&x.sourceVertices>=4);assert.equal(x.geometry.mode,'exact-source-ring');assert.ok(Number.isFinite(x.geometry.marketDistance));if(x.placed){assert.equal(x.geometry.ok,true);assert.ok(x.geometry.marketDistance>.008);assert.equal(x.supportMode,'exact-ring-and-physical-dry-support');}if(x.placed){assert.equal(x.offset,0);assert.ok(x.foundationSamples>0&&x.cellSamples>0);}else assert.ok(x.reason);}const donggangDeck=JSON.parse(status.waterfrontGeometry).donggangBridgeFootprint;assert.equal(donggangDeck.id,'1080860702');assert.equal(donggangDeck.vertices,6);
+   const harborModels=JSON.parse(status.harborSourceBuildings);assert.equal(harborModels.length,4);assert.equal(new Set(harborModels.map(x=>x.id)).size,4);for(const x of harborModels){assert.ok(x.source&&x.sourceVertices>=4);assert.equal(x.geometry.mode,'exact-source-ring');assert.ok(Number.isFinite(x.geometry.marketDistance));if(x.placed){assert.equal(x.geometry.ok,true);assert.ok(x.geometry.marketDistance>.008);assert.equal(x.supportMode,'exact-ring-and-physical-dry-support');}if(x.placed){assert.equal(x.offset,0);assert.ok(x.foundationSamples>0&&x.cellSamples>0);}else assert.ok(x.reason);}const donggangDeck=JSON.parse(status.waterfrontGeometry).donggangBridgeFootprint;assert.equal(donggangDeck.id,'1080860702');assert.equal(donggangDeck.vertices,6);
    const lighthouse=JSON.parse(status.lighthousePlacement);assert.deepEqual(lighthouse.reference.at,[120.8526666667,21.90225]);assert.deepEqual(lighthouse.point,lighthouse.anchor);assert.equal(lighthouse.offset,0);assert.equal(lighthouse.modelGrounded,lighthouse.placed);if(lighthouse.placed){assert.ok(lighthouse.foundationSamples>0&&lighthouse.cellSamples>0&&lighthouse.maxGap<=.14);assert.equal(lighthouse.mode,'fixed-source-anchor');const w=lighthouse.worldReceipt;assert.equal(w.ok,true);assert.equal(w.mode,'actual-plinth-world-vertices');assert.equal(w.bottomCorners.length,4);assert.equal(w.topCorners.length,4);assert.ok(w.positionError<=2e-5&&w.cornerError<=2e-5&&w.verticalError<=2e-5);assert.ok(w.maxGap<=.14002&&w.maxIntrusion<=2e-5&&w.groundSamples>0);assert.equal(w.skirtTriangles,w.expectedSkirtTriangles);assert.equal(w.skirtVertices,w.expectedSkirtVertices);}else{assert.ok(lighthouse.reason);assert.ok(!lighthouse.worldReceipt?.ok);}const lighthouseEntry=JSON.parse(status.v541Places).find(e=>e.id==='eluanbi');assert.deepEqual(lighthouseEntry.point,lighthouse.anchor);assert.equal(lighthouseEntry.placed,lighthouse.placed);
    const gate=JSON.parse(status.donggangGatewayPlacement);assert.deepEqual(gate.point,gate.anchor);if(gate.placed){assert.equal(gate.offset,0);assert.ok(gate.foundationSamples>0);}else assert.ok(gate.reason);assert.equal(status.donggangGateway,String(gate.placed));
    const bayArt=JSON.parse(status.dapengBridgeArt);assert.equal(bayArt.mastFeet,2);assert.equal(bayArt.cables,9);assert.ok(bayArt.deckSideFaces>0);assert.equal(bayArt.engineeringSurvey,false);
@@ -198,14 +198,15 @@ try{
    assert.equal(status.countyFerryArt,'rail-and-bridge-lights');
    assert.equal(status.landscapeMode,'geographic-review');
    const portal=JSON.parse(status.portalArt);
-   const {opening,crown,scale,coverDepth,linerStart,linerEnd,linerSections}=portal;
-   assert.ok([opening,crown,scale,coverDepth,linerStart,linerEnd,linerSections].every(Number.isFinite),'portal geometry diagnostics are finite');
-   assert.ok(scale>0&&scale<=1);
+   const {opening,spring,crown,scale,coverDepth,linerStart,linerEnd,linerSections}=portal;
+   assert.ok([opening,spring,crown,scale,coverDepth,linerStart,linerEnd,linerSections].every(Number.isFinite),'portal geometry diagnostics are finite');
+   assert.equal(scale,style.railScale);
+   assert.ok(Math.abs(opening-.116)<1e-8&&Math.abs(crown-.289)<1e-8);
    const halfTrain=.55*scale,trainTop=(2.05*1.015+.26)*scale;
    assert.ok(halfTrain<opening*.98,'scaled train fits inner sleeve width');
-   const clearanceAtEdge=(.94+(crown-.94)*Math.sqrt(1-(halfTrain/(opening*.98))**2))*.99;
+   const clearanceAtEdge=(spring+(crown-spring)*Math.sqrt(1-(halfTrain/(opening*.98))**2))*.99;
    assert.ok(trainTop<clearanceAtEdge,'nominal scaled train envelope fits inner arch at its outer edge');
-   assert.ok(Math.abs(linerStart-(coverDepth+.12))<1e-9,'liner starts at rear of arch');
+   assert.ok(Math.abs(linerStart-(coverDepth+.046))<1e-9,'liner starts at rear of arch');
    assert.ok(linerEnd>linerStart+2.5&&Number.isInteger(linerSections)&&linerSections>=7,'continuous sleeve section coverage');
    // Nominal model dimensions are not a mesh occlusion or survey test;
    // keep the same screenshot views for visual review.
@@ -294,6 +295,20 @@ try{
    assert.equal(deckBands.linked,4);
    assert.equal(deckBands.groundOnlyPending,4);
    assert.equal(deckBands.pendingAfterTies,0);
+   const hall=harborModels.find(x=>x.id==='929277203');
+   assert.ok(hall.placed&&hall.sourceVertices===12&&hall.offset===0);
+   const stationParts=JSON.parse(status.fangshanModels);
+   assert.deepEqual(stationParts.map(x=>x.id),['980070765','980070766','395071432']);
+   assert.ok(stationParts.every(x=>x.placed&&Math.abs(x.shift)<.08));
+   const waterCrossings=JSON.parse(status.crossingWater);
+   assert.deepEqual(waterCrossings.map(w=>w.way),[1423877951,347958633,524135076]);
+   for(const id of ['kanding-stream','jiuru-span','fangshan-station','donggang-office']){
+    const before=await viewRevision();
+    await clickGrouped(id+'-view');
+    await waitView(before);
+    await page.screenshot({path:'audit-output/screens/'+label+'-'+id+'.png',timeout:30000});
+    await page.locator('#play-tools > summary').click();
+   }
    const beforeDeck=await viewRevision();
    await clickGrouped('bay-deck-view');
    await waitView(beforeDeck);
@@ -327,8 +342,9 @@ try{
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-fangshan-first.png',timeout:30000});
    await page.locator('#play-tools > summary').click();
+   const beforePortal=await viewRevision();
    await clickGrouped('fangshan-rail-view');
-   await page.waitForTimeout(1200);
+   await waitView(beforePortal);
    await page.screenshot({path:'audit-output/screens/'+label+'-fangshan-portal.png',timeout:30000});
    await page.locator('#play-tools > summary').click();
    await setDev(true);await clickGrouped('audit-reference');

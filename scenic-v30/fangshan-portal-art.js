@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {TRANSPORT_STYLE} from './unified-transport-scale.js?v=v537';
 import {sampleRoute} from './county-world-model.js';
 import {geo} from './county-geography.js?v=v579';
 import {portalFrame} from './fangshan-rail-continuation.js?v=20261205-fangshan-continuation';
@@ -11,7 +12,11 @@ export function addFangshanRailEntry(scene,route,portalAt){
   throw Error('Fangshan west portal does not match the game track');
  const renderEnd=p.length-.08;
  const group=new T.Group();group.name='枋山以東南迴線入山口（遊戲縮景）';group.rotation.y=p.heading;group.position.set(p.x,0,p.z);scene.add(group);
- const throat=.58,opening=.78,spring=.94,crown=1.76;
+ // Match the first bore at the current train scale, preserving the OSM west end.
+ const miniatureScale=TRANSPORT_STYLE.railScale;
+ const opening=1.16*miniatureScale,spring=1.73*miniatureScale,crown=spring+opening;
+ const front=p.front,throat=front+.018,linerStart=front+.064;
+
  const shadow=new T.Shape();
  shadow.moveTo(-opening,-.05);shadow.lineTo(opening,-.05);shadow.lineTo(opening,spring);
  shadow.absellipse(0,spring,opening,crown-spring,0,Math.PI,false,0);
@@ -20,7 +25,7 @@ export function addFangshanRailEntry(scene,route,portalAt){
  // V5.14: cover the previously exposed interval between the arch and
  // interior sleeve. This is a miniature material/mesh correction, not a
  // surveyed tunnel cross-section. Keep the source route and rail height.
- const linerStart=throat+.12,linerEnd=3.51;
+ const linerEnd=3.51;
  // Lift the floor just above the meadow, below the sleepers. Fade into the bore.
  const floorStart=p.front,floorEnd=darkness.position.z,floorLength=floorEnd-floorStart;
  const interiorFloor=new T.Mesh(new T.PlaneGeometry(opening*1.96,floorLength),new T.MeshStandardMaterial({vertexColors:true,roughness:1}));
@@ -46,18 +51,10 @@ export function addFangshanRailEntry(scene,route,portalAt){
  // An explicitly miniature engineered portal, not an as-built architectural survey.
  // The opening must clear the scaled train; the outer arch is embedded in the
  // same fitted mountain, rather than a decorative freestanding tunnel box.
- const rimWidth=.16,outer=opening+rimWidth,outerTop=crown+rimWidth;
- const rimShape=new T.Shape();
- rimShape.moveTo(-outer,-.045);rimShape.lineTo(outer,-.045);
- rimShape.lineTo(outer,spring);
- rimShape.absellipse(0,spring,outer,outerTop-spring,0,Math.PI,false,0);
- rimShape.lineTo(-outer,-.045);rimShape.closePath();
- const bore=new T.Path();bore.moveTo(-opening,-.055);bore.lineTo(-opening,spring);
- bore.absellipse(0,spring,opening,crown-spring,Math.PI,0,true,0);
- bore.lineTo(opening,-.055);bore.closePath();rimShape.holes.push(bore);
+ const rimWidth=.026,outer=opening+rimWidth,outerTop=crown+rimWidth;
  // Open-bottom ring made from a consistent arch strip: no threshold across the track.
  const profile=intrados.getPoints(40),rimV=[],rimI=[];
- for(const z of [throat-.07,throat+.12])for(const v of profile){
+ for(const z of [front,linerStart])for(const v of profile){
    const nx=v.y<spring?(v.x<0?-1:1):v.x/opening;
    const ny=v.y<spring?0:(v.y-spring)/(crown-spring);
    const n=Math.hypot(nx,ny)||1;
@@ -78,8 +75,22 @@ export function addFangshanRailEntry(scene,route,portalAt){
   const world=(x,z)=>[p.x+x*cos+z*sin,p.z-x*sin+z*cos];
   const yAt=(f,x,z)=>f(...world(x,z));
   const paint=new T.Color('#a9b878'), grass=new T.Color('#739551'), upper=new T.Color('#305f47'), cutShade=new T.Color('#8e8876'), c=new T.Color();
-  const span=91,slices=[-3.10,-2.85,-2.60,-2.35,-2.10,-1.85,-1.60,-1.35,-1.10,-.85,-.60,-.36,-.14,-.065,.08,.25,.45,.56,.61,.645,.68,.72,.77,.82,.86,.91,1.16,1.42,1.67,1.92,2.20,2.50,2.86,3.22,3.59,3.99,4.41,4.85,5.30,5.77,6.29,6.83,7.49,8.5,9.75,11,12.4,14,15.8,17.6,20,22,24];
-  const n=span,t=Array.from({length:n},(_,i)=>T.MathUtils.lerp(-4.20,4.42,i/(span-1)));
+  const slices=[-3.10,-2.85,-2.60,-2.35,-2.10,-1.85,-1.60,-1.35,-1.10,-.85,-.60,-.36,-.14,-.065,.08,.25,.38,.44,.48,.50,.51,.52,.53,.54,.55,.56,.57,.58,.59,.60,.61,.645,.68,.72,.77,.82,.86,.91,1.16,1.42,1.67,1.92,2.20,2.50,2.86,3.22,3.59,3.99,4.41,4.85,5.30,5.77,6.29,6.83,7.49,8.5,9.75,11,12.4,14,15.8,17.6,20,22,24];
+  // Give the narrow arch its own dense cut, keeping the outer terrain grid.
+  const t=Array.from({length:91},(_,i)=>T.MathUtils.lerp(-4.20,4.42,i/90)).filter(x=>Math.abs(x)>.34);
+  for(let i=-32;i<=32;i++)t.push(i*.01);
+  t.sort((a,b)=>a-b);
+  const n=t.length;
+  // Track the curved approach, not the straight axis extended out of the bore.
+  const approachLine=route.points.map(([x,z])=>[(x-p.x)*cos-(z-p.z)*sin,(x-p.x)*sin+(z-p.z)*cos])
+   .filter(([x,z])=>Math.abs(x)<2&&z>=-4&&z<=.52);
+  function lateralToRail(x,z){
+   for(let i=1;i<approachLine.length;i++){
+    const [u,v]=approachLine[i-1],[a,b]=approachLine[i];
+    if(v<=z&&z<=b&&b>v)return Math.abs(x-u-(a-u)*(z-v)/(b-v));
+   }
+   return Math.abs(x);
+  }
   const surface=(x0,z)=>{
    const f=T.MathUtils.smoothstep(z,0,7.5),x=x0*(1+1.16*f);
    const side=Math.abs(x0);
@@ -99,22 +110,22 @@ export function addFangshanRailEntry(scene,route,portalAt){
    const shoulderEdge=T.MathUtils.smoothstep(side,.65,2.5);
    const flankShift=-1.95*shoulderEdge;
    const harmonic=.34*Math.sin(x0*.89)+.12*Math.sin(x0*1.97);
-   const start=throat-.36+flankShift+harmonic;
+   const start=throat-.14+flankShift+harmonic;
    const centerShift=.78*T.MathUtils.smoothstep(z,.1,5)+.21*Math.sin((z-1)*.48);
    const lateral=Math.abs(x0-centerShift);
    const tail=T.MathUtils.smoothstep(z,8.8,24);
    const width=T.MathUtils.lerp(3.65,4.15,f);
    const lateralGrade=Math.pow(Math.max(0,1-(lateral/width)**2),1.5);
-   const shoulder=(2.02+.16*Math.cos(x0*.78+z*.29)+.31*f)*lateralGrade*(1-.85*tail);
+   const shoulder=(.86+1.16*T.MathUtils.smoothstep(z,.50,3.3)+.16*Math.cos(x0*.78+z*.29)+.31*f)*lateralGrade*(1-.85*tail);
    // Maintain the curved bore clearance only while the train is visible,
    // without extending a flat roof-width plateau into the higher ridge.
-   const saveArch=(z<3.70&&Math.abs(x)<outer+.17)?(spring+(outerTop-spring)*Math.sqrt(Math.max(0,1-(x/(outer+.10))**2))+.10)*(1-T.MathUtils.smoothstep(z,2.78,3.70)):0;
+   const saveArch=(z<3.70&&Math.abs(x)<outer+.06)?(spring+(outerTop-spring)*Math.sqrt(Math.max(0,1-(x/(outer+.035))**2))+.055)*(1-T.MathUtils.smoothstep(z,2.78,3.70)):0;
    const blendRadius=.22,diff=Math.abs(shoulder-saveArch);
    const roll=Math.max(blendRadius-diff,0)/blendRadius;
    const cover=(Math.max(shoulder,saveArch)+roll*roll*blendRadius*.25+.055*Math.sin(z*.92+x0*1.06))*T.MathUtils.smoothstep(z,start,start+1.67+1.24*shoulderEdge);
    const k=.16,d=Math.abs(approach-cover);
    const w=Math.max(k-d,0)/k;
-   const faceBacking=saveArch*T.MathUtils.smoothstep(z,throat-.10,throat+.10);
+   const faceBacking=saveArch*T.MathUtils.smoothstep(z,front+.005,linerStart-.005);
    const core=Math.max(approach,cover,faceBacking)+w*w*k*.25*T.MathUtils.smoothstep(z,-1,.6);
    // Blend to exactly the common terrain at the rectangular grid edge.
    // The bore and its opening remain fully opaque and physically unchanged.
@@ -122,7 +133,8 @@ export function addFangshanRailEntry(scene,route,portalAt){
    const opacity=T.MathUtils.smoothstep(apronSeam,0,1.1);
    const texture=.055*Math.sin(x0*4.8+z*1.7)*Math.sin(z*3.5-x0*2.1)+.028*Math.sin(x0*9.2+z*4.1);
    const y=T.MathUtils.lerp(source,Math.max(0,core+texture*T.MathUtils.smoothstep(core,.3,1.2)*T.MathUtils.smoothstep(Math.abs(x0),outer+.10,outer+.65)),opacity);
-   return [x,y,opacity];
+   const blend=z<=front?T.MathUtils.smoothstep(lateralToRail(x,z),.14,.5):1;
+   return [x,y*blend,opacity];
   };
   // Keep all of the inner back face below the local visible hillside.
   // Scaling a solid panel up would put the top edge outside the terrain.
@@ -146,7 +158,7 @@ export function addFangshanRailEntry(scene,route,portalAt){
   const slot=(x,y,z)=>{
    const arch=spring+(crown-spring)*Math.sqrt(Math.max(0,1-(x/opening)**2));
    const localCeiling=arch*(1-T.MathUtils.smoothstep(z,2.63,3.28));
-   return Math.max(Math.abs(x)-opening*.984,throat-1.05-z,z-3.27,y-localCeiling);
+   return Math.max(Math.abs(x)-opening*.984,front-.025-z,z-3.27,y-localCeiling);
   };
   const cuts=new Map();
   function cut(a,b){
@@ -192,5 +204,5 @@ export function addFangshanRailEntry(scene,route,portalAt){
   terrainHeight.receipt=indexed.receipt;
   return terrainHeight;
  }
- return {fittedShoulders,opening,crown,miniatureScale:.62,linerStart,linerEnd,linerSectionCount:linerSections.length,coverDepth:throat,renderEnd,point:[p.x,p.z],direction:p.heading,approach:[-10*Math.sin(p.heading)-5*Math.cos(p.heading),-10*Math.cos(p.heading)+5*Math.sin(p.heading)]};
+ return {fittedShoulders,opening,crown,miniatureScale,spring,linerStart,linerEnd,linerSectionCount:linerSections.length,coverDepth:throat,renderEnd,point:[p.x,p.z],direction:p.heading,approach:[-2.6*Math.sin(p.heading)+.54*Math.cos(p.heading),-2.6*Math.cos(p.heading)-.54*Math.sin(p.heading)]};
 }

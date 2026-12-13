@@ -139,6 +139,6 @@ import {streets} from './junction-streets-v596.js';
 export function junctionStreets(geo){
  const bayIds=new Set(sourceLayers.bay.map(w=>w.id));
  return streets.filter(w=>!bayIds.has(w.id)).map(w=>({
-  nodes:w.nodes,name:w.name+' OSM '+w.id,points:w.points.map(p=>geo(...p)),halfWidth:.016,buffer:.04
+  nodes:w.nodes,bridge:w.bridge===true,name:w.name+' OSM '+w.id,points:w.points.map(p=>geo(...p)),halfWidth:.016,buffer:.04
  }));
 }

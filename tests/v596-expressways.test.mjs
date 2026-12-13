@@ -62,7 +62,7 @@ test('all outer ramp nodes match actual local street vertices without duplicatin
  });
  assert.equal(ends.size,0);
  const rendered=junctionStreets(geo);
- assert.equal(rendered.length,51);
+ assert.equal(rendered.length,68);
  assert.ok(!rendered.some(r=>r.name.endsWith(' OSM 308058455')));
 });
 test('both Jiuru Road carriageways pass continuously under the freeway',()=>{
@@ -80,5 +80,49 @@ test('both National 3 terminal nodes descend to the exact bay road ends',()=>{
   const point=sourceLayers.bay.find(w=>w.id===way).points.at(i);
   assert.deepEqual(n.p,geo(...point));
   assert.equal(n.y,.052);
+ }
+});
+import {crossingWater} from '../scenic-v30/junction-streets-v596.js';
+import {segmentDistance,segmentRingDistance,ringDistance} from '../scenic-v30/footprint-support-v566.js';
+import {fangshanLayout,fangshanSources,townHall} from '../scenic-v30/civic-footprints-v596.js';
+import {railwayPoints} from '../scenic-v30/county-geography.js';
+import {distanceToRoute} from '../scenic-v30/county-world-model.js';
+
+test('PT75 and Highway 3 approaches retain shared nodes and endpoints in each direction',()=>{
+ for(const ids of [[224120459,923366729,1423877959,1423877960,224120466],
+  [224120467,1423877958,1423877957,224120461],
+  [524135068,524135073,524135072,348128063,502057207,348128062],
+  [502057195,505818412,505818411,524135075,524135074,524135071]]){
+  const chain=ids.map(id=>streets.find(s=>s.id===id));
+  for(let i=1;i<chain.length;i++){
+   assert.equal(chain[i-1].nodes.at(-1),chain[i].nodes[0]);
+   assert.deepEqual(chain[i-1].points.at(-1),chain[i].points[0]);
+  }
+ }
+});
+test('six tagged spans cross their respective waterway centerlines',()=>{
+ assert.deepEqual(crossingWater.map(w=>w.points.length),[6,73,29]);
+ for(const w of crossingWater){
+  const line=w.points.map(p=>geo(...p));
+  assert.equal(w.bridges.length,2);
+  for(const id of w.bridges){
+   const span=junctionStreets(geo).find(r=>r.name.endsWith(' OSM '+id));
+   assert.ok(span.bridge);
+   assert.ok(line.slice(1).some((b,i)=>segmentDistance(span.points[0],span.points.at(-1),line[i],b)<1e-8),String(id));
+  }
+ }
+});
+test('Fangshan platforms and station preserve source dimensions and clear rail',()=>{
+ const parts=fangshanLayout(geo,railwayPoints,distanceToRoute);
+ assert.deepEqual(parts.map(p=>p.ring.length),[4,4,12]);
+ assert.equal(townHall.ring.length,12);
+ assert.equal(parts[0].shift,parts[2].shift);
+ assert.ok(parts[0].shift>0&&parts[1].shift<0);
+ for(const [i,p] of parts.entries()){
+  const src=fangshanSources[i].ring.map(q=>geo(...q));
+  const delta=p.ring[0].map((x,j)=>x-src[0][j]);
+  for(const [k,q] of p.ring.entries())assert.ok(q.every((v,j)=>Math.abs(v-src[k][j]-delta[j])<1e-8));
+  for(const [k,b] of railwayPoints.entries())if(k)assert.ok(segmentRingDistance(railwayPoints[k-1],b,p.ring)>.077);
+  for(const other of parts.slice(i+1))assert.ok(ringDistance(p.ring,other.ring)>0);
  }
 });

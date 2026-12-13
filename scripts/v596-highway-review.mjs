@@ -31,7 +31,7 @@ export function checkHighways(status){
  assert.deepEqual(JSON.parse(status.venueHighwayConflicts),[]);
  assert.equal(JSON.parse(status.venueLayouts).flatMap(v=>v.ids??[]).length,12);
  const streets=JSON.parse(status.junctionStreets);
- assert.equal(streets.length,51);
+ assert.equal(streets.length,68);
  assert.ok(streets.every(s=>Math.abs(s.shownLength+s.pendingLength-s.sourceLength)<1e-6));
  const jiuru=streets.filter(s=>s.name.startsWith('九如路三段 OSM '));
  assert.equal(jiuru.length,8);
