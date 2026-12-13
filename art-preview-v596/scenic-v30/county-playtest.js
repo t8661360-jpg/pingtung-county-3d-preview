@@ -1,4 +1,4 @@
-import {wetlandWalk} from './bay-footway-v596.js';
+import {wetlandWalk,intakeAccess} from './bay-footway-v596.js';
 import {linbianPump} from './linbian-pump-v596.js';
 import {yingxia,bayCycleLink,cycleBasin} from './yingxia-v596.js';
 import {bayCrossing,bridgeFaces,sixthChannel} from './sankong-v596.js';
@@ -1182,6 +1182,7 @@ try{
  const pump=linbianPump(geo,heightAt);
  const cycleLink=bayCycleLink(geo,heightAt);
  const walk=wetlandWalk(geo,heightAt,cycleLink,allDecks,bayLand.water);
+ const access=walk&&intakeAccess(geo,heightAt,walk.intakeSite.loop,cycleLink,roadPlans);
  if(pavilion&&host.dataset.sixthChannel){
   const vertices=[],colors=[];
   const cycleFaces=[];
@@ -1194,6 +1195,10 @@ try{
    cycleFaces.push(...cycleLink.faces);
    if(walk){
     cycleFaces.push(...walk.faces);
+    if(access){
+     cycleFaces.push(...access.faces);
+     host.dataset.intakeAccess=JSON.stringify(access.strips.map(s=>s[1]));
+    }
     const areas=[];
     for(const {id,ring} of walk.basins){
      const tris=T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(...p)),[]);
@@ -1290,7 +1295,7 @@ try{
   originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.12)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
  originalArt.footprints.push(...coverArt.footprints);
  // Keep illustrative WorldCover water tiles off the mapped paths.
- const walkClear=walk?makeRouteClearance([walk.path,walk.branch,walk.intakeSite.loop,walk.intakeSite.cross,walk.intakeSite.short,...walk.links.map(l=>l.points)].map(points=>({points,halfWidth:.003,buffer:.01}))):()=>true;
+ const walkClear=walk?makeRouteClearance([...(access?[access.points]:[]),walk.path,walk.branch,walk.intakeSite.loop,walk.intakeSite.cross,walk.intakeSite.short,...walk.links.map(l=>l.points)].map(points=>({points,halfWidth:.003,buffer:.01}))):()=>true;
  const coastalWater=mountCoastalWaterArt(sc,worldcover,{geo,townAt,landAt,heightAt,mobile:mobileArt,targetTowns:countyTowns.filter(t=>['新園鄉','東港鎮','林邊鄉','佳冬鄉','枋寮鄉'].includes(t.name)).map(t=>t.id),clear:(x,z,r)=>walkClear([x,z],r)&&(!walk||pointRingDistance([x,z],walk.intakeSite.pond)>r+.01&&walk.basins.every(b=>pointRingDistance([x,z],b.ring)>r+.01))&&coverRoadClear([x,z],r+.12)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.10)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.12)&&coverArt.fieldFootprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.025)});
  const {footprints:waterFootprints,...waterReceipt}=coastalWater;originalArt.footprints.push(...waterFootprints);host.dataset.coastalWaterArt=JSON.stringify(waterReceipt);
  host.dataset.coverScenery=JSON.stringify({fields:coverArt.fields,fieldAudit:coverArt.fieldAudit,trees:coverArt.trees,buildings:coverArt.buildings,canopyStyle:coverArt.canopyStyle,facadeStyle:coverArt.facadeStyle,facadeBuildings:coverArt.facadeBuildings,regionalBuildings:coverArt.regionalBuildings,forestSurface:'v559-class-gated-canopy-texture',source:'2021-v200',status:'class-guided-miniatures'});
@@ -1592,6 +1597,13 @@ try{
   button.onclick=()=>{$('#play-tools').open=false;modelPeek(focus,title,mobileArt?1.24:.68);};
   $('#fangshan-rail-view').after(button);
  }
+ const accessTitle='鵬灣大道一段｜取水池入口（高差示意）';
+ if(access){
+  const button=document.createElement('button');
+  button.type='button';button.id='intake-access-view';button.textContent='取水池入口';
+  button.onclick=()=>{$('#play-tools').open=false;modelPeek(access.points[1],accessTitle,mobileArt?.42:.23);};
+  $('#fangshan-rail-view').after(button);
+ }
  const intakeTitle='共同取水池｜環池步道（高度示意）';
  if(host.dataset.intakeSite){
   const button=document.createElement('button');
@@ -1883,6 +1895,10 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   }
   let cameraTarget=[p[0],focusHeight+(marketView?.09:stationView?.28:harborView?-.07:0),p[1]];
    let targetCamera=new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z);
+   if(peekName===accessTitle&&!overview){
+    const o=applyMapOrbit(-.65*cameraZoom,.28*cameraZoom,1.05*cameraZoom,viewYaw,viewTilt);
+    cameraTarget=[p[0],heightAt(...p)+.034,p[1]];targetCamera.set(p[0]+o.x,heightAt(...p)+o.height,p[1]+o.z);
+   }
    if(peekName===intakeTitle&&!overview){
     const o=applyMapOrbit((smallView?.54:.24)*cameraZoom,(smallView?.24:-.54)*cameraZoom,1.1*cameraZoom,viewYaw,viewTilt);
     cameraTarget=[p[0],.012,p[1]];targetCamera.set(p[0]+o.x,o.height,p[1]+o.z);

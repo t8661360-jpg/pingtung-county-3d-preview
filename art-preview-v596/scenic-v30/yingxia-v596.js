@@ -77,7 +77,8 @@ export function bayCycleLink(geo,ground){
   const length=dist(a,b);
   if(!length)return null;
   const [x,z]=p,w=i===0?.012:i>=3&&i<=6?.0022:.0034;
-  const h=ground(x,z)+[.018,.018,.018,.031,.045,.037,.026,.018,.018,.018,.018][i];
+  // Match the road surface at the shared intake access node (exit[3]).
+  const h=ground(x,z)+[.018,.018,.018,.031,.045,.037,.026,.018,.029,.052,.052][i];
   if(!Number.isFinite(h))return null;
   const row=[-1,1].map(k=>[x-k*w*(b[1]-a[1])/length,h,z+k*w*(b[0]-a[0])/length]);
   const prev=rows.at(-1);
