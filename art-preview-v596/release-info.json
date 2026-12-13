@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "c6cacca01425ac8e62af7dfa9395b7afe1f749c8",
-  "ci_run_id": 49088236911,
-  "browser_artifact_id": 16665454904,
+  "candidate_sha": "13af71c83cecbfc7ff2b699aa4f9061571589f6d",
+  "ci_run_id": 49094063211,
+  "browser_artifact_id": 16667979798,
   "regression": {
-    "passed": 378,
+    "passed": 380,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Refined Highway 17 Chuantou Road using a derived midpoint between OSM carriageways. Both Pengwan Boulevard Section 1 parallel lanes now connected. Widths and heights illustrative. Walking limits unchanged.",
-  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49088236911 completed successfully."
+  "note": "Dapeng Bay bridge lane markings aligned with eight OSM bridge ways and four approach ties. Median supports, markings and grades illustrative. Walking limits unchanged.",
+  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49094063211 completed successfully."
 }

@@ -9,7 +9,7 @@ import {mountFirstBore} from './first-bore-art-v596.js';
 import {provincialSeats} from './provincial-seat-v596.js';
 import {deckClearance,bayContactPaths} from './underpass-v596.js';
 import {streetContacts} from './ramp-contact-v596.js';
-import {deckTie} from './bay-deck-ties-v596.js';
+import {deckTie,bridgeBands} from './bay-deck-ties-v596.js';
 import {expressways,junctionStreets,elevatedPlan} from './expressway-model-v596.js';
 import {mountExpressways,addJunctionMenu} from './expressway-art-v596.js';
 import {bayApproachGuard,visitorLL,visitorPlan} from './bay-approach-v596.js';
@@ -231,7 +231,7 @@ try{
   }).filter(s=>s.getPoints().length>=3);
   const g=new T.ShapeGeometry(shapes);g.rotateX(-Math.PI/2);const mesh=new T.Mesh(g,finish.plain);mesh.receiveShadow=true;sc.add(mesh);
  }
- const countyBay=addDapengLagoon(sc,bayLand);
+ const countyBay=addDapengLagoon(sc,bayLand,geo);
  const waterfrontArt=mountWaterfront(sc,waterfront,bayLand,geo);host.dataset.waterfrontRevision='v530-connected-outlet';host.dataset.waterfrontGeometry=JSON.stringify(waterfrontArt);
  const fishingHarbor=addFangliaoHarbor(sc,harbor,finish.water);
  host.dataset.fangliaoFishingBoats=String(fishingHarbor.boats);
@@ -1124,7 +1124,7 @@ try{
  // Screen the bay independently. Never pave tagged bridges or join separate ways.
  const nationalClear=makeRouteClearance(nationalSelection.paths.map(p=>({...p,buffer:.04})));
  const bayGuard=bayApproachGuard({reserved,trigger:bayTrigger,buildings:harborSource.footprints,bay:bayLand,visitor:visitorRing});
- const tieReceipts=[];
+ const tieReceipts=[],bridgeLinks=[];
  const deckPlan=elevatedPlan(expresswayPaths,heightAt,provincialSeats(sc,expresswayPaths,heightAt));
  const deckFree=deckClearance(deckPlan,heightAt);
  const bayContacts=bayContactPaths(bayRoads,geo);
@@ -1133,6 +1133,7 @@ try{
    const tie=deckTie({...input,bay:bayLand,geo,heightAt,
     clear:(x,z,r)=>sourceClear(x,z,r,bayGuard.sites)&&provincialClear([x,z],r)&&nationalClear([x,z],r),
     polygonSafe:poly=>bayGuard.polygonReasons(poly).every(reason=>reason==='reserved-site:bay-deck')});
+   if(tie)bridgeLinks.push(tie);
    if(tie)tieReceipts.push({way:tie.id,bridge:tie.bridgeId,span:tie.span,cap:tie.cap});
    return tie;
   },
@@ -1262,6 +1263,17 @@ try{
   originalArt.footprints.push({x:visitor.point[0],z:visitor.point[1],radius:visitor.radius});
  }
  host.dataset.qingzhouVisitor=JSON.stringify({id:641918269,placed:!!visitor,plan:visitor,illustrativeHeight:true});
+ const bands=countyBay.frameReceipt.medianClearance>0&&bridgeBands(bridgeLinks,geo,countyBay.deckTriangles);
+ if(bands){
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(bands.flat(2),3));
+  const paint=new T.Mesh(g,new T.MeshBasicMaterial({color:0xdad7bf,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));
+  paint.name='鵬灣跨海大橋｜雙向引坡與橋面標線（示意）';sc.add(paint);
+  const linked=bayStats.filter(r=>bridgeLinks.some(t=>r.name.endsWith(' OSM '+t.id))&&r.pending===1);
+  host.dataset.bayBridgeBands=JSON.stringify({faces:bands.length,linked:linked.length,
+   groundOnlyPending:bayStats.reduce((n,r)=>n+r.pending,0),
+   pendingAfterTies:bayStats.reduce((n,r)=>n+r.pending,0)-linked.length});
+ }
  host.dataset.bayDeckTies=JSON.stringify(tieReceipts);
  if(parallel)host.dataset.bayParallel=JSON.stringify(parallel.receipt());
  host.dataset.bayRoadSurfaces=JSON.stringify(bayStats);
@@ -1659,6 +1671,13 @@ try{
   button.onclick=()=>{$('#play-tools').open=false;modelPeek(pavilion.center,pavilionTitle,mobileArt?1.04:.74);};
   $('#fangshan-rail-view').after(button);
  }
+ const deckTitle='鵬灣跨海大橋｜橋面標線與橋塔示意';
+ if(bands){
+  const button=document.createElement('button');
+  button.type='button';button.id='bay-deck-view';button.textContent='跨海大橋橋面';
+  button.onclick=()=>{$('#play-tools').open=false;modelPeek(bayLand.deck.at(-2).map((v,i)=>v*.43+bayLand.deck.at(-1)[i]*.57),deckTitle,mobileArt?1.5:1.05);};
+  $('#fangshan-rail-view').after(button);
+ }
  const parallelTitle='鵬灣大道一段與台17線｜路寬示意';
  if(parallel){
   const button=document.createElement('button');
@@ -1942,6 +1961,10 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    if(peekName===pavilionTitle&&!overview){
     const o=applyMapOrbit(.38*cameraZoom,.26*cameraZoom,.19*cameraZoom,viewYaw,viewTilt);
     cameraTarget=[p[0],pavilion.base+.012,p[1]];targetCamera.set(p[0]+o.x,o.height+pavilion.base,p[1]+o.z);
+   }
+   if(peekName===deckTitle&&!overview){
+    const o=applyMapOrbit((smallView?.64:-.78)*cameraZoom,(smallView?1.16:.78)*cameraZoom,1.08*cameraZoom,viewYaw,viewTilt);
+    cameraTarget=[p[0],.59,p[1]];targetCamera.set(p[0]+o.x,.59+o.height,p[1]+o.z);
    }
    if(peekName===parallelTitle&&!overview){
     const o=applyMapOrbit((smallView?-.94:-.32)*cameraZoom,(smallView?-.32:.94)*cameraZoom,1.48*cameraZoom,viewYaw,viewTilt);
