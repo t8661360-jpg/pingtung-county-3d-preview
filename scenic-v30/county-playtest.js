@@ -1,3 +1,4 @@
+import {wetlandWalk} from './bay-footway-v596.js';
 import {linbianPump} from './linbian-pump-v596.js';
 import {yingxia,bayCycleLink,cycleBasin} from './yingxia-v596.js';
 import {bayCrossing,bridgeFaces,sixthChannel} from './sankong-v596.js';
@@ -1180,6 +1181,7 @@ try{
  const pavilion=yingxia(geo,heightAt);
  const pump=linbianPump(geo,heightAt);
  const cycleLink=bayCycleLink(geo,heightAt);
+ const walk=wetlandWalk(geo,heightAt,cycleLink,allDecks);
  if(pavilion&&host.dataset.sixthChannel){
   const vertices=[],colors=[];
   const cycleFaces=[];
@@ -1190,6 +1192,10 @@ try{
     const [x,z]=ring[i];return [x,heightAt(x,z)+.005,z];
    })]);
    cycleFaces.push(...cycleLink.faces);
+   if(walk){
+    cycleFaces.push(...walk.faces);
+    host.dataset.wetlandWalk=JSON.stringify({way:971256813,gaps:walk.gaps,faces:walk.faces.length});
+   }
    host.dataset.bayCycleLink=JSON.stringify({way:1274413048,length:cycleLink.length,sections:cycleLink.rows.length,basinFaces:triangles.length});
   }
   for(const [color,...triangle] of [...pavilion.faces,...(pump?.faces??[]),...cycleFaces]){
@@ -1267,7 +1273,9 @@ try{
   dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&
   originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.12)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
  originalArt.footprints.push(...coverArt.footprints);
- const coastalWater=mountCoastalWaterArt(sc,worldcover,{geo,townAt,landAt,heightAt,mobile:mobileArt,targetTowns:countyTowns.filter(t=>['新園鄉','東港鎮','林邊鄉','佳冬鄉','枋寮鄉'].includes(t.name)).map(t=>t.id),clear:(x,z,r)=>coverRoadClear([x,z],r+.12)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.10)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.12)&&coverArt.fieldFootprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.025)});
+ // Keep illustrative WorldCover water tiles off the mapped paths.
+ const walkClear=walk?makeRouteClearance([walk.path,walk.branch].map(points=>({points,halfWidth:.003,buffer:.01}))):()=>true;
+ const coastalWater=mountCoastalWaterArt(sc,worldcover,{geo,townAt,landAt,heightAt,mobile:mobileArt,targetTowns:countyTowns.filter(t=>['新園鄉','東港鎮','林邊鄉','佳冬鄉','枋寮鄉'].includes(t.name)).map(t=>t.id),clear:(x,z,r)=>walkClear([x,z],r)&&coverRoadClear([x,z],r+.12)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.10)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.12)&&coverArt.fieldFootprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.025)});
  const {footprints:waterFootprints,...waterReceipt}=coastalWater;originalArt.footprints.push(...waterFootprints);host.dataset.coastalWaterArt=JSON.stringify(waterReceipt);
  host.dataset.coverScenery=JSON.stringify({fields:coverArt.fields,fieldAudit:coverArt.fieldAudit,trees:coverArt.trees,buildings:coverArt.buildings,canopyStyle:coverArt.canopyStyle,facadeStyle:coverArt.facadeStyle,facadeBuildings:coverArt.facadeBuildings,regionalBuildings:coverArt.regionalBuildings,forestSurface:'v559-class-gated-canopy-texture',source:'2021-v200',status:'class-guided-miniatures'});
  host.dataset.dapengOutlet=JSON.stringify({coast:waterfront.coast.length,mouth:waterfront.mouth,bridgeVertices:bayLand.footprint.length,waterLevel:-.73});
@@ -1568,6 +1576,13 @@ try{
   button.onclick=()=>{$('#play-tools').open=false;modelPeek(focus,title,mobileArt?1.24:.68);};
   $('#fangshan-rail-view').after(button);
  }
+ const walkTitle='右岸濕地人行橋｜橋高及欄杆示意';
+ if(host.dataset.wetlandWalk){
+  const button=document.createElement('button');
+  button.id='wetland-walk-view';button.type='button';button.textContent='右岸濕地人行橋';
+  button.onclick=()=>{$('#play-tools').open=false;modelPeek(walk.focus,walkTitle,mobileArt?1.26:.85);};
+  $('#fangshan-rail-view').after(button);
+ }
  const cycleTitle='環灣自行車橋｜間歇性蓄水區（高度示意）';
  if(host.dataset.bayCycleLink){
   const button=document.createElement('button');
@@ -1838,6 +1853,10 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   }
   let cameraTarget=[p[0],focusHeight+(marketView?.09:stationView?.28:harborView?-.07:0),p[1]];
    let targetCamera=new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z);
+   if(peekName===walkTitle&&!overview){
+    const o=applyMapOrbit(-.36*cameraZoom,.39*cameraZoom,.27*cameraZoom,viewYaw,viewTilt);
+    cameraTarget=[p[0],.024,p[1]];targetCamera.set(p[0]+o.x,o.height,p[1]+o.z);
+   }
    if(peekName===cycleTitle&&!overview){
     const o=applyMapOrbit(-.36*cameraZoom,.46*cameraZoom,.44*cameraZoom,viewYaw,viewTilt);
     cameraTarget=[p[0],.03,p[1]];targetCamera.set(p[0]+o.x,o.height,p[1]+o.z);

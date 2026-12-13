@@ -222,6 +222,14 @@ try{
    assert.ok(eastDecks.slice(0,4).every(d=>d.length>.13&&d.length<.33&&d.sections>=10));
    assert.ok(eastDecks.slice(4).every(d=>d.length>.09&&d.length<.094&&d.sections===7));
    assert.equal(Number(status.sixthChannel),38);
+   const wetland=JSON.parse(status.wetlandWalk);
+   assert.equal(wetland.way,971256813);
+   assert.deepEqual(wetland.gaps.map(g=>g.id),[1274413048,1274413050,1274413052]);
+   assert.ok(wetland.gaps.every(g=>g.gap>=.006));
+   await clickGrouped('wetland-walk-view');
+   await page.waitForTimeout(1200);
+   await page.screenshot({path:'audit-output/screens/'+label+'-wetland-walk.png',timeout:30000});
+   await page.locator('#play-tools > summary').click();
    const cycle=JSON.parse(status.bayCycleLink);
    assert.equal(cycle.way,1274413048);
    assert.ok(cycle.sections===11&&cycle.basinFaces===16&&cycle.length>.339&&cycle.length<.34);
