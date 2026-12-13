@@ -289,6 +289,15 @@ try{
    await page.waitForTimeout(1200);
    await page.screenshot({path:'audit-output/screens/'+label+'-sankong.png',timeout:30000});
    await page.locator('#play-tools > summary').click();
+   const parallel=JSON.parse(status.bayParallel);
+   const lagoonLane=JSON.parse(status.bayRoadSurfaces).find(r=>r.name.endsWith(' OSM 539567262'));
+   assert.ok(parallel.way===539567262&&parallel.triangles>0&&parallel.minimum>.008);
+   assert.ok(lagoonLane.shownLength>9.89&&lagoonLane.pending===0&&lagoonLane.rejectedJoins===0);
+   const beforeParallel=await viewRevision();
+   await clickGrouped('bay-parallel-view');
+   await waitView(beforeParallel);
+   await page.screenshot({path:'audit-output/screens/'+label+'-parallel.png',timeout:30000});
+   await page.locator('#play-tools > summary').click();
    const eastLink=JSON.parse(status.bayJunction);
    assert.equal(eastLink.way,922785993);
    assert.ok(eastLink.shown>.31&&eastLink.pending<1e-6);

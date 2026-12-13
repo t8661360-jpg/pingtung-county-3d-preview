@@ -2,7 +2,7 @@ import {wetlandWalk,intakeAccess} from './bay-footway-v596.js';
 import {linbianPump} from './linbian-pump-v596.js';
 import {yingxia,bayCycleLink,cycleBasin} from './yingxia-v596.js';
 import {bayCrossing,bridgeFaces,sixthChannel} from './sankong-v596.js';
-import {bayJunction,bayUnderpass} from './bay-junction-v596.js';
+import {bayJunction,bayUnderpass,parallelShoulder} from './bay-junction-v596.js';
 import {fangshanMouth} from './fangshan-mouth-model-v596.js';
 import {mountFangshanMouth} from './fangshan-mouth-art-v596.js';
 import {mountFirstBore} from './first-bore-art-v596.js';
@@ -1148,7 +1148,19 @@ try{
   const n=deckPlan.terminals.find(n=>n.terminal===(way===1539475214?1826935059:8226862348));
   return n&&Math.abs(n.y-n.ground-.052)<1e-7?{way,p:n.p}:null;
  };
+ const parallel=parallelShoulder(sc.children.filter(m=>m.name==='道路連續表面-shoulder'),geo);
+ const otherRoadsClear=makeRouteClearance([
+  {points:railwayPoints,halfWidth:TRANSPORT_STYLE.railDeckFull/2,buffer:.04},
+  {points:dryTail,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04},
+  ...finishedRoads.flatMap((points,i)=>roads[i].name.startsWith('台17線')?[]:[{points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04}])]);
  const bayStats=mountSourceRoads(sc,bayRoads,{...bayOptions,forWay:name=>{
+  if(parallel&&name.endsWith(' OSM 539567262')){
+   const reasons=(x,z,r)=>bayOptions.classifyClearance(x,z,r).filter(k=>
+    k!=='existing-road-or-rail'||!parallel.inside(x,z)||!otherRoadsClear([x,z],r));
+   return {...bayOptions,clear:(x,z,r)=>!reasons(x,z,r).length,classifyClearance:reasons,
+    clearPolygon:ring=>bayOptions.clearPolygon(ring)&&parallel.clear(ring),
+    classifyPolygon:ring=>[...bayOptions.classifyPolygon(ring),...(parallel.clear(ring)?[]:['road-shoulder'])]};
+  }
   if(!bayUnderpass(name)&&!bayContacts.some(p=>p.name===name))return bayOptions;
   const join=terminalJoin(name);
   const fits=(x,z,r)=>deckFree(x,z,join ? .004 : r,join);
@@ -1251,6 +1263,7 @@ try{
  }
  host.dataset.qingzhouVisitor=JSON.stringify({id:641918269,placed:!!visitor,plan:visitor,illustrativeHeight:true});
  host.dataset.bayDeckTies=JSON.stringify(tieReceipts);
+ if(parallel)host.dataset.bayParallel=JSON.stringify(parallel.receipt());
  host.dataset.bayRoadSurfaces=JSON.stringify(bayStats);
  host.dataset.national3Ground=JSON.stringify({...summarizeNationalGround(nationalSelection,nationalGround),rendered:false});
  // Surface streets at actual ramp nodes. Do not extend a rejected strip
@@ -1646,6 +1659,13 @@ try{
   button.onclick=()=>{$('#play-tools').open=false;modelPeek(pavilion.center,pavilionTitle,mobileArt?1.04:.74);};
   $('#fangshan-rail-view').after(button);
  }
+ const parallelTitle='鵬灣大道一段與台17線｜路寬示意';
+ if(parallel){
+  const button=document.createElement('button');
+  button.type='button';button.id='bay-parallel-view';button.textContent='鵬灣大道一段';
+  button.onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.4834783,22.4559797),parallelTitle,mobileArt?2.6:1.7);};
+  $('#fangshan-rail-view').after(button);
+ }
  const ringTitle='環灣道路與台17線｜林邊交流道';
  if(junction){
   const ringButton=document.createElement('button');
@@ -1922,6 +1942,10 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
    if(peekName===pavilionTitle&&!overview){
     const o=applyMapOrbit(.38*cameraZoom,.26*cameraZoom,.19*cameraZoom,viewYaw,viewTilt);
     cameraTarget=[p[0],pavilion.base+.012,p[1]];targetCamera.set(p[0]+o.x,o.height+pavilion.base,p[1]+o.z);
+   }
+   if(peekName===parallelTitle&&!overview){
+    const o=applyMapOrbit((smallView?-.94:-.32)*cameraZoom,(smallView?-.32:.94)*cameraZoom,1.48*cameraZoom,viewYaw,viewTilt);
+    cameraTarget=[p[0],.035,p[1]];targetCamera.set(p[0]+o.x,o.height,p[1]+o.z);
    }
    if((peekName===ringTitle||bayBridges.some(b=>b.title===peekName))&&!overview){
     const o=applyMapOrbit(-.58*cameraZoom,.66*cameraZoom,1.46*cameraZoom,viewYaw,viewTilt);

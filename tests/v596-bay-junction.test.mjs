@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bayJunction,bayUnderpass} from '../scenic-v30/bay-junction-v596.js';
+import {bayJunction,bayUnderpass,parallelShoulder} from '../scenic-v30/bay-junction-v596.js';
 
 const streets=[{name:'環灣道路 OSM 922785993',nodes:[8566295678,1826935275,60009465,742682215],points:[[-.2,0],[0,0],[.2,0],[.25,0]]}];
 const prior=[{name:'環灣道路 OSM 308058455',halfWidth:.012,points:[[-.3,0],[-.2,0]]}];
@@ -24,4 +24,22 @@ test('a missing connection, narrow asphalt or steep ramp cannot produce a join',
 test('only reviewed ring road ways use the additional underpass rule',()=>{
  for(const id of [443173720,522538888,1014326535,1014326538])assert.ok(bayUnderpass('環灣道路 OSM '+id));
  assert.ok(!bayUnderpass('環灣道路 OSM 922785993'));
+});
+
+const windowGeo=(lon,lat)=>[(lon-120.48)*100,(22.456-lat)*100];
+test('parallel road requires local shoulder geometry and keeps the test inside the bay window',()=>{
+ assert.equal(parallelShoulder([],windowGeo),null);
+ const guard=parallelShoulder(pavement(.03),windowGeo);
+ assert.ok(guard.inside(.22,.1));
+ assert.ok(!guard.inside(1,.1));
+ assert.equal(guard.receipt().triangles,2);
+});
+test('parallel road and turn surfaces clear the shoulder across their full width',()=>{
+ const guard=parallelShoulder(pavement(.03),windowGeo);
+ const strip=z=>[[.1,z],[.4,z],[.4,z+.024],[.1,z+.024]];
+ assert.ok(!guard.clear(strip(.07)));
+ assert.ok(!guard.clear(strip(.087)));
+ assert.ok(!guard.clear([[.1,.1],[.4,.1],[.25,.06]]));
+ assert.ok(guard.clear(strip(.092)));
+ assert.ok(Math.abs(guard.receipt().minimum-.012)<1e-8);
 });
