@@ -1,3 +1,4 @@
+import {deckSeams} from './deck-seams-v596.js';
 import {rampSeat} from './ramp-contact-v596.js';
 import * as T from 'three';
 import {elevatedPlan,junctions} from './expressway-model-v596.js';
@@ -21,11 +22,14 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
   const dx=b.p[0]-a.p[0],dz=b.p[1]-a.p[1],d=Math.hypot(dx,dz);
   return [dx/d,dz/d];
  };
+ const seams=deckSeams(roads);
  const seats=[],exitSet=new Set(exits);
  let rejected=0,spans=0;
  for(const {w,line} of roads){
   const ramp=w.route==='ramp',width=w.halfWidth;
   const sections=line.map((n,i)=>{
+   const shared=seams.vectors.get(line)?.get(i);
+   if(shared)return section(n,shared[0],shared[1],width);
    const a=norm(line[Math.max(0,i-1)],line[Math.max(i,1)]);
    const b=norm(line[Math.min(i,line.length-2)],line[Math.min(i+1,line.length-1)]);
    const den=Math.max(1,1+a[0]*b[0]+a[1]*b[1]);
@@ -42,6 +46,9 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
     if(run){
      const b=(k,h=0)=>{const [x,,z]=a(k);return [x+dx*run,target+h,z+dz*run];};
      quad(a(-1),b(-1),b(1),a(1),1);
+     // Continue the underside through the approach, stopping at the sampled pavement.
+     quad(a(-1,-.032),a(1,-.032),b(1,-.032),b(-1,-.032),4);
+     quad(b(-1),b(1),b(1,-.032),b(-1,-.032),3);
      for(const side of [-1,1])quad(a(side),b(side),b(side,-.032),a(side,-.032),3);
     }
     seats.push({id,way:w.id,name:w.name,street:['台'+route+'線'],provincial:{route,run,target,heights,approach:line[i].y},delta:null});
@@ -113,6 +120,7 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
  return {mode:'osm-horizontal-illustrative-grade',main:paths.filter(w=>w.route!=='ramp').length,
   ramps:paths.filter(w=>w.route==='ramp').length,taggedBridges:paths.filter(w=>w.bridge).length,
   bayTerminals:plan.terminals.map(n=>({id:n.terminal,lift:n.y-n.ground})),
+  deckSeams:seams.joins,closedApproaches:seats.filter(s=>s.provincial?.run>0).length,
   seats,openRampEnds:exits.length,unmatchedGrade:exits.filter(n=>Math.abs(n.y-(n.seat?.y??(n.ground+.052)))>1e-6).length,
   crossings:crossings.length,minDeckGap:Math.min(...crossings.map(c=>c.upper.y-c.lower.y))-.032,
   maxLift:Math.max(...nodes.map(n=>n.y-n.ground)),piers:piers.length,rejectedPierSamples:rejected,spans};

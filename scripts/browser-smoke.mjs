@@ -190,6 +190,12 @@ try{
    const quayAudit=JSON.parse(status.waterfrontGeometry).quayAudit;assert.equal(quayAudit.length,2);for(const q of quayAudit){assert.ok(q.mode==='source-boundary-visible-waterline-only'||q.mode==='unresolved-invalid-ring');if(q.mode==='source-boundary-visible-waterline-only'){assert.equal(q.clipMode,'exact-probe-polygon-intersections');assert.equal(q.sourceRingUnchanged,true);assert.equal(q.engineeringSurvey,false);assert.ok(q.wetLength>=0&&q.pendingLength>=0&&q.wetLength<=q.totalLength+1e-6&&q.sideFaces===2*q.wetSegments);assert.ok(q.accountingError<1e-8&&Math.abs(q.totalLength-q.wetLength-q.pendingLength)<1e-8&&Math.abs(Object.values(q.lengths).reduce((a,b)=>a+b,0)-q.wetLength)<1e-8);assert.equal(q.pendingSegments,Object.values(q.pendingReasons).reduce((a,b)=>a+b,0));}}
    assert.ok(roadDetail.routes.some(r=>r.turnSupport.fittedJoins>0),'actual source roads must render fitted corner surfaces');const roadSources=JSON.parse(status.sourceRoadSurfaces);assert.equal(roadSources.length,4);assert.ok(roadSources.every(r=>r.shown>0&&r.recoveredLength>=0&&Math.abs(r.sourceLength-r.shownLength-r.pendingLength)<1e-6));assert.ok(!roadSources.some(r=>r.name==='台88線'));const extra=JSON.parse(status.extraProvincial);assert.deepEqual(extra.map(r=>r.points),[30,87,27]);assert.ok(extra.every(r=>r.maxSampleDeviationM<12));
    checkHighways(status);
+   const seamNetwork=JSON.parse(status.expressways);
+   assert.equal(seamNetwork.closedApproaches,4);
+   assert.equal(seamNetwork.deckSeams.length,166);
+   assert.equal(seamNetwork.deckSeams.filter(s=>s.route==='ramp').length,81);
+   for(const node of [2096670742,5103354313,12198317302])assert.ok(seamNetwork.deckSeams.some(j=>j.node===node));
+   console.log(label,'matched deck seams',seamNetwork.deckSeams.length);
    checkBayScene(JSON.parse(status.bayRoadSurfaces),JSON.parse(status.qingzhouVisitor));
    assert.equal(JSON.parse(status.dapengOutlet).bridgeVertices,30);
    const off=JSON.parse(status.offshoreAdmin);assert.equal(off.count,8);assert.equal(off.mode,'administrative-reference-only');assert.equal(off.hotspotSamples,30);
@@ -329,6 +335,29 @@ try{
     await clickGrouped(id+'-view');
     await waitView(before);
     await page.screenshot({path:'audit-output/screens/'+label+'-'+id+'.png',timeout:30000});
+    await page.locator('#play-tools > summary').click();
+   }
+   for(const name of ['林邊交流道','竹田系統交流道']){
+    const prior=await viewRevision();
+    await page.locator('#expressway-junction').selectOption({label:name});
+    await waitView(prior);
+    const shot=await page.screenshot({path:'audit-output/screens/'+label+'-'+name+'.png',timeout:30000});
+    // Check the rendered map area, excluding the surrounding controls and page text.
+    const rendered=await page.evaluate(async data=>{
+     const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+     const canvas=document.createElement('canvas');canvas.width=96;canvas.height=96;
+     const ctx=canvas.getContext('2d');
+     const r=document.querySelector('#world > canvas').getBoundingClientRect();
+     const l=Math.max(0,r.left),t=Math.max(0,r.top);
+     const w=Math.min(innerWidth,r.right)-l,h=Math.min(innerHeight,r.bottom)-t;
+     if(w<64||h<64)return 0;
+     const sx=img.width/innerWidth,sy=img.height/innerHeight;
+     ctx.drawImage(img,(l+w*.1)*sx,(t+h*.1)*sy,w*.8*sx,h*.8*sy,0,0,96,96);
+     const pixels=ctx.getImageData(0,0,96,96).data,colors=new Set();
+     for(let i=0;i<pixels.length;i+=4)colors.add((pixels[i]>>3)*1024+(pixels[i+1]>>3)*32+(pixels[i+2]>>3));
+     return colors.size;
+    },shot.toString('base64'));
+    assert.ok(rendered>8,name+' rendered map is blank or missing');
     await page.locator('#play-tools > summary').click();
    }
    const beforeDeck=await viewRevision();
