@@ -25,16 +25,26 @@ const seasonal=[
  [1274413054, [[120.4908142,22.4445222],[120.4910791,22.4446105],[120.4909682,22.4448924],[120.4907248,22.4448098],[120.490845,22.4447842],[120.4908912,22.4446248],[120.490845,22.4445991],[120.4907556,22.4446333]]],
  [1274413058, [[120.4899964,22.4443521],[120.4901843,22.4444148],[120.4902182,22.4443379],[120.4903261,22.4443749],[120.4903137,22.4444318],[120.4905787,22.4444973],[120.4907235,22.4444945],[120.4906157,22.4444404],[120.4904339,22.4444233],[120.4904308,22.4443777],[120.4901165,22.4442695],[120.4900518,22.4442695]]],
 ];
+// Common intake pond, OSM v1 except the closing footbridge (v2).
+const intake={
+ 887892470:[[120.4878169,22.4443117],[120.487595,22.4434304]],
+ 887892472:[[120.4855277,22.4443569],[120.4855451,22.4443049],[120.4862277,22.4439677],[120.4871826,22.443519],[120.4874206,22.4433666],[120.4875775,22.4433145],[120.487595,22.4434304],[120.4879162,22.4434372],[120.4880758,22.4435041],[120.4881723,22.4436008],[120.488179,22.4438153],[120.4881227,22.443938],[120.4878169,22.4443117],[120.4877982,22.4443346],[120.4876681,22.4445007],[120.4874897,22.4445503],[120.4873529,22.4445602],[120.4870699,22.4445044],[120.4868527,22.4445206],[120.4866394,22.4445515],[120.4864047,22.4444772],[120.486225,22.4444747],[120.4856256,22.444523],[120.4855424,22.4444623]],
+ 887892473:[[120.4855424,22.4444623],[120.4855403,22.4444473],[120.4855277,22.4443569]],
+ 887892474:[[120.4856148,22.4443644],[120.485753,22.4443458],[120.4864249,22.4441995],[120.4864638,22.4441685],[120.4865013,22.4439652],[120.4866649,22.4438934],[120.4869318,22.4438525],[120.4872094,22.4436839],[120.4874401,22.4436665],[120.4875232,22.4436987],[120.4876184,22.4441698],[120.4875796,22.4443297],[120.4873931,22.4443978],[120.4872604,22.4443545],[120.486905,22.4443582],[120.4867226,22.4444189],[120.4864745,22.44429],[120.4863672,22.44429],[120.4856269,22.4444338]],
+ 887892475:[[120.4854164,22.4444363],[120.4864383,22.4442528]],
+ 1274413064:[[120.4849246,22.4444475],[120.4855277,22.4443569]],
+ 1274413065:[[120.4849429,22.4445546],[120.4855403,22.4444473]],
+};
 const footprint=(a,b)=>[a[0],a.at(-1),b.at(-1),b[0]].map(([x,,z])=>[x,z]);
 const shift=([x,y,z],h)=>[x,y+h,z];
 
 // Bound the gap at every overlapping strip by the lowest underside and
 // highest handrail. No missing or obstructed crossing may pass silently.
-export function wetlandWalk(geo,ground,bike,decks){
+export function wetlandWalk(geo,ground,bike,decks,isWater=()=>false){
  if(!bike)return null;
  const faces=[],spans=[];
  function quad(c,a,b,d,e){faces.push([c,a,b,d],[c,a,d,e]);}
- function ribbon(coords,main){
+ function ribbon(coords,main,shortBridge=false){
   const path=coords.map(p=>geo(...p));
   const rows=path.map(([x,z],i)=>{
    const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)];
@@ -43,9 +53,9 @@ export function wetlandWalk(geo,ground,bike,decks){
   });
   if(rows.flat(2).some(v=>!Number.isFinite(v)))return null;
   for(let i=1;i<rows.length;i++){
-   const a=rows[i-1],b=rows[i],bridge=main&&i>=2&&i<=5;
+   const a=rows[i-1],b=rows[i],bridge=shortBridge||(main&&i>=2&&i<=5);
    quad(bridge?0xca945f:0xc4ac83,a[0],a[1],b[1],b[0]);
-   if(bridge)spans.push({ring:footprint(a,b),top:Math.max(...[...a,...b].map(p=>p[1]))+.006});
+   if(main&&bridge)spans.push({ring:footprint(a,b),top:Math.max(...[...a,...b].map(p=>p[1]))+.006});
    for(const j of [0,1]){
     const u=a[j],v=b[j],depth=bridge?-.004:-.012;
     quad(0x957557,u,v,shift(v,depth),shift(u,depth));
@@ -82,5 +92,30 @@ export function wetlandWalk(geo,ground,bike,decks){
  const links=trails.map(([id,coords])=>({id,points:ribbon(coords,false)}));
  if(links.some(link=>!link.points))return null;
  const basins=seasonal.map(([id,coords])=>({id,ring:coords.map(p=>geo(...p))}));
- return {path,branch,links,basins,faces,gaps,focus:path[4].map((v,i)=>(v+path[5][i])/2)};
+ const loop=ribbon(intake[887892472],false);
+ const cross=ribbon(intake[887892470],false);
+ const short=ribbon(intake[887892473],false,true);
+ if(!loop||!cross||!short)return null;
+ const pond=intake[887892474].map(p=>geo(...p));
+ const canal=intake[887892475].map(p=>geo(...p));
+ const sideWalls=[1274413064,1274413065].map(id=>intake[id].map(p=>geo(...p)));
+ function strip([a,b],w,y,color){
+  const dx=b[0]-a[0],dz=b[1]-a[1],k=w/Math.hypot(dx,dz);
+  const at=([x,z],f,h)=>[x-f*k*dz,h,z+f*k*dx];
+  quad(color,at(a,-1,y),at(a,1,y),at(b,1,y),at(b,-1,y));
+  for(const f of [-1,1])quad(0xa59878,at(a,f,y),at(b,f,y),at(b,f,-.735),at(a,f,-.735));
+ }
+ // The model lagoon is vertically exaggerated. Cut the canal at the
+ // shoreline instead of drawing a suspended strip across open water.
+ const wet=canal[0],dry=canal[1];
+ const at=t=>wet.map((v,i)=>v+t*(dry[i]-v));
+ let lo=0,hi=1;
+ for(let i=0;i<20;i++){
+  const t=(lo+hi)/2;
+  if(isWater(...at(t)))lo=t;else hi=t;
+ }
+ strip([at(hi),dry],.005,.005,0x4f9c9b);
+ for(const wall of sideWalls)strip(wall,.005,.011,0xcdb894);
+ const intakeSite={loop,cross,short,pond,canal,sideWalls,focus:pond[8]};
+ return {intakeSite,path,branch,links,basins,faces,gaps,focus:path[4].map((v,i)=>(v+path[5][i])/2)};
 }

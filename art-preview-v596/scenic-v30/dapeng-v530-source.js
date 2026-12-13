@@ -13,7 +13,14 @@ export function extendSea(old){
  if(Math.hypot(join[0]-start[0],join[1]-start[1])>1e-5)throw Error('outlet coastline anchor mismatch');
  return [OUTLET_COAST.at(-1),[old[1][0],OUTLET_COAST.at(-1)[1]],...old.slice(2,-1),...OUTLET_COAST.slice(0,-1)];
 }
-export function alignLagoon(old){return [MOUTH_LL[1],MOUTH_LL[0],...old.slice(2)];}
+export function alignLagoon(old){
+ const ring=[MOUTH_LL[1],MOUTH_LL[0],...old.slice(2)];
+ // Restore OSM 9406829 vertices 102–103 only on the known simplified edge.
+ const i=ring.findIndex(([x,y],k)=>x===120.487632&&y===22.443353&&
+  ring[k+1]?.[0]===120.488238&&ring[k+1]?.[1]===22.443563);
+ if(i>=0)ring.splice(i+1,0,[120.4876986,22.4433799],[120.488014,22.4434113]);
+ return ring;
+}
 export function isMouthSegment(a,b,mouth){
  const [p,q]=mouth,dx=q[0]-p[0],dz=q[1]-p[1],n=dx*dx+dz*dz;
  const d=([x,z])=>{const t=Math.max(0,Math.min(1,((x-p[0])*dx+(z-p[1])*dz)/n));return Math.hypot(x-p[0]-dx*t,z-p[1]-dz*t);};

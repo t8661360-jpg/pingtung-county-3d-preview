@@ -1181,7 +1181,7 @@ try{
  const pavilion=yingxia(geo,heightAt);
  const pump=linbianPump(geo,heightAt);
  const cycleLink=bayCycleLink(geo,heightAt);
- const walk=wetlandWalk(geo,heightAt,cycleLink,allDecks);
+ const walk=wetlandWalk(geo,heightAt,cycleLink,allDecks,bayLand.water);
  if(pavilion&&host.dataset.sixthChannel){
   const vertices=[],colors=[];
   const cycleFaces=[];
@@ -1202,6 +1202,13 @@ try{
      })]);
      areas.push({id,vertices:ring.length,triangles:tris.length});
     }
+    const {pond,loop,short}=walk.intakeSite;
+    const pondTris=T.ShapeUtils.triangulateShape(pond.map(p=>new T.Vector2(...p)),[]);
+    for(const tri of pondTris)cycleFaces.push([0x489a9a,...tri.map(i=>{
+     const [x,z]=pond[i];return [x,heightAt(x,z)+.006,z];
+    })]);
+    host.dataset.intakeSite=JSON.stringify({id:887892474,faces:pondTris.length,
+     points:loop.length,wetPoints:loop.filter(p=>bayLand.water(...p)).length,bridge:short.length});
     host.dataset.wetlandPaths=JSON.stringify({links:walk.links.map(l=>l.id),areas});
     host.dataset.wetlandWalk=JSON.stringify({way:971256813,gaps:walk.gaps,faces:walk.faces.length});
    }
@@ -1283,8 +1290,8 @@ try{
   originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.12)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
  originalArt.footprints.push(...coverArt.footprints);
  // Keep illustrative WorldCover water tiles off the mapped paths.
- const walkClear=walk?makeRouteClearance([walk.path,walk.branch,...walk.links.map(l=>l.points)].map(points=>({points,halfWidth:.003,buffer:.01}))):()=>true;
- const coastalWater=mountCoastalWaterArt(sc,worldcover,{geo,townAt,landAt,heightAt,mobile:mobileArt,targetTowns:countyTowns.filter(t=>['新園鄉','東港鎮','林邊鄉','佳冬鄉','枋寮鄉'].includes(t.name)).map(t=>t.id),clear:(x,z,r)=>walkClear([x,z],r)&&(!walk||walk.basins.every(b=>pointRingDistance([x,z],b.ring)>r+.01))&&coverRoadClear([x,z],r+.12)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.10)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.12)&&coverArt.fieldFootprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.025)});
+ const walkClear=walk?makeRouteClearance([walk.path,walk.branch,walk.intakeSite.loop,walk.intakeSite.cross,walk.intakeSite.short,...walk.links.map(l=>l.points)].map(points=>({points,halfWidth:.003,buffer:.01}))):()=>true;
+ const coastalWater=mountCoastalWaterArt(sc,worldcover,{geo,townAt,landAt,heightAt,mobile:mobileArt,targetTowns:countyTowns.filter(t=>['新園鄉','東港鎮','林邊鄉','佳冬鄉','枋寮鄉'].includes(t.name)).map(t=>t.id),clear:(x,z,r)=>walkClear([x,z],r)&&(!walk||pointRingDistance([x,z],walk.intakeSite.pond)>r+.01&&walk.basins.every(b=>pointRingDistance([x,z],b.ring)>r+.01))&&coverRoadClear([x,z],r+.12)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.10)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.12)&&coverArt.fieldFootprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.025)});
  const {footprints:waterFootprints,...waterReceipt}=coastalWater;originalArt.footprints.push(...waterFootprints);host.dataset.coastalWaterArt=JSON.stringify(waterReceipt);
  host.dataset.coverScenery=JSON.stringify({fields:coverArt.fields,fieldAudit:coverArt.fieldAudit,trees:coverArt.trees,buildings:coverArt.buildings,canopyStyle:coverArt.canopyStyle,facadeStyle:coverArt.facadeStyle,facadeBuildings:coverArt.facadeBuildings,regionalBuildings:coverArt.regionalBuildings,forestSurface:'v559-class-gated-canopy-texture',source:'2021-v200',status:'class-guided-miniatures'});
  host.dataset.dapengOutlet=JSON.stringify({coast:waterfront.coast.length,mouth:waterfront.mouth,bridgeVertices:bayLand.footprint.length,waterLevel:-.73});
@@ -1585,6 +1592,13 @@ try{
   button.onclick=()=>{$('#play-tools').open=false;modelPeek(focus,title,mobileArt?1.24:.68);};
   $('#fangshan-rail-view').after(button);
  }
+ const intakeTitle='共同取水池｜環池步道（高度示意）';
+ if(host.dataset.intakeSite){
+  const button=document.createElement('button');
+  button.id='intake-view';button.type='button';button.textContent='共同取水池';
+  button.onclick=()=>{$('#play-tools').open=false;modelPeek(walk.intakeSite.pond[3],intakeTitle,mobileArt?1.9:.92);};
+  $('#fangshan-rail-view').after(button);
+ }
  const wetlandTitle='右岸濕地步道｜間歇性蓄水區（示意）';
  if(host.dataset.wetlandPaths){
   const button=document.createElement('button');
@@ -1869,6 +1883,10 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   }
   let cameraTarget=[p[0],focusHeight+(marketView?.09:stationView?.28:harborView?-.07:0),p[1]];
    let targetCamera=new T.Vector3(p[0]+orientation.x,orientation.height+focusHeight,p[1]+orientation.z);
+   if(peekName===intakeTitle&&!overview){
+    const o=applyMapOrbit((smallView?.54:.24)*cameraZoom,(smallView?.24:-.54)*cameraZoom,1.1*cameraZoom,viewYaw,viewTilt);
+    cameraTarget=[p[0],.012,p[1]];targetCamera.set(p[0]+o.x,o.height,p[1]+o.z);
+   }
    if(peekName===wetlandTitle&&!overview){
     const o=applyMapOrbit(.18*cameraZoom,1.05*cameraZoom,.81*cameraZoom,viewYaw,viewTilt);
     cameraTarget=[p[0],.012,p[1]];targetCamera.set(p[0]+o.x,o.height,p[1]+o.z);

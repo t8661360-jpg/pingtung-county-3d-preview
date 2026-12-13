@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "a44b803da74cd9c96ed523783fc5dd460304f5a4",
-  "ci_run_id": 49067519601,
-  "browser_artifact_id": 16656718531,
+  "candidate_sha": "dfe2669c18a52afca23b26a4e8a9ffc449f2b093",
+  "ci_run_id": 49073105428,
+  "browser_artifact_id": 16660170866,
   "regression": {
-    "passed": 369,
+    "passed": 371,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -23,6 +23,6 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Six wetland paths and six seasonal basins from OSM. Water levels and path widths illustrative. Walk limits unchanged. See CI for remote checks.",
-  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49067519601 completed successfully."
+  "note": "Dapeng Bay intake pond circuit, canal and restored shoreline vertices. Heights and widths illustrative. Walking limits unchanged.",
+  "browser_verification": "Local Chromium 1280x800 and 390x844 and remote browser-smoke passed. GitHub Actions 49073105428 completed successfully."
 }
