@@ -1,18 +1,29 @@
 import {checkHighways} from './v596-highway-review.mjs';
 import {checkBayScene} from './v596-bay-review.mjs';
 import {chromium} from 'playwright';
-import {mkdirSync,writeFileSync,renameSync,readFileSync} from 'node:fs';
+import {mkdirSync,writeFileSync,renameSync,readFileSync,readdirSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {candidateIdentity} from './candidate-identity.mjs';
+import {selectedBrowserDevices} from './browser-evidence-v596.mjs';
 import assert from 'node:assert/strict';
 const candidate=candidateIdentity(readFileSync(new URL('../index.html',import.meta.url),'utf8'),readFileSync(new URL('../scenic-v30/county-entry.js',import.meta.url),'utf8'));
+const devices=selectedBrowserDevices(process.env.BROWSER_DEVICE||'both');
+const pondManifest=JSON.parse(readFileSync(new URL('../audit/v596-pond-road-geography-change.json',import.meta.url),'utf8'));
+const headSha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+const cleanCheckout=execFileSync('git',['status','--porcelain','--untracked-files=no'],{encoding:'utf8'}).trim()==='';
 mkdirSync('audit-output/screens',{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 const results=[];
 // Preserve completed device evidence if the runner is terminated during the next device.
 // An incomplete file is not a release pass: the workflow and both device receipts are required.
-const checkpoint=()=>{writeFileSync('audit-output/browser.json.tmp',JSON.stringify(results,null,2));renameSync('audit-output/browser.json.tmp','audit-output/browser.json');};
+const checkpoint=()=>{
+ writeFileSync('audit-output/browser.json.tmp',JSON.stringify(results,null,2));renameSync('audit-output/browser.json.tmp','audit-output/browser.json');
+ const complete=results.length===devices.length&&devices.every(([label])=>results.some(r=>r.label===label&&r.status==='passed'));
+ const manifest={schema:'v596-browser-partition-1',headSha,cleanCheckout,candidate,devices:devices.map(d=>d[0]),complete,screens:readdirSync('audit-output/screens').filter(name=>name.endsWith('.png')).sort()};
+ writeFileSync('audit-output/browser-manifest.json.tmp',JSON.stringify(manifest,null,2));renameSync('audit-output/browser-manifest.json.tmp','audit-output/browser-manifest.json');
+};
 try{
- for(const [label,viewport,touch] of [['desktop',{width:1440,height:900},false],['mobile',{width:390,height:844},true]]){
+ for(const [label,viewport,touch] of devices){
   const context=await browser.newContext({viewport,hasTouch:touch,isMobile:touch,deviceScaleFactor:1});
   const page=await context.newPage(),errors=[],partialContact={label,candidate,headSha:process.env.GITHUB_SHA??null,status:'partial-not-release-evidence',stages:{}};
   const recordContact=(name,data)=>{partialContact.stages[name]=data;const path='audit-output/contact-'+label+'.json';writeFileSync(path+'.tmp',JSON.stringify(partialContact,null,2));renameSync(path+'.tmp',path);};
@@ -433,14 +444,15 @@ try{
    // Repeat named review views with identical camera settings in later revisions.
    // A screenshot is evidence, not automatic geographic or aesthetic approval.
    const surfViews={};
-   for(const [id,name] of [['pingtung-rail-view','pingtung-station-ground'],['chaozhou-rail-view','chaozhou-station-ground'],['linbian-rail-view','linbian-station-ground'],['south-corridor-view','south-corridor'],['fangliao-overpass-view','fangliao-overpass'],['neishi-mouth-view','neishi-detail'],['inner-lion-foothills-view','neishi-foothills'],['southwest-shore-view','west-coast'],['nanwan-main-view','nanwan-main'],['nanwan-swash-view','nanwan-detail'],['art-field-view','source-fields'],['art-forest-view','source-forest'],['donggang-market-view','donggang-market'],['donggang-estuary-view','donggang-estuary'],['mapped-ponds-view','mapped-ponds'],['baisha-coast-view','baisha-coast'],['dapeng-lagoon-view','dapeng-lagoon'],['dapeng-source-view','dapeng-official-bridge'],['offshore-admin-view','offshore-admin'],['qingzhou-swash-view','qingzhou'],['dawu-ridge-view','dawu-ridge'],['hengchun-dsm-view','hengchun-dsm'],['jialeshui-shore-view','jialeshui-source'],['donggang-mid-river-view','donggang-river'],['linbian-river-view','linbian-mouth'],['gangkou-river-view','gangkou-mouth']]){
+   for(const [id,name] of [['pingtung-rail-view','pingtung-station-ground'],['chaozhou-rail-view','chaozhou-station-ground'],['linbian-rail-view','linbian-station-ground'],['south-corridor-view','south-corridor'],['fangliao-overpass-view','fangliao-overpass'],['neishi-mouth-view','neishi-detail'],['inner-lion-foothills-view','neishi-foothills'],['southwest-shore-view','west-coast'],['nanwan-main-view','nanwan-main'],['nanwan-swash-view','nanwan-detail'],['art-field-view','source-fields'],['art-forest-view','source-forest'],['donggang-market-view','donggang-market'],['donggang-estuary-view','donggang-estuary'],['mapped-ponds-view','mapped-ponds'],['mapped-ponds-detail-view','mapped-ponds-detail'],['baisha-coast-view','baisha-coast'],['dapeng-lagoon-view','dapeng-lagoon'],['dapeng-source-view','dapeng-official-bridge'],['offshore-admin-view','offshore-admin'],['qingzhou-swash-view','qingzhou'],['dawu-ridge-view','dawu-ridge'],['hengchun-dsm-view','hengchun-dsm'],['jialeshui-shore-view','jialeshui-source'],['donggang-mid-river-view','donggang-river'],['linbian-river-view','linbian-mouth'],['gangkou-river-view','gangkou-mouth']]){
     if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
     const previous=await viewRevision();await clickGrouped(id);
     if(await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
     await waitView(previous);
     if(id==='southwest-shore-view'||id==='jialeshui-shore-view'){const side=id==='southwest-shore-view'?'west':'east',frame=JSON.parse(await page.locator('#world').getAttribute('data-surf-frame'))[side];assert.equal(frame.visible,true);assert.ok(frame.activeFronts>0&&frame.activeFronts<=surf[side].fronts);assert.ok(frame.maxAlpha>.01&&frame.maxAlpha<=.760001);assert.equal(frame.vertices,surf[side].vertices);surfViews[side]=frame;recordContact('surf-'+side,frame);}
     if(id==='donggang-market-view'){const d=await page.locator('#world').evaluate(e=>({...e.dataset}));assert.equal(d.marketCloseView,'true');const labels=JSON.parse(d.coastalSceneLabels);assert.equal(labels.clean,true);assert.equal(labels.waterfront,0);assert.equal(labels.mainlandFerryMarkers,0);assert.equal(labels.market,false);const [x,z]=d.cameraFocus.split(',').map(Number),[cx,,cz]=d.cameraPosition.split(',').map(Number);assert.ok(Math.hypot(cx-x,cz-z)<3.5);}
-    if(['donggang-estuary-view','mapped-ponds-view','dapeng-lagoon-view'].includes(id)){const labels=JSON.parse(await page.locator('#world').getAttribute('data-coastal-scene-labels'));assert.equal(labels.clean,true);assert.equal(labels.waterfront,0);assert.equal(labels.mainlandFerryMarkers,0);assert.equal(labels.market,false);}
+    if(['donggang-estuary-view','mapped-ponds-view','mapped-ponds-detail-view','dapeng-lagoon-view'].includes(id)){const labels=JSON.parse(await page.locator('#world').getAttribute('data-coastal-scene-labels'));assert.equal(labels.clean,true);assert.equal(labels.waterfront,0);assert.equal(labels.mainlandFerryMarkers,0);assert.equal(labels.market,false);}
+    if(id==='mapped-ponds-detail-view'){const d=await page.locator('#world').evaluate(e=>({...e.dataset})),view=JSON.parse(d.pondRecoveryView),focus=d.cameraFocus.split(',').map(Number);assert.deepEqual(view.sourceIds,[642360512,998666051]);assert.ok(Math.hypot(focus[0]-view.point[0],focus[1]-view.point[1])<.02);assert.deepEqual(JSON.parse(d.mappedPonds),pondManifest.keys.mappedPonds.after);assert.equal(JSON.parse(d.mappedPondRoadClearance).available,true);}
     await page.screenshot({path:'audit-output/screens/'+label+'-'+name+'.png',timeout:30000});
    }
    if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
@@ -490,10 +502,10 @@ try{
    }
    await setMobility('步行');
    assert.equal(errors.length,0,errors.join('\n'));
-   results.push({label,status:'passed',diagnostics:{...status,groundContactStart:groundStart,groundContactArrival:groundArrival,wheelchairContact,restoredWalk,ecologyViews,railContact,motionReceipts,surfViews,lightingViews}});
-  }catch(e){const diagnostics=await page.locator('#world').evaluate(e=>({...e.dataset})).catch(()=>({}));results.push({label,status:'failed',error:String(e),errors,diagnostics,partialContact});await page.screenshot({path:'audit-output/screens/'+label+'-failure.png',timeout:10000}).catch(()=>{});}
+   results.push({label,headSha,candidate,status:'passed',diagnostics:{...status,groundContactStart:groundStart,groundContactArrival:groundArrival,wheelchairContact,restoredWalk,ecologyViews,railContact,motionReceipts,surfViews,lightingViews}});
+  }catch(e){const diagnostics=await page.locator('#world').evaluate(e=>({...e.dataset})).catch(()=>({}));results.push({label,headSha,candidate,status:'failed',error:String(e),errors,diagnostics,partialContact});await page.screenshot({path:'audit-output/screens/'+label+'-failure.png',timeout:10000}).catch(()=>{});}
   checkpoint();console.log('Completed viewport: '+label+' '+results.at(-1)?.status);
   await context.close();
  }
 }finally{checkpoint();await browser.close();console.log(JSON.stringify(results));}
-if(results.length!==2||new Set(results.map(r=>r.label)).size!==2||!['desktop','mobile'].every(label=>results.some(r=>r.label===label&&r.status==='passed')))process.exitCode=1;
+if(results.length!==devices.length||new Set(results.map(r=>r.label)).size!==devices.length||!devices.every(([label])=>results.some(r=>r.label===label&&r.status==='passed')))process.exitCode=1;

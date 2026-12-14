@@ -1,5 +1,6 @@
 import {liucuo,shashe} from './liucuo-v596.js';
 import {createStaticRenderPlan} from './static-render-v596.js';
+import {createStaticInstanceCullPlan} from './instance-cull-v596.js';
 import {kandingCrossings} from './kanding-crossings-v596.js';
 import {crossingWater} from './junction-streets-v596.js';
 import {pt27Frontages} from './pt27-frontages-v596.js';
@@ -150,6 +151,7 @@ import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v587-ba
 import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
 import {mountHarborBuildings,civicWindows} from './harbor-source-v564-art.js?v=v594';
 import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v585';
+import {renderedMainRoadClearance,sourcePondTransportClearance,sourcePondBlocker} from './mapped-pond-road-clearance-v596.js';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v562';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
 const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('#town');
@@ -174,6 +176,8 @@ try{
  const staticRender=createStaticRenderPlan(sc,{enabled:perfParams.get('perfOptimize')!=='0',profile:perfParams.get('perfProfile')==='1'});
  const r=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});
  staticRender.attach(r);
+ const instanceCull=createStaticInstanceCullPlan(sc,{enabled:perfParams.get('perfInstanceCull')!=='0',diagnostics:perfParams.get('perfProfile')==='1'});
+ instanceCull.attach(r);
  const mobileArt=matchMedia('(max-width:720px)').matches;
  let qualityDirty=false,contextLost=false,frameId=0,perfReportAt=-Infinity;
  const governor=new FrameGovernor({mobile:mobileArt,onChange:()=>{qualityDirty=true;}});host.dataset.webglContext='active';host.dataset.qualityTier=governor.tier.name;
@@ -1407,14 +1411,23 @@ try{
   streetClear([x,z],r)&&sourceClear(x,z,r)&&provincialClear([x,z],r)&&bayClear([x,z],r)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors),streetContacts([...localStreets,...bayContacts],[...streetPlans,...roadPlans.filter(p=>bayContacts.some(b=>b.name===p.name))]),deckPlan));
  host.dataset.sourceBuildingRoadClearance=JSON.stringify(buildingRoadClearance.audit());host.dataset.sourceRoadGapLedger=JSON.stringify(geographicRoadGapLedger(roadPlans,geo));
  host.dataset.sourceRoadSurfaceDetail=JSON.stringify({mode:'source-strip-midpoint-drape-and-clearance-ledger',routes:[...sourceRoadStats,...nationalGround,...bayStats].map(({name,shown,pendingLength,drape,obstructions,turnSupport})=>({name,shown,pendingLength,drape,obstructions,turnSupport}))});
- const coverRoadClear=makeRouteClearance([...protection,...localStreets,...expresswayPaths,...acceptedNational,...bayRoads,...[...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:.14,buffer:.14}))]);
- const mappedPondBlocker=(x,z,r)=>!coverRoadClear([x,z],r+.025)?'transport-envelope':!dryPlotFootprint(x,z,r,plotWet,hydroCorridors)?'water-or-hydrographic-envelope':!originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.025)?'existing-scene-footprint':!reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.025)?'reserved-location':null;
+ const coverRoadPaths=[...protection,...localStreets,...expresswayPaths,...acceptedNational,...bayRoads,...[...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:.14,buffer:.14}))];
+ const coverRoadClear=makeRouteClearance(coverRoadPaths);
+ // Source pond outlines can lie beside a road even inside its much wider game
+ // reservation. Query every rendered road layer, keeping the existing .025
+ // clearance and all non-main-road reservations. Other scenery keeps the old guard.
+ const mappedMainRoads=new Set(routes.slice(1,roads.length+1));
+ const mappedRoadMesh=renderedMainRoadClearance(sc);
+ const mappedOtherTransport=makeRouteClearance(coverRoadPaths.filter(p=>!mappedMainRoads.has(p)));
+ const mappedTransportClear=sourcePondTransportClearance({legacyClear:coverRoadClear,otherClear:mappedOtherTransport,roadMesh:mappedRoadMesh});
+ host.dataset.mappedPondRoadClearance=JSON.stringify({...mappedRoadMesh.receipt,scope:'source-pond-only',replacedMainRoadReservations:mappedMainRoads.size,preservedOtherRoutes:coverRoadPaths.length-mappedMainRoads.size,margin:.025,legacySceneryGuardUnchanged:true});
+ const mappedPondBlocker=sourcePondBlocker({transportClear:mappedTransportClear,dryClear:(x,z,r)=>dryPlotFootprint(x,z,r,plotWet,hydroCorridors),footprints:originalArt.footprints,reserved});
  const mappedWater=mountMappedPonds(sc,{geo,landAt,heightAt,clear:(x,z,r)=>mappedPondBlocker(x,z,r)===null,diagnose:mappedPondBlocker});
  const {footprints:mappedFootprints,setSeconds:setPondSeconds,...mappedReceipt}=mappedWater;originalArt.footprints.push(...mappedFootprints);host.dataset.mappedPonds=JSON.stringify(mappedReceipt);
- const coverArt=staticRender.capture('landcover-scenery',()=>mountCoverScenery(sc,worldcover,{geo,heightAt,landAt,townAt,mobile:mobileArt,clear:(x,z,r)=>
+ const coverArt=instanceCull.capture('landcover-scenery',()=>staticRender.capture('landcover-scenery',()=>mountCoverScenery(sc,worldcover,{geo,heightAt,landAt,townAt,mobile:mobileArt,clear:(x,z,r)=>
   coverRoadClear([x,z],r+.10)&&
   dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&
-  originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.12)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)}));
+  originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.12)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)})));
  originalArt.footprints.push(...coverArt.footprints);
  // Keep illustrative WorldCover water tiles off the mapped paths.
  const walkClear=walk?makeRouteClearance([...(access?[access.points]:[]),walk.path,walk.branch,walk.intakeSite.loop,walk.intakeSite.cross,walk.intakeSite.short,...walk.links.map(l=>l.points)].map(points=>({points,halfWidth:.003,buffer:.01}))):()=>true;
@@ -1703,6 +1716,11 @@ try{
  $('#fangliao-harbor-view').onclick=()=>{$('#play-tools').open=false;modelPeek(harbor.center,'枋寮漁港',mobileArt?.67:.58);};
  $('#donggang-market-view').onclick=()=>{$('#play-tools').open=false;modelPeek(marketCenter,'東港華僑市場｜來源建築輪廓',.82);};
  $('#mapped-ponds-view').onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.434,22.482),'新園鹽埔｜OSM 養殖池輪廓縮景',.42);};
+ // Midpoint of recovered source ponds 642360512 and 998666051; retain the
+ // original Yanpu overview and give these source outlines a separate close view.
+ const pondRecoveryFocus=geo(120.46944417,22.45794292);
+ host.dataset.pondRecoveryView=JSON.stringify({sourceIds:[642360512,998666051],point:pondRecoveryFocus,sourceCoordinates:[120.46944417,22.45794292]});
+ $('#mapped-ponds-detail-view').onclick=()=>{$('#play-tools').open=false;modelPeek(pondRecoveryFocus,'大鵬灣西北側｜來源養殖池近景',mobileArt?1.2:1);};
  $('#donggang-estuary-view').onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.443,22.470),'東港溪下游與雙港｜來源水岸',mobileArt?.68:.60);};
  $('#baisha-coast-view').onclick=()=>{$('#play-tools').open=false;modelPeek(geo(120.385,22.352),'白沙觀光港與中澳沙灘｜縮景',mobileArt?.58:.52);};
  $('#dapeng-lagoon-view').onclick=()=>{$('#play-tools').open=false;modelPeek(bayLand.center,'大鵬灣潟湖與跨海大橋',mobileArt?1.1:.86);};
@@ -1888,6 +1906,8 @@ try{
  host.dataset.groundFoundationAudit=JSON.stringify({mode:'analytic-model-terrain',original:originalArt.foundationAudit,classified:coverArt.foundationAudit,treeRoots:coverArt.rootAudit,fixedLandmarks:placesV541.fixedAudit,stationGround:JSON.parse(host.dataset.stationGroundAudit),railPierSupport:JSON.parse(host.dataset.railPierSupport),railTopTriangles:built.railTriangleCount,roadTriangles:roadSupport.triangles,coveragePending:['individual landmarks and station foundations','all bridge piers and port structures','actual rendered terrain triangulation and all moving NPCs']});
  host.dataset.staticRenderReceipt=JSON.stringify(staticRender.finish());
  const coastalDisplay=mountCoastalDisplayDatum(sc,{sunDirection:countyAirSunDirection});host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
+ host.dataset.instanceCullReceipt=JSON.stringify(instanceCull.receipt);
+ if(perfParams.get('perfProfile')==='1')window.__countyInstanceCullAudit=options=>instanceCull.audit(options);
  // Mount optional QA only after the display-datum shader pass. Use the same
  // CPU ground/water mask and exact known offshore reference, never highest-hit
  // GPU displacement or a second projection.
@@ -2057,14 +2077,15 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   const framedZoom=cameraZoom*(1+framing*(smallView?.82:.08));
   const p=look??(overview?overviewOrigin:arrivalFocus),harborView=peekName==='枋寮漁港',slopeView=peekName==='加祿至內獅山坡',westView=peekName==='枋寮以南礫岸',coastView=peekName===QINGZHOU_MAIN.name||westView||peekName==='南灣主圖砂岸',portalView=peekName==='枋山站以東｜南迴線入山'&&fangshanPortal,stationView=peekName===FANG_LIAO_STATION.name&&fangliao;
   const visitorView=!overview&&peekName==='青洲遊客中心｜來源輪廓・立面示意';
+  const pondView=!overview&&peekName==='大鵬灣西北側｜來源養殖池近景';
   const marketView=!overview&&peekName==='東港華僑市場｜來源建築輪廓';const cleanCoast=coastalSceneryMode(peekName,overview);marketLabel.visible=!cleanCoast;marketPin.visible=!cleanCoast;host.dataset.marketCloseView=String(marketView);
   const shownWaterLabels=waterfrontArt.setLabelsVisible(!cleanCoast);
   // These shelters are game markers, not surveyed port buildings. Keep ferry logic intact.
   for(const h of harborSigns){const visible=!(cleanCoast&&h.idx===0);h.marker.visible=visible;h.sign.visible=visible;}
   host.dataset.coastalSceneLabels=JSON.stringify({clean:cleanCoast,waterfront:shownWaterLabels,mainlandFerryMarkers:harborSigns.filter(h=>h.idx===0&&h.marker.visible).length,market:marketLabel.visible});
-   const h=(overview?555:visitorView?.85:marketView?1.7:harborView?6.8:slopeView?8.8:coastView?5.7:portalView?.72:stationView?1.7:21)*framedZoom,back=(overview?272:visitorView?1.1:marketView?1.8:harborView?1.28:slopeView?11:coastView?6.8:portalView?fangshanPortal.approach[1]:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
+   const h=(overview?555:visitorView?.85:pondView?1.65:marketView?1.7:harborView?6.8:slopeView?8.8:coastView?5.7:portalView?.72:stationView?1.7:21)*framedZoom,back=(overview?272:visitorView?1.1:pondView?1.25:marketView?1.8:harborView?1.28:slopeView?11:coastView?6.8:portalView?fangshanPortal.approach[1]:stationView?fangliao.n[1]*6.8:16)*framedZoom;host.dataset.cameraFocus=p.map(x=>x.toFixed(2)).join(',');
   const focusHeight=overview?0:portalView?.14:heightAt(...p);
-  const xOffset=(overview?38:visitorView?.52:marketView?.75:harborView?-1.8:slopeView?-19:coastView?-9.2:portalView?fangshanPortal.approach[0]:stationView?fangliao.n[0]*6.8:12)*framedZoom;
+  const xOffset=(overview?38:visitorView?.52:pondView?.95:marketView?.75:harborView?-1.8:slopeView?-19:coastView?-9.2:portalView?fangshanPortal.approach[0]:stationView?fangliao.n[0]*6.8:12)*framedZoom;
   let orientation=applyMapOrbit(xOffset,back,h,viewYaw,viewTilt);
   if(overview){
    const base=applyMapOrbit(38,272,555,viewYaw,viewTilt);

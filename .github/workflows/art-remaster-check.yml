@@ -77,8 +77,13 @@ jobs:
   browser-smoke:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-24.04
-    # V5.78 reached the old 20-minute limit after 106 screenshots; retain every check.
+    # The complete 9a64af3 suite took over 34 minutes serially. Run the same
+    # checks independently per viewport; the summary requires both exact SHAs.
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, mobile]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -91,15 +96,46 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium
-      - name: Render and test desktop and mobile viewports
+      - name: Render and test the complete selected viewport
+        env:
+          BROWSER_DEVICE: ${{ matrix.device }}
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/pingtung-http.log 2>&1 &
           node scripts/browser-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: browser-render-evidence
+          name: browser-render-evidence-${{ matrix.device }}
           path: audit-output/
+
+  browser-summary:
+    needs: browser-smoke
+    if: always() && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'art-remaster' }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: browser-render-evidence-desktop
+          path: browser-combined/desktop
+      - uses: actions/download-artifact@v4
+        with:
+          name: browser-render-evidence-mobile
+          path: browser-combined/mobile
+      - name: Require both viewports and every existing scene screenshot
+        run: node scripts/aggregate-browser-evidence-v596.mjs browser-combined/desktop browser-combined/mobile browser-combined
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-render-evidence
+          path: browser-combined/
 
   qa-perf-smoke:
     needs: terrain-source-assets
@@ -135,7 +171,7 @@ jobs:
   paired-render-review:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
@@ -147,7 +183,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: a1b2b44158c069fff97374758eafb2b92dc7757b
+          ref: 9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9
           path: .qa-baseline
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -160,11 +196,13 @@ jobs:
       - name: Compare baseline, optimization off and optimization on
         env:
           BASELINE_ROOT: .qa-baseline
-          BASELINE_SHA: a1b2b44158c069fff97374758eafb2b92dc7757b
+          BASELINE_SHA: 9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9
           BASELINE_URL: http://127.0.0.1:8766/
           CANDIDATE_URL: http://127.0.0.1:8765/
           PERF_OUTPUT: perf-recovery-output
           PERF_DEVICE: ${{ matrix.device }}
+          PERF_CHANGE_PARAM: perfInstanceCull
+          PERF_GEOGRAPHY_MANIFEST: audit/v596-pond-road-geography-change.json
         run: |
           python3 -m http.server 8766 --bind 127.0.0.1 --directory .qa-baseline > /tmp/pingtung-baseline-http.log 2>&1 &
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/pingtung-candidate-http.log 2>&1 &
