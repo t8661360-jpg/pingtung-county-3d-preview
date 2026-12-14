@@ -78,8 +78,10 @@ try{
     }
     // Clicking this real QA control resets FrameGovernor, including if already LOW.
     // Clearing the DOM receipt alone would leave old camera samples in the window.
-    await world.evaluate(e=>{delete e.dataset.renderPerformance;});
-    await page.locator('#county-qa-isolation [data-tier="LOW_MOBILE"]').evaluate(e=>e.click());
+    // Both operations must be in one browser task. A rendered frame between
+    // separate evaluations can restore an old >=30-sample receipt immediately
+    // before force() resets the governor, letting the wait accept stale data.
+    await page.locator('#county-qa-isolation [data-tier="LOW_MOBILE"]').evaluate(e=>{e.click();delete document.querySelector('#world').dataset.renderPerformance;});
     await page.waitForFunction(min=>{const d=document.querySelector('#world')?.dataset,p=JSON.parse(d?.renderPerformance||'null');return p?.samples>=min&&p.manual&&p.reason==='qa-manual'&&p.tier==='LOW_MOBILE'&&p.scene==='county'&&p.context==='active';},minimumSamples,{timeout:180000});
     const frames=[];
     for(let i=0;i<snapshotCount;i++){
