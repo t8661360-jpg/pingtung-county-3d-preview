@@ -88,7 +88,57 @@ function normalizedGeometry(g,usesColor){
  return result;
 }
 
-function buildBatch(parts,anchor){
+function geometryBytes(g){return Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0)+(g.index?.array.byteLength??0);}
+
+function identityBatchShader(material){
+ const before=material.onBeforeCompile,key=material.customProgramCacheKey();
+ material.onBeforeCompile=function(shader,renderer){
+  before.call(this,shader,renderer);
+  const include='#include <batching_vertex>';
+  if(shader.vertexShader.split(include).length!==2)throw Error('prebaked static shader requires one batching_vertex include');
+  shader.vertexShader=shader.vertexShader.replace(include,'#ifdef USE_BATCHING\n mat4 batchingMatrix = mat4( 1.0 );\n#endif');
+ };
+ material.customProgramCacheKey=()=>key+'-v596-static-prebake-identity';
+ return material;
+}
+
+// The packed buffers already belong to this batch. Transform only their unique
+// ranges in place: no expanded vertex/index allocation or source mutation.
+// Original geometry records remain available for a complete precision fallback.
+function bakeUniqueRanges(batch,records){
+ const beforeBytes=geometryBytes(batch.geometry),p=batch.geometry.attributes.position,n=batch.geometry.attributes.normal,c=batch.geometry.attributes.color;
+ const v=new T.Vector3(),read=new T.Vector3(),normalMatrix=new T.Matrix3();
+ let error=0,normalError=0,colorError=0;
+ for(const {mesh,source,matrix,decoded} of records){
+  const g=source.geometry,range=batch.getGeometryRangeAt(source.id),start=range.vertexStart,count=g.attributes.position.count,rgb=[mesh.material.color.r,mesh.material.color.g,mesh.material.color.b];
+  normalMatrix.getNormalMatrix(matrix);
+  for(let i=0;i<count;i++){
+   v.fromBufferAttribute(g.attributes.position,i).applyMatrix4(matrix);p.setXYZ(start+i,v.x,v.y,v.z);
+   read.fromBufferAttribute(p,start+i);error=Math.max(error,v.distanceTo(read));
+   v.fromBufferAttribute(g.attributes.normal,i).applyNormalMatrix(normalMatrix);n.setXYZ(start+i,v.x,v.y,v.z);
+   read.fromBufferAttribute(n,start+i).normalize();normalError=Math.max(normalError,v.distanceTo(read));
+   for(let k=0;k<3;k++){
+    const value=g.attributes.color.getComponent(i,k)*rgb[k];
+    c.setComponent(start+i,k,value);colorError=Math.max(colorError,Math.abs(value-c.getComponent(start+i,k)));
+   }
+  }
+  const baked=new T.BufferGeometry();
+  for(const [key,a] of Object.entries(batch.geometry.attributes))baked.setAttribute(key,new T.BufferAttribute(a.array.subarray(start*a.itemSize,(start+count)*a.itemSize),a.itemSize));
+  baked.setIndex(g.index);baked.boundingBox=new T.Box3().setFromBufferAttribute(baked.attributes.position);
+  // Keep the old Float32-matrix sorting centre exactly. Pad only its radius to
+  // contain every stored vertex; source culling still uses the original bounds.
+  baked.boundingSphere=g.boundingSphere.clone().applyMatrix4(decoded);
+  let radius=baked.boundingSphere.radius;
+  for(let i=0;i<count;i++)radius=Math.max(radius,read.fromBufferAttribute(p,start+i).distanceTo(baked.boundingSphere.center));
+  baked.boundingSphere.radius=radius+EPS;batch.setGeometryAt(source.id,baked);baked.dispose();
+ }
+ const afterBytes=geometryBytes(batch.geometry);
+ const reason=!Number.isFinite(error+normalError+colorError)?'non-finite-bake':error>EPS||normalError>EPS||colorError>EPS?'precision':afterBytes>beforeBytes?'buffer-byte-increase':null;
+ if(reason)for(const {source} of records)batch.setGeometryAt(source.id,source.geometry);
+ return {baked:reason===null,reason,error,normalError,colorError,beforeBytes,afterBytes:geometryBytes(batch.geometry)};
+}
+
+function buildBatch(parts,anchor,{prebake=false,pointLights=0}={}){
  const first=parts[0].mesh,geometries=new Map();let vertices=0,indices=0;
  for(const p of parts){
   if(!trs(p.local))return null;
@@ -103,15 +153,14 @@ function buildBatch(parts,anchor){
  const material=first.material.clone();material.color.setRGB(1,1,1);material.vertexColors=true;
  const batch=inherit(new SourceCulledBatch(parts.length,vertices,indices,material),first);batch.position.copy(anchor);
  for(const byColor of geometries.values())for(const record of byColor.values())record.id=batch.addGeometry(record.geometry);
- const got=new T.Matrix4(),v=new T.Vector3(),w=new T.Vector3(),nm=new T.Matrix3(),readNm=new T.Matrix3(),readColor=new T.Color();
+ const got=new T.Matrix4(),v=new T.Vector3(),w=new T.Vector3(),nm=new T.Matrix3(),readNm=new T.Matrix3(),readColor=new T.Color(),records=[];
  let error=0,normalError=0,colorError=0,triangles=0;
  for(const {mesh,local} of parts){
   const source=geometries.get(mesh.geometry).get(Boolean(mesh.material.vertexColors));
   const id=batch.addInstance(source.id),matrix=local.clone();
   matrix.elements[12]-=anchor.x;matrix.elements[13]-=anchor.y;matrix.elements[14]-=anchor.z;
   batch.setMatrixAt(id,matrix);batch.getMatrixAt(id,got);
-  batch.setColorAt(id,mesh.material.color);batch.getColorAt(id,readColor);
-  colorError=Math.max(colorError,...['r','g','b'].map(k=>Math.abs(mesh.material.color[k]-readColor[k])));
+  colorError=Math.max(colorError,...['r','g','b'].map(k=>Math.abs(mesh.material.color[k]-Math.fround(mesh.material.color[k]))));
   const {min,max}=source.geometry.boundingBox;
   for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z]){
    v.set(x,y,z).applyMatrix4(local);w.set(x,y,z).applyMatrix4(got).add(anchor);error=Math.max(error,v.distanceTo(w));
@@ -122,16 +171,31 @@ function buildBatch(parts,anchor){
    v.fromBufferAttribute(normals,i).applyNormalMatrix(nm);w.fromBufferAttribute(normals,i).applyNormalMatrix(readNm);normalError=Math.max(normalError,v.distanceTo(w));
   }
   batch.sourceBounds.push({matrix,sphere:source.geometry.boundingSphere.clone(),worldSphere:new T.Sphere()});
+  records.push({mesh,source,id,matrix,decoded:got.clone()});
   triangles+=triangleCount(mesh.geometry);
  }
  if(!Number.isFinite(error+normalError+colorError)||error>EPS||normalError>EPS||colorError>EPS){batch.dispose();material.dispose();return null;}
+ const beforeBytes=geometryBytes(batch.geometry);
+ let bake={baked:false,reason:prebake?(pointLights?'point-light-not-supported':new Set(parts.map(p=>p.mesh.geometry)).size!==parts.length?'geometry-reuse':null):'disabled',error:0,normalError:0,colorError:0,beforeBytes,afterBytes:beforeBytes};
+ if(prebake&&!bake.reason)bake=bakeUniqueRanges(batch,records);
+ if(bake.baked){
+  const identity=new T.Matrix4();for(const {id} of records)batch.setMatrixAt(id,identity);
+  identityBatchShader(material);
+  // The county currently has directional shadows. The existing coastal pass
+  // chains this hook on both materials, preserving the same display datum.
+  if(batch.castShadow)batch.customDepthMaterial=identityBatchShader(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:material.side}));
+  error=bake.error;normalError=bake.normalError;colorError=bake.colorError;
+ }else{
+  for(const {id,mesh} of records){batch.setColorAt(id,mesh.material.color);batch.getColorAt(id,readColor);colorError=Math.max(colorError,...['r','g','b'].map(k=>Math.abs(mesh.material.color[k]-readColor[k])));}
+ }
+ batch.staticPrebake=bake.baked;
  batch.computeBoundingSphere();
- return {mesh:batch,error,normalError,colorError,triangles,uniqueGeometries:[...geometries.values()].reduce((n,m)=>n+m.size,0)};
+ return {mesh:batch,error,normalError,colorError,triangles,bake,bufferBytes:geometryBytes(batch.geometry),uniqueGeometries:[...geometries.values()].reduce((n,m)=>n+m.size,0)};
 }
 
-export function createStaticRenderPlan(scene,{enabled=false,profile=false}={}){
+export function createStaticRenderPlan(scene,{enabled=false,profile=false,prebake=false}={}){
  const scopes=[],labels=new WeakMap(),seen=new Set();let finished=false;
- const receipt={enabled,mode:'source-culled-color-batches-v596',cell:CELL,enrolled:0,eligible:0,batchedParts:0,mergedParts:0,instanceParts:0,removedDrawObjects:0,batches:0,colorBatches:0,batchSizeHistogram:{},unchangedTriangles:0,inputTriangles:0,outputTriangles:0,maxVertexError:0,maxNormalError:0,maxColorError:0,partitionedSets:0,partitionedInstances:0,lodSets:0,retained:0,retainedInstanced:0,uniqueGeometries:0,multiDrawSupported:null,scopes:{}};
+ const receipt={enabled,mode:'source-culled-color-batches-v596',cell:CELL,enrolled:0,eligible:0,batchedParts:0,mergedParts:0,instanceParts:0,removedDrawObjects:0,batches:0,colorBatches:0,batchSizeHistogram:{},geometryBufferBytes:0,prebake:{requested:prebake,shadowSupport:'directional-depth-only; any existing point light retains textured batching',pointLights:0,evaluatedBatches:0,bakedBatches:0,bakedParts:0,bufferBytesBefore:0,bufferBytesAfter:0,bakedBatchSizeHistogram:{},fallbackReasons:{},maxRejectedVertexError:0,maxRejectedNormalError:0,maxRejectedColorError:0},unchangedTriangles:0,inputTriangles:0,outputTriangles:0,maxVertexError:0,maxNormalError:0,maxColorError:0,partitionedSets:0,partitionedInstances:0,lodSets:0,retained:0,retainedInstanced:0,uniqueGeometries:0,multiDrawSupported:null,scopes:{}};
  function addRoots(label,roots,parent=scene){
   if(finished)throw Error('static enrollment already finalized');
   scopes.push({label,roots:[...roots],parent});for(const root of roots)root.traverse(o=>labels.set(o,label));
@@ -144,6 +208,7 @@ export function createStaticRenderPlan(scene,{enabled=false,profile=false}={}){
   // overhead with no draw-call reduction on those browsers. A null capability
   // is reserved for geometry-only tests; the player attaches its renderer first.
   if(receipt.multiDrawSupported===false){receipt.enabled=false;receipt.skipReason='webgl-multi-draw-unavailable';return receipt;}
+  let pointLights=0;if(prebake)scene.traverse(o=>{if(o.isPointLight)pointLights++;});receipt.prebake.pointLights=pointLights;
   for(const {label,roots,parent} of scopes){
    const groups=new Map();parent.updateWorldMatrix(true,false);const inv=parent.matrixWorld.clone().invert();
    const stat=receipt.scopes[label]??(receipt.scopes[label]={eligible:0,removed:0,batches:0});
@@ -164,14 +229,19 @@ export function createStaticRenderPlan(scene,{enabled=false,profile=false}={}){
    });}
    const install=(parts,anchor)=>{
     if(parts.length<2){receipt.retained+=parts.length;return;}
-    const data=buildBatch(parts,anchor);
+    const data=buildBatch(parts,anchor,{prebake,pointLights});
     if(!data){receipt.retained+=parts.length;return;}
     const sum=parts.reduce((n,p)=>n+triangleCount(p.mesh.geometry),0);
-    if(data.triangles!==sum){data.mesh.dispose();data.mesh.material.dispose();receipt.retained+=parts.length;return;}
+    if(data.triangles!==sum){data.mesh.dispose();data.mesh.material.dispose();data.mesh.customDepthMaterial?.dispose();receipt.retained+=parts.length;return;}
     const batch=data.mesh;batch.name='static batch '+label;parent.add(batch);batch.updateWorldMatrix(true,false);labels.set(batch,label);
     for(const p of parts)p.mesh.removeFromParent();
-    receipt.batchedParts+=parts.length;receipt.removedDrawObjects+=parts.length-1;receipt.batches++;receipt.colorBatches++;receipt.uniqueGeometries+=data.uniqueGeometries;
+    receipt.batchedParts+=parts.length;receipt.removedDrawObjects+=parts.length-1;receipt.batches++;receipt.colorBatches+=Number(batch._colorsTexture!==null);receipt.uniqueGeometries+=data.uniqueGeometries;receipt.geometryBufferBytes+=data.bufferBytes;
     receipt.batchSizeHistogram[parts.length]=(receipt.batchSizeHistogram[parts.length]??0)+1;
+    if(prebake){
+     const p=receipt.prebake,b=data.bake;p.evaluatedBatches++;p.bufferBytesBefore+=b.beforeBytes;p.bufferBytesAfter+=b.afterBytes;
+     if(b.baked){p.bakedBatches++;p.bakedParts+=parts.length;p.bakedBatchSizeHistogram[parts.length]=(p.bakedBatchSizeHistogram[parts.length]??0)+1;}
+     else{p.fallbackReasons[b.reason]=(p.fallbackReasons[b.reason]??0)+1;p.maxRejectedVertexError=Math.max(p.maxRejectedVertexError,b.error);p.maxRejectedNormalError=Math.max(p.maxRejectedNormalError,b.normalError);p.maxRejectedColorError=Math.max(p.maxRejectedColorError,b.colorError);}
+    }
     receipt.unchangedTriangles+=sum;receipt.inputTriangles+=sum;receipt.outputTriangles+=data.triangles;
     receipt.maxVertexError=Math.max(receipt.maxVertexError,data.error);receipt.maxNormalError=Math.max(receipt.maxNormalError,data.normalError);receipt.maxColorError=Math.max(receipt.maxColorError,data.colorError);
     stat.removed+=parts.length-1;stat.batches++;
