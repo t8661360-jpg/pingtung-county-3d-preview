@@ -72,3 +72,13 @@ test('any measured draw regression remains rejected',()=>{
  assert.equal(result.materialImprovement,true);assert.equal(result.nonRegressionValidated,false);
  assert.equal(result.incrementalValidated,false);assert.equal(result.status,'not-accepted');
 });
+
+test('a declared station delta cannot bypass the raw geography receipts',()=>{
+ for(const kind of ['optimization-on-vs-off','new-vs-published']){
+  const desktop=report('desktop'),mobile=report('mobile-viewport');
+  const pair=desktop.comparisons.find(c=>c.kind===kind);
+  pair.geographyUnchanged=false;
+  pair.verifiedStationDelta=true;
+  assert.throws(()=>aggregateReports([desktop,mobile]),/unverified station change/);
+ }
+});

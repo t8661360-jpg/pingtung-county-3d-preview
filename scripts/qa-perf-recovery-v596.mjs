@@ -4,6 +4,7 @@
 // The separate targetAccepted field must be true before claiming the 45-call goal.
 // BASELINE_URL defaults to :8766 (pinned a1b2b44); CANDIDATE_URL to :8765.
 // Run with Playwright 1.56.1 in CI. The renderer is software, never phone FPS.
+import {stationDelta} from './pt-station-geography-v596.mjs';
 import {createRequire} from 'node:module';
 import {mkdirSync,writeFileSync,renameSync,existsSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -130,13 +131,13 @@ try{
    const noRuntimeErrors=reference.errors.length===0&&optimized.errors.length===0&&reference.httpErrors.length===0&&optimized.httpErrors.length===0;
    const noDrawCallRegression=after.drawCalls<=before.drawCalls;
    const noRenderedTriangleRegression=after.triangles<=before.triangles;
-   result.comparisons.push({kind:referenceName==='control'?'optimization-on-vs-off':'new-vs-published',device:device.name,view,referenceSha:reference.sha,candidateSha:optimized.sha,before,after,drawCallReduction:1-after.drawCalls/before.drawCalls,averageFrameTimeRatio:after.averageFrameMs/before.averageFrameMs,p95FrameTimeRatio:after.p95FrameMs/before.p95FrameMs,comparable,geographyUnchanged,geometryPreserved,noRuntimeErrors,noDrawCallRegression,noRenderedTriangleRegression,drawCallTarget:target,targetAccepted:comparable&&geometryPreserved&&noRuntimeErrors&&after.drawCalls<=target,screenshots:{before:reference.screenshot,after:optimized.screenshot}});
+   result.comparisons.push({kind:referenceName==='control'?'optimization-on-vs-off':'new-vs-published',device:device.name,view,referenceSha:reference.sha,candidateSha:optimized.sha,before,after,drawCallReduction:1-after.drawCalls/before.drawCalls,averageFrameTimeRatio:after.averageFrameMs/before.averageFrameMs,p95FrameTimeRatio:after.p95FrameMs/before.p95FrameMs,comparable,geographyUnchanged,verifiedStationDelta:stationDelta(reference,optimized),geometryPreserved,noRuntimeErrors,noDrawCallRegression,noRenderedTriangleRegression,drawCallTarget:target,targetAccepted:comparable&&geometryPreserved&&noRuntimeErrors&&after.drawCalls<=target,screenshots:{before:reference.screenshot,after:optimized.screenshot}});
   }
  }
  const expectedSamples=devices.length*views.length*variants.length,expectedPairs=devices.length*views.length*2;
  result.complete=result.samples.length===expectedSamples&&result.comparisons.length===expectedPairs&&result.failures.length===0;
  const controls=result.comparisons.filter(c=>c.kind==='optimization-on-vs-off');
- result.nonRegressionValidated=result.complete&&candidateDirty===''&&result.comparisons.every(c=>c.comparable&&c.geographyUnchanged&&c.geometryPreserved&&c.noRuntimeErrors&&c.noDrawCallRegression)&&controls.every(c=>c.noRenderedTriangleRegression);
+ result.nonRegressionValidated=result.complete&&candidateDirty===''&&result.comparisons.every(c=>c.comparable&&(c.geographyUnchanged||c.verifiedStationDelta)&&c.geometryPreserved&&c.noRuntimeErrors&&c.noDrawCallRegression)&&controls.every(c=>c.noRenderedTriangleRegression);
  // A receipt describes intended batching, not a rendering gain. Devices without
  // WEBGL_multi_draw may retain the same draw count; that is not an improvement.
  result.materialImprovement=controls.some(c=>c.comparable&&c.geometryPreserved&&c.noRuntimeErrors&&c.after.drawCalls<c.before.drawCalls);

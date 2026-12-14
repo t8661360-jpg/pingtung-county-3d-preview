@@ -1,6 +1,7 @@
 // Aggregate independent desktop/mobile runners without comparing FPS across VMs.
 // Timing flags report observed changes; they never convert a draw-call gain into
 // a general speed claim, or introduce an arbitrary timing acceptance threshold.
+import {stationDelta} from './pt-station-geography-v596.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve,join} from 'node:path';
@@ -62,14 +63,18 @@ export function aggregateReports(reports){
    assert.equal(c.noDrawCallRegression,after.drawCalls<=before.drawCalls,'incorrect draw-call regression flag');
    assert.equal(c.noRenderedTriangleRegression,after.triangles<=before.triangles,'incorrect triangle regression flag');
    const averageFrameTimeRatio=after.averageFrameMs/before.averageFrameMs,p95FrameTimeRatio=after.p95FrameMs/before.p95FrameMs;
-   comparisons.push({...c,averageFrameTimeRatio,p95FrameTimeRatio,timingRegressionFlags:{averageFrameTimeIncreased:averageFrameTimeRatio>1,p95FrameTimeIncreased:p95FrameTimeRatio>1},screenshots:{before:device+'/'+c.screenshots.before,after:device+'/'+c.screenshots.after}});
+   const reference=bySample.get((c.kind==='new-vs-published'?'baseline':'control')+'/'+c.view),optimized=bySample.get('optimized/'+c.view);
+   const verifiedStationDelta=stationDelta(reference,optimized);
+   assert.equal(c.verifiedStationDelta??false,verifiedStationDelta,'unverified station change');
+   if(reference.geography||optimized.geography)assert.equal(c.geographyUnchanged,JSON.stringify(reference.geography)===JSON.stringify(optimized.geography));
+   comparisons.push({...c,verifiedStationDelta,averageFrameTimeRatio,p95FrameTimeRatio,timingRegressionFlags:{averageFrameTimeIncreased:averageFrameTimeRatio>1,p95FrameTimeIncreased:p95FrameTimeRatio>1},screenshots:{before:device+'/'+c.screenshots.before,after:device+'/'+c.screenshots.after}});
   }
   for(const view of FULL_VIEWS)for(const kind of KINDS)assert.ok(byPair.has(kind+'/'+view),'missing comparison '+device+'/'+kind+'/'+view);
   devices.push({device,inputStatus:report.status,browserVersion:report.browserVersion,baselineSha,candidateSha,sampleCount:report.samples.length,comparisonCount:report.comparisons.length,nonRegressionValidated:report.nonRegressionValidated,materialImprovement:report.materialImprovement,targetAccepted:report.targetAccepted});
  }
  assert.deepEqual([...seen].sort(),[...DEVICES].sort(),'both desktop and mobile-viewport are required');
  const controls=comparisons.filter(c=>c.kind==='optimization-on-vs-off');
- const nonRegressionValidated=reports.every(r=>r.nonRegressionValidated===true)&&comparisons.every(c=>c.comparable&&c.geographyUnchanged&&c.geometryPreserved&&c.noRuntimeErrors&&c.noDrawCallRegression)&&controls.every(c=>c.noRenderedTriangleRegression);
+ const nonRegressionValidated=reports.every(r=>r.nonRegressionValidated===true)&&comparisons.every(c=>c.comparable&&(c.geographyUnchanged||c.verifiedStationDelta)&&c.geometryPreserved&&c.noRuntimeErrors&&c.noDrawCallRegression)&&controls.every(c=>c.noRenderedTriangleRegression);
  const materialImprovement=controls.some(c=>c.comparable&&c.geometryPreserved&&c.noRuntimeErrors&&c.after.drawCalls<c.before.drawCalls);
  const incrementalValidated=nonRegressionValidated&&materialImprovement;
  const targetAccepted=incrementalValidated&&comparisons.every(c=>c.targetAccepted&&c.after.drawCalls<=45);
