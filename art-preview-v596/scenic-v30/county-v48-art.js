@@ -28,7 +28,7 @@ const VENUE_OFFSETS={
 };
 export const ORIGINAL_STYLE_REV='a41f12ba91838b7cfc317cc2b799aab98eb3bf74';
 export function mountOriginalTownArt(world,{centers,localities,routes,raster,heightAt,reserved=[],plotClear=()=>true,sceneryClear=()=>true}){
- const footprints=[],landmarks=[],siteSpots=[],used=[],venueLayouts=[],foundations=[],greenbeltParts=[];
+ const footprints=[],landmarks=[],siteSpots=[],used=[],venueLayouts=[],foundations=[],greenbeltParts=[],staticRenderRoots=[],staticVenueModels=[];
  const tier=2.25;
  const ringSamples=(x,z,r)=>Array.from({length:12},(_,k)=>[x+Math.cos(k*Math.PI/6)*r,z+Math.sin(k*Math.PI/6)*r]);
  const findPlot=(center,town,r,range,optionalScenery=false)=>{
@@ -212,12 +212,17 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
     elderlySign.position.set(0,2.2,.1);holder.add(elderlySign);
     elderlySign.userData={regionId:region.id,venueId:venue[0]};hits.push(elderlySign);
    }
-   const flag=ball(holder,.15,m.gold,.52,1.36,0);flag.visible=lit(venue[0]);flags.set(venue[0],flag);
-   const halo=cylinder(holder,.67,.67,.04,24,mat('#fff5cb'),0,.04,0);halo.visible=false;highlight.set(venue[0],halo);
+   const flag=ball(holder,.15,m.gold,.52,1.36,0);flag.userData.staticRenderSkip=true;flag.visible=lit(venue[0]);flags.set(venue[0],flag);
+   const halo=cylinder(holder,.67,.67,.04,24,mat('#fff5cb'),0,.04,0);halo.userData.staticRenderSkip=true;halo.visible=false;highlight.set(venue[0],halo);
    const lbl=makeLabel(venue[1].replace('社福綜合館','社福館').replace('身心障礙福利服務中心','身障中心').replace('社福服務中心','社福中心'),venues.length===1?1.5:1.1);
    lbl.position.set(0,1.73,0);holder.add(lbl);lbl.userData={regionId:region.id,venueId:venue[0]};hits.push(lbl);
    landmarks.push({id:venue[0],name:venue[1],town,point:[p[0]+gx*unit,p[1]+gz*unit],target:holder});
+   // Batch only visible static meshes below their original picking parent.
+   // Visit flags/highlights are explicitly excluded even when already lit;
+   // Sprite labels stay separate.
+   staticVenueModels.push(holder);
   });
+  staticRenderRoots.push(...district.children.filter(o=>!o.userData.venueId));
  
 
   siteSpots.push({town,region:region.id,point:p});
@@ -226,7 +231,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
  for(const [i,t] of localities.entries()){
   if(siteSpots.some(x=>x.town===t.id))continue;
   const p=findPlot(t.center,t.id,2.8,9,true);if(!p)continue;
-  const g=new THREE.Group();g.position.set(p[0],heightAt(...p),p[1]);g.scale.setScalar(tier*.76);world.add(g);
+  const g=new THREE.Group();g.position.set(p[0],heightAt(...p),p[1]);g.scale.setScalar(tier*.76);world.add(g);staticRenderRoots.push(g);
   cylinder(g,1.35,1.35,.065,32,m.pale,0,.01,0);
   for(let j=0;j<3;j++){
     const a=j*2.39996+i;
@@ -244,7 +249,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
    const aim=[t.point[0]+Math.cos(a)*dist,t.point[1]+Math.sin(a)*dist];
    const point=findPlot(aim,t.town,1.55,3.4,true);
    if(!point)continue;
-   const park=new THREE.Group();park.position.set(point[0],heightAt(...point),point[1]);world.add(park);
+   const park=new THREE.Group();park.position.set(point[0],heightAt(...point),point[1]);world.add(park);staticRenderRoots.push(park);
    cylinder(park,1.03,1.03,.055,32,m.pale,0,.026,0);
    const house=building(park,0,-.13,(i+k)%5,.98);
    house.rotation.y=(i+k)%2?Math.PI/7:0;
@@ -266,7 +271,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
    if([...used,...reserved].some(o=>Math.hypot(point[0]-o.point[0],point[1]-o.point[1])<o.radius+.59))continue;
    if(!ringSamples(...point,.54).every(q=>raster(...q)===t.id&&Math.abs(heightAt(...q)-heightAt(...point))<.26))continue;
    if(!plotClear(...point,.82)||!sceneryClear(...point,Math.max(.82,.49*tier),'greenbelt-cluster'))continue;
-   const parent=new THREE.Group();parent.position.set(point[0],heightAt(...point),point[1]);world.add(parent);
+   const parent=new THREE.Group();parent.position.set(point[0],heightAt(...point),point[1]);world.add(parent);staticRenderRoots.push(parent);
    tree(parent,0,0,.94+j%3*.15,true);
    if(count++%5===0)for(const x of [-.22,.24])ball(parent,.09,m.roof2,x,.08,.16,0);
    if(count>478)break;
@@ -285,6 +290,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
   if(plan.indices.length){appendSkirt(foundationBuffer,plan);foundationAudit.filled++;}
  }
  mountSkirts(world,foundationBuffer,new THREE.MeshStandardMaterial({color:'#cbbd9d',roughness:.93,side:THREE.DoubleSide}),'原創建物底座貼地補面');
- const greenbeltBatching=mountGreenbeltInstances(world,greenbeltParts);
- return {landmarks,footprints,siteSpots,plots:used,venueLayouts,foundationAudit,greenbeltBatching,artRev:ORIGINAL_STYLE_REV};
+ const beforeBatches=new Set(world.children),greenbeltBatching=mountGreenbeltInstances(world,greenbeltParts);
+ staticRenderRoots.push(...world.children.filter(o=>!beforeBatches.has(o)));
+ return {landmarks,footprints,siteSpots,plots:used,venueLayouts,foundationAudit,greenbeltBatching,staticRenderRoots,staticVenueModels,artRev:ORIGINAL_STYLE_REV};
 }

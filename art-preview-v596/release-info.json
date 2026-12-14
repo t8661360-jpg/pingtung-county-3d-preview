@@ -2,27 +2,108 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
-  "ci_run_id": 49167086466,
-  "browser_artifact_id": 16700105165,
+  "candidate_sha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
+  "baseline_sha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+  "runtime_tree_sha": "6ac84ba4b482196bd03c410bad8f26e39dc692dc",
+  "ci_run_id": 49407574957,
+  "ci_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49407574957",
   "regression": {
-    "passed": 404,
+    "passed": 427,
     "failed": 0
   },
   "desktop_automated": "passed",
   "mobile_automated": "passed",
+  "mobile_viewport_automated": "passed",
+  "physical_mobile_device_automated": "not-tested",
   "terrain_source_assets": "passed",
   "official_inputs": "skipped",
   "qa_perf_smoke": "passed",
+  "paired_render": {
+    "status": "incremental-validated-target-not-met",
+    "complete": true,
+    "sampleCount": 42,
+    "comparisonCount": 28,
+    "nonRegressionValidated": true,
+    "materialImprovement": true,
+    "incrementalValidated": true,
+    "targetAccepted": false,
+    "timingSummary": [
+      {
+        "device": "desktop",
+        "kind": "new-vs-published",
+        "views": 7,
+        "averageFrameTimeRatioMedian": 0.9642708060699383,
+        "p95FrameTimeRatioMedian": 1.0329476861169364,
+        "averageFrameTimeIncreased": 2,
+        "p95FrameTimeIncreased": 4,
+        "bothIncreased": 1
+      },
+      {
+        "device": "desktop",
+        "kind": "optimization-on-vs-off",
+        "views": 7,
+        "averageFrameTimeRatioMedian": 0.975743267300979,
+        "p95FrameTimeRatioMedian": 1.036416698388466,
+        "averageFrameTimeIncreased": 1,
+        "p95FrameTimeIncreased": 5,
+        "bothIncreased": 0
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "new-vs-published",
+        "views": 7,
+        "averageFrameTimeRatioMedian": 0.9675463158462139,
+        "p95FrameTimeRatioMedian": 1.0103041589075688,
+        "averageFrameTimeIncreased": 2,
+        "p95FrameTimeIncreased": 4,
+        "bothIncreased": 0
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "optimization-on-vs-off",
+        "views": 7,
+        "averageFrameTimeRatioMedian": 1.0103425254507226,
+        "p95FrameTimeRatioMedian": 1.1001757469244744,
+        "averageFrameTimeIncreased": 5,
+        "p95FrameTimeIncreased": 5,
+        "bothIncreased": 4
+      }
+    ],
+    "timingAcceptance": "requires-independent-review",
+    "timingNote": "Ratios compare variants on the same device runner only. Values above 1 flag an observed slower sample, not statistical significance. Draw-call validation alone does not establish overall speed or physical-device performance."
+  },
+  "browser_verification": {
+    "status": "passed",
+    "candidate_sha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
+    "run_id": 49407574957,
+    "job_id": 152073796001,
+    "artifact_id": 16818408657,
+    "artifact_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49407574957/artifacts/16818408657",
+    "sha256": "639a60b799913f95b53df8ea17d11aa3e5adea547956bf286cb6217976ac8674",
+    "desktop_passed_at_utc": "2026-12-14T22:39:46.3156307Z",
+    "mobile_passed_at_utc": "2026-12-14T22:55:28.6017152Z",
+    "downloaded_and_hash_verified": true,
+    "notes": [
+      "已下載 54,890,343-byte ZIP，實算 SHA-256 與 GitHub artifact digest 相符；已解壓 browser.json 與 187 張 PNG。",
+      "desktop、mobile 的 browser.json 均為 passed；兩視窗都是 5/5 車廂、20/20 車輪支撐，unmatched=0，unresolvedCars=0。",
+      "已實際檢視 desktop-fangshan-first.png、desktop-fangshan-portal.png、mobile-fangshan-first.png、mobile-fangshan-portal.png；畫面中的洞口襯砌與來源鋼軌連接完整，未見空白畫布或鋼軌從洞口旁山體外露。",
+      "上述四張洞口截圖未包含列車，不能作為尾車通過遮罩的連續影像證明；動態列車輪廓與尾車可見性以專門的實際網格掃掠回歸測試驗證。",
+      "本收據為同 SHA GitHub Actions Playwright Chromium SwiftShader 證據，不代表公開 cloud browser 成功操作 3D 或實體裝置 FPS。"
+    ]
+  },
+  "live_browser_limit": "The remote review browser has WebGL disabled. Real WebGL scene and interaction evidence comes from the CI browser artifacts; live public page metadata and published file hashes are checked separately.",
   "known_issues": [
-    "32 of 249 mapped ponds unresolved",
+    "32 of 249 mapped pond polygons unresolved",
     "93 national road edges have unknown structure type",
+    "Eight Highway 27 gaps remain unresolved",
     "Full county geographical and artistic accuracy not independently certified",
-    "Rendering cost remains above draw call targets; physical-device performance unverified",
+    "45 main-pass draw-call target not met in any of the fourteen paired optimized viewports",
+    "Frame-time and P95 changes are mixed; universal speed improvement and physical-phone performance are unverified",
     "QA source DSM assets not packaged in public player preview"
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "note": "Fangshan No. 1 tunnel portals: reduced arch width and headwall depth, narrowed hillside flanks. Nominal model clearance only. Dynamic and surveyed clearance not verified.",
-  "browser_verification": "GitHub Actions 49167086466 desktop 1440x900 and mobile 390x844 Chromium screenshots and rendered-pixel checks at Fangshan No. 1 and No. 2 portals passed."
+  "change_report": "./audit/v596-catchup-published-20261215.md",
+  "evidence_summary": "./audit/v596-catchup-evidence-20261215.json",
+  "note": "Static geometry batching with original per-source culling; original-render fallback without multi-draw; whole-car tunnel occlusion and visible rail support. Draw submission reduced, geometry retained, frame-time changes mixed. Full release acceptance remains incomplete."
 }

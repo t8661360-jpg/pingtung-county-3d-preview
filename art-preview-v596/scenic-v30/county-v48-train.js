@@ -5,7 +5,8 @@ import {sampleRoute} from './county-world-model.js';
 import {wheelLocalX,nominalTrainHeight} from './rail-contact-v565.js?v=v565';
 import {treadPolygon,fitRailTreads,axleHeadingDelta,preferRailPose} from './rail-tread-v576.js?v=v576';
 import {groupStaticBoxes,batchCounts} from './static-box-batches-v577.js?v=v577';
-export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUntil=Infinity,widthAt=()=>1,sizeAt=()=>1,stations=[],modern=false,railTop=()=>NaN}={}) {
+import {occlusionDepths} from './train-occlusion-v596.js';
+export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUntil=Infinity,occlusion=null,widthAt=()=>1,sizeAt=()=>1,stations=[],modern=false,railTop=()=>NaN}={}) {
  const metal=new THREE.MeshStandardMaterial({color:0x536c71,metalness:.48,roughness:.43});
  const sleepers=new THREE.MeshStandardMaterial({color:0x9b775a,roughness:.91});
  const concrete=new THREE.MeshStandardMaterial({color:0xd8d4bf,roughness:.83});
@@ -33,7 +34,7 @@ export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUnt
   boxPlans.delete(car);staticCounts.push(stats);
  }
  // Five-part steam consist: one steam locomotive and four passenger carriages.
- const train=new THREE.Group();world.add(train);
+ const train=new THREE.Group();train.name='縣圖五節列車';world.add(train);
  const carriages=[],wheels=[],wheelSets=[],wheelVector=new THREE.Vector3();
  const charcoal=new THREE.MeshStandardMaterial({color:0x333e42,metalness:.2,roughness:.7});
  const copper=new THREE.MeshStandardMaterial({color:0xa87042,metalness:.45,roughness:.5});
@@ -73,6 +74,24 @@ export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUnt
   mountCarBoxes(car);
  }
 
+ // Capture bounds from the actual rendered meshes once, before carriage scale
+ // and animation. Instanced body boxes must participate in visibility too.
+ const localBounds=carriages.map(car=>{
+  car.updateWorldMatrix(true,true);
+  const inverse=car.matrixWorld.clone().invert(),box=new THREE.Box3(),local=new THREE.Matrix4(),instance=new THREE.Matrix4();
+  car.traverse(mesh=>{
+   if(!mesh.isMesh||!mesh.geometry)return;
+   mesh.geometry.computeBoundingBox();
+   local.multiplyMatrices(inverse,mesh.matrixWorld);
+   if(mesh.isInstancedMesh)for(let j=0;j<mesh.count;j++){
+    mesh.getMatrixAt(j,instance);box.union(mesh.geometry.boundingBox.clone().applyMatrix4(local.clone().multiply(instance)));
+   }else box.union(mesh.geometry.boundingBox.clone().applyMatrix4(local));
+  });
+  const min=box.min.toArray(),max=box.max.toArray();
+  return {min,max,radius:Math.hypot(...max.map((n,i)=>Math.max(Math.abs(n),Math.abs(min[i]))))};
+ });
+ if(occlusion&&(!Number.isFinite(occlusion.startAt)||!occlusionDepths(localBounds[0],new THREE.Matrix4().elements,occlusion)))throw Error('Invalid train occlusion plane');
+ if(occlusion){const length=Math.hypot(...occlusion.normal);occlusion={...occlusion,normal:occlusion.normal.map(n=>n/length),margin:occlusion.margin??0};}
  const staticBodyBatching={mode:'per-car-exact-material-local-boxes',carriages:staticCounts.length,entries:staticCounts,...Object.fromEntries(['boxes','batches','removedBoxMeshes','triangles','instances'].map(k=>[k,staticCounts.reduce((n,s)=>n+s[k],0)])),wheelMeshes:wheels.length,positionsUnchanged:true};
  for(const car of carriages)car.scale.setScalar(2.05);
  const gap=1.82,span=gap*4,travel=Math.max(0,route.length-span-2);
@@ -82,25 +101,52 @@ export function mountOriginalCountyTrain(world,route,trackRise=()=>0,{visibleUnt
   const front=pose.at;
   // Keep consist order and orientation fixed on the track, including reversals.
   // Reversing the locomotive direction must not teleport the passenger cars.
-  let at=front;const contact=[];
+  let at=front;const contact=[],occlusionEntries=[];
   for(const [i,car] of carriages.entries()){
    if(i){const prior=at,first=prior-gap*sizeAt(prior);at=prior-gap*(sizeAt(prior)+sizeAt(first))*.5;}
-   const p=sampleRoute(route,at);if(!p||at>visibleUntil){car.visible=false;continue;}
+   const p=sampleRoute(route,at);if(!p||(!occlusion&&at>visibleUntil)){car.visible=false;continue;}
    const fit=sizeAt(at),w=widthAt(at),set=wheelSets[i],radius=set[0].radius;car.visible=true;car.scale.set(2.05*w*fit,2.05*fit,2.05*fit);
    for(const entry of set)entry.mesh.position.x=wheelLocalX(entry.side,w);
    const axle=.25*2.05*fit,frontRise=trackRise(Math.min(route.length,at+axle)),backRise=trackRise(Math.max(0,at-axle)),pitch=Math.atan2(frontRise-backRise,2*axle);
    car.position.set(p.x,nominalTrainHeight(trackRise(at),fit,radius),p.z);car.rotation.set(pitch,p.heading+Math.PI,0,'YXZ');
+   // Far behind the mask, the bounding sphere is independent of wheel-fit yaw
+   // and all possible body orientations. Skip unnecessary hidden tread work.
+   if(occlusion&&at>=occlusion.startAt){
+    const bounds=localBounds[i],sphere=2.05*fit*Math.max(1,w)*bounds.radius+.12*fit;
+    const centerDepth=(p.x-occlusion.point[0])*occlusion.normal[0]+(p.z-occlusion.point[1])*occlusion.normal[1];
+    if(centerDepth-sphere>=occlusion.margin){
+     car.updateWorldMatrix(true,true);
+     const depth=occlusionDepths(bounds,car.matrixWorld.elements,occlusion);car.visible=false;occlusionEntries.push({car:i,at,...depth});continue;
+    }
+   }
    const assess=()=>{car.updateWorldMatrix(true,true);const groups=set.map(({mesh,tread})=>tread.map(q=>{wheelVector.set(...q).applyMatrix4(mesh.matrixWorld);return [wheelVector.x,wheelVector.y,wheelVector.z];}));return fitRailTreads(groups,railTop,{band:Math.min(.012,Math.max(.002,.025*fit))});};
-   let evidence=assess();const initialStatus=evidence.status,initialMatched=evidence.matched,initialMaxGap=evidence.maxGap??null;let yawCorrection=0;
+   let evidence=assess();const initialStatus=evidence.status,initialMatched=evidence.matched,initialMaxGap=evidence.maxGap??null;let yawCorrection=0,chordShift=0;
    if(evidence.status!=='supported'||evidence.maxGap>.002){
     const back=sampleRoute(route,Math.max(0,at-axle)),forward=sampleRoute(route,Math.min(route.length,at+axle)),delta=axleHeadingDelta(p.heading,back,forward);
     if(Math.abs(delta)>.001){car.rotation.set(pitch,p.heading+Math.PI+delta,0,'YXZ');const trial=assess();
      if(preferRailPose(evidence,trial)){evidence=trial;yawCorrection=delta;}else{car.rotation.set(pitch,p.heading+Math.PI,0,'YXZ');car.updateWorldMatrix(true,true);}
     }
+    // A rigid wheelbase spans the chord of a curved track. Yaw alone leaves
+    // both axles beside a narrow rail head when the body stays on the arc.
+    // Try the actual axle midpoint, with a bounded displacement, and retain
+    // it only when all four rendered treads gain a better supported fit.
+    const sx=(back.x+forward.x)*.5-p.x,sz=(back.z+forward.z)*.5-p.z;
+    const offset=Math.hypot(sx,sz),savedYaw=car.rotation.y;
+    if(offset>1e-7&&offset<=.12*fit){
+     car.position.x=p.x+sx;car.position.z=p.z+sz;car.rotation.set(pitch,p.heading+Math.PI+delta,0,'YXZ');
+     const trial=assess();
+     if(preferRailPose(evidence,trial)){evidence=trial;yawCorrection=delta;chordShift=offset;}
+     else{car.position.x=p.x;car.position.z=p.z;car.rotation.set(pitch,savedYaw,0,'YXZ');car.updateWorldMatrix(true,true);}
+    }
    }
    if(evidence.status==='supported'){car.position.y+=evidence.shift;car.updateWorldMatrix(true,true);}
-   contact.push({car:i,...evidence,initialStatus,initialMatched,initialMaxGap,yawCorrection});
+   if(occlusion&&at>=occlusion.startAt){
+    const depth=occlusionDepths(localBounds[i],car.matrixWorld.elements,occlusion);
+    car.visible=!depth.hidden;occlusionEntries.push({car:i,at,...depth});
+    if(!car.visible)continue;
+   }
+   contact.push({car:i,...evidence,initialStatus,initialMatched,initialMaxGap,yawCorrection,chordShift});
   }
-  return {front,staticBodyBatching,frontY:carriages[0].visible?carriages[0].position.y:nominalTrainHeight(trackRise(front),sizeAt(front),modern?.09:.13),visible:carriages.some(c=>c.visible),direction:pose.direction,station:pose.station,next:pose.next,wheelContact:{mode:'rendered-railhead-faceted-tread-v576',cars:contact.length,wheels:contact.length*4,matched:contact.reduce((n,c)=>n+c.matched,0),unmatched:contact.reduce((n,c)=>n+c.unmatched,0),supportedCars:contact.filter(c=>c.status==='supported').length,unresolvedCars:contact.filter(c=>c.status!=='supported').length,entries:contact}};
+  return {front,staticBodyBatching,frontY:carriages[0].visible?carriages[0].position.y:nominalTrainHeight(trackRise(front),sizeAt(front),modern?.09:.13),visible:carriages.some(c=>c.visible),direction:pose.direction,station:pose.station,next:pose.next,tunnelOcclusion:occlusion?{mode:'whole-rendered-car-bounds',hidden:occlusionEntries.filter(e=>e.hidden).length,entries:occlusionEntries}:null,wheelContact:{mode:'rendered-railhead-faceted-tread-v576',cars:contact.length,wheels:contact.length*4,matched:contact.reduce((n,c)=>n+c.matched,0),unmatched:contact.reduce((n,c)=>n+c.unmatched,0),supportedCars:contact.filter(c=>c.status==='supported').length,unresolvedCars:contact.filter(c=>c.status!=='supported').length,entries:contact}};
  };
 }
