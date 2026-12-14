@@ -4,7 +4,7 @@ on:
     - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
   push:
-    branches: [art-remaster, staging/v571-scene-qa-lod, staging/v572-protected-plain-dsm, staging/v573-road-turn-support, staging/v574-contact-recovery, staging/v575-mobile-contact, staging/v576-rail-tread-contact, staging/v577-browser-recovery-train-batches]
+    branches: [art-remaster, staging/v571-scene-qa-lod, staging/v572-protected-plain-dsm, staging/v573-road-turn-support, staging/v574-contact-recovery, staging/v575-mobile-contact, staging/v576-rail-tread-contact, staging/v577-browser-recovery-train-batches, staging/v596-catchup-20261215]
 permissions:
   contents: read
 concurrency:
@@ -131,6 +131,44 @@ jobs:
         with:
           name: qa-perf-evidence
           path: qa-output/
+
+  paired-render-review:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'art-remaster' }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a1b2b44158c069fff97374758eafb2b92dc7757b
+          path: .qa-baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the same browser for all measured variants
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Compare baseline, optimization off and optimization on
+        env:
+          BASELINE_ROOT: .qa-baseline
+          BASELINE_SHA: a1b2b44158c069fff97374758eafb2b92dc7757b
+          BASELINE_URL: http://127.0.0.1:8766/
+          CANDIDATE_URL: http://127.0.0.1:8765/
+          PERF_OUTPUT: perf-recovery-output
+        run: |
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory .qa-baseline > /tmp/pingtung-baseline-http.log 2>&1 &
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/pingtung-candidate-http.log 2>&1 &
+          CANDIDATE_SHA=$(git rev-parse HEAD) node scripts/qa-perf-recovery-v596.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paired-render-recovery-evidence
+          path: perf-recovery-output/
 
   terrain-source-assets:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'

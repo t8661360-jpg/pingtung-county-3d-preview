@@ -1,0 +1,180 @@
+// Explicitly enrolled static objects only. Keep the source object's culling
+// boundary for both colour and shadow passes; never split an existing draw.
+import * as T from './vendor/three/build/three.module.min.js';
+
+const EPS=2e-6,CELL=32,MAX_VERTICES=120000;
+const defaults=new T.MeshStandardMaterial();
+const materialKeys=new WeakMap();
+const triangleCount=g=>(g.index?.count??g.attributes.position.count)/3;
+const noMaterialHooks=m=>m.onBeforeCompile===defaults.onBeforeCompile&&m.customProgramCacheKey===defaults.customProgramCacheKey;
+
+function materialKey(m){
+ if(!m?.isMeshStandardMaterial||m.type!=='MeshStandardMaterial'||m.transparent||m.alphaTest!==0||m.opacity!==1||!noMaterialHooks(m)||Object.keys(m.userData).length||m.clippingPlanes?.length||m.wireframe)return null;
+ if(Object.values(m).some(v=>v?.isTexture))return null;
+ if(materialKeys.has(m))return materialKeys.get(m);
+ const j=m.toJSON();
+ // Diffuse colour is stored as a linear batch colour; source vertex colour is
+ // copied (or filled with white) before geometries enter the shared buffer.
+ for(const k of ['metadata','uuid','name','color','vertexColors'])delete j[k];
+ const key=JSON.stringify(j);materialKeys.set(m,key);return key;
+}
+
+function eligible(m){
+ const g=m.geometry;
+ return m.isMesh&&!m.isInstancedMesh&&!m.isSkinnedMesh&&!m.isBatchedMesh&&!m.children.length&&m.visible&&m.frustumCulled&&!Array.isArray(m.material)&&!m.customDepthMaterial&&!m.customDistanceMaterial&&!m.name&&!m.userData.staticRenderSkip&&
+ m.onBeforeRender===T.Object3D.prototype.onBeforeRender&&m.onAfterRender===T.Object3D.prototype.onAfterRender&&m.onBeforeShadow===T.Object3D.prototype.onBeforeShadow&&m.onAfterShadow===T.Object3D.prototype.onAfterShadow&&
+ g&&Object.keys(g.morphAttributes).length===0&&g.drawRange.start===0&&g.drawRange.count>=(g.index?.count??g.attributes.position?.count??Infinity)&&
+ Object.entries(g.attributes).every(([k,a])=>['position','normal','uv','color'].includes(k)&&a.array instanceof Float32Array&&!a.normalized&&!a.isInterleavedBufferAttribute)&&
+ g.attributes.position?.itemSize===3&&g.attributes.normal?.itemSize===3&&(!g.attributes.uv||g.attributes.uv.itemSize===2)&&(!g.attributes.color||g.attributes.color.itemSize===3)&&
+ Object.values(g.attributes).every(a=>a.count===g.attributes.position.count)&&Number.isInteger(triangleCount(g))&&(!g.index||Array.from(g.index.array).every(i=>Number.isInteger(i)&&i>=0&&i<g.attributes.position.count))&&Boolean(materialKey(m.material));
+}
+
+function state(m){return JSON.stringify([materialKey(m.material),m.castShadow,m.receiveShadow,m.layers.mask,m.renderOrder,m.userData]);}
+function inherit(dst,src){dst.castShadow=src.castShadow;dst.receiveShadow=src.receiveShadow;dst.layers.mask=src.layers.mask;dst.renderOrder=src.renderOrder;dst.userData={...src.userData};return dst;}
+
+function matrixError(a,b){return Math.max(...a.elements.map((x,i)=>Math.abs(x-b.elements[i])));}
+function trs(m){
+ const p=new T.Vector3(),q=new T.Quaternion(),s=new T.Vector3();m.decompose(p,q,s);
+ return m.determinant()>0&&s.x>0&&s.y>0&&s.z>0&&matrixError(m,new T.Matrix4().compose(p,q,s))<1e-9;
+}
+
+// BatchedMesh normally culls in its own coordinate system. Reuse each source
+// mesh's world-space sphere instead, including its original scale, so joining
+// objects does not draw extra off-screen triangles or discard their shadows.
+class SourceCulledBatch extends T.BatchedMesh{
+ constructor(count,vertices,indices,material){
+  super(count,vertices,indices,material);
+  this.perObjectFrustumCulled=false;this.frustumCulled=false;
+  this.sourceBounds=[];this.cullFrustum=new T.Frustum();this.cullProjection=new T.Matrix4();this.cullWorld=new T.Matrix4();this.cullSphere=new T.Sphere();
+ }
+ onBeforeRender(renderer,scene,camera,geometry,material,group){
+  this.cullProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  this.cullFrustum.setFromProjectionMatrix(this.cullProjection,camera.coordinateSystem,camera.reversedDepth);
+  for(let id=0;id<this.sourceBounds.length;id++){
+   const source=this.sourceBounds[id];
+   this.cullWorld.multiplyMatrices(this.matrixWorld,source.matrix);
+   this.cullSphere.copy(source.sphere).applyMatrix4(this.cullWorld);
+   this.setVisibleAt(id,this.cullFrustum.intersectsSphere(this.cullSphere));
+  }
+  super.onBeforeRender(renderer,scene,camera,geometry,material,group);
+ }
+}
+
+function normalizedGeometry(g,usesColor){
+ const result=new T.BufferGeometry(),n=g.attributes.position.count;
+ result.setAttribute('position',g.attributes.position);result.setAttribute('normal',g.attributes.normal);
+ result.setAttribute('uv',g.attributes.uv??new T.BufferAttribute(new Float32Array(n*2),2));
+ result.setAttribute('color',usesColor&&g.attributes.color?g.attributes.color:new T.BufferAttribute(new Float32Array(n*3).fill(1),3));
+ result.setIndex(g.index??new T.BufferAttribute(Uint32Array.from({length:n},(_,i)=>i),1));
+ if(!g.boundingSphere)g.computeBoundingSphere();if(!g.boundingBox)g.computeBoundingBox();
+ result.boundingBox=g.boundingBox.clone();result.boundingSphere=g.boundingSphere.clone();
+ return result;
+}
+
+function buildBatch(parts,anchor){
+ const first=parts[0].mesh,geometries=new Map();let vertices=0,indices=0;
+ for(const p of parts){
+  if(!trs(p.local))return null;
+  let byColor=geometries.get(p.mesh.geometry);if(!byColor)geometries.set(p.mesh.geometry,byColor=new Map());
+  const colors=Boolean(p.mesh.material.vertexColors);
+  if(!byColor.has(colors)){
+   const geometry=normalizedGeometry(p.mesh.geometry,colors);byColor.set(colors,{geometry,id:null});
+   vertices+=geometry.attributes.position.count;indices+=geometry.index.count;
+  }
+ }
+ if(vertices>MAX_VERTICES)return null;
+ const material=first.material.clone();material.color.setRGB(1,1,1);material.vertexColors=true;
+ const batch=inherit(new SourceCulledBatch(parts.length,vertices,indices,material),first);batch.position.copy(anchor);
+ for(const byColor of geometries.values())for(const record of byColor.values())record.id=batch.addGeometry(record.geometry);
+ const got=new T.Matrix4(),v=new T.Vector3(),w=new T.Vector3(),nm=new T.Matrix3(),readNm=new T.Matrix3(),readColor=new T.Color();
+ let error=0,normalError=0,colorError=0,triangles=0;
+ for(const {mesh,local} of parts){
+  const source=geometries.get(mesh.geometry).get(Boolean(mesh.material.vertexColors));
+  const id=batch.addInstance(source.id),matrix=local.clone();
+  matrix.elements[12]-=anchor.x;matrix.elements[13]-=anchor.y;matrix.elements[14]-=anchor.z;
+  batch.setMatrixAt(id,matrix);batch.getMatrixAt(id,got);
+  batch.setColorAt(id,mesh.material.color);batch.getColorAt(id,readColor);
+  colorError=Math.max(colorError,...['r','g','b'].map(k=>Math.abs(mesh.material.color[k]-readColor[k])));
+  const {min,max}=source.geometry.boundingBox;
+  for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z]){
+   v.set(x,y,z).applyMatrix4(local);w.set(x,y,z).applyMatrix4(got).add(anchor);error=Math.max(error,v.distanceTo(w));
+  }
+  nm.getNormalMatrix(matrix);readNm.getNormalMatrix(got);
+  const normals=source.geometry.attributes.normal;
+  for(let i=0;i<normals.count;i++){
+   v.fromBufferAttribute(normals,i).applyNormalMatrix(nm);w.fromBufferAttribute(normals,i).applyNormalMatrix(readNm);normalError=Math.max(normalError,v.distanceTo(w));
+  }
+  batch.sourceBounds.push({matrix,sphere:source.geometry.boundingSphere.clone()});
+  triangles+=triangleCount(mesh.geometry);
+ }
+ if(!Number.isFinite(error+normalError+colorError)||error>EPS||normalError>EPS||colorError>EPS){batch.dispose();material.dispose();return null;}
+ return {mesh:batch,error,normalError,colorError,triangles,uniqueGeometries:[...geometries.values()].reduce((n,m)=>n+m.size,0)};
+}
+
+export function createStaticRenderPlan(scene,{enabled=false,profile=false}={}){
+ const scopes=[],labels=new WeakMap(),seen=new Set();let finished=false;
+ const receipt={enabled,mode:'source-culled-color-batches-v596',cell:CELL,enrolled:0,eligible:0,batchedParts:0,mergedParts:0,instanceParts:0,removedDrawObjects:0,batches:0,colorBatches:0,unchangedTriangles:0,inputTriangles:0,outputTriangles:0,maxVertexError:0,maxNormalError:0,maxColorError:0,partitionedSets:0,partitionedInstances:0,lodSets:0,retained:0,retainedInstanced:0,uniqueGeometries:0,multiDrawSupported:null,scopes:{}};
+ function addRoots(label,roots,parent=scene){
+  if(finished)throw Error('static enrollment already finalized');
+  scopes.push({label,roots:[...roots],parent});for(const root of roots)root.traverse(o=>labels.set(o,label));
+ }
+ function capture(label,fn){const before=new Set(scene.children),result=fn();addRoots(label,scene.children.filter(o=>!before.has(o)));return result;}
+ function finish(){
+  if(finished)return receipt;finished=true;if(!enabled)return receipt;
+  for(const {label,roots,parent} of scopes){
+   const groups=new Map();parent.updateWorldMatrix(true,false);const inv=parent.matrixWorld.clone().invert();
+   const stat=receipt.scopes[label]??(receipt.scopes[label]={eligible:0,removed:0,batches:0});
+   for(const root of roots){root.updateWorldMatrix(true,true);root.traverseVisible(m=>{
+    if(seen.has(m)||!m.isMesh)return;seen.add(m);receipt.enrolled++;
+    // One existing instance set is already one draw per pass. Splitting it
+    // into visible tiles caused the previous candidate's local regressions.
+    if(m.isInstancedMesh){receipt.retained++;receipt.retainedInstanced++;return;}
+    if(!eligible(m)){receipt.retained++;return;}
+    let p=m.parent,unsupportedOrder=false;
+    while(p&&p!==parent){if(p.renderOrder!==0)unsupportedOrder=true;p=p.parent;}
+    if(p!==parent||unsupportedOrder){receipt.retained++;return;}
+    const local=inv.clone().multiply(m.matrixWorld),position=new T.Vector3().setFromMatrixPosition(local);
+    if(!local.elements.every(Number.isFinite)||!trs(local)){receipt.retained++;return;}
+    const x=Math.floor(position.x/CELL),z=Math.floor(position.z/CELL),key=state(m)+'|'+x+','+z;
+    if(!groups.has(key))groups.set(key,{parts:[],anchor:new T.Vector3((x+.5)*CELL,0,(z+.5)*CELL)});
+    groups.get(key).parts.push({mesh:m,local});receipt.eligible++;stat.eligible++;
+   });}
+   const install=(parts,anchor)=>{
+    if(parts.length<2){receipt.retained+=parts.length;return;}
+    const data=buildBatch(parts,anchor);
+    if(!data){receipt.retained+=parts.length;return;}
+    const sum=parts.reduce((n,p)=>n+triangleCount(p.mesh.geometry),0);
+    if(data.triangles!==sum){data.mesh.dispose();data.mesh.material.dispose();receipt.retained+=parts.length;return;}
+    const batch=data.mesh;batch.name='static batch '+label;parent.add(batch);batch.updateWorldMatrix(true,false);labels.set(batch,label);
+    for(const p of parts)p.mesh.removeFromParent();
+    receipt.batchedParts+=parts.length;receipt.removedDrawObjects+=parts.length-1;receipt.batches++;receipt.colorBatches++;receipt.uniqueGeometries+=data.uniqueGeometries;
+    receipt.unchangedTriangles+=sum;receipt.inputTriangles+=sum;receipt.outputTriangles+=data.triangles;
+    receipt.maxVertexError=Math.max(receipt.maxVertexError,data.error);receipt.maxNormalError=Math.max(receipt.maxNormalError,data.normalError);receipt.maxColorError=Math.max(receipt.maxColorError,data.colorError);
+    stat.removed+=parts.length-1;stat.batches++;
+   };
+   for(const {parts,anchor} of groups.values()){
+    let bucket=[],vertices=0;
+    // Conservative allocation limit; buildBatch also deduplicates geometries.
+    for(const p of parts){const n=p.mesh.geometry.attributes.position.count;if(vertices+n>MAX_VERTICES){install(bucket,anchor);bucket=[];vertices=0;}bucket.push(p);vertices+=n;}
+    install(bucket,anchor);
+   }
+  }
+  return receipt;
+ }
+ function update(){} // SourceCulledBatch handles both main and shadow cameras.
+ let active=false,mainCamera=null,main={},other={};
+ function attach(renderer){
+  receipt.multiDrawSupported=Boolean(renderer.extensions?.has?.('WEBGL_multi_draw'));
+  if(!profile)return;const original=renderer.renderBufferDirect;
+  renderer.renderBufferDirect=function(camera,sc,geometry,material,object,group){
+   if(!active)return original.call(this,camera,sc,geometry,material,object,group);
+   const before=this.info.render.calls,tri=this.info.render.triangles,result=original.call(this,camera,sc,geometry,material,object,group);
+   let label=labels.get(object),p=object;while(!label&&p){label=labels.get(p)||p.name;p=p.parent;}
+   const table=camera===mainCamera?main:other,key=label||object.type;
+   const row=table[key]??(table[key]={calls:0,triangles:0});row.calls+=Math.max(0,this.info.render.calls-before);row.triangles+=Math.max(0,this.info.render.triangles-tri);return result;
+  };
+ }
+ function start(camera){if(!profile)return;main={};other={};mainCamera=camera;active=true;}
+ function end(){active=false;return {main,other};}
+ return {capture,addRoots,finish,update,attach,start,end,receipt};
+}

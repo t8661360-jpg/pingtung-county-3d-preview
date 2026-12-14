@@ -232,6 +232,13 @@ try{
    assert.ok(trainTop<clearanceAtEdge,'nominal scaled train envelope fits inner arch at its outer edge');
    assert.ok(Math.abs(linerStart-(coverDepth+.046))<1e-9,'liner starts at rear of arch');
    assert.ok(linerEnd>linerStart+2.5&&Number.isInteger(linerSections)&&linerSections>=7,'continuous sleeve section coverage');
+   const handoff=portal.handoff;
+   assert.equal(handoff.method,'whole-car-mesh-bounds-behind-existing-mask');
+   assert.ok(handoff.hiddenRailLength>.2&&handoff.hiddenRailLength<.4,'rail continues behind the same bore mask to support the last visible wheel');
+   assert.ok(handoff.railEnd>handoff.maskAt+handoff.radius+handoff.axleReach,'handoff covers full carriage radius and wheelbase');
+   assert.ok(handoff.occlusion.point.every(Number.isFinite)&&Math.abs(Math.hypot(...handoff.occlusion.normal)-1)<1e-8);
+   assert.equal(handoff.occlusion.margin,.006);
+   assert.ok(Number.isFinite(handoff.occlusion.startAt)&&handoff.occlusion.startAt>0,'mask is limited to the source bore segment');
    // Nominal model dimensions are not a mesh occlusion or survey test;
    // keep the same screenshot views for visual review.
    await page.locator('#play-tools > summary').click();

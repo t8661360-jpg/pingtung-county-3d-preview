@@ -4,6 +4,7 @@ import {sampleRoute} from './county-world-model.js';
 import {geo} from './county-geography.js?v=v579';
 import {portalFrame} from './fangshan-rail-continuation.js?v=20261205-fangshan-continuation';
 import {portalMeshSupport} from './fangshan-portal-support-v580.js';
+import {tunnelTrainHandoff} from './train-occlusion-v596.js';
 export function addFangshanRailEntry(scene,route,portalAt){
  // Pin the front rim to the same control point as the track. Keep the
  // dark screen inside the tunnel and the liner overlap hidden behind it.
@@ -14,6 +15,11 @@ export function addFangshanRailEntry(scene,route,portalAt){
  const group=new T.Group();group.name='枋山以東南迴線入山口（遊戲縮景）';group.rotation.y=p.heading;group.position.set(p.x,0,p.z);scene.add(group);
  // Match the first bore at the current train scale, preserving the OSM west end.
  const miniatureScale=TRANSPORT_STYLE.railScale;
+ const handoff=tunnelTrainHandoff(p,miniatureScale);
+ if(!handoff)throw Error('Invalid Fangshan train handoff');
+ // This is a local bore mask, not a half-plane hiding trains elsewhere in
+ // the county. Only the mapped rail segment after this portal may use it.
+ handoff.occlusion.startAt=portalAt;
  const opening=1.16*miniatureScale,spring=1.73*miniatureScale,crown=spring+opening;
  const front=p.front,throat=front+.018,linerStart=front+.064;
 
@@ -67,7 +73,8 @@ export function addFangshanRailEntry(scene,route,portalAt){
     a,stride+a,b,b,stride+a,stride+b,a+1,b+1,stride+a+1,b+1,stride+b+1,stride+a+1);
  }
  const ringGeo=new T.BufferGeometry();ringGeo.setAttribute('position',new T.Float32BufferAttribute(rimV,3));ringGeo.setIndex(rimI);ringGeo.computeVertexNormals();
- const rim=new T.Mesh(ringGeo,new T.MeshStandardMaterial({color:'#aaa99b',roughness:.94,side:T.DoubleSide}));rim.name='枋山隧道混凝土拱圈（微縮示意）';rim.castShadow=true;rim.receiveShadow=true;group.add(rim);
+ const rim=new T.Mesh(ringGeo,new T.MeshStandardMaterial({color:'#aaa99b',roughness:.94,side:T.DoubleSide}));rim.name='枋山隧道混凝土拱圈（微縮示意）';rim.castShadow=true;rim.receiveShadow=true;
+ rim.userData.tunnelInnerRanges=Array.from({length:profile.length-1},(_,i)=>[i*24+12,6]);group.add(rim);
  // A shaped retaining wall covers the cut-to-liner joint; it is not a
  // freestanding rectangle or a second hill. The shoulders roll into DSM.
  function fittedShoulders(base,ground,reliefMaterial){
@@ -204,5 +211,5 @@ export function addFangshanRailEntry(scene,route,portalAt){
   terrainHeight.receipt=indexed.receipt;
   return terrainHeight;
  }
- return {fittedShoulders,opening,crown,miniatureScale,spring,linerStart,linerEnd,linerSectionCount:linerSections.length,coverDepth:throat,renderEnd,point:[p.x,p.z],direction:p.heading,approach:[-2.6*Math.sin(p.heading)+.54*Math.cos(p.heading),-2.6*Math.cos(p.heading)-.54*Math.sin(p.heading)]};
+ return {fittedShoulders,opening,crown,miniatureScale,spring,linerStart,linerEnd,linerSectionCount:linerSections.length,coverDepth:throat,renderEnd,railEnd:handoff.railEnd,occlusion:handoff.occlusion,handoff,point:[p.x,p.z],direction:p.heading,approach:[-2.6*Math.sin(p.heading)+.54*Math.cos(p.heading),-2.6*Math.cos(p.heading)-.54*Math.sin(p.heading)]};
 }

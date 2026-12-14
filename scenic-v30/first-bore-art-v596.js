@@ -4,7 +4,7 @@ import {firstBore} from './first-bore-model-v596.js';
 export function mountFirstBore(scene,route,geo,rise){
  const plan=firstBore(route,geo,rise);
  if(!plan)return null;
- const {rows,half,spring,outer:rim,segments}=plan,vertices=[],colors=[],indices=[];
+ const {rows,half,spring,outer:rim,segments}=plan,vertices=[],colors=[],indices=[],innerRanges=[];
  const palette=['#393c35','#5c6253','#aca897','#d2cbbb','#888879','#a7b967','#879f50','#728c48','#776e55'].map(v=>new T.Color(v).toArray());
  const point=(r,x,y,d=0)=>[r.x+x*Math.cos(r.yaw)+d*Math.sin(r.yaw),r.y+y,r.z-x*Math.sin(r.yaw)+d*Math.cos(r.yaw)];
  function strip(a,b,tint){
@@ -36,7 +36,9 @@ export function mountFirstBore(scene,route,geo,rise){
  };
  for(let i=1;i<rows.length;i++){
   const a=rows[i-1],b=rows[i];
+  const innerStart=indices.length;
   strip(arch(a,half,0),arch(b,half,0),()=>i<=3||i>29?1:0);
+  innerRanges.push([innerStart,indices.length-innerStart]);
   strip(roof(a),roof(b),j=>j<=3||j>=20?5:j<=7||j>=17?6:7);
   strip([a,b].map(r=>point(r,-half,.005)),[a,b].map(r=>point(r,half,.005)),()=>0);
  }
@@ -54,7 +56,7 @@ export function mountFirstBore(scene,route,geo,rise){
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  g.setIndex(indices);g.computeVertexNormals();
  const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.98,side:T.DoubleSide}));
- mesh.name='枋山一號隧道｜雙洞口與山體示意';mesh.receiveShadow=true;scene.add(mesh);
+ mesh.name='枋山一號隧道｜雙洞口與山體示意';mesh.receiveShadow=true;mesh.userData.tunnelInnerRanges=innerRanges;scene.add(mesh);
  const mid=rows[16];
  return {point:[mid.x,mid.z],base:mid.y,way:plan.way,profile:{half,crown:plan.crown,rim,depth,clearance:plan.clearance,illustrative:true},length:plan.length,errors:plan.errors,triangles:indices.length/3};
 }

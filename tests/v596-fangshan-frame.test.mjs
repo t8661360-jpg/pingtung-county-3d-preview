@@ -19,12 +19,12 @@ test('front rim and tunnel axis coincide with the two mapped portal coordinates'
  for(const [d,p] of [[frame.front,FANGSHAN_PORTAL_WORLD],[frame.front+frame.length,geo(...SECOND_EXIT)]])
   assert.ok(at(d).every((v,i)=>Math.abs(p[i]-v)<1e-8));
 });
-test('the rounded railway stays within the arched opening throughout the bore',()=>{
+test('the rounded railway stays close to the source bore axis',()=>{
  for(let i=0;i<=256;i++){
   const q=sampleRoute(track,start+frame.length*i/256);
   const side=Math.abs((q.x-frame.x)*Math.cos(frame.heading)-(q.z-frame.z)*Math.sin(frame.heading));
   assert.ok(side<.025);
-  const edge=side+.55*.62;
-  assert.ok((.94+.82*Math.sqrt(1-(edge/(.78*.98))**2))*.99>(2.05*1.015+.26)*.62);
  }
+ // Current-scale mesh and full-consist clearance are exercised by
+ // v596-tunnel-sweep.test.mjs, not the obsolete .78-width arch equation.
 });

@@ -1,0 +1,128 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../scenic-v30/vendor/three/build/three.module.min.js';
+import {createStaticRenderPlan} from '../scenic-v30/static-render-v596.js';
+
+const EPS=2e-6;
+const mesh=(geometry,color,x=0,z=0)=>{
+ const m=new T.Mesh(geometry,new T.MeshStandardMaterial({color,roughness:.85}));m.position.set(x,.3,z);m.castShadow=m.receiveShadow=true;return m;
+};
+function sourceSnapshot(mesh){
+ mesh.updateWorldMatrix(true,false);if(!mesh.geometry.boundingSphere)mesh.geometry.computeBoundingSphere();
+ return {geometry:mesh.geometry,matrix:mesh.matrixWorld.clone(),sphere:mesh.geometry.boundingSphere.clone(),color:mesh.material.color.clone(),vertexColors:mesh.material.vertexColors};
+}
+function renderList(batch,scene,camera,shadow=false){
+ camera.updateMatrixWorld(true);scene.updateMatrixWorld(true);
+ if(shadow)batch.onBeforeShadow(null,batch,camera,camera,batch.geometry,batch.material);
+ else batch.onBeforeRender(null,scene,camera,batch.geometry,batch.material);
+ return batch.sourceBounds.map((_,id)=>batch.getVisibleAt(id));
+}
+function expectedVisible(sources,camera){
+ const f=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem,camera.reversedDepth);
+ return sources.map(s=>f.intersectsSphere(s.sphere.clone().applyMatrix4(s.matrix)));
+}
+
+test('coloured static parts retain every vertex, normal, colour, triangle and picking parent',()=>{
+ const scene=new T.Scene(),parent=new T.Group();parent.position.set(20,2,-11);parent.rotation.y=.31;parent.scale.setScalar(1.2);scene.add(parent);
+ const shared=new T.BoxGeometry(1,2,3),parts=[];
+ for(let i=0;i<5;i++){
+  const m=mesh(i<3?shared:new T.BoxGeometry(1+i*.2,2,3),['#92c163','#bc7e54','#f7d597'][i%3],1+i*.3,2);
+  m.rotation.y=i*.2;m.scale.set(1+i*.03,1,1);m.userData.venueId='test';parent.add(m);parts.push(m);
+ }
+ const sources=parts.map(sourceSnapshot),plan=createStaticRenderPlan(scene,{enabled:true});plan.addRoots('venue',[parent],parent);
+ const receipt=plan.finish(),batch=parent.children[0];
+ assert.equal(parent.children.length,1);assert.ok(batch.isBatchedMesh);assert.equal(batch.userData.venueId,'test');
+ assert.equal(receipt.batchedParts,5);assert.equal(receipt.removedDrawObjects,4);assert.equal(receipt.inputTriangles,60);assert.equal(receipt.outputTriangles,60);
+ assert.equal(receipt.uniqueGeometries,3);assert.ok(receipt.maxVertexError<=EPS);assert.ok(receipt.maxNormalError<=EPS);assert.ok(receipt.maxColorError<=EPS);
+ scene.updateMatrixWorld(true);const a=new T.Vector3(),b=new T.Vector3(),matrix=new T.Matrix4(),c=new T.Color();
+ for(let id=0;id<sources.length;id++){
+  const source=sources[id],range=batch.getGeometryRangeAt(batch.getGeometryIdAt(id));batch.getMatrixAt(id,matrix);matrix.premultiply(batch.matrixWorld);batch.getColorAt(id,c);
+  assert.ok(c.distanceTo?c.distanceTo(source.color)<=EPS:Math.max(Math.abs(c.r-source.color.r),Math.abs(c.g-source.color.g),Math.abs(c.b-source.color.b))<=EPS);
+  const originalNormal=new T.Matrix3().getNormalMatrix(source.matrix),batchNormal=new T.Matrix3().getNormalMatrix(matrix);
+  for(let j=0;j<source.geometry.attributes.position.count;j++){
+   a.fromBufferAttribute(source.geometry.attributes.position,j).applyMatrix4(source.matrix);
+   b.fromBufferAttribute(batch.geometry.attributes.position,range.vertexStart+j).applyMatrix4(matrix);assert.ok(a.distanceTo(b)<=EPS);
+   a.fromBufferAttribute(source.geometry.attributes.normal,j).applyNormalMatrix(originalNormal);
+   b.fromBufferAttribute(batch.geometry.attributes.normal,range.vertexStart+j).applyNormalMatrix(batchNormal);assert.ok(a.distanceTo(b)<=EPS);
+  }
+ }
+ const cam=new T.PerspectiveCamera(50,1,.1,200);cam.position.set(23,3,10);cam.lookAt(23,3,-9);renderList(batch,scene,cam);
+ const ray=new T.Raycaster(new T.Vector3(23,3,10),new T.Vector3(0,0,-1));
+ const hits=ray.intersectObject(parent,true);assert.ok(hits.length>0);assert.ok(hits.every(hit=>hit.object.userData.venueId==='test'));
+ assert.strictEqual(plan.finish(),receipt);
+});
+
+test('main and shadow passes cull exactly the same source objects across camera positions',()=>{
+ const scene=new T.Scene(),parts=[];
+ for(const x of [-14,-3,2,14]){const m=mesh(new T.BoxGeometry(1,2,1),'#8fbf83',x,-2);scene.add(m);parts.push(m);}
+ const sources=parts.map(sourceSnapshot),plan=createStaticRenderPlan(scene,{enabled:true});plan.addRoots('static',parts);plan.finish();
+ const batches=scene.children.filter(m=>m.isBatchedMesh);assert.equal(batches.length,2);
+ for(const camera of [new T.PerspectiveCamera(24,1,.1,100),new T.OrthographicCamera(-4,4,4,-4,.1,100)]){
+  for(const x of [-14,0,14,60]){
+   camera.position.set(x,1,12);camera.lookAt(x,1,-2);camera.updateMatrixWorld(true);
+   const expected=expectedVisible(sources,camera),shown=[];
+   for(const batch of batches){const list=renderList(batch,scene,camera,camera.isOrthographicCamera);for(let i=0;i<list.length;i++)shown.push(list[i]);}
+   assert.deepEqual(shown,expected);
+   const triangles=batches.reduce((n,batch)=>n+Array.from(batch._multiDrawCounts).slice(0,batch._multiDrawCount).reduce((a,b)=>a+b,0)/3,0);
+   assert.equal(triangles,expected.filter(Boolean).length*12);
+  }
+ }
+});
+
+test('existing instanced sets remain a single unchanged draw object',()=>{
+ const scene=new T.Scene(),geometry=new T.BoxGeometry(),material=new T.MeshStandardMaterial(),inst=new T.InstancedMesh(geometry,material,160),matrix=new T.Matrix4();
+ for(let i=0;i<inst.count;i++)inst.setMatrixAt(i,matrix.makeTranslation(i*.5,0,0));
+ const before=Array.from(inst.instanceMatrix.array);scene.add(inst);
+ const plan=createStaticRenderPlan(scene,{enabled:true});plan.addRoots('existing-instances',[inst]);const receipt=plan.finish();plan.update();
+ assert.equal(scene.children.length,1);assert.equal(scene.children[0],inst);assert.equal(inst.visible,true);assert.deepEqual(Array.from(inst.instanceMatrix.array),before);
+ assert.equal(receipt.partitionedSets,0);assert.equal(receipt.retainedInstanced,1);assert.equal(receipt.removedDrawObjects,0);
+});
+
+test('vertex colours and nonindexed geometry are retained without creating triangles',()=>{
+ const scene=new T.Scene(),geometry=new T.BoxGeometry().toNonIndexed(),n=geometry.attributes.position.count;
+ geometry.setAttribute('color',new T.BufferAttribute(Float32Array.from({length:n*3},(_,i)=>[.2,.5,.8][i%3]),3));
+ const a=mesh(geometry,'#c8c8c8',2,2),b=mesh(geometry,'#eeccaa',3,2);a.material.vertexColors=true;scene.add(a,b);
+ const plan=createStaticRenderPlan(scene,{enabled:true});plan.addRoots('mixed',[a,b]);const receipt=plan.finish(),batch=scene.children[0];
+ assert.equal(receipt.inputTriangles,24);assert.equal(receipt.outputTriangles,24);assert.equal(receipt.uniqueGeometries,2);
+ for(let id=0;id<2;id++){
+  const range=batch.getGeometryRangeAt(batch.getGeometryIdAt(id)),colors=batch.geometry.attributes.color;
+  for(let i=0;i<n;i++)for(let k=0;k<3;k++)assert.ok(Math.abs(colors.getComponent(range.vertexStart+i,k)-(id===0?[.2,.5,.8][k]:1))<1e-6);
+ }
+});
+
+test('transparent, animated, named, invalid-transform and unenrolled meshes stay attached',()=>{
+ const scene=new T.Scene(),root=new T.Group();scene.add(root);
+ const named=mesh(new T.BoxGeometry(),'#ffffff');named.name='source anchor';
+ const transparent=mesh(new T.BoxGeometry(),'#ffffff');transparent.material.transparent=true;
+ const animated=mesh(new T.BoxGeometry(),'#ffffff');animated.onBeforeRender=()=>{};
+ const shader=mesh(new T.BoxGeometry(),'#ffffff');shader.material.onBeforeCompile=()=>{};
+ const negative=mesh(new T.BoxGeometry(),'#ffffff');negative.scale.x=-1;
+ const hidden=mesh(new T.BoxGeometry(),'#ffffff');hidden.visible=false;
+ const outside=mesh(new T.BoxGeometry(),'#ffffff');scene.add(outside);root.add(named,transparent,animated,shader,negative,hidden);
+ const plan=createStaticRenderPlan(scene,{enabled:true});plan.addRoots('limited',[root]);plan.finish();
+ for(const m of [named,transparent,animated,shader,negative,hidden])assert.equal(m.parent,root);
+ assert.equal(outside.parent,scene);assert.equal(root.children.length,6);
+});
+
+test('material/shadow/layer/picking differences do not cross batch boundaries',()=>{
+ const scene=new T.Scene(),parts=[];
+ for(let i=0;i<8;i++){
+  const m=mesh(new T.BoxGeometry(),i%2?'#ff0000':'#00ff00',1+i*.1,1);
+  if(i>=2&&i<4)m.receiveShadow=false;
+  if(i>=4&&i<6)m.layers.set(2);
+  if(i>=6)m.userData.venueId='separate';
+  scene.add(m);parts.push(m);
+ }
+ const plan=createStaticRenderPlan(scene,{enabled:true});plan.addRoots('state',parts);const receipt=plan.finish();
+ assert.equal(receipt.batches,4);assert.equal(scene.children.filter(o=>o.receiveShadow===false).length,1);
+ assert.equal(scene.children.filter(o=>o.layers.mask===4).length,1);assert.equal(scene.children.filter(o=>o.userData.venueId==='separate').length,1);
+});
+
+test('an initially lit visit flag remains independently toggleable below its venue',()=>{
+ const scene=new T.Scene(),holder=new T.Group();holder.userData.venueId='visited';scene.add(holder);
+ const a=mesh(new T.BoxGeometry(),'#ffcc44',1,1),b=mesh(new T.BoxGeometry(),'#ffcc44',2,1),flag=mesh(new T.BoxGeometry(),'#ffcc44',3,1);
+ flag.userData.staticRenderSkip=true;flag.visible=true;holder.add(a,b,flag);
+ const plan=createStaticRenderPlan(scene,{enabled:true});plan.addRoots('venue',[holder],holder);const receipt=plan.finish();
+ assert.equal(receipt.batchedParts,2);assert.equal(flag.parent,holder);assert.equal(flag.visible,true);
+ flag.visible=false;assert.equal(flag.visible,false);assert.equal(holder.children.filter(o=>o.isBatchedMesh).length,1);
+});
