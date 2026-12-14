@@ -19,7 +19,10 @@ const requestedViews=(process.env.PERF_VIEWS||allViews.slice(0,7).map(v=>v[0]).j
 assert.equal(new Set(requestedViews).size,requestedViews.length,'duplicate requested view');
 const views=requestedViews.map(name=>{const v=allViews.find(v=>v[0]===name);assert.ok(v,'unknown view '+name);return v;});
 assert.ok(views.length>0,'no views requested');
-const devices=[{name:'desktop',viewport:{width:1280,height:800},mobile:false},{name:'mobile-viewport',viewport:{width:390,height:844},mobile:true}];
+const allDevices=[{name:'desktop',viewport:{width:1280,height:800},mobile:false},{name:'mobile-viewport',viewport:{width:390,height:844},mobile:true}];
+const selectedDevice=process.env.PERF_DEVICE||'both';
+assert.ok(['both',...allDevices.map(d=>d.name)].includes(selectedDevice),'PERF_DEVICE must be both, desktop or mobile-viewport');
+const devices=selectedDevice==='both'?allDevices:allDevices.filter(d=>d.name===selectedDevice);
 const minimumSamples=30,snapshotCount=3,target=45,tier='LOW_MOBILE';
 const baselineSha=process.env.BASELINE_SHA||'a1b2b44158c069fff97374758eafb2b92dc7757b';
 const repositoryHead=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();

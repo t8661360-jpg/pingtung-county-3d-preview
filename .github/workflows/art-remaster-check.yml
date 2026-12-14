@@ -4,7 +4,7 @@ on:
     - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
   push:
-    branches: [art-remaster, staging/v571-scene-qa-lod, staging/v572-protected-plain-dsm, staging/v573-road-turn-support, staging/v574-contact-recovery, staging/v575-mobile-contact, staging/v576-rail-tread-contact, staging/v577-browser-recovery-train-batches, staging/v596-catchup-20261215]
+    branches: [art-remaster, staging/v571-scene-qa-lod, staging/v572-protected-plain-dsm, staging/v573-road-turn-support, staging/v574-contact-recovery, staging/v575-mobile-contact, staging/v576-rail-tread-contact, staging/v577-browser-recovery-train-batches, staging/v596-catchup-20261215, staging/v596-catchup-render-20261215]
 permissions:
   contents: read
 concurrency:
@@ -136,6 +136,10 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, mobile-viewport]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -160,6 +164,7 @@ jobs:
           BASELINE_URL: http://127.0.0.1:8766/
           CANDIDATE_URL: http://127.0.0.1:8765/
           PERF_OUTPUT: perf-recovery-output
+          PERF_DEVICE: ${{ matrix.device }}
         run: |
           python3 -m http.server 8766 --bind 127.0.0.1 --directory .qa-baseline > /tmp/pingtung-baseline-http.log 2>&1 &
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/pingtung-candidate-http.log 2>&1 &
@@ -167,8 +172,38 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: paired-render-recovery-evidence
+          name: paired-render-recovery-evidence-${{ matrix.device }}
           path: perf-recovery-output/
+
+  paired-render-summary:
+    needs: paired-render-review
+    if: always() && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'art-remaster' }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: paired-render-recovery-evidence-desktop
+          path: perf-recovery-combined/desktop
+      - uses: actions/download-artifact@v4
+        with:
+          name: paired-render-recovery-evidence-mobile-viewport
+          path: perf-recovery-combined/mobile-viewport
+      - name: Require both complete device comparisons for the same commit
+        run: |
+          node scripts/aggregate-perf-recovery-v596.mjs perf-recovery-combined/desktop/comparison.json perf-recovery-combined/mobile-viewport/comparison.json perf-recovery-combined
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paired-render-recovery-evidence
+          path: perf-recovery-combined/
 
   terrain-source-assets:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'

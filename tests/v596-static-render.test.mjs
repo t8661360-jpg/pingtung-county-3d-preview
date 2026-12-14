@@ -21,6 +21,15 @@ function expectedVisible(sources,camera){
  const f=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem,camera.reversedDepth);
  return sources.map(s=>f.intersectsSphere(s.sphere.clone().applyMatrix4(s.matrix)));
 }
+function renderWithCoarseCulling(batch,scene,camera,shadow=false){
+ camera.updateMatrixWorld(true);scene.updateMatrixWorld(true);
+ const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem,camera.reversedDepth);
+ // WebGLRenderer and WebGLShadowMap both perform this actual Three.js object
+ // frustum test before invoking the object's corresponding render callback.
+ if(batch.frustumCulled&&!frustum.intersectsObject(batch))return {visible:batch.sourceBounds.map(()=>false),triangles:0,coarseVisible:false};
+ const visible=renderList(batch,scene,camera,shadow);
+ return {visible,triangles:Array.from(batch._multiDrawCounts).slice(0,batch._multiDrawCount).reduce((a,b)=>a+b,0)/3,coarseVisible:true};
+}
 
 test('coloured static parts retain every vertex, normal, colour, triangle and picking parent',()=>{
  const scene=new T.Scene(),parent=new T.Group();parent.position.set(20,2,-11);parent.rotation.y=.31;parent.scale.setScalar(1.2);scene.add(parent);
@@ -125,4 +134,62 @@ test('an initially lit visit flag remains independently toggleable below its ven
  const plan=createStaticRenderPlan(scene,{enabled:true});plan.addRoots('venue',[holder],holder);const receipt=plan.finish();
  assert.equal(receipt.batchedParts,2);assert.equal(flag.parent,holder);assert.equal(flag.visible,true);
  flag.visible=false;assert.equal(flag.visible,false);assert.equal(holder.children.filter(o=>o.isBatchedMesh).length,1);
+});
+
+test('whole offscreen batches skip main and shadow preparation before textures change',()=>{
+ const scene=new T.Scene(),parts=[mesh(new T.BoxGeometry(),'#88aa77',2,2),mesh(new T.BoxGeometry(),'#aa8877',3,2)];scene.add(...parts);
+ const sources=parts.map(sourceSnapshot),plan=createStaticRenderPlan(scene,{enabled:true});plan.addRoots('coarse',parts);const receipt=plan.finish(),batch=scene.children[0];
+ assert.equal(batch.frustumCulled,true);assert.deepEqual(receipt.batchSizeHistogram,{'2':1});
+ const version=batch._indirectTexture.version;
+ for(const camera of [new T.PerspectiveCamera(24,1,.1,100),new T.OrthographicCamera(-4,4,4,-4,.1,100)]){
+  camera.position.set(500,1,12);camera.lookAt(500,1,-2);
+  const actual=renderWithCoarseCulling(batch,scene,camera,camera.isOrthographicCamera);
+  assert.equal(actual.coarseVisible,false);assert.deepEqual(actual.visible,expectedVisible(sources,camera));assert.equal(actual.triangles,0);
+  assert.equal(batch.cullWorldValid,false);assert.equal(batch._indirectTexture.version,version);
+ }
+});
+
+test('coarse culling retains a source missed by a naive bound under sheared ancestors',()=>{
+ const scene=new T.Scene(),outer=new T.Group(),parent=new T.Group();outer.scale.set(10,1,1);parent.rotation.y=Math.PI/4;scene.add(outer);outer.add(parent);
+ const geometry=new T.SphereGeometry(1,12,8);geometry.boundingSphere=new T.Sphere(new T.Vector3(),1);
+ const parts=[mesh(geometry,'#77aa88'),mesh(geometry,'#cc8866')];parts[1].position.y+=.01;
+ for(const part of parts){part.rotation.y=-Math.PI/4;parent.add(part);}
+ const sources=parts.map(sourceSnapshot),plan=createStaticRenderPlan(scene,{enabled:true});plan.addRoots('sheared',[parent],parent);const receipt=plan.finish(),batch=parent.children[0];
+ assert.equal(receipt.batches,1);scene.updateMatrixWorld(true);
+ const camera=new T.OrthographicCamera(-.25,.25,.25,-.25,.1,100);camera.position.set(9,.3,20);camera.lookAt(9,.3,0);camera.updateMatrixWorld(true);
+ const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+ const naive=new T.Sphere().makeEmpty();for(const source of batch.sourceBounds)naive.union(source.sphere.clone().applyMatrix4(source.matrix));
+ assert.equal(frustum.intersectsSphere(naive.applyMatrix4(batch.matrixWorld)),false);
+ assert.deepEqual(expectedVisible(sources,camera),[true,true]);assert.equal(frustum.intersectsObject(batch),true);
+ const actual=renderWithCoarseCulling(batch,scene,camera,true);assert.deepEqual(actual.visible,[true,true]);assert.equal(actual.triangles,receipt.inputTriangles);
+});
+
+test('parent motion and nonuniform ancestor transforms keep coarse and source culling conservative',()=>{
+ const scene=new T.Scene(),outer=new T.Group(),parent=new T.Group();scene.add(outer);outer.add(parent);
+ const parts=[];
+ for(let i=0;i<4;i++){const part=mesh(new T.BoxGeometry(1+i*.2,2,1),'#77aa88',2+i*2,2+i);part.rotation.set(.1*i,.23*i,0);part.scale.set(1+i*.2,.5+i*.15,1);parent.add(part);parts.push(part);}
+ const sources=parts.map(sourceSnapshot),locals=parts.map(part=>part.matrix.clone()),plan=createStaticRenderPlan(scene,{enabled:true});plan.addRoots('moving',[parent],parent);const receipt=plan.finish(),batch=parent.children[0];assert.equal(receipt.batches,1);
+ let transformed=0;
+ for(const source of batch.sourceBounds){const apply=source.worldSphere.applyMatrix4;source.worldSphere.applyMatrix4=function(matrix){transformed++;return apply.call(this,matrix);};}
+ let checked=0,skipped=0;
+ const coarse=new T.Sphere(),worldSource=new T.Sphere(),target=new T.Vector3();
+ for(let pose=0;pose<8;pose++){
+  outer.position.set(pose*7,2-pose,-3*pose);outer.rotation.set(.13*pose,.21*pose,-.09*pose);outer.scale.set(pose===7?-4:1+pose*2,.4+pose*.3,2.5-pose*.2);
+  parent.position.set(1,2,-1);parent.rotation.set(.17*pose,.31*pose,.11*pose);parent.scale.set(1+.1*pose,2-.1*pose,.7+.2*pose);
+  scene.updateMatrixWorld(true);
+  for(let i=0;i<sources.length;i++)sources[i].matrix.multiplyMatrices(parent.matrixWorld,locals[i]);
+  coarse.copy(batch.boundingSphere).applyMatrix4(batch.matrixWorld);
+  for(const source of sources){worldSource.copy(source.sphere).applyMatrix4(source.matrix);assert.ok(coarse.center.distanceTo(worldSource.center)+worldSource.radius<=coarse.radius+EPS);}
+  const transformStart=transformed;
+  for(const camera of [new T.PerspectiveCamera(20,1.3,.1,500),new T.OrthographicCamera(-4,4,4,-4,.1,500)]){
+   for(const offset of [-160,-80,-30,-10,0,10,30,80,160]){
+    target.set(5,1,4).applyMatrix4(parent.matrixWorld);camera.position.copy(target).add(new T.Vector3(offset,4,70));camera.lookAt(target.clone().add(new T.Vector3(offset,0,0)));
+    const actual=renderWithCoarseCulling(batch,scene,camera,camera.isOrthographicCamera),expected=expectedVisible(sources,camera);
+    assert.deepEqual(actual.visible,expected,`pose ${pose}, offset ${offset}, ${camera.type}`);
+    assert.equal(actual.triangles,expected.filter(Boolean).length*12);checked++;if(!actual.coarseVisible)skipped++;
+   }
+  }
+  assert.equal(transformed-transformStart,parts.length,'world spheres update once per changed parent, shared by all camera passes');
+ }
+ assert.equal(checked,144);assert.ok(skipped>0);
 });

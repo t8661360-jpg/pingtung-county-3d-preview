@@ -44,17 +44,34 @@ function trs(m){
 class SourceCulledBatch extends T.BatchedMesh{
  constructor(count,vertices,indices,material){
   super(count,vertices,indices,material);
-  this.perObjectFrustumCulled=false;this.frustumCulled=false;
-  this.sourceBounds=[];this.cullFrustum=new T.Frustum();this.cullProjection=new T.Matrix4();this.cullWorld=new T.Matrix4();this.cullSphere=new T.Sphere();
+  this.perObjectFrustumCulled=false;this.frustumCulled=true;
+  this.sourceBounds=[];this.cullFrustum=new T.Frustum();this.cullProjection=new T.Matrix4();this.cullWorld=new T.Matrix4();this.cullMatrixWorld=new T.Matrix4();this.cullWorldValid=false;
+ }
+ computeBoundingSphere(){
+  this.boundingSphere??=new T.Sphere();this.boundingSphere.makeEmpty();
+  const sphere=new T.Sphere();
+  // Use the original double-precision transforms, not the texture's Float32
+  // copies. For any ancestor transform B, ||B||2 <= sqrt(3)*maxColumn(B).
+  // Inflating the local union by sqrt(3) therefore contains every original
+  // world-space source sphere even when nested nonuniform scales cause shear.
+  for(const source of this.sourceBounds)this.boundingSphere.union(sphere.copy(source.sphere).applyMatrix4(source.matrix));
+  if(!this.boundingSphere.isEmpty())this.boundingSphere.radius=Math.sqrt(3)*(this.boundingSphere.radius+EPS);
  }
  onBeforeRender(renderer,scene,camera,geometry,material,group){
   this.cullProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
   this.cullFrustum.setFromProjectionMatrix(this.cullProjection,camera.coordinateSystem,camera.reversedDepth);
+  // Main and shadow cameras share these world spheres. Only a parent/world
+  // transform change requires the matrix multiplication and sphere transform.
+  if(!this.cullWorldValid||!this.cullMatrixWorld.equals(this.matrixWorld)){
+   for(const source of this.sourceBounds){
+    this.cullWorld.multiplyMatrices(this.matrixWorld,source.matrix);
+    source.worldSphere.copy(source.sphere).applyMatrix4(this.cullWorld);
+   }
+   this.cullMatrixWorld.copy(this.matrixWorld);this.cullWorldValid=true;
+  }
   for(let id=0;id<this.sourceBounds.length;id++){
    const source=this.sourceBounds[id];
-   this.cullWorld.multiplyMatrices(this.matrixWorld,source.matrix);
-   this.cullSphere.copy(source.sphere).applyMatrix4(this.cullWorld);
-   this.setVisibleAt(id,this.cullFrustum.intersectsSphere(this.cullSphere));
+   this.setVisibleAt(id,this.cullFrustum.intersectsSphere(source.worldSphere));
   }
   super.onBeforeRender(renderer,scene,camera,geometry,material,group);
  }
@@ -104,16 +121,17 @@ function buildBatch(parts,anchor){
   for(let i=0;i<normals.count;i++){
    v.fromBufferAttribute(normals,i).applyNormalMatrix(nm);w.fromBufferAttribute(normals,i).applyNormalMatrix(readNm);normalError=Math.max(normalError,v.distanceTo(w));
   }
-  batch.sourceBounds.push({matrix,sphere:source.geometry.boundingSphere.clone()});
+  batch.sourceBounds.push({matrix,sphere:source.geometry.boundingSphere.clone(),worldSphere:new T.Sphere()});
   triangles+=triangleCount(mesh.geometry);
  }
  if(!Number.isFinite(error+normalError+colorError)||error>EPS||normalError>EPS||colorError>EPS){batch.dispose();material.dispose();return null;}
+ batch.computeBoundingSphere();
  return {mesh:batch,error,normalError,colorError,triangles,uniqueGeometries:[...geometries.values()].reduce((n,m)=>n+m.size,0)};
 }
 
 export function createStaticRenderPlan(scene,{enabled=false,profile=false}={}){
  const scopes=[],labels=new WeakMap(),seen=new Set();let finished=false;
- const receipt={enabled,mode:'source-culled-color-batches-v596',cell:CELL,enrolled:0,eligible:0,batchedParts:0,mergedParts:0,instanceParts:0,removedDrawObjects:0,batches:0,colorBatches:0,unchangedTriangles:0,inputTriangles:0,outputTriangles:0,maxVertexError:0,maxNormalError:0,maxColorError:0,partitionedSets:0,partitionedInstances:0,lodSets:0,retained:0,retainedInstanced:0,uniqueGeometries:0,multiDrawSupported:null,scopes:{}};
+ const receipt={enabled,mode:'source-culled-color-batches-v596',cell:CELL,enrolled:0,eligible:0,batchedParts:0,mergedParts:0,instanceParts:0,removedDrawObjects:0,batches:0,colorBatches:0,batchSizeHistogram:{},unchangedTriangles:0,inputTriangles:0,outputTriangles:0,maxVertexError:0,maxNormalError:0,maxColorError:0,partitionedSets:0,partitionedInstances:0,lodSets:0,retained:0,retainedInstanced:0,uniqueGeometries:0,multiDrawSupported:null,scopes:{}};
  function addRoots(label,roots,parent=scene){
   if(finished)throw Error('static enrollment already finalized');
   scopes.push({label,roots:[...roots],parent});for(const root of roots)root.traverse(o=>labels.set(o,label));
@@ -148,6 +166,7 @@ export function createStaticRenderPlan(scene,{enabled=false,profile=false}={}){
     const batch=data.mesh;batch.name='static batch '+label;parent.add(batch);batch.updateWorldMatrix(true,false);labels.set(batch,label);
     for(const p of parts)p.mesh.removeFromParent();
     receipt.batchedParts+=parts.length;receipt.removedDrawObjects+=parts.length-1;receipt.batches++;receipt.colorBatches++;receipt.uniqueGeometries+=data.uniqueGeometries;
+    receipt.batchSizeHistogram[parts.length]=(receipt.batchSizeHistogram[parts.length]??0)+1;
     receipt.unchangedTriangles+=sum;receipt.inputTriangles+=sum;receipt.outputTriangles+=data.triangles;
     receipt.maxVertexError=Math.max(receipt.maxVertexError,data.error);receipt.maxNormalError=Math.max(receipt.maxNormalError,data.normalError);receipt.maxColorError=Math.max(receipt.maxColorError,data.colorError);
     stat.removed+=parts.length-1;stat.batches++;
