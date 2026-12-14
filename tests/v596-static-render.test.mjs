@@ -87,6 +87,18 @@ test('existing instanced sets remain a single unchanged draw object',()=>{
  assert.equal(receipt.partitionedSets,0);assert.equal(receipt.retainedInstanced,1);assert.equal(receipt.removedDrawObjects,0);
 });
 
+test('browsers without multi-draw retain the complete original rendering objects',()=>{
+ const scene=new T.Scene(),parent=new T.Group();scene.add(parent);
+ const parts=[mesh(new T.BoxGeometry(),'#77aa88',1,1),mesh(new T.BoxGeometry(),'#cc8866',2,1)];parent.add(...parts);
+ const original=parts.map(m=>({mesh:m,parent:m.parent,geometry:m.geometry,material:m.material,matrix:m.matrix.clone()}));
+ const plan=createStaticRenderPlan(scene,{enabled:true});plan.attach({extensions:{has:name=>{assert.equal(name,'WEBGL_multi_draw');return false;}}});
+ plan.addRoots('unsupported',[parent],parent);const receipt=plan.finish();
+ assert.equal(receipt.enabled,false);assert.equal(receipt.multiDrawSupported,false);assert.equal(receipt.skipReason,'webgl-multi-draw-unavailable');assert.equal(receipt.batches,0);
+ assert.deepEqual(parent.children,parts);
+ for(const before of original){assert.equal(before.mesh.parent,before.parent);assert.equal(before.mesh.geometry,before.geometry);assert.equal(before.mesh.material,before.material);assert.deepEqual(before.mesh.matrix,before.matrix);}
+ assert.strictEqual(plan.finish(),receipt);
+});
+
 test('vertex colours and nonindexed geometry are retained without creating triangles',()=>{
  const scene=new T.Scene(),geometry=new T.BoxGeometry().toNonIndexed(),n=geometry.attributes.position.count;
  geometry.setAttribute('color',new T.BufferAttribute(Float32Array.from({length:n*3},(_,i)=>[.2,.5,.8][i%3]),3));

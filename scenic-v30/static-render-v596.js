@@ -139,6 +139,11 @@ export function createStaticRenderPlan(scene,{enabled=false,profile=false}={}){
  function capture(label,fn){const before=new Set(scene.children),result=fn();addRoots(label,scene.children.filter(o=>!before.has(o)));return result;}
  function finish(){
   if(finished)return receipt;finished=true;if(!enabled)return receipt;
+  // Three can emulate BatchedMesh with one draw per source when this extension
+  // is absent. Keep the original objects instead of paying texture/culling
+  // overhead with no draw-call reduction on those browsers. A null capability
+  // is reserved for geometry-only tests; the player attaches its renderer first.
+  if(receipt.multiDrawSupported===false){receipt.enabled=false;receipt.skipReason='webgl-multi-draw-unavailable';return receipt;}
   for(const {label,roots,parent} of scopes){
    const groups=new Map();parent.updateWorldMatrix(true,false);const inv=parent.matrixWorld.clone().invert();
    const stat=receipt.scopes[label]??(receipt.scopes[label]={eligible:0,removed:0,batches:0});
