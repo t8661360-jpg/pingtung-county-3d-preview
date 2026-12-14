@@ -338,7 +338,18 @@ try{
    assert.deepEqual(wallGaps.map(s=>s.id),["307878076","555223577"]);
    assert.ok(wallGaps.every(s=>s.spans>0&&s.minGap>s.margin&&s.illustrative));
    const highway27=gaps.routes.find(r=>r.name==="台27線");
-   assert.ok(highway27.spans.length<=8&&highway27.pendingLength<=20.73805);
+   // A rendered island splits the old 10.757-unit station gap. Bound each remaining gap separately.
+   const limits=[[-29.01223,-29.63082,.63115],[-60.23237,-60.48334,.28911],[-85.03113,-85.47819,.45419],
+    [-97.06328,-97.40199,.33891],[-103.07499,-104.44752,1.40254],[-105.33694,-110.32136,5.47338],
+    [-111.53444,-115.05956,4.88194],[-187.78372,-187.79080,.14212],[-187.79079,-190.25553,3.24370]];
+   assert.ok(highway27.pendingLength<=16.85699);
+   for(const span of highway27.spans){
+    const index=limits.findIndex(([south,north,max])=>span.start[1]<=south&&span.end[1]>=north&&span.length<=max);
+    assert.ok(index>=0,JSON.stringify(span));limits.splice(index,1);
+   }
+   const cityPads=stationGround.entries.filter(e=>e.name==='屏東');
+   assert.equal(cityPads.length,7);
+   assert.ok(cityPads.every(e=>e.geometry?.ok&&e.status!=='unresolved'));
    for(const h of [...offices,hall])assert.equal(h.height,(h.levels??2)*.013);
    const officeMenu=page.locator('#district-office-view');
    assert.equal(await officeMenu.locator('option').count(),offices.length+1);
@@ -441,7 +452,8 @@ try{
     if(id==='southwest-shore-view'||id==='jialeshui-shore-view'){const side=id==='southwest-shore-view'?'west':'east',frame=JSON.parse(await page.locator('#world').getAttribute('data-surf-frame'))[side];assert.equal(frame.visible,true);assert.ok(frame.activeFronts>0&&frame.activeFronts<=surf[side].fronts);assert.ok(frame.maxAlpha>.01&&frame.maxAlpha<=.760001);assert.equal(frame.vertices,surf[side].vertices);surfViews[side]=frame;recordContact('surf-'+side,frame);}
     if(id==='donggang-market-view'){const d=await page.locator('#world').evaluate(e=>({...e.dataset}));assert.equal(d.marketCloseView,'true');const labels=JSON.parse(d.coastalSceneLabels);assert.equal(labels.clean,true);assert.equal(labels.waterfront,0);assert.equal(labels.mainlandFerryMarkers,0);assert.equal(labels.market,false);const [x,z]=d.cameraFocus.split(',').map(Number),[cx,,cz]=d.cameraPosition.split(',').map(Number);assert.ok(Math.hypot(cx-x,cz-z)<3.5);}
     if(['donggang-estuary-view','mapped-ponds-view','dapeng-lagoon-view'].includes(id)){const labels=JSON.parse(await page.locator('#world').getAttribute('data-coastal-scene-labels'));assert.equal(labels.clean,true);assert.equal(labels.waterfront,0);assert.equal(labels.mainlandFerryMarkers,0);assert.equal(labels.market,false);}
-    await page.screenshot({path:'audit-output/screens/'+label+'-'+name+'.png',timeout:30000});
+    const stationShot=await page.screenshot({path:'audit-output/screens/'+label+'-'+name+'.png',timeout:30000});
+    if(id==='pingtung-rail-view')await checkRenderedMap(stationShot,name);
    }
    if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
    const previousCounty=await viewRevision();await page.locator('#art-county-view').click();
