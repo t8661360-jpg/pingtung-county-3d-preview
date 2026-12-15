@@ -1,0 +1,1056 @@
+{
+  "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+  "baselineSha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+  "ci": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49414859538",
+  "browser": "Chromium Headless Shell 141.0.7390.37, Playwright 1.56.1",
+  "renderer": "ANGLE SwiftShader requested, software only",
+  "tier": "LOW_MOBILE",
+  "deviceScaleFactor": 1,
+  "desktop": [
+    1280,
+    800
+  ],
+  "mobileViewport": [
+    390,
+    844
+  ],
+  "comparisonNote": "new-vs-published refers to pinned a1b2b44, not 9a64af3",
+  "comparisons": [
+    {
+      "kind": "new-vs-published",
+      "device": "desktop",
+      "view": "default",
+      "referenceSha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 827,
+        "triangles": 1106052,
+        "averageFrameMs": 519.5037634408603,
+        "fps": 1.924914106897429,
+        "p95FrameMs": 782.2000000000116
+      },
+      "after": {
+        "drawCalls": 342,
+        "triangles": 1107126,
+        "averageFrameMs": 553.2406302657896,
+        "fps": 1.8075422268370656,
+        "p95FrameMs": 974.7000000000698
+      },
+      "drawCallReduction": 0.5864570737605804,
+      "averageFrameTimeRatio": 1.064940562896942,
+      "p95FrameTimeRatio": 1.2461007414984089,
+      "comparable": true,
+      "geographyUnchanged": false,
+      "verifiedStationDelta": true,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": false,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/baseline-desktop-default.png",
+        "after": "screens/optimized-desktop-default.png"
+      }
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "desktop",
+      "view": "default",
+      "referenceSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 827,
+        "triangles": 1107126,
+        "averageFrameMs": 521.9853293010766,
+        "fps": 1.915762908436801,
+        "p95FrameMs": 735.4000000000233
+      },
+      "after": {
+        "drawCalls": 342,
+        "triangles": 1107126,
+        "averageFrameMs": 553.2406302657896,
+        "fps": 1.8075422268370656,
+        "p95FrameMs": 974.7000000000698
+      },
+      "drawCallReduction": 0.5864570737605804,
+      "averageFrameTimeRatio": 1.0598777383390505,
+      "p95FrameTimeRatio": 1.3254011422355712,
+      "comparable": true,
+      "geographyUnchanged": true,
+      "verifiedStationDelta": false,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": true,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/control-desktop-default.png",
+        "after": "screens/optimized-desktop-default.png"
+      }
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "desktop",
+      "view": "county-overview",
+      "referenceSha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 5047,
+        "triangles": 1512564,
+        "averageFrameMs": 993.4315055799935,
+        "fps": 1.0066124609128104,
+        "p95FrameMs": 1075.8999999999942
+      },
+      "after": {
+        "drawCalls": 1578,
+        "triangles": 1513638,
+        "averageFrameMs": 916.8714068100375,
+        "fps": 1.0906756844337935,
+        "p95FrameMs": 1083.8000000000466
+      },
+      "drawCallReduction": 0.6873390132752131,
+      "averageFrameTimeRatio": 0.9229336916134363,
+      "p95FrameTimeRatio": 1.007342689841112,
+      "comparable": true,
+      "geographyUnchanged": false,
+      "verifiedStationDelta": true,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": false,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/baseline-desktop-county-overview.png",
+        "after": "screens/optimized-desktop-county-overview.png"
+      }
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "desktop",
+      "view": "county-overview",
+      "referenceSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 5047,
+        "triangles": 1513638,
+        "averageFrameMs": 1024.8235452245408,
+        "fps": 0.9757782282949043,
+        "p95FrameMs": 1972
+      },
+      "after": {
+        "drawCalls": 1578,
+        "triangles": 1513638,
+        "averageFrameMs": 916.8714068100375,
+        "fps": 1.0906756844337935,
+        "p95FrameMs": 1083.8000000000466
+      },
+      "drawCallReduction": 0.6873390132752131,
+      "averageFrameTimeRatio": 0.8946627066507817,
+      "p95FrameTimeRatio": 0.549594320486839,
+      "comparable": true,
+      "geographyUnchanged": true,
+      "verifiedStationDelta": false,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": true,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/control-desktop-county-overview.png",
+        "after": "screens/optimized-desktop-county-overview.png"
+      }
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "desktop",
+      "view": "pingtung-station",
+      "referenceSha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 656,
+        "triangles": 1098981,
+        "averageFrameMs": 579.8205844018938,
+        "fps": 1.7247203145641559,
+        "p95FrameMs": 1047.8999999999942
+      },
+      "after": {
+        "drawCalls": 308,
+        "triangles": 1100055,
+        "averageFrameMs": 540.220674019607,
+        "fps": 1.851110128678674,
+        "p95FrameMs": 1011.1000000000931
+      },
+      "drawCallReduction": 0.5304878048780488,
+      "averageFrameTimeRatio": 0.9317031656902358,
+      "p95FrameTimeRatio": 0.9648821452429609,
+      "comparable": true,
+      "geographyUnchanged": false,
+      "verifiedStationDelta": true,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": false,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/baseline-desktop-pingtung-station.png",
+        "after": "screens/optimized-desktop-pingtung-station.png"
+      }
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "desktop",
+      "view": "pingtung-station",
+      "referenceSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 656,
+        "triangles": 1100055,
+        "averageFrameMs": 556.4433210784309,
+        "fps": 1.7971816971430628,
+        "p95FrameMs": 1720.100000000035
+      },
+      "after": {
+        "drawCalls": 308,
+        "triangles": 1100055,
+        "averageFrameMs": 540.220674019607,
+        "fps": 1.851110128678674,
+        "p95FrameMs": 1011.1000000000931
+      },
+      "drawCallReduction": 0.5304878048780488,
+      "averageFrameTimeRatio": 0.9708458230258149,
+      "p95FrameTimeRatio": 0.5878146619383016,
+      "comparable": true,
+      "geographyUnchanged": true,
+      "verifiedStationDelta": false,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": true,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/control-desktop-pingtung-station.png",
+        "after": "screens/optimized-desktop-pingtung-station.png"
+      }
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "desktop",
+      "view": "donggang-estuary",
+      "referenceSha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 153,
+        "triangles": 1175992,
+        "averageFrameMs": 395.0604125816997,
+        "fps": 2.5313694813041994,
+        "p95FrameMs": 844.1999999999534
+      },
+      "after": {
+        "drawCalls": 141,
+        "triangles": 1177066,
+        "averageFrameMs": 340.64877055660924,
+        "fps": 2.9360943065613516,
+        "p95FrameMs": 737.2999999999302
+      },
+      "drawCallReduction": 0.07843137254901966,
+      "averageFrameTimeRatio": 0.862270072393452,
+      "p95FrameTimeRatio": 0.8733712390428463,
+      "comparable": true,
+      "geographyUnchanged": false,
+      "verifiedStationDelta": true,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": false,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/baseline-desktop-donggang-estuary.png",
+        "after": "screens/optimized-desktop-donggang-estuary.png"
+      }
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "desktop",
+      "view": "donggang-estuary",
+      "referenceSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 153,
+        "triangles": 1177066,
+        "averageFrameMs": 382.77825163398546,
+        "fps": 2.61265562193207,
+        "p95FrameMs": 825.6000000000931
+      },
+      "after": {
+        "drawCalls": 141,
+        "triangles": 1177066,
+        "averageFrameMs": 340.64877055660924,
+        "fps": 2.9360943065613516,
+        "p95FrameMs": 737.2999999999302
+      },
+      "drawCallReduction": 0.07843137254901966,
+      "averageFrameTimeRatio": 0.8899376312589968,
+      "p95FrameTimeRatio": 0.8930474806199697,
+      "comparable": true,
+      "geographyUnchanged": true,
+      "verifiedStationDelta": false,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": true,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/control-desktop-donggang-estuary.png",
+        "after": "screens/optimized-desktop-donggang-estuary.png"
+      }
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "desktop",
+      "view": "dapeng-lagoon",
+      "referenceSha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 362,
+        "triangles": 1193680,
+        "averageFrameMs": 339.94511846405265,
+        "fps": 2.9454667126132095,
+        "p95FrameMs": 846.7999999999884
+      },
+      "after": {
+        "drawCalls": 209,
+        "triangles": 1194754,
+        "averageFrameMs": 351.8820801707775,
+        "fps": 2.842470590908704,
+        "p95FrameMs": 838.9000000000233
+      },
+      "drawCallReduction": 0.42265193370165743,
+      "averageFrameTimeRatio": 1.0351143789346313,
+      "p95FrameTimeRatio": 0.990670760510197,
+      "comparable": true,
+      "geographyUnchanged": false,
+      "verifiedStationDelta": true,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": false,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/baseline-desktop-dapeng-lagoon.png",
+        "after": "screens/optimized-desktop-dapeng-lagoon.png"
+      }
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "desktop",
+      "view": "dapeng-lagoon",
+      "referenceSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 362,
+        "triangles": 1194754,
+        "averageFrameMs": 363.6094934640544,
+        "fps": 2.750865669108333,
+        "p95FrameMs": 494.5
+      },
+      "after": {
+        "drawCalls": 209,
+        "triangles": 1194754,
+        "averageFrameMs": 351.8820801707775,
+        "fps": 2.842470590908704,
+        "p95FrameMs": 838.9000000000233
+      },
+      "drawCallReduction": 0.42265193370165743,
+      "averageFrameTimeRatio": 0.9677472301904123,
+      "p95FrameTimeRatio": 1.6964610717897337,
+      "comparable": true,
+      "geographyUnchanged": true,
+      "verifiedStationDelta": false,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": true,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/control-desktop-dapeng-lagoon.png",
+        "after": "screens/optimized-desktop-dapeng-lagoon.png"
+      }
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "desktop",
+      "view": "fangliao-station",
+      "referenceSha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 571,
+        "triangles": 1197815,
+        "averageFrameMs": 505.26649641576984,
+        "fps": 1.9792172736476907,
+        "p95FrameMs": 1178.5
+      },
+      "after": {
+        "drawCalls": 283,
+        "triangles": 1198889,
+        "averageFrameMs": 459.46713037634464,
+        "fps": 2.176678162453617,
+        "p95FrameMs": 880.5999999999767
+      },
+      "drawCallReduction": 0.5043782837127846,
+      "averageFrameTimeRatio": 0.9093560203094524,
+      "p95FrameTimeRatio": 0.7472210436995984,
+      "comparable": true,
+      "geographyUnchanged": false,
+      "verifiedStationDelta": true,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": false,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/baseline-desktop-fangliao-station.png",
+        "after": "screens/optimized-desktop-fangliao-station.png"
+      }
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "desktop",
+      "view": "fangliao-station",
+      "referenceSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 571,
+        "triangles": 1198889,
+        "averageFrameMs": 434.04360215053885,
+        "fps": 2.3042072597892687,
+        "p95FrameMs": 872.9000000000233
+      },
+      "after": {
+        "drawCalls": 283,
+        "triangles": 1198889,
+        "averageFrameMs": 459.46713037634464,
+        "fps": 2.176678162453617,
+        "p95FrameMs": 880.5999999999767
+      },
+      "drawCallReduction": 0.5043782837127846,
+      "averageFrameTimeRatio": 1.058573673473911,
+      "p95FrameTimeRatio": 1.0088211708098902,
+      "comparable": true,
+      "geographyUnchanged": true,
+      "verifiedStationDelta": false,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": true,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/control-desktop-fangliao-station.png",
+        "after": "screens/optimized-desktop-fangliao-station.png"
+      }
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "desktop",
+      "view": "south-rail",
+      "referenceSha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 76,
+        "triangles": 1189895,
+        "averageFrameMs": 385.7812459150327,
+        "fps": 2.59239141601697,
+        "p95FrameMs": 887.7000000000116
+      },
+      "after": {
+        "drawCalls": 69,
+        "triangles": 1190969,
+        "averageFrameMs": 349.64897216951414,
+        "fps": 2.860534611408783,
+        "p95FrameMs": 878.6999999999534
+      },
+      "drawCallReduction": 0.09210526315789469,
+      "averageFrameTimeRatio": 0.9063399941596005,
+      "p95FrameTimeRatio": 0.9898614396755007,
+      "comparable": true,
+      "geographyUnchanged": false,
+      "verifiedStationDelta": true,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": false,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/baseline-desktop-south-rail.png",
+        "after": "screens/optimized-desktop-south-rail.png"
+      }
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "desktop",
+      "view": "south-rail",
+      "referenceSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 76,
+        "triangles": 1190969,
+        "averageFrameMs": 378.1526429738555,
+        "fps": 2.6447638025318327,
+        "p95FrameMs": 879.1000000000931
+      },
+      "after": {
+        "drawCalls": 69,
+        "triangles": 1190969,
+        "averageFrameMs": 349.64897216951414,
+        "fps": 2.860534611408783,
+        "p95FrameMs": 878.6999999999534
+      },
+      "drawCallReduction": 0.09210526315789469,
+      "averageFrameTimeRatio": 0.9246239016599653,
+      "p95FrameTimeRatio": 0.9995449891933345,
+      "comparable": true,
+      "geographyUnchanged": true,
+      "verifiedStationDelta": false,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": true,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/control-desktop-south-rail.png",
+        "after": "screens/optimized-desktop-south-rail.png"
+      }
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "mobile-viewport",
+      "view": "default",
+      "referenceSha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 473,
+        "triangles": 891853,
+        "averageFrameMs": 473.99811630297273,
+        "fps": 2.1097207213435847,
+        "p95FrameMs": 726.3000000000029
+      },
+      "after": {
+        "drawCalls": 169,
+        "triangles": 892867,
+        "averageFrameMs": 477.5338194444457,
+        "fps": 2.0941130619186787,
+        "p95FrameMs": 617.4000000000233
+      },
+      "drawCallReduction": 0.642706131078224,
+      "averageFrameTimeRatio": 1.0074593189716665,
+      "p95FrameTimeRatio": 0.850061957868678,
+      "comparable": true,
+      "geographyUnchanged": false,
+      "verifiedStationDelta": true,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": false,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/baseline-mobile-viewport-default.png",
+        "after": "screens/optimized-mobile-viewport-default.png"
+      }
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "mobile-viewport",
+      "view": "default",
+      "referenceSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 468,
+        "triangles": 892867,
+        "averageFrameMs": 461.1951352232001,
+        "fps": 2.1683234629793433,
+        "p95FrameMs": 696
+      },
+      "after": {
+        "drawCalls": 169,
+        "triangles": 892867,
+        "averageFrameMs": 477.5338194444457,
+        "fps": 2.0941130619186787,
+        "p95FrameMs": 617.4000000000233
+      },
+      "drawCallReduction": 0.6388888888888888,
+      "averageFrameTimeRatio": 1.0354268355700205,
+      "p95FrameTimeRatio": 0.8870689655172749,
+      "comparable": true,
+      "geographyUnchanged": true,
+      "verifiedStationDelta": false,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": true,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/control-mobile-viewport-default.png",
+        "after": "screens/optimized-mobile-viewport-default.png"
+      }
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "mobile-viewport",
+      "view": "county-overview",
+      "referenceSha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 5047,
+        "triangles": 1313892,
+        "averageFrameMs": 1231.917179659498,
+        "fps": 0.8117449899997294,
+        "p95FrameMs": 1454.5
+      },
+      "after": {
+        "drawCalls": 1578,
+        "triangles": 1314966,
+        "averageFrameMs": 1190.4596796594992,
+        "fps": 0.8402818399582223,
+        "p95FrameMs": 2549.4000000000233
+      },
+      "drawCallReduction": 0.6873390132752131,
+      "averageFrameTimeRatio": 0.9663471695301321,
+      "p95FrameTimeRatio": 1.752767273977328,
+      "comparable": true,
+      "geographyUnchanged": false,
+      "verifiedStationDelta": true,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": false,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/baseline-mobile-viewport-county-overview.png",
+        "after": "screens/optimized-mobile-viewport-county-overview.png"
+      }
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "mobile-viewport",
+      "view": "county-overview",
+      "referenceSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 5047,
+        "triangles": 1314966,
+        "averageFrameMs": 1232.8898378950798,
+        "fps": 0.8111039772925351,
+        "p95FrameMs": 1467.4000000000233
+      },
+      "after": {
+        "drawCalls": 1578,
+        "triangles": 1314966,
+        "averageFrameMs": 1190.4596796594992,
+        "fps": 0.8402818399582223,
+        "p95FrameMs": 2549.4000000000233
+      },
+      "drawCallReduction": 0.6873390132752131,
+      "averageFrameTimeRatio": 0.9655847936032778,
+      "p95FrameTimeRatio": 1.7373585934305458,
+      "comparable": true,
+      "geographyUnchanged": true,
+      "verifiedStationDelta": false,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": true,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/control-mobile-viewport-county-overview.png",
+        "after": "screens/optimized-mobile-viewport-county-overview.png"
+      }
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "mobile-viewport",
+      "view": "pingtung-station",
+      "referenceSha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 214,
+        "triangles": 883275,
+        "averageFrameMs": 596.1769729553612,
+        "fps": 1.6774237441767983,
+        "p95FrameMs": 1256.5
+      },
+      "after": {
+        "drawCalls": 171,
+        "triangles": 884349,
+        "averageFrameMs": 562.1960645951909,
+        "fps": 1.7787814227886656,
+        "p95FrameMs": 1281.6999999999534
+      },
+      "drawCallReduction": 0.2009345794392523,
+      "averageFrameTimeRatio": 0.9430019777655609,
+      "p95FrameTimeRatio": 1.0200557103063697,
+      "comparable": true,
+      "geographyUnchanged": false,
+      "verifiedStationDelta": true,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": false,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/baseline-mobile-viewport-pingtung-station.png",
+        "after": "screens/optimized-mobile-viewport-pingtung-station.png"
+      }
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "mobile-viewport",
+      "view": "pingtung-station",
+      "referenceSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 214,
+        "triangles": 884349,
+        "averageFrameMs": 653.2475482939998,
+        "fps": 1.5309849398166442,
+        "p95FrameMs": 1282.7999999999884
+      },
+      "after": {
+        "drawCalls": 171,
+        "triangles": 884349,
+        "averageFrameMs": 562.1960645951909,
+        "fps": 1.7787814227886656,
+        "p95FrameMs": 1281.6999999999534
+      },
+      "drawCallReduction": 0.2009345794392523,
+      "averageFrameTimeRatio": 0.8606171826643728,
+      "p95FrameTimeRatio": 0.9991425007795175,
+      "comparable": true,
+      "geographyUnchanged": true,
+      "verifiedStationDelta": false,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": true,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/control-mobile-viewport-pingtung-station.png",
+        "after": "screens/optimized-mobile-viewport-pingtung-station.png"
+      }
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "mobile-viewport",
+      "view": "donggang-estuary",
+      "referenceSha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 133,
+        "triangles": 944541,
+        "averageFrameMs": 472.54233300749416,
+        "fps": 2.116810877178249,
+        "p95FrameMs": 918.1000000000349
+      },
+      "after": {
+        "drawCalls": 131,
+        "triangles": 945615,
+        "averageFrameMs": 430.7079671717158,
+        "fps": 2.3218409944613483,
+        "p95FrameMs": 912.5
+      },
+      "drawCallReduction": 0.015037593984962405,
+      "averageFrameTimeRatio": 0.9114695913707377,
+      "p95FrameTimeRatio": 0.9939004465744095,
+      "comparable": true,
+      "geographyUnchanged": false,
+      "verifiedStationDelta": true,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": false,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/baseline-mobile-viewport-donggang-estuary.png",
+        "after": "screens/optimized-mobile-viewport-donggang-estuary.png"
+      }
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "mobile-viewport",
+      "view": "donggang-estuary",
+      "referenceSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 133,
+        "triangles": 945615,
+        "averageFrameMs": 490.9901901486406,
+        "fps": 2.036701938284162,
+        "p95FrameMs": 614
+      },
+      "after": {
+        "drawCalls": 131,
+        "triangles": 945615,
+        "averageFrameMs": 430.7079671717158,
+        "fps": 2.3218409944613483,
+        "p95FrameMs": 912.5
+      },
+      "drawCallReduction": 0.015037593984962405,
+      "averageFrameTimeRatio": 0.8772231621192367,
+      "p95FrameTimeRatio": 1.486156351791531,
+      "comparable": true,
+      "geographyUnchanged": true,
+      "verifiedStationDelta": false,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": true,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/control-mobile-viewport-donggang-estuary.png",
+        "after": "screens/optimized-mobile-viewport-donggang-estuary.png"
+      }
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "mobile-viewport",
+      "view": "dapeng-lagoon",
+      "referenceSha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 176,
+        "triangles": 989524,
+        "averageFrameMs": 500.01621049201685,
+        "fps": 1.9999463521948062,
+        "p95FrameMs": 945
+      },
+      "after": {
+        "drawCalls": 171,
+        "triangles": 990598,
+        "averageFrameMs": 492.5580600358441,
+        "fps": 2.030239629835066,
+        "p95FrameMs": 894.3000000000466
+      },
+      "drawCallReduction": 0.02840909090909094,
+      "averageFrameTimeRatio": 0.9850841826731299,
+      "p95FrameTimeRatio": 0.9463492063492557,
+      "comparable": true,
+      "geographyUnchanged": false,
+      "verifiedStationDelta": true,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": false,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/baseline-mobile-viewport-dapeng-lagoon.png",
+        "after": "screens/optimized-mobile-viewport-dapeng-lagoon.png"
+      }
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "mobile-viewport",
+      "view": "dapeng-lagoon",
+      "referenceSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 176,
+        "triangles": 990598,
+        "averageFrameMs": 501.10738575268994,
+        "fps": 1.9955811456582928,
+        "p95FrameMs": 541.6999999999534
+      },
+      "after": {
+        "drawCalls": 171,
+        "triangles": 990598,
+        "averageFrameMs": 492.5580600358441,
+        "fps": 2.030239629835066,
+        "p95FrameMs": 894.3000000000466
+      },
+      "drawCallReduction": 0.02840909090909094,
+      "averageFrameTimeRatio": 0.9829391344851078,
+      "p95FrameTimeRatio": 1.6509137899208481,
+      "comparable": true,
+      "geographyUnchanged": true,
+      "verifiedStationDelta": false,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": true,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/control-mobile-viewport-dapeng-lagoon.png",
+        "after": "screens/optimized-mobile-viewport-dapeng-lagoon.png"
+      }
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "mobile-viewport",
+      "view": "fangliao-station",
+      "referenceSha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 194,
+        "triangles": 769124,
+        "averageFrameMs": 462.34363338077213,
+        "fps": 2.163378717267588,
+        "p95FrameMs": 928.1000000000349
+      },
+      "after": {
+        "drawCalls": 90,
+        "triangles": 770198,
+        "averageFrameMs": 477.84595959596004,
+        "fps": 2.0930489532860475,
+        "p95FrameMs": 879.6000000000931
+      },
+      "drawCallReduction": 0.5360824742268041,
+      "averageFrameTimeRatio": 1.0335298792844427,
+      "p95FrameTimeRatio": 0.9477427001401358,
+      "comparable": true,
+      "geographyUnchanged": false,
+      "verifiedStationDelta": true,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": false,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/baseline-mobile-viewport-fangliao-station.png",
+        "after": "screens/optimized-mobile-viewport-fangliao-station.png"
+      }
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "mobile-viewport",
+      "view": "fangliao-station",
+      "referenceSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 194,
+        "triangles": 770198,
+        "averageFrameMs": 490.25146241830254,
+        "fps": 2.0401344136514266,
+        "p95FrameMs": 865.2000000000698
+      },
+      "after": {
+        "drawCalls": 90,
+        "triangles": 770198,
+        "averageFrameMs": 477.84595959596004,
+        "fps": 2.0930489532860475,
+        "p95FrameMs": 879.6000000000931
+      },
+      "drawCallReduction": 0.5360824742268041,
+      "averageFrameTimeRatio": 0.9746956332141288,
+      "p95FrameTimeRatio": 1.0166435506241587,
+      "comparable": true,
+      "geographyUnchanged": true,
+      "verifiedStationDelta": false,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": true,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/control-mobile-viewport-fangliao-station.png",
+        "after": "screens/optimized-mobile-viewport-fangliao-station.png"
+      }
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "mobile-viewport",
+      "view": "south-rail",
+      "referenceSha": "a1b2b44158c069fff97374758eafb2b92dc7757b",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 68,
+        "triangles": 994329,
+        "averageFrameMs": 467.1121766047574,
+        "fps": 2.1409510293062453,
+        "p95FrameMs": 882
+      },
+      "after": {
+        "drawCalls": 65,
+        "triangles": 995403,
+        "averageFrameMs": 379.5376578282838,
+        "fps": 2.635081214164229,
+        "p95FrameMs": 869.1999999999534
+      },
+      "drawCallReduction": 0.044117647058823484,
+      "averageFrameTimeRatio": 0.8125192980131324,
+      "p95FrameTimeRatio": 0.9854875283446184,
+      "comparable": true,
+      "geographyUnchanged": false,
+      "verifiedStationDelta": true,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": false,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/baseline-mobile-viewport-south-rail.png",
+        "after": "screens/optimized-mobile-viewport-south-rail.png"
+      }
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "mobile-viewport",
+      "view": "south-rail",
+      "referenceSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "candidateSha": "1e25f3d57aac2f0336533368307e351afa4b4d3a",
+      "before": {
+        "drawCalls": 68,
+        "triangles": 995403,
+        "averageFrameMs": 457.46907416192147,
+        "fps": 2.1865861771553363,
+        "p95FrameMs": 896.1999999999534
+      },
+      "after": {
+        "drawCalls": 65,
+        "triangles": 995403,
+        "averageFrameMs": 379.5376578282838,
+        "fps": 2.635081214164229,
+        "p95FrameMs": 869.1999999999534
+      },
+      "drawCallReduction": 0.044117647058823484,
+      "averageFrameTimeRatio": 0.8296465909167582,
+      "p95FrameTimeRatio": 0.9698727962508353,
+      "comparable": true,
+      "geographyUnchanged": true,
+      "verifiedStationDelta": false,
+      "geometryPreserved": true,
+      "noRuntimeErrors": true,
+      "noDrawCallRegression": true,
+      "noRenderedTriangleRegression": true,
+      "drawCallTarget": 45,
+      "targetAccepted": false,
+      "screenshots": {
+        "before": "screens/control-mobile-viewport-south-rail.png",
+        "after": "screens/optimized-mobile-viewport-south-rail.png"
+      }
+    }
+  ]
+}
