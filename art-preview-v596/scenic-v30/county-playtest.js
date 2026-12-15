@@ -1648,7 +1648,7 @@ try{
  populateLandmarkMenu(v541Select,placesV541.entries,focusV541Place,id=>countyTowns.find(t=>t.id===id)?.name??id);
  const borderBtn=document.createElement('button');borderBtn.type='button';borderBtn.id='v541-border-toggle';borderBtn.textContent='高屏溪行政外框參考';borderBtn.setAttribute('aria-pressed','false');borderBtn.onclick=()=>{placesV541.border.visible=!placesV541.border.visible;borderBtn.setAttribute('aria-pressed',String(placesV541.border.visible));};
  v541Panel.append(v541Select,borderBtn);$('#play-tools .tool-panel').prepend(v541Panel);
- const activeCrossing=mountComparison({visitor,panel:v541Panel,scene:sc,host,geo,heightAt,canFocus:()=>!siteOpen&&!ride&&!bikeRide,
+ const activeCrossing=mountComparison({visitor,stationSites,clearPlatforms,stationModels,panel:v541Panel,scene:sc,host,geo,heightAt,canFocus:()=>!siteOpen&&!ride&&!bikeRide,
   focus:(...args)=>{tapStop();$('#play-tools').open=false;modelPeek(...args);},
   overview:()=>{tapStop();$('#play-tools').open=false;overview=true;look=null;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();requestCameraJump();}
  });

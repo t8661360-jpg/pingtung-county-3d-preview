@@ -2,11 +2,11 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "dbf699d29fdadc5222ad8eeb2bc9e1437b5a8558",
+  "candidate_sha": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
   "baseline_sha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
-  "runtime_tree_sha": "cc10992f70f536b1b104f9e7e08cf4785d28d51c",
-  "ci_run_id": 49522561999,
-  "ci_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49522561999",
+  "runtime_tree_sha": "07eba64178d7b43ff37cdaa470ede2dc105119f7",
+  "ci_run_id": 49554761431,
+  "ci_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49554761431",
   "regression": {
     "passed": 493,
     "failed": 0
@@ -33,47 +33,47 @@
         "device": "desktop",
         "kind": "new-vs-published",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7194660744120677,
-        "p95FrameTimeRatioMedian": 0.6115225496706,
+        "averageFrameTimeRatioMedian": 0.7264278153183076,
+        "p95FrameTimeRatioMedian": 0.7254525507405549,
         "averageFrameTimeIncreased": 0,
-        "p95FrameTimeIncreased": 0,
+        "p95FrameTimeIncreased": 2,
         "bothIncreased": 0
       },
       {
         "device": "desktop",
         "kind": "optimization-on-vs-off",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7146921646982849,
-        "p95FrameTimeRatioMedian": 0.7140012575980715,
+        "averageFrameTimeRatioMedian": 0.7218654706356095,
+        "p95FrameTimeRatioMedian": 0.6950770916491551,
         "averageFrameTimeIncreased": 0,
-        "p95FrameTimeIncreased": 2,
+        "p95FrameTimeIncreased": 1,
         "bothIncreased": 0
       },
       {
         "device": "mobile-viewport",
         "kind": "new-vs-published",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7550977736903725,
-        "p95FrameTimeRatioMedian": 1.0019650429206983,
+        "averageFrameTimeRatioMedian": 0.7470269793928308,
+        "p95FrameTimeRatioMedian": 0.7582322357019446,
         "averageFrameTimeIncreased": 0,
-        "p95FrameTimeIncreased": 4,
+        "p95FrameTimeIncreased": 2,
         "bothIncreased": 0
       },
       {
         "device": "mobile-viewport",
         "kind": "optimization-on-vs-off",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7506377727226692,
-        "p95FrameTimeRatioMedian": 0.727658971817113,
-        "averageFrameTimeIncreased": 0,
-        "p95FrameTimeIncreased": 1,
-        "bothIncreased": 0
+        "averageFrameTimeRatioMedian": 0.7548418297241898,
+        "p95FrameTimeRatioMedian": 0.7542019824738078,
+        "averageFrameTimeIncreased": 1,
+        "p95FrameTimeIncreased": 2,
+        "bothIncreased": 1
       }
     ],
-    "artifact_id": 16872611697
+    "artifact_id": 16893161851
   },
-  "browser_verification": "CI accepted 83 desktop + 116 mobile PNGs. Independently decoded 116 mobile PNGs. Separately checked six local scenes per viewport in Chromium 156 SwiftShader.",
-  "live_browser_limit": "No physical phone verification",
+  "browser_verification": "CI accepted 88 desktop and 121 mobile viewport PNGs. Manually reviewed ten station JPEG previews from those screenshots. Full archives not independently decoded.",
+  "live_browser_limit": "Public WebGL and physical phones unverified at packaging.",
   "known_issues": [
     "30 of 249 mapped pond polygons unresolved",
     "93 national road edges have unknown structure type",
@@ -85,8 +85,9 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "change_report": "./audit/v596-n3-crossings-published.md",
-  "evidence_summary": "./audit/v596-n3-crossings-evidence.json",
-  "note": "Five optional N3 plan views with 15 crossings. Unknown structure types preserved. Fixed-phase comparison against 9a64af3, not the preceding public build.",
-  "browser_artifact_id": 16870178784
+  "change_report": "./audit/v596-station-plans-published.md",
+  "evidence_summary": "./audit/v596-station-plans-evidence.json",
+  "note": "Five station plan comparisons, nine platforms and three buildings. No changes to track or station positions. Fixed-phase performance baseline 9a64af3.",
+  "browser_artifact_id": 16886268910,
+  "merged_ci_run_id": 49564061312
 }

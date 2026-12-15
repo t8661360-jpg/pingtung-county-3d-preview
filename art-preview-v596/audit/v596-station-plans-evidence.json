@@ -1,0 +1,2987 @@
+{
+  "source": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
+  "priorSource": "dbf699d29fdadc5222ad8eeb2bc9e1437b5a8558",
+  "priorMain": "da88463c802a2ab97a68e1f0de177de4827e0727",
+  "runtime": "07eba64178d7b43ff37cdaa470ede2dc105119f7",
+  "candidate": {
+    "run": 49554761431,
+    "browser": {
+      "schema": "v596-browser-combined-1",
+      "headSha": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
+      "candidate": {
+        "version": "V5.96",
+        "token": "v596-native",
+        "hud": "V5.96 交通與地景候選"
+      },
+      "complete": true,
+      "status": "passed",
+      "devices": [
+        "desktop",
+        "mobile"
+      ],
+      "screenshotCount": 209,
+      "partitions": [
+        {
+          "device": "desktop",
+          "headSha": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
+          "candidate": {
+            "version": "V5.96",
+            "token": "v596-native",
+            "hud": "V5.96 交通與地景候選"
+          },
+          "screenshotCount": 88,
+          "requiredScreenshots": 88
+        },
+        {
+          "device": "mobile",
+          "headSha": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
+          "candidate": {
+            "version": "V5.96",
+            "token": "v596-native",
+            "hud": "V5.96 交通與地景候選"
+          },
+          "screenshotCount": 121,
+          "requiredScreenshots": 121
+        }
+      ]
+    },
+    "browserArtifact": 16886268910,
+    "pairedArtifact": 16893161851,
+    "tests": [
+      "2026-12-15T13:47:20.5483411Z # pass 493",
+      "2026-12-15T13:47:20.5483743Z # fail 0"
+    ],
+    "paired": {
+      "overview": {
+        "schema": "v596-paired-recovery-aggregate-2",
+        "status": "incremental-validated-target-not-met",
+        "complete": true,
+        "baselineSha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
+        "candidateSha": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
+        "physicalDevice": false,
+        "sceneClock": {
+          "mode": "fixed-raf-simulation-timestamp",
+          "simulationTimestampMs": 0,
+          "wallClock": "native-performance-now",
+          "scheduling": "native-requestAnimationFrame",
+          "scope": "static-scene-benchmark"
+        },
+        "benchmarkStimulus": "Fixed simulation time 0 with native RAF scheduling and unchanged performance.now/Date.now; static-scene rendering, not complete dynamic gameplay performance.",
+        "expectedSamples": 42,
+        "expectedComparisons": 28,
+        "sampleCount": 42,
+        "diagnosticSampleCount": 42,
+        "comparisonCount": 28,
+        "devices": [
+          {
+            "device": "desktop",
+            "inputStatus": "incremental-validated-target-not-met",
+            "browserVersion": "141.0.7390.37",
+            "executionOrder": [
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "default"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "county-overview"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "south-rail"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "control",
+                "view": "default"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "control",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "control",
+                "view": "county-overview"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "control",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "control",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "control",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "control",
+                "view": "south-rail"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "default"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "county-overview"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "south-rail"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "default"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "county-overview"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "south-rail"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "control",
+                "view": "default"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "control",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "control",
+                "view": "county-overview"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "control",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "control",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "control",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "control",
+                "view": "south-rail"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "default"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "county-overview"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "south-rail"
+              }
+            ],
+            "baselineSha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
+            "candidateSha": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
+            "sampleCount": 21,
+            "diagnosticSampleCount": 21,
+            "comparisonCount": 14,
+            "nonRegressionValidated": true,
+            "materialImprovement": true,
+            "targetAccepted": false
+          },
+          {
+            "device": "mobile-viewport",
+            "inputStatus": "incremental-validated-target-not-met",
+            "browserVersion": "141.0.7390.37",
+            "executionOrder": [
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "default"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "south-rail"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "county-overview"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "default"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "south-rail"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "county-overview"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "default"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "south-rail"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "county-overview"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "default"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "south-rail"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "county-overview"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "default"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "south-rail"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "county-overview"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "default"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "south-rail"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "county-overview"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "dapeng-lagoon"
+              }
+            ],
+            "baselineSha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
+            "candidateSha": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
+            "sampleCount": 21,
+            "diagnosticSampleCount": 21,
+            "comparisonCount": 14,
+            "nonRegressionValidated": true,
+            "materialImprovement": true,
+            "targetAccepted": false
+          }
+        ],
+        "nonRegressionValidated": true,
+        "materialImprovement": true,
+        "incrementalValidated": true,
+        "targetAccepted": false,
+        "timingSummary": [
+          {
+            "device": "desktop",
+            "kind": "new-vs-published",
+            "views": 7,
+            "averageFrameTimeRatioMedian": 0.7264278153183076,
+            "p95FrameTimeRatioMedian": 0.7254525507405549,
+            "averageFrameTimeIncreased": 0,
+            "p95FrameTimeIncreased": 2,
+            "bothIncreased": 0
+          },
+          {
+            "device": "desktop",
+            "kind": "optimization-on-vs-off",
+            "views": 7,
+            "averageFrameTimeRatioMedian": 0.7218654706356095,
+            "p95FrameTimeRatioMedian": 0.6950770916491551,
+            "averageFrameTimeIncreased": 0,
+            "p95FrameTimeIncreased": 1,
+            "bothIncreased": 0
+          },
+          {
+            "device": "mobile-viewport",
+            "kind": "new-vs-published",
+            "views": 7,
+            "averageFrameTimeRatioMedian": 0.7470269793928308,
+            "p95FrameTimeRatioMedian": 0.7582322357019446,
+            "averageFrameTimeIncreased": 0,
+            "p95FrameTimeIncreased": 2,
+            "bothIncreased": 0
+          },
+          {
+            "device": "mobile-viewport",
+            "kind": "optimization-on-vs-off",
+            "views": 7,
+            "averageFrameTimeRatioMedian": 0.7548418297241898,
+            "p95FrameTimeRatioMedian": 0.7542019824738078,
+            "averageFrameTimeIncreased": 1,
+            "p95FrameTimeIncreased": 2,
+            "bothIncreased": 1
+          }
+        ],
+        "timingAcceptance": "requires-independent-review",
+        "validationScope": "same-candidate source-preserving optimization non-regression; previous-version costs and manifested geography changes are reported separately",
+        "counterDefinition": "Native counts describe the main pass. Separate main+other profile sums include shadow passes and must align with unprofiled native counts.",
+        "timingNote": "Official timings use separate perfProfile=0 contexts, 30 unmeasured warm-up frames and fresh 60-frame windows at fixed animation phase 0. Native wall clocks and RAF scheduling are unchanged. Adjacent receipts overlap; GPU/CPU profile diagnostics are separate and are not production timing. Same-runner ratios above 1 report observed slower samples without claiming statistical significance or physical-device performance.",
+        "visualReview": "review both device screenshot sets before release"
+      },
+      "devices": [
+        {
+          "browserVersion": "141.0.7390.37",
+          "renderer": {
+            "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "vendor": "Google Inc. (Google)",
+            "multiDraw": true
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "browserVersion": "141.0.7390.37",
+          "renderer": {
+            "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "vendor": "Google Inc. (Google)",
+            "multiDraw": true
+          },
+          "viewport": {
+            "width": 390,
+            "height": 844
+          }
+        }
+      ],
+      "views": [
+        {
+          "device": "desktop",
+          "kind": "new-vs-published",
+          "view": "default",
+          "before": {
+            "drawCalls": 342,
+            "triangles": 1106168,
+            "averageFrameMs": 770.4322222222222,
+            "fps": 1.297972721585898,
+            "p95FrameMs": 1458.399999999965
+          },
+          "after": {
+            "drawCalls": 342,
+            "triangles": 627386,
+            "averageFrameMs": 566.4649999999997,
+            "fps": 1.765334209007588,
+            "p95FrameMs": 1058
+          },
+          "averageFrameTimeRatio": 0.7352561116487278,
+          "p95FrameTimeRatio": 0.7254525507405549,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "optimization-on-vs-off",
+          "view": "default",
+          "before": {
+            "drawCalls": 342,
+            "triangles": 1107126,
+            "averageFrameMs": 757.1200000000017,
+            "fps": 1.320840319489886,
+            "p95FrameMs": 1429.1999999999534
+          },
+          "after": {
+            "drawCalls": 342,
+            "triangles": 627386,
+            "averageFrameMs": 566.4649999999997,
+            "fps": 1.765334209007588,
+            "p95FrameMs": 1058
+          },
+          "averageFrameTimeRatio": 0.748183907438713,
+          "p95FrameTimeRatio": 0.7402742793171246,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "new-vs-published",
+          "view": "county-overview",
+          "before": {
+            "drawCalls": 1578,
+            "triangles": 1512680,
+            "averageFrameMs": 1428.4655555555557,
+            "fps": 0.7000519387630938,
+            "p95FrameMs": 2788.9000000000233
+          },
+          "after": {
+            "drawCalls": 1578,
+            "triangles": 1513644,
+            "averageFrameMs": 1421.9266666666645,
+            "fps": 0.7032711780421539,
+            "p95FrameMs": 2787
+          },
+          "averageFrameTimeRatio": 0.9954224385296093,
+          "p95FrameTimeRatio": 0.999318727813825,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "optimization-on-vs-off",
+          "view": "county-overview",
+          "before": {
+            "drawCalls": 1578,
+            "triangles": 1513644,
+            "averageFrameMs": 1423.1061111111114,
+            "fps": 0.7026882963917777,
+            "p95FrameMs": 2775.8000000000466
+          },
+          "after": {
+            "drawCalls": 1578,
+            "triangles": 1513644,
+            "averageFrameMs": 1421.9266666666645,
+            "fps": 0.7032711780421539,
+            "p95FrameMs": 2787
+          },
+          "averageFrameTimeRatio": 0.9991712181999373,
+          "p95FrameTimeRatio": 1.0040348728294377,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": true
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "new-vs-published",
+          "view": "pingtung-station",
+          "before": {
+            "drawCalls": 308,
+            "triangles": 1099097,
+            "averageFrameMs": 732.1305555555555,
+            "fps": 1.3659420488024212,
+            "p95FrameMs": 761.6000000000931
+          },
+          "after": {
+            "drawCalls": 308,
+            "triangles": 614527,
+            "averageFrameMs": 531.8400000000009,
+            "fps": 1.8803526533069295,
+            "p95FrameMs": 1004.3000000002794
+          },
+          "averageFrameTimeRatio": 0.7264278153183076,
+          "p95FrameTimeRatio": 1.3186712184876006,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": true
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "optimization-on-vs-off",
+          "view": "pingtung-station",
+          "before": {
+            "drawCalls": 308,
+            "triangles": 1100055,
+            "averageFrameMs": 736.7577777777773,
+            "fps": 1.3573119691153337,
+            "p95FrameMs": 1389.5999999998603
+          },
+          "after": {
+            "drawCalls": 308,
+            "triangles": 614527,
+            "averageFrameMs": 531.8400000000009,
+            "fps": 1.8803526533069295,
+            "p95FrameMs": 1004.3000000002794
+          },
+          "averageFrameTimeRatio": 0.7218654706356095,
+          "p95FrameTimeRatio": 0.7227259643065489,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "new-vs-published",
+          "view": "donggang-estuary",
+          "before": {
+            "drawCalls": 141,
+            "triangles": 1176108,
+            "averageFrameMs": 632.7772222222223,
+            "fps": 1.5803353419846555,
+            "p95FrameMs": 673.9000000000233
+          },
+          "after": {
+            "drawCalls": 137,
+            "triangles": 684768,
+            "averageFrameMs": 438.5344444444442,
+            "fps": 2.2803538076309753,
+            "p95FrameMs": 798.3000000000466
+          },
+          "averageFrameTimeRatio": 0.6930313371653526,
+          "p95FrameTimeRatio": 1.1845971212346327,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": true
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "optimization-on-vs-off",
+          "view": "donggang-estuary",
+          "before": {
+            "drawCalls": 141,
+            "triangles": 1177072,
+            "averageFrameMs": 629.1283333333313,
+            "fps": 1.5895041279011635,
+            "p95FrameMs": 1235
+          },
+          "after": {
+            "drawCalls": 137,
+            "triangles": 684768,
+            "averageFrameMs": 438.5344444444442,
+            "fps": 2.2803538076309753,
+            "p95FrameMs": 798.3000000000466
+          },
+          "averageFrameTimeRatio": 0.6970508578447624,
+          "p95FrameTimeRatio": 0.646396761133641,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "new-vs-published",
+          "view": "dapeng-lagoon",
+          "before": {
+            "drawCalls": 209,
+            "triangles": 1193796,
+            "averageFrameMs": 669.3000000000001,
+            "fps": 1.4940988723657334,
+            "p95FrameMs": 1307
+          },
+          "after": {
+            "drawCalls": 209,
+            "triangles": 703316,
+            "averageFrameMs": 468.179444444446,
+            "fps": 2.1360519337120825,
+            "p95FrameMs": 884.2999999998137
+          },
+          "averageFrameTimeRatio": 0.6995061175025339,
+          "p95FrameTimeRatio": 0.6765876052026119,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "optimization-on-vs-off",
+          "view": "dapeng-lagoon",
+          "before": {
+            "drawCalls": 209,
+            "triangles": 1194760,
+            "averageFrameMs": 679.7344444444454,
+            "fps": 1.4712450669057702,
+            "p95FrameMs": 1282.4000000001397
+          },
+          "after": {
+            "drawCalls": 209,
+            "triangles": 703316,
+            "averageFrameMs": 468.179444444446,
+            "fps": 2.1360519337120825,
+            "p95FrameMs": 884.2999999998137
+          },
+          "averageFrameTimeRatio": 0.6887681627302178,
+          "p95FrameTimeRatio": 0.689566437928663,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "new-vs-published",
+          "view": "fangliao-station",
+          "before": {
+            "drawCalls": 283,
+            "triangles": 1197931,
+            "averageFrameMs": 952.1577777777779,
+            "fps": 1.0503072579548671,
+            "p95FrameMs": 1822.4000000000233
+          },
+          "after": {
+            "drawCalls": 281,
+            "triangles": 847017,
+            "averageFrameMs": 777.2527777777777,
+            "fps": 1.2866489533946825,
+            "p95FrameMs": 801.5
+          },
+          "averageFrameTimeRatio": 0.8163067045377632,
+          "p95FrameTimeRatio": 0.4398046532045598,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "optimization-on-vs-off",
+          "view": "fangliao-station",
+          "before": {
+            "drawCalls": 283,
+            "triangles": 1198889,
+            "averageFrameMs": 936.2411111111119,
+            "fps": 1.0683638134557307,
+            "p95FrameMs": 1794.3999999999069
+          },
+          "after": {
+            "drawCalls": 281,
+            "triangles": 847017,
+            "averageFrameMs": 777.2527777777777,
+            "fps": 1.2866489533946825,
+            "p95FrameMs": 801.5
+          },
+          "averageFrameTimeRatio": 0.8301844135591845,
+          "p95FrameTimeRatio": 0.44666740971914937,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "new-vs-published",
+          "view": "south-rail",
+          "before": {
+            "drawCalls": 69,
+            "triangles": 1190011,
+            "averageFrameMs": 659.592777777777,
+            "fps": 1.5160875990922318,
+            "p95FrameMs": 1273.4000000000233
+          },
+          "after": {
+            "drawCalls": 65,
+            "triangles": 703945,
+            "averageFrameMs": 465.4883333333328,
+            "fps": 2.1482816315995183,
+            "p95FrameMs": 888.1000000000931
+          },
+          "averageFrameTimeRatio": 0.7057207856362554,
+          "p95FrameTimeRatio": 0.6974242186273574,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "optimization-on-vs-off",
+          "view": "south-rail",
+          "before": {
+            "drawCalls": 69,
+            "triangles": 1190969,
+            "averageFrameMs": 667.4338888888894,
+            "fps": 1.4983533438950722,
+            "p95FrameMs": 1277.6999999999534
+          },
+          "after": {
+            "drawCalls": 65,
+            "triangles": 703945,
+            "averageFrameMs": 465.4883333333328,
+            "fps": 2.1482816315995183,
+            "p95FrameMs": 888.1000000000931
+          },
+          "averageFrameTimeRatio": 0.6974298744528158,
+          "p95FrameTimeRatio": 0.6950770916491551,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "new-vs-published",
+          "view": "default",
+          "before": {
+            "drawCalls": 170,
+            "triangles": 891969,
+            "averageFrameMs": 365.64944444444444,
+            "fps": 2.734860003835395,
+            "p95FrameMs": 387.40000000000873
+          },
+          "after": {
+            "drawCalls": 174,
+            "triangles": 587635,
+            "averageFrameMs": 273.15000000000003,
+            "fps": 3.66110367656138,
+            "p95FrameMs": 292.5
+          },
+          "averageFrameTimeRatio": 0.7470269793928308,
+          "p95FrameTimeRatio": 0.7550335570469628,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "optimization-on-vs-off",
+          "view": "default",
+          "before": {
+            "drawCalls": 174,
+            "triangles": 892927,
+            "averageFrameMs": 361.8638888888892,
+            "fps": 2.7635920373485043,
+            "p95FrameMs": 661.5
+          },
+          "after": {
+            "drawCalls": 174,
+            "triangles": 587635,
+            "averageFrameMs": 273.15000000000003,
+            "fps": 3.66110367656138,
+            "p95FrameMs": 292.5
+          },
+          "averageFrameTimeRatio": 0.7548418297241898,
+          "p95FrameTimeRatio": 0.4421768707482993,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "new-vs-published",
+          "view": "county-overview",
+          "before": {
+            "drawCalls": 1578,
+            "triangles": 1314008,
+            "averageFrameMs": 966.2305555555555,
+            "fps": 1.0349498660720002,
+            "p95FrameMs": 988
+          },
+          "after": {
+            "drawCalls": 1578,
+            "triangles": 1314972,
+            "averageFrameMs": 962.8944444444456,
+            "fps": 1.0385354965349924,
+            "p95FrameMs": 985.3000000000466
+          },
+          "averageFrameTimeRatio": 0.9965472928878846,
+          "p95FrameTimeRatio": 0.9972672064777799,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "optimization-on-vs-off",
+          "view": "county-overview",
+          "before": {
+            "drawCalls": 1578,
+            "triangles": 1314972,
+            "averageFrameMs": 954.6833333333334,
+            "fps": 1.0474677591104233,
+            "p95FrameMs": 973.6999999999534
+          },
+          "after": {
+            "drawCalls": 1578,
+            "triangles": 1314972,
+            "averageFrameMs": 962.8944444444456,
+            "fps": 1.0385354965349924,
+            "p95FrameMs": 985.3000000000466
+          },
+          "averageFrameTimeRatio": 1.0086008740536432,
+          "p95FrameTimeRatio": 1.0119133203246315,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": true,
+            "p95FrameTimeIncreased": true
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "new-vs-published",
+          "view": "pingtung-station",
+          "before": {
+            "drawCalls": 115,
+            "triangles": 880643,
+            "averageFrameMs": 365.0133333333335,
+            "fps": 2.739630142684335,
+            "p95FrameMs": 663.2999999999884
+          },
+          "after": {
+            "drawCalls": 115,
+            "triangles": 575681,
+            "averageFrameMs": 263.83777777777675,
+            "fps": 3.7902274401814613,
+            "p95FrameMs": 325.20000000018626
+          },
+          "averageFrameTimeRatio": 0.7228168225209398,
+          "p95FrameTimeRatio": 0.4902758932612573,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "optimization-on-vs-off",
+          "view": "pingtung-station",
+          "before": {
+            "drawCalls": 117,
+            "triangles": 881625,
+            "averageFrameMs": 354.8688888888884,
+            "fps": 2.81795261561377,
+            "p95FrameMs": 373.9000000000233
+          },
+          "after": {
+            "drawCalls": 115,
+            "triangles": 575681,
+            "averageFrameMs": 263.83777777777675,
+            "fps": 3.7902274401814613,
+            "p95FrameMs": 325.20000000018626
+          },
+          "averageFrameTimeRatio": 0.7434795949677796,
+          "p95FrameTimeRatio": 0.8697512703935972,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "new-vs-published",
+          "view": "donggang-estuary",
+          "before": {
+            "drawCalls": 131,
+            "triangles": 944657,
+            "averageFrameMs": 347.38388888888875,
+            "fps": 2.878863076887329,
+            "p95FrameMs": 405.79999999998836
+          },
+          "after": {
+            "drawCalls": 125,
+            "triangles": 636717,
+            "averageFrameMs": 252.07166666666615,
+            "fps": 3.9673544549130813,
+            "p95FrameMs": 467.70000000018626
+          },
+          "averageFrameTimeRatio": 0.7256285473483534,
+          "p95FrameTimeRatio": 1.1525381961562338,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": true
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "optimization-on-vs-off",
+          "view": "donggang-estuary",
+          "before": {
+            "drawCalls": 131,
+            "triangles": 945621,
+            "averageFrameMs": 347.81666666666666,
+            "fps": 2.8750779124228667,
+            "p95FrameMs": 660.7000000000698
+          },
+          "after": {
+            "drawCalls": 125,
+            "triangles": 636717,
+            "averageFrameMs": 252.07166666666615,
+            "fps": 3.9673544549130813,
+            "p95FrameMs": 467.70000000018626
+          },
+          "averageFrameTimeRatio": 0.7247256696535517,
+          "p95FrameTimeRatio": 0.7078855759045509,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "new-vs-published",
+          "view": "dapeng-lagoon",
+          "before": {
+            "drawCalls": 171,
+            "triangles": 989640,
+            "averageFrameMs": 373.9255555555558,
+            "fps": 2.674495831709669,
+            "p95FrameMs": 692.3999999999651
+          },
+          "after": {
+            "drawCalls": 167,
+            "triangles": 682020,
+            "averageFrameMs": 284.87388888888916,
+            "fps": 3.5105794541616056,
+            "p95FrameMs": 525
+          },
+          "averageFrameTimeRatio": 0.7618465351094843,
+          "p95FrameTimeRatio": 0.7582322357019446,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "optimization-on-vs-off",
+          "view": "dapeng-lagoon",
+          "before": {
+            "drawCalls": 171,
+            "triangles": 990604,
+            "averageFrameMs": 374.3388888888896,
+            "fps": 2.6719073877795148,
+            "p95FrameMs": 696.0999999999767
+          },
+          "after": {
+            "drawCalls": 167,
+            "triangles": 682020,
+            "averageFrameMs": 284.87388888888916,
+            "fps": 3.5105794541616056,
+            "p95FrameMs": 525
+          },
+          "averageFrameTimeRatio": 0.7610053279114284,
+          "p95FrameTimeRatio": 0.7542019824738078,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "new-vs-published",
+          "view": "fangliao-station",
+          "before": {
+            "drawCalls": 90,
+            "triangles": 769240,
+            "averageFrameMs": 339.13333333333344,
+            "fps": 2.948703148297526,
+            "p95FrameMs": 356.9000000000233
+          },
+          "after": {
+            "drawCalls": 88,
+            "triangles": 486734,
+            "averageFrameMs": 256.48611111111046,
+            "fps": 3.8993562714688843,
+            "p95FrameMs": 471.5
+          },
+          "averageFrameTimeRatio": 0.7562987353384423,
+          "p95FrameTimeRatio": 1.3210983468757893,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": true
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "optimization-on-vs-off",
+          "view": "fangliao-station",
+          "before": {
+            "drawCalls": 90,
+            "triangles": 770198,
+            "averageFrameMs": 336.2027777777778,
+            "fps": 2.9744437412312905,
+            "p95FrameMs": 354.0999999999767
+          },
+          "after": {
+            "drawCalls": 88,
+            "triangles": 486734,
+            "averageFrameMs": 256.48611111111046,
+            "fps": 3.8993562714688843,
+            "p95FrameMs": 471.5
+          },
+          "averageFrameTimeRatio": 0.7628911123412604,
+          "p95FrameTimeRatio": 1.3315447613669331,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": true
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "new-vs-published",
+          "view": "south-rail",
+          "before": {
+            "drawCalls": 65,
+            "triangles": 994445,
+            "averageFrameMs": 347.9638888888888,
+            "fps": 2.8738623147085978,
+            "p95FrameMs": 656.3999999999942
+          },
+          "after": {
+            "drawCalls": 59,
+            "triangles": 690723,
+            "averageFrameMs": 254.79388888888903,
+            "fps": 3.9249549846822247,
+            "p95FrameMs": 278.30000000004657
+          },
+          "averageFrameTimeRatio": 0.732242330382304,
+          "p95FrameTimeRatio": 0.4239792809263392,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "optimization-on-vs-off",
+          "view": "south-rail",
+          "before": {
+            "drawCalls": 65,
+            "triangles": 995403,
+            "averageFrameMs": 343.09222222222206,
+            "fps": 2.9146684691967497,
+            "p95FrameMs": 653.0999999999767
+          },
+          "after": {
+            "drawCalls": 59,
+            "triangles": 690723,
+            "averageFrameMs": 254.79388888888903,
+            "fps": 3.9249549846822247,
+            "p95FrameMs": 278.30000000004657
+          },
+          "averageFrameTimeRatio": 0.742639653089711,
+          "p95FrameTimeRatio": 0.42612157403162837,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        }
+      ]
+    },
+    "stationChecks": {
+      "desktop": [
+        {
+          "name": "崁頂",
+          "maxError": 2.267245755992665e-15,
+          "parts": [
+            [
+              "530977645",
+              0.07
+            ],
+            [
+              "1228838480",
+              0.08000000000000002
+            ]
+          ]
+        },
+        {
+          "name": "南州",
+          "maxError": 1.028301169387147e-15,
+          "parts": [
+            [
+              "1436786010",
+              -0.045
+            ],
+            [
+              "1436786011",
+              -0.045
+            ]
+          ]
+        },
+        {
+          "name": "鎮安",
+          "maxError": 1.8221964516851494e-15,
+          "parts": [
+            [
+              "530977654",
+              0.06
+            ],
+            [
+              "797862668",
+              -0.07
+            ]
+          ]
+        },
+        {
+          "name": "佳冬",
+          "maxError": 4.037100711448376e-16,
+          "parts": [
+            [
+              "530977657",
+              -0.055
+            ],
+            [
+              "800278931",
+              0.08
+            ],
+            [
+              "593366022",
+              -0.055
+            ]
+          ]
+        },
+        {
+          "name": "加祿",
+          "maxError": 2.0293892258854184e-15,
+          "parts": [
+            [
+              "564743107",
+              0.05
+            ],
+            [
+              "564743109",
+              0.05
+            ],
+            [
+              "564743102",
+              0.05
+            ]
+          ]
+        }
+      ],
+      "mobileViewport": [
+        {
+          "name": "崁頂",
+          "maxError": 2.267245755992665e-15,
+          "parts": [
+            [
+              "530977645",
+              0.07
+            ],
+            [
+              "1228838480",
+              0.08000000000000002
+            ]
+          ]
+        },
+        {
+          "name": "南州",
+          "maxError": 1.028301169387147e-15,
+          "parts": [
+            [
+              "1436786010",
+              -0.045
+            ],
+            [
+              "1436786011",
+              -0.045
+            ]
+          ]
+        },
+        {
+          "name": "鎮安",
+          "maxError": 1.8221964516851494e-15,
+          "parts": [
+            [
+              "530977654",
+              0.06
+            ],
+            [
+              "797862668",
+              -0.07
+            ]
+          ]
+        },
+        {
+          "name": "佳冬",
+          "maxError": 4.037100711448376e-16,
+          "parts": [
+            [
+              "530977657",
+              -0.055
+            ],
+            [
+              "800278931",
+              0.08
+            ],
+            [
+              "593366022",
+              -0.055
+            ]
+          ]
+        },
+        {
+          "name": "加祿",
+          "maxError": 2.0293892258854184e-15,
+          "parts": [
+            [
+              "564743107",
+              0.05
+            ],
+            [
+              "564743109",
+              0.05
+            ],
+            [
+              "564743102",
+              0.05
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "merged": {
+    "run": 49564061312,
+    "artifacts": [
+      [
+        "paired-render-recovery-evidence-desktop",
+        16895463461
+      ],
+      [
+        "browser-render-evidence",
+        16895060822
+      ],
+      [
+        "paired-render-recovery-evidence",
+        16894769109
+      ],
+      [
+        "browser-render-evidence-mobile",
+        16894590515
+      ],
+      [
+        "browser-render-evidence-desktop",
+        16893393766
+      ],
+      [
+        "paired-render-recovery-evidence-mobile-viewport",
+        16893379672
+      ],
+      [
+        "terrain-source-assets",
+        16891842156
+      ],
+      [
+        "qa-perf-evidence",
+        16891732482
+      ],
+      [
+        "county-model-audit",
+        16890668731
+      ]
+    ],
+    "tests": [
+      "2026-12-15T14:32:45.6921021Z # pass 493",
+      "2026-12-15T14:32:45.6921200Z # fail 0"
+    ],
+    "browser": {
+      "schema": "v596-browser-combined-1",
+      "headSha": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
+      "candidate": {
+        "version": "V5.96",
+        "token": "v596-native",
+        "hud": "V5.96 交通與地景候選"
+      },
+      "complete": true,
+      "status": "passed",
+      "devices": [
+        "desktop",
+        "mobile"
+      ],
+      "screenshotCount": 209,
+      "partitions": [
+        {
+          "device": "desktop",
+          "headSha": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
+          "candidate": {
+            "version": "V5.96",
+            "token": "v596-native",
+            "hud": "V5.96 交通與地景候選"
+          },
+          "screenshotCount": 88,
+          "requiredScreenshots": 88
+        },
+        {
+          "device": "mobile",
+          "headSha": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
+          "candidate": {
+            "version": "V5.96",
+            "token": "v596-native",
+            "hud": "V5.96 交通與地景候選"
+          },
+          "screenshotCount": 121,
+          "requiredScreenshots": 121
+        }
+      ]
+    },
+    "paired": {
+      "overview": {
+        "schema": "v596-paired-recovery-aggregate-2",
+        "status": "incremental-validated-target-not-met",
+        "complete": true,
+        "baselineSha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
+        "candidateSha": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
+        "physicalDevice": false,
+        "sceneClock": {
+          "mode": "fixed-raf-simulation-timestamp",
+          "simulationTimestampMs": 0,
+          "wallClock": "native-performance-now",
+          "scheduling": "native-requestAnimationFrame",
+          "scope": "static-scene-benchmark"
+        },
+        "benchmarkStimulus": "Fixed simulation time 0 with native RAF scheduling and unchanged performance.now/Date.now; static-scene rendering, not complete dynamic gameplay performance.",
+        "expectedSamples": 42,
+        "expectedComparisons": 28,
+        "sampleCount": 42,
+        "diagnosticSampleCount": 42,
+        "comparisonCount": 28,
+        "devices": [
+          {
+            "device": "desktop",
+            "inputStatus": "incremental-validated-target-not-met",
+            "browserVersion": "141.0.7390.37",
+            "executionOrder": [
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "default"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "county-overview"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "south-rail"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "control",
+                "view": "default"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "control",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "control",
+                "view": "county-overview"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "control",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "control",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "control",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "control",
+                "view": "south-rail"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "default"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "county-overview"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "south-rail"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "default"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "county-overview"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "baseline",
+                "view": "south-rail"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "control",
+                "view": "default"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "control",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "control",
+                "view": "county-overview"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "control",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "control",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "control",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "control",
+                "view": "south-rail"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "default"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "county-overview"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "desktop",
+                "variant": "optimized",
+                "view": "south-rail"
+              }
+            ],
+            "baselineSha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
+            "candidateSha": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
+            "sampleCount": 21,
+            "diagnosticSampleCount": 21,
+            "comparisonCount": 14,
+            "nonRegressionValidated": true,
+            "materialImprovement": true,
+            "targetAccepted": false
+          },
+          {
+            "device": "mobile-viewport",
+            "inputStatus": "incremental-validated-target-not-met",
+            "browserVersion": "141.0.7390.37",
+            "executionOrder": [
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "default"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "south-rail"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "county-overview"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "default"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "south-rail"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "county-overview"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "default"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "south-rail"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "county-overview"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "unprofiled-timing",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "default"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "south-rail"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "county-overview"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "baseline",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "default"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "south-rail"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "county-overview"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "control",
+                "view": "dapeng-lagoon"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "default"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "fangliao-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "south-rail"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "county-overview"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "pingtung-station"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "donggang-estuary"
+              },
+              {
+                "phase": "diagnostic",
+                "device": "mobile-viewport",
+                "variant": "optimized",
+                "view": "dapeng-lagoon"
+              }
+            ],
+            "baselineSha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
+            "candidateSha": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
+            "sampleCount": 21,
+            "diagnosticSampleCount": 21,
+            "comparisonCount": 14,
+            "nonRegressionValidated": true,
+            "materialImprovement": true,
+            "targetAccepted": false
+          }
+        ],
+        "nonRegressionValidated": true,
+        "materialImprovement": true,
+        "incrementalValidated": true,
+        "targetAccepted": false,
+        "timingSummary": [
+          {
+            "device": "desktop",
+            "kind": "new-vs-published",
+            "views": 7,
+            "averageFrameTimeRatioMedian": 0.7248423250511243,
+            "p95FrameTimeRatioMedian": 0.8317126269957485,
+            "averageFrameTimeIncreased": 0,
+            "p95FrameTimeIncreased": 2,
+            "bothIncreased": 0
+          },
+          {
+            "device": "desktop",
+            "kind": "optimization-on-vs-off",
+            "views": 7,
+            "averageFrameTimeRatioMedian": 0.7365948231579623,
+            "p95FrameTimeRatioMedian": 0.8356543930004324,
+            "averageFrameTimeIncreased": 1,
+            "p95FrameTimeIncreased": 1,
+            "bothIncreased": 0
+          },
+          {
+            "device": "mobile-viewport",
+            "kind": "new-vs-published",
+            "views": 7,
+            "averageFrameTimeRatioMedian": 0.7309189032481068,
+            "p95FrameTimeRatioMedian": 0.7239792984476628,
+            "averageFrameTimeIncreased": 1,
+            "p95FrameTimeIncreased": 3,
+            "bothIncreased": 1
+          },
+          {
+            "device": "mobile-viewport",
+            "kind": "optimization-on-vs-off",
+            "views": 7,
+            "averageFrameTimeRatioMedian": 0.7326114112589172,
+            "p95FrameTimeRatioMedian": 0.8674663545932112,
+            "averageFrameTimeIncreased": 1,
+            "p95FrameTimeIncreased": 3,
+            "bothIncreased": 1
+          }
+        ],
+        "timingAcceptance": "requires-independent-review",
+        "validationScope": "same-candidate source-preserving optimization non-regression; previous-version costs and manifested geography changes are reported separately",
+        "counterDefinition": "Native counts describe the main pass. Separate main+other profile sums include shadow passes and must align with unprofiled native counts.",
+        "timingNote": "Official timings use separate perfProfile=0 contexts, 30 unmeasured warm-up frames and fresh 60-frame windows at fixed animation phase 0. Native wall clocks and RAF scheduling are unchanged. Adjacent receipts overlap; GPU/CPU profile diagnostics are separate and are not production timing. Same-runner ratios above 1 report observed slower samples without claiming statistical significance or physical-device performance.",
+        "visualReview": "review both device screenshot sets before release"
+      },
+      "devices": [
+        {
+          "browserVersion": "141.0.7390.37",
+          "renderer": {
+            "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "vendor": "Google Inc. (Google)",
+            "multiDraw": true
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          }
+        },
+        {
+          "browserVersion": "141.0.7390.37",
+          "renderer": {
+            "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "vendor": "Google Inc. (Google)",
+            "multiDraw": true
+          },
+          "viewport": {
+            "width": 390,
+            "height": 844
+          }
+        }
+      ],
+      "views": [
+        {
+          "device": "desktop",
+          "kind": "new-vs-published",
+          "view": "default",
+          "before": {
+            "drawCalls": 342,
+            "triangles": 1106168,
+            "averageFrameMs": 572.1044444444443,
+            "fps": 1.7479327373685827,
+            "p95FrameMs": 1090.699999999997
+          },
+          "after": {
+            "drawCalls": 342,
+            "triangles": 627386,
+            "averageFrameMs": 430.25055555555605,
+            "fps": 2.324313799850978,
+            "p95FrameMs": 780.8000000000466
+          },
+          "averageFrameTimeRatio": 0.7520489654181259,
+          "p95FrameTimeRatio": 0.7158705418539,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "optimization-on-vs-off",
+          "view": "default",
+          "before": {
+            "drawCalls": 342,
+            "triangles": 1107126,
+            "averageFrameMs": 567.7372222222219,
+            "fps": 1.7613784183173555,
+            "p95FrameMs": 1073
+          },
+          "after": {
+            "drawCalls": 342,
+            "triangles": 627386,
+            "averageFrameMs": 430.25055555555605,
+            "fps": 2.324313799850978,
+            "p95FrameMs": 780.8000000000466
+          },
+          "averageFrameTimeRatio": 0.7578339744424027,
+          "p95FrameTimeRatio": 0.727679403541516,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "new-vs-published",
+          "view": "county-overview",
+          "before": {
+            "drawCalls": 1578,
+            "triangles": 1512680,
+            "averageFrameMs": 1064.945,
+            "fps": 0.9390157825704502,
+            "p95FrameMs": 1084.600000000035
+          },
+          "after": {
+            "drawCalls": 1578,
+            "triangles": 1513644,
+            "averageFrameMs": 1063.997777777777,
+            "fps": 0.9398515974794016,
+            "p95FrameMs": 1081.1000000000931
+          },
+          "averageFrameTimeRatio": 0.9991105435283296,
+          "p95FrameTimeRatio": 0.9967730038724492,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "optimization-on-vs-off",
+          "view": "county-overview",
+          "before": {
+            "drawCalls": 1578,
+            "triangles": 1513644,
+            "averageFrameMs": 1063.309999999999,
+            "fps": 0.9404595769698002,
+            "p95FrameMs": 1083.4000000000233
+          },
+          "after": {
+            "drawCalls": 1578,
+            "triangles": 1513644,
+            "averageFrameMs": 1063.997777777777,
+            "fps": 0.9398515974794016,
+            "p95FrameMs": 1081.1000000000931
+          },
+          "averageFrameTimeRatio": 1.000646827150857,
+          "p95FrameTimeRatio": 0.9978770537198356,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": true,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "new-vs-published",
+          "view": "pingtung-station",
+          "before": {
+            "drawCalls": 308,
+            "triangles": 1099097,
+            "averageFrameMs": 555.027222222222,
+            "fps": 1.801821503069202,
+            "p95FrameMs": 1050.7000000000116
+          },
+          "after": {
+            "drawCalls": 308,
+            "triangles": 614527,
+            "averageFrameMs": 402.3072222222225,
+            "fps": 2.485666496840084,
+            "p95FrameMs": 739.0999999998603
+          },
+          "averageFrameTimeRatio": 0.7248423250511243,
+          "p95FrameTimeRatio": 0.7034358047014867,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "optimization-on-vs-off",
+          "view": "pingtung-station",
+          "before": {
+            "drawCalls": 308,
+            "triangles": 1100055,
+            "averageFrameMs": 546.1716666666662,
+            "fps": 1.8309271715954825,
+            "p95FrameMs": 1016.2000000000698
+          },
+          "after": {
+            "drawCalls": 308,
+            "triangles": 614527,
+            "averageFrameMs": 402.3072222222225,
+            "fps": 2.485666496840084,
+            "p95FrameMs": 739.0999999998603
+          },
+          "averageFrameTimeRatio": 0.7365948231579623,
+          "p95FrameTimeRatio": 0.7273174571932783,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "new-vs-published",
+          "view": "donggang-estuary",
+          "before": {
+            "drawCalls": 141,
+            "triangles": 1176108,
+            "averageFrameMs": 473.60888888888877,
+            "fps": 2.111571353716011,
+            "p95FrameMs": 893
+          },
+          "after": {
+            "drawCalls": 137,
+            "triangles": 684768,
+            "averageFrameMs": 326.762777777778,
+            "fps": 3.060339374082865,
+            "p95FrameMs": 360.69999999995343
+          },
+          "averageFrameTimeRatio": 0.6899422401981952,
+          "p95FrameTimeRatio": 0.4039193729002838,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "optimization-on-vs-off",
+          "view": "donggang-estuary",
+          "before": {
+            "drawCalls": 141,
+            "triangles": 1177072,
+            "averageFrameMs": 469.20722222222184,
+            "fps": 2.131349669676957,
+            "p95FrameMs": 890.8000000000466
+          },
+          "after": {
+            "drawCalls": 137,
+            "triangles": 684768,
+            "averageFrameMs": 326.762777777778,
+            "fps": 3.060339374082865,
+            "p95FrameMs": 360.69999999995343
+          },
+          "averageFrameTimeRatio": 0.6964146379294637,
+          "p95FrameTimeRatio": 0.40491692860342904,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "new-vs-published",
+          "view": "dapeng-lagoon",
+          "before": {
+            "drawCalls": 209,
+            "triangles": 1193796,
+            "averageFrameMs": 501.093888888889,
+            "fps": 1.9956384206771103,
+            "p95FrameMs": 578.0999999999767
+          },
+          "after": {
+            "drawCalls": 209,
+            "triangles": 703316,
+            "averageFrameMs": 352.73277777777724,
+            "fps": 2.8351941434690553,
+            "p95FrameMs": 661.5
+          },
+          "averageFrameTimeRatio": 0.7039255229392573,
+          "p95FrameTimeRatio": 1.1442656979761747,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": true
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "optimization-on-vs-off",
+          "view": "dapeng-lagoon",
+          "before": {
+            "drawCalls": 209,
+            "triangles": 1194760,
+            "averageFrameMs": 506.506111111111,
+            "fps": 1.974321484772661,
+            "p95FrameMs": 780.5999999999767
+          },
+          "after": {
+            "drawCalls": 209,
+            "triangles": 703316,
+            "averageFrameMs": 352.73277777777724,
+            "fps": 2.8351941434690553,
+            "p95FrameMs": 661.5
+          },
+          "averageFrameTimeRatio": 0.6964037946235146,
+          "p95FrameTimeRatio": 0.8474250576479884,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "new-vs-published",
+          "view": "fangliao-station",
+          "before": {
+            "drawCalls": 283,
+            "triangles": 1197931,
+            "averageFrameMs": 716.721666666666,
+            "fps": 1.3952422398772388,
+            "p95FrameMs": 1377.9999999999418
+          },
+          "after": {
+            "drawCalls": 281,
+            "triangles": 847017,
+            "averageFrameMs": 593.8588888888881,
+            "fps": 1.6839018162361938,
+            "p95FrameMs": 1146.1000000000931
+          },
+          "averageFrameTimeRatio": 0.8285767216314404,
+          "p95FrameTimeRatio": 0.8317126269957485,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "optimization-on-vs-off",
+          "view": "fangliao-station",
+          "before": {
+            "drawCalls": 283,
+            "triangles": 1198889,
+            "averageFrameMs": 704.4033333333338,
+            "fps": 1.4197201285560663,
+            "p95FrameMs": 1371.5
+          },
+          "after": {
+            "drawCalls": 281,
+            "triangles": 847017,
+            "averageFrameMs": 593.8588888888881,
+            "fps": 1.6839018162361938,
+            "p95FrameMs": 1146.1000000000931
+          },
+          "averageFrameTimeRatio": 0.8430665512025134,
+          "p95FrameTimeRatio": 0.8356543930004324,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "new-vs-published",
+          "view": "south-rail",
+          "before": {
+            "drawCalls": 69,
+            "triangles": 1190011,
+            "averageFrameMs": 496.45388888888965,
+            "fps": 2.014287885679749,
+            "p95FrameMs": 519.2000000000698
+          },
+          "after": {
+            "drawCalls": 65,
+            "triangles": 703945,
+            "averageFrameMs": 351.08777777777806,
+            "fps": 2.848520004829085,
+            "p95FrameMs": 666.6999999999534
+          },
+          "averageFrameTimeRatio": 0.7071911120759783,
+          "p95FrameTimeRatio": 1.2840909090906467,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": true
+          }
+        },
+        {
+          "device": "desktop",
+          "kind": "optimization-on-vs-off",
+          "view": "south-rail",
+          "before": {
+            "drawCalls": 69,
+            "triangles": 1190969,
+            "averageFrameMs": 499.2950000000005,
+            "fps": 2.002824020559064,
+            "p95FrameMs": 536.0999999998603
+          },
+          "after": {
+            "drawCalls": 65,
+            "triangles": 703945,
+            "averageFrameMs": 351.08777777777806,
+            "fps": 2.848520004829085,
+            "p95FrameMs": 666.6999999999534
+          },
+          "averageFrameTimeRatio": 0.7031670210552433,
+          "p95FrameTimeRatio": 1.2436112665549846,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": true
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "new-vs-published",
+          "view": "default",
+          "before": {
+            "drawCalls": 170,
+            "triangles": 891969,
+            "averageFrameMs": 348.7672222222221,
+            "fps": 2.86736032931743,
+            "p95FrameMs": 624
+          },
+          "after": {
+            "drawCalls": 174,
+            "triangles": 587635,
+            "averageFrameMs": 254.9205555555553,
+            "fps": 3.922886186058754,
+            "p95FrameMs": 447
+          },
+          "averageFrameTimeRatio": 0.7309189032481068,
+          "p95FrameTimeRatio": 0.7163461538461539,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "optimization-on-vs-off",
+          "view": "default",
+          "before": {
+            "drawCalls": 174,
+            "triangles": 892927,
+            "averageFrameMs": 346.38055555555496,
+            "fps": 2.8869992045777857,
+            "p95FrameMs": 620.7000000000698
+          },
+          "after": {
+            "drawCalls": 174,
+            "triangles": 587635,
+            "averageFrameMs": 254.9205555555553,
+            "fps": 3.922886186058754,
+            "p95FrameMs": 447
+          },
+          "averageFrameTimeRatio": 0.7359551552964391,
+          "p95FrameTimeRatio": 0.7201546640888508,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "new-vs-published",
+          "view": "county-overview",
+          "before": {
+            "drawCalls": 1578,
+            "triangles": 1314008,
+            "averageFrameMs": 879.6722222222221,
+            "fps": 1.1367870676229526,
+            "p95FrameMs": 890.0999999999767
+          },
+          "after": {
+            "drawCalls": 1578,
+            "triangles": 1314972,
+            "averageFrameMs": 882.0361111111112,
+            "fps": 1.1337404302535605,
+            "p95FrameMs": 903.3000000000466
+          },
+          "averageFrameTimeRatio": 1.0026872383021455,
+          "p95FrameTimeRatio": 1.0148297944052018,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": true,
+            "p95FrameTimeIncreased": true
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "optimization-on-vs-off",
+          "view": "county-overview",
+          "before": {
+            "drawCalls": 1578,
+            "triangles": 1314972,
+            "averageFrameMs": 877.3983333333331,
+            "fps": 1.1397331945497708,
+            "p95FrameMs": 889.8999999999069
+          },
+          "after": {
+            "drawCalls": 1578,
+            "triangles": 1314972,
+            "averageFrameMs": 882.0361111111112,
+            "fps": 1.1337404302535605,
+            "p95FrameMs": 903.3000000000466
+          },
+          "averageFrameTimeRatio": 1.0052858292540385,
+          "p95FrameTimeRatio": 1.015057871671133,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": true,
+            "p95FrameTimeIncreased": true
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "new-vs-published",
+          "view": "pingtung-station",
+          "before": {
+            "drawCalls": 115,
+            "triangles": 880643,
+            "averageFrameMs": 342.4916666666666,
+            "fps": 2.919783928321991,
+            "p95FrameMs": 626.0999999999767
+          },
+          "after": {
+            "drawCalls": 115,
+            "triangles": 575681,
+            "averageFrameMs": 245.24666666666613,
+            "fps": 4.077539448889682,
+            "p95FrameMs": 296.5
+          },
+          "averageFrameTimeRatio": 0.7160660843329507,
+          "p95FrameTimeRatio": 0.473566522919679,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "optimization-on-vs-off",
+          "view": "pingtung-station",
+          "before": {
+            "drawCalls": 117,
+            "triangles": 881625,
+            "averageFrameMs": 335.991666666668,
+            "fps": 2.9763762273572447,
+            "p95FrameMs": 341.80000000004657
+          },
+          "after": {
+            "drawCalls": 115,
+            "triangles": 575681,
+            "averageFrameMs": 245.24666666666613,
+            "fps": 4.077539448889682,
+            "p95FrameMs": 296.5
+          },
+          "averageFrameTimeRatio": 0.7299188967980312,
+          "p95FrameTimeRatio": 0.8674663545932112,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "new-vs-published",
+          "view": "donggang-estuary",
+          "before": {
+            "drawCalls": 131,
+            "triangles": 944657,
+            "averageFrameMs": 333.2611111111111,
+            "fps": 3.000666041954816,
+            "p95FrameMs": 347.79999999993015
+          },
+          "after": {
+            "drawCalls": 125,
+            "triangles": 636717,
+            "averageFrameMs": 241.09388888888705,
+            "fps": 4.14776299869434,
+            "p95FrameMs": 251.80000000004657
+          },
+          "averageFrameTimeRatio": 0.7234384116558532,
+          "p95FrameTimeRatio": 0.7239792984476628,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "optimization-on-vs-off",
+          "view": "donggang-estuary",
+          "before": {
+            "drawCalls": 131,
+            "triangles": 945621,
+            "averageFrameMs": 332.15944444444546,
+            "fps": 3.0106024935557456,
+            "p95FrameMs": 358.0999999998603
+          },
+          "after": {
+            "drawCalls": 125,
+            "triangles": 636717,
+            "averageFrameMs": 241.09388888888705,
+            "fps": 4.14776299869434,
+            "p95FrameMs": 251.80000000004657
+          },
+          "averageFrameTimeRatio": 0.725837825542277,
+          "p95FrameTimeRatio": 0.7031555431447775,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "new-vs-published",
+          "view": "dapeng-lagoon",
+          "before": {
+            "drawCalls": 171,
+            "triangles": 989640,
+            "averageFrameMs": 353.83611111111105,
+            "fps": 2.8263528787081746,
+            "p95FrameMs": 666.7000000000698
+          },
+          "after": {
+            "drawCalls": 167,
+            "triangles": 682020,
+            "averageFrameMs": 259.6777777777791,
+            "fps": 3.851081448232671,
+            "p95FrameMs": 275.0999999998603
+          },
+          "averageFrameTimeRatio": 0.7338928097597012,
+          "p95FrameTimeRatio": 0.41262936853132065,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "optimization-on-vs-off",
+          "view": "dapeng-lagoon",
+          "before": {
+            "drawCalls": 171,
+            "triangles": 990604,
+            "averageFrameMs": 354.4549999999995,
+            "fps": 2.8212437701458577,
+            "p95FrameMs": 663.8999999999069
+          },
+          "after": {
+            "drawCalls": 167,
+            "triangles": 682020,
+            "averageFrameMs": 259.6777777777791,
+            "fps": 3.851081448232671,
+            "p95FrameMs": 275.0999999998603
+          },
+          "averageFrameTimeRatio": 0.7326114112589172,
+          "p95FrameTimeRatio": 0.41436963398086896,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": false
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "new-vs-published",
+          "view": "fangliao-station",
+          "before": {
+            "drawCalls": 90,
+            "triangles": 769240,
+            "averageFrameMs": 304.0838888888888,
+            "fps": 3.2885693563059255,
+            "p95FrameMs": 356.0999999999767
+          },
+          "after": {
+            "drawCalls": 88,
+            "triangles": 486734,
+            "averageFrameMs": 229.24833333333177,
+            "fps": 4.362262981404183,
+            "p95FrameMs": 421.5999999998603
+          },
+          "averageFrameTimeRatio": 0.7538983211869482,
+          "p95FrameTimeRatio": 1.1839370963209432,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": true
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "optimization-on-vs-off",
+          "view": "fangliao-station",
+          "before": {
+            "drawCalls": 90,
+            "triangles": 770198,
+            "averageFrameMs": 309.0533333333332,
+            "fps": 3.2358453956089708,
+            "p95FrameMs": 338.5999999999767
+          },
+          "after": {
+            "drawCalls": 88,
+            "triangles": 486734,
+            "averageFrameMs": 229.24833333333177,
+            "fps": 4.362262981404183,
+            "p95FrameMs": 421.5999999998603
+          },
+          "averageFrameTimeRatio": 0.7417759609991755,
+          "p95FrameTimeRatio": 1.245126993502331,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": true
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "new-vs-published",
+          "view": "south-rail",
+          "before": {
+            "drawCalls": 65,
+            "triangles": 994445,
+            "averageFrameMs": 329.7272222222217,
+            "fps": 3.0329525232177,
+            "p95FrameMs": 337.4000000000233
+          },
+          "after": {
+            "drawCalls": 59,
+            "triangles": 690723,
+            "averageFrameMs": 238.37722222222297,
+            "fps": 4.195319345467035,
+            "p95FrameMs": 446
+          },
+          "averageFrameTimeRatio": 0.7229528111620919,
+          "p95FrameTimeRatio": 1.3218731475991974,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": true
+          }
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "optimization-on-vs-off",
+          "view": "south-rail",
+          "before": {
+            "drawCalls": 65,
+            "triangles": 995403,
+            "averageFrameMs": 327.5316666666677,
+            "fps": 3.0531400850941157,
+            "p95FrameMs": 338.20000000006985
+          },
+          "after": {
+            "drawCalls": 59,
+            "triangles": 690723,
+            "averageFrameMs": 238.37722222222297,
+            "fps": 4.195319345467035,
+            "p95FrameMs": 446
+          },
+          "averageFrameTimeRatio": 0.727799008408008,
+          "p95FrameTimeRatio": 1.3187463039618803,
+          "timingRegressionFlags": {
+            "averageFrameTimeIncreased": false,
+            "p95FrameTimeIncreased": true
+          }
+        }
+      ]
+    }
+  },
+  "history": [
+    "49550905123 failed before initialization",
+    "49552157873 desktop legend obscured platforms in visual review"
+  ],
+  "limits": "CI logs and ten JPEG previews only. No independent PNG archive or raw performance reconstruction. Public WebGL, physical phones and official inputs unverified."
+}
