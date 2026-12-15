@@ -357,16 +357,19 @@ try{
    assert.ok(wallGaps.every(s=>s.spans>0&&s.minGap>s.margin&&s.illustrative));
    const highway27=gaps.routes.find(r=>r.name==="台27線");
    assert.deepEqual(gaps,combinedGeography.keys.sourceRoadGapLedger.after,'complete source-road receipt differs from the reviewed combined candidate');
-   // A rendered island splits the old 10.757-unit station gap. Bound each remaining gap separately.
+   const fit27=JSON.parse(status.villageRoadFit);
+   assert.deepEqual(fit27,combinedGeography.stationRoadEvidence.pt27Village.fit);
+   assert.ok(fit27.radius>1.27&&fit27.radius<1.29);
+   // Bound all surviving gaps individually. The east frontage is now visible.
    const limits=[[-29.01223,-29.63082,.63115],[-60.23237,-60.48334,.28911],[-85.03113,-85.47819,.45419],
-    [-97.06328,-97.40199,.33891],[-103.07499,-104.44752,1.40254],[-105.33694,-110.32136,5.47338],
+    [-97.06328,-97.40199,.33891],[-103.07499,-104.44752,1.40254],
     [-111.53444,-115.05956,4.88194],[-187.78372,-187.79080,.14212],[-187.79079,-190.25553,3.24370]];
-   assert.ok(highway27.pendingLength<=16.85699);
+   assert.ok(highway27.pendingLength<=11.38362);
    for(const span of highway27.spans){
     const index=limits.findIndex(([south,north,max])=>span.start[1]<=south&&span.end[1]>=north&&span.length<=max);
     assert.ok(index>=0,JSON.stringify(span));limits.splice(index,1);
    }
-   assert.equal(limits.length,0,'all nine reviewed Highway 27 gaps must remain accounted for');
+   assert.equal(limits.length,0,'all eight remaining Highway 27 gaps must remain accounted for');
    const cityPads=stationGround.entries.filter(e=>e.name==='屏東');
    assert.equal(cityPads.length,7);
    assert.ok(cityPads.every(e=>e.geometry?.ok&&e.status!=='unresolved'));
@@ -388,11 +391,12 @@ try{
    assert.ok(stationParts.every(x=>x.placed&&Math.abs(x.shift)<.08));
    const waterCrossings=JSON.parse(status.crossingWater);
    assert.deepEqual(waterCrossings.map(w=>w.way),[1423877951,347958633,524135076,141910265]);
-   for(const id of ['station-1436786010','station-530977654','station-530977645','station-530977657','station-564743107','wetland-east','pt75-level','kanding-stream','liucuo-span','jiuru-span','fangshan-station','donggang-office']){
+   for(const id of ['station-1436786010','station-530977654','station-530977645','station-530977657','station-564743107','wetland-east','pt75-level','kanding-stream','pt27-village','liucuo-span','jiuru-span','fangshan-station','donggang-office']){
     const before=await viewRevision();
     await clickGrouped(id+'-view');
     await waitView(before);
-    await page.screenshot({path:'audit-output/screens/'+label+'-'+id+'.png',timeout:30000});
+    const civicShot=await page.screenshot({path:'audit-output/screens/'+label+'-'+id+'.png',timeout:30000});
+    if(id==='pt27-village')await checkRenderedMap(civicShot,id);
     await page.locator('#play-tools > summary').click();
    }
    for(const name of ['林邊交流道','竹田系統交流道']){

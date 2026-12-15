@@ -18,7 +18,7 @@ test('the complete combined receipts retain the exact pond proof and explicitly 
  assert.equal(result.accepted,true);assert.equal(result.manifestApplied,true);assert.equal(result.unchanged,false);
  assert.deepEqual(result.changedKeys,['stationGroundAudit','sourceRoadGapLedger','mappedPonds']);
  const road=side=>m.keys.sourceRoadGapLedger[side].routes.find(r=>r.name==='台27線');
- assert.equal(road('before').spans.length,8);assert.equal(road('after').spans.length,9);
+ assert.equal(road('before').spans.length,8);assert.equal(road('after').spans.length,8);
  assert.ok(road('after').pendingLength<road('before').pendingLength);
 });
 

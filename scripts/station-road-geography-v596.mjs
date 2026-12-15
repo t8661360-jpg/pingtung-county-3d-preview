@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 
+// Current route hash from both local WebGL viewports (audit/v596-pt27-village.md).
 // Prior fingerprints came from 28 matching real samples per
 // revision. The revised station hash is from both local WebGL viewports
 // (audit/v596-station-fit.md). These pin expected data, not a waiver
@@ -9,7 +10,7 @@ import {isDeepStrictEqual} from 'node:util';
 export const STATION_ROAD_KEYS=['stationGroundAudit','sourceRoadGapLedger'];
 export const STATION_ROAD_FINGERPRINTS={
  stationGroundAudit:{before:'1967ed3c220e12ac85cae63d07fc459381ff81a64f5c887f1632a86c7de515d9',after:'bb6750b4e16a7010b47a39709806ebef4656a6365c48f4426b02e8dff1cfaa8f'},
- sourceRoadGapLedger:{before:'110b5830bb5d2fcac8abec242b476916a092741e1f8d1e738babe365cba4ae19',after:'f527b267c10978dec51fd9454700d12fca986b79d0b8fb155c211a833c6ed609'}
+ sourceRoadGapLedger:{before:'110b5830bb5d2fcac8abec242b476916a092741e1f8d1e738babe365cba4ae19',after:'a30d4bef19bff65326c9adfcd5737e90313469e1d843c311bcc988a9cfe5c3db'}
 };
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
@@ -29,7 +30,7 @@ export function validateStationRoadReceipts(keys){
  const changedRoutes=roads.before.routes.filter((entry,index)=>!isDeepStrictEqual(entry,roads.after.routes[index])).map(entry=>entry.name);
  assert.deepEqual(changedRoutes,['台27線'],'other source road routes changed');
  const before=roads.before.routes.find(route=>route.name==='台27線'),after=roads.after.routes.find(route=>route.name==='台27線');
- assert.equal(before.spans.length,8);assert.equal(after.spans.length,9);
- assert.equal(before.pendingLength,20.738048680798794);assert.equal(after.pendingLength,16.856984700560336);
+ assert.equal(before.spans.length,8);assert.equal(after.spans.length,8);
+ assert.equal(before.pendingLength,20.738048680798794);assert.equal(after.pendingLength,11.383614677333414);
  return {changedStationIndices:changedStations,changedRoutes,pendingLengthBefore:before.pendingLength,pendingLengthAfter:after.pendingLength};
 }

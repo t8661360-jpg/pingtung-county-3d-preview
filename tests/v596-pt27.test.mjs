@@ -55,3 +55,22 @@ test('frontage pavement slopes back to overview level and skirts meet terrain',(
  assert.ok(near>=4);
  assert.equal(fronts.liftAt(...points[0]),.052);
 });
+
+test('Highway 27 restores only the NLSC alignment east of the miniature village',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const m=JSON.parse(readFileSync(new URL('../audit/v596-combined-geography-change.json',import.meta.url)));
+ const {previousRoute:old,fit}=m.stationRoadEvidence.pt27Village;
+ const next=m.keys.sourceRoadGapLedger.after.routes.find(r=>r.name===old.name);
+ const span=old.spans[5];
+ assert.deepEqual(next.spans,old.spans.filter((s,i)=>i!==5));
+ assert.equal(old.pendingSegments-next.pendingSegments,277);
+ assert.ok(Math.abs(old.pendingLength-next.pendingLength-span.length)<1e-9);
+ const bend=geo(120.4921807,22.6827503);
+ assert.ok(points.some(p=>p.every((v,i)=>v===bend[i])));
+ const {pointRingDistance}=await import('../scenic-v30/footprint-support-v566.js');
+ const {segments}=planSourceRoad([span.start,bend,span.end],{halfWidth,heightAt:()=>0,clear:()=>true});
+ for(const {p,q,nx,nz} of segments){
+  const edge=(a,k)=>[a[0]+k*nx*halfWidth,a[1]+k*nz*halfWidth];
+  assert.ok(pointRingDistance(fit.point,[edge(p,1),edge(q,1),edge(q,-1),edge(p,-1)])>fit.radius+.05);
+ }
+});
