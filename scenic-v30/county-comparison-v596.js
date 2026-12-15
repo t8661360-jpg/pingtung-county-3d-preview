@@ -22,7 +22,9 @@ export function mountComparison({visitor,stationSites,clearPlatforms,stationMode
  legend.id='n3-crossing-legend';
  legend.style.cssText='position:absolute;top:52px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:#fff9e9f2;color:#1d453b;font:600 13px/1.55 sans-serif;text-align:center;border-radius:9px;padding:6px 11px;box-shadow:0 2px 8px #18383633;pointer-events:none;z-index:3';
  legend.hidden=true;
- host.append(legend);
+ const style=document.createElement('style');
+ style.textContent='@media(min-width:900px){#n3-crossing-legend[data-station]{left:14px!important;transform:none!important;max-width:29%!important}}';
+ host.append(style,legend);
  const titles={east:'斜張橋東側・三條地方道路',drain:'九如・排水涵管',rail:'林邊・屏東線雙軌與地方道路',ping19:'屏19・德新路',wukui:'五魁橋・東港溪'};
  function crossingView(key){
   const data=crossings[key],points=data.hits.map(r=>geo(...r.ll));
@@ -106,6 +108,7 @@ export function mountComparison({visitor,stationSites,clearPlatforms,stationMode
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   const lines=new T.LineSegments(g,new T.LineBasicMaterial({vertexColors:true,depthTest:false,depthWrite:false,transparent:true}));
   lines.renderOrder=110;group.add(lines);
+  legend.dataset.station=site.station;
   const title=site.station+'站｜月台與站房平面比對';
   const shift=Math.max(...entries.map(e=>Math.abs(e.fit.shift)));
   const building=entries.some(e=>e.fit.kind==='building');
@@ -140,6 +143,7 @@ export function mountComparison({visitor,stationSites,clearPlatforms,stationMode
  select.onchange=()=>{
   const value=select.value;
   if(value&&!canFocus()){select.value=active;return;}
+  delete legend.dataset.station;
   delete host.dataset.stationPlan;
   clear();active=value;host.dataset.sourceView=value;
   detail=null;legend.hidden=true;group.visible=true;note.textContent=credit;

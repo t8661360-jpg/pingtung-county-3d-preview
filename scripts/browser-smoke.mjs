@@ -427,6 +427,12 @@ try{
     assert.equal(key,'plan-station-'+plan.parts[0][0]);
     assert.ok(Number.isFinite(plan.maxError)&&plan.maxError<1e-9);
     const legend=page.locator('#n3-crossing-legend');
+    const bounds=await legend.evaluate(el=>{
+     const box=el.getBoundingClientRect(),map=el.parentElement.getBoundingClientRect();
+     return {width:innerWidth,right:(box.right-map.left)/map.width,center:(box.left+box.width/2-map.left)/map.width};
+    });
+    if(bounds.width>=900)assert.ok(bounds.right<.35);
+    else assert.ok(Math.abs(bounds.center-.5)<.02);
     const caption=await legend.innerText();
     for(const [,shift] of plan.parts)assert.ok(caption.includes((shift>0?'+':'')+shift.toFixed(3)));
     console.log('station-plan',label,JSON.stringify(plan));
