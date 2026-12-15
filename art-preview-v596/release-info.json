@@ -2,13 +2,13 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "ab9e0dc305c1a4ff80ca66d1ee7773b20ba686b7",
+  "candidate_sha": "c584861c269ce69d8331fe1c91f021799c4e8686",
   "baseline_sha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
-  "runtime_tree_sha": "96db1e4cc22537502b8f462c90297108a94a13e6",
-  "ci_run_id": 49577652674,
-  "ci_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49577652674",
+  "runtime_tree_sha": "5dc8ee99c570621f6015404f852f3d8cb0bc2695",
+  "ci_run_id": 49606472838,
+  "ci_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49606472838",
   "regression": {
-    "passed": 494,
+    "passed": 495,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -33,46 +33,46 @@
         "device": "desktop",
         "kind": "new-vs-published",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.738757743127235,
-        "p95FrameTimeRatioMedian": 0.7287041068061446,
+        "averageFrameTimeRatioMedian": 0.7058339665025947,
+        "p95FrameTimeRatioMedian": 0.7040594979858584,
         "averageFrameTimeIncreased": 1,
-        "p95FrameTimeIncreased": 2,
+        "p95FrameTimeIncreased": 1,
         "bothIncreased": 1
       },
       {
         "device": "desktop",
         "kind": "optimization-on-vs-off",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7457326462721005,
-        "p95FrameTimeRatioMedian": 0.7263325377886116,
+        "averageFrameTimeRatioMedian": 0.7071756948037701,
+        "p95FrameTimeRatioMedian": 0.6793019761932451,
         "averageFrameTimeIncreased": 1,
         "p95FrameTimeIncreased": 1,
-        "bothIncreased": 1
+        "bothIncreased": 0
       },
       {
         "device": "mobile-viewport",
         "kind": "new-vs-published",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.75214650676874,
-        "p95FrameTimeRatioMedian": 1.089377068913575,
+        "averageFrameTimeRatioMedian": 0.7509585655587625,
+        "p95FrameTimeRatioMedian": 0.8158313444710747,
         "averageFrameTimeIncreased": 0,
-        "p95FrameTimeIncreased": 4,
+        "p95FrameTimeIncreased": 2,
         "bothIncreased": 0
       },
       {
         "device": "mobile-viewport",
         "kind": "optimization-on-vs-off",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7222451006516303,
-        "p95FrameTimeRatioMedian": 0.7040358744395427,
-        "averageFrameTimeIncreased": 0,
-        "p95FrameTimeIncreased": 1,
+        "averageFrameTimeRatioMedian": 0.7538648853054659,
+        "p95FrameTimeRatioMedian": 0.9999217221136123,
+        "averageFrameTimeIncreased": 1,
+        "p95FrameTimeIncreased": 3,
         "bothIncreased": 0
       }
     ],
-    "artifact_id": 16903140678
+    "artifact_id": 16914232878
   },
-  "browser_verification": "CI accepted 88 desktop and 121 mobile viewport PNGs. Manually reviewed ten station JPEG previews from those screenshots. Full archives not independently decoded.",
+  "browser_verification": "CI passed 88 desktop and 121 mobile viewport screenshot checks. Reviewed four local Chromium SwiftShader frames of the west portal. CI PNG archives not independently decoded.",
   "live_browser_limit": "Public WebGL and physical phones unverified at packaging.",
   "known_issues": [
     "30 of 249 mapped pond polygons unresolved",
@@ -85,9 +85,9 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "change_report": "./audit/v596-station-fit-published.md",
-  "evidence_summary": "./audit/v596-station-fit-evidence.json",
-  "note": "Refined 11 platform or station offsets at five stations. OSM outlines preserved. Heights remain illustrative. Performance baseline 9a64af3.",
-  "browser_artifact_id": 16899073697,
-  "merged_ci_run_id": 49587838359
+  "change_report": "./audit/v596-portal-fit-published.md",
+  "evidence_summary": "./audit/v596-portal-fit-evidence.json",
+  "note": "Fangshan No. 2 west portal and lining share the scaled profile. Model dimensions only. Performance baseline 9a64af3.",
+  "browser_artifact_id": 16912529429,
+  "merged_ci_run_id": 49613135288
 }
