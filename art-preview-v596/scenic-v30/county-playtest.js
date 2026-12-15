@@ -441,7 +441,7 @@ try{
  }
  // Two unoccupied courtyard miniatures, inspired by Qingdao Street's tile and brick palette.
  const village=modelSights.find(d=>d.model==='victory-village');
- let villagePos=null;
+ let villagePos=null,villageRoadRadius=null;
  if(village){
   findVillage:for(let rad=0;rad<=6.5;rad+=.26)for(let k=0;k<24;k++){
    const a=k*Math.PI/12,p=[village.point[0]+rad*Math.cos(a),village.point[1]+rad*Math.sin(a)];
@@ -450,7 +450,12 @@ try{
   }
   if(villagePos){
    village.point=villagePos;
-   sc.add(villageModel(T,mat,villagePos));
+   const block=villageModel(T,mat,villagePos);
+   sc.add(block);
+   // Enclose the complete rendered base, roofs and fences, plus walking space.
+   const {min,max}=new T.Box3().setFromObject(block,true);
+   villageRoadRadius=Math.hypot(Math.max(max.x-villagePos[0],villagePos[0]-min.x),Math.max(max.z-villagePos[1],villagePos[1]-min.z))+.12;
+   host.dataset.villageRoadFit=JSON.stringify({point:villagePos,radius:villageRoadRadius});
   }
  }
  host.dataset.victoryVillage=String(Boolean(villagePos));
@@ -1152,7 +1157,12 @@ try{
  const sourceClearanceClasses=(x,z,r,sites=reserved)=>{const reasons=[];if(landAt(x,z)!=='main'||plotWet(x,z))reasons.push('water-or-outside-land');if(hydroCorridors.some(c=>c(x,z,r)))reasons.push('river-corridor');if(!existingRoadClear([x,z],r))reasons.push('existing-road-or-rail');if(originalArt.footprints.some(f=>buildingRoadClearance.blocks(f,x,z,r)))reasons.push('existing-object');if(sites.some(f=>buildingRoadClearance.blocks(f,x,z,r)))reasons.push('reserved-site');return reasons;};
  const roadDefaults={heightAt,refineClearance:3,onPlan:p=>roadPlans.push(p),classifyClearance:sourceClearanceClasses,clear:sourceClear,clearPolygon:buildingPolygonClear,classifyPolygon:buildingRoadClearance.polygonReasons};
  // Limit the tighter station envelope to Highway 27, including its gap diagnostics.
- const pt27Sites=reserved.map(site=>site===stationSite?{...site,radius:1.20}:site);
+ const pt27Sites=reserved.map(site=>{
+  if(site===stationSite)return {...site,radius:1.20};
+  if(site.point===villagePos&&Number.isFinite(villageRoadRadius)&&villageRoadRadius>0)
+   return {...site,radius:villageRoadRadius};
+  return site;
+ });
  const pt27Checks=sourceBuildingRoadClearance(harborSource.footprints,pt27Sites,frontages.margins);
  const liucuoPlan=liucuo(geo,referencePaths.find(w=>w.route===27).points,frontages.widthAt);
  let liucuoDeck=null;
@@ -1786,6 +1796,7 @@ try{
    'station-'+s.parts[0].id,s.name+'車站',s.parts.some(p=>p.kind==='building')?'站房與月台輪廓，側移及高度示意':'雙月台輪廓，單線軌道、側移及高度示意',s.point,s.parts[0].bottom,Math.max(.58,s.span*1.12)]),
   ['wetland-east','右岸濕地東側','季節性水域示意，跨水構造待核實',walk?.links.find(l=>l.id===1028558094)&&geo(120.49179,22.44322),0,.94],
   ['pt75-level','屏75平交道','屏東線雙向路口，坡度示意',crossing?.entries[0].point.map((v,j)=>(v+crossing.entries[1].point[j])/2),0,.38],
+  ['pt27-village','台27線勝利星村東側','國土測繪中心道路線形，路幅與高度示意，缺口待查',geo(120.4892,22.67863),0,3.2],
   ['liucuo-span','台27線劉厝橋','殺蛇溪局部，雙向合併，橋高及河寬示意',liucuoDeck?.center,liucuoDeck?heightAt(...liucuoDeck.center):0,.32],
   ['jiuru-span','台3線九如橋','武洛溪，河寬及橋高示意',geo(120.48864,22.72458),0,.66],
   ['donggang-office','東港鎮公所','建築輪廓，外觀示意',harborSource.receipt.find(x=>x.id==='929277203'&&x.placed)?.point,0,.45],

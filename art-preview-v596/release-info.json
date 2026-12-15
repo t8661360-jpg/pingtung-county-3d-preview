@@ -2,13 +2,13 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "c584861c269ce69d8331fe1c91f021799c4e8686",
+  "candidate_sha": "d1a3390b4ac7659c7e0d4bbb355e21f73c439524",
   "baseline_sha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
-  "runtime_tree_sha": "5dc8ee99c570621f6015404f852f3d8cb0bc2695",
-  "ci_run_id": 49606472838,
-  "ci_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49606472838",
+  "runtime_tree_sha": "6e971ef304e9150d54f5ad18c52dbc5880426c2c",
+  "ci_run_id": 49632481987,
+  "ci_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49632481987",
   "regression": {
-    "passed": 495,
+    "passed": 496,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -33,51 +33,51 @@
         "device": "desktop",
         "kind": "new-vs-published",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7058339665025947,
-        "p95FrameTimeRatioMedian": 0.7040594979858584,
-        "averageFrameTimeIncreased": 1,
-        "p95FrameTimeIncreased": 1,
-        "bothIncreased": 1
+        "averageFrameTimeRatioMedian": 0.7350986607502966,
+        "p95FrameTimeRatioMedian": 0.7322400298174033,
+        "averageFrameTimeIncreased": 0,
+        "p95FrameTimeIncreased": 2,
+        "bothIncreased": 0
       },
       {
         "device": "desktop",
         "kind": "optimization-on-vs-off",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7071756948037701,
-        "p95FrameTimeRatioMedian": 0.6793019761932451,
-        "averageFrameTimeIncreased": 1,
-        "p95FrameTimeIncreased": 1,
+        "averageFrameTimeRatioMedian": 0.7356338834150682,
+        "p95FrameTimeRatioMedian": 0.8383717620268107,
+        "averageFrameTimeIncreased": 0,
+        "p95FrameTimeIncreased": 3,
         "bothIncreased": 0
       },
       {
         "device": "mobile-viewport",
         "kind": "new-vs-published",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7509585655587625,
-        "p95FrameTimeRatioMedian": 0.8158313444710747,
-        "averageFrameTimeIncreased": 0,
+        "averageFrameTimeRatioMedian": 0.7388785538200562,
+        "p95FrameTimeRatioMedian": 0.6756115370570795,
+        "averageFrameTimeIncreased": 1,
         "p95FrameTimeIncreased": 2,
-        "bothIncreased": 0
+        "bothIncreased": 1
       },
       {
         "device": "mobile-viewport",
         "kind": "optimization-on-vs-off",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7538648853054659,
-        "p95FrameTimeRatioMedian": 0.9999217221136123,
+        "averageFrameTimeRatioMedian": 0.7357839449429661,
+        "p95FrameTimeRatioMedian": 0.7270742358080605,
         "averageFrameTimeIncreased": 1,
-        "p95FrameTimeIncreased": 3,
-        "bothIncreased": 0
+        "p95FrameTimeIncreased": 1,
+        "bothIncreased": 1
       }
     ],
-    "artifact_id": 16914232878
+    "artifact_id": 16927736449
   },
-  "browser_verification": "CI passed 88 desktop and 121 mobile viewport screenshot checks. Reviewed four local Chromium SwiftShader frames of the west portal. CI PNG archives not independently decoded.",
+  "browser_verification": "CI passed 89 desktop and 122 mobile viewport screenshot checks. Four local Chromium SwiftShader frames reviewed. Full CI archives not independently decoded.",
   "live_browser_limit": "Public WebGL and physical phones unverified at packaging.",
   "known_issues": [
     "30 of 249 mapped pond polygons unresolved",
     "93 national road edges have unknown structure type",
-    "Nine Highway 27 gaps remain after partial restoration split one gap into two.",
+    "Eight Highway 27 gaps remain after restoring the alignment east of Victory Village.",
     "Full county geographical and artistic accuracy not independently certified",
     "45 main-pass draw-call target not met in any of the fourteen paired optimized viewports",
     "Frame-time and P95 changes are mixed; universal speed improvement and physical-phone performance are unverified",
@@ -85,9 +85,9 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "change_report": "./audit/v596-portal-fit-published.md",
-  "evidence_summary": "./audit/v596-portal-fit-evidence.json",
-  "note": "Fangshan No. 2 west portal and lining share the scaled profile. Model dimensions only. Performance baseline 9a64af3.",
-  "browser_artifact_id": 16912529429,
-  "merged_ci_run_id": 49613135288
+  "change_report": "./audit/v596-pt27-village-published.md",
+  "evidence_summary": "./audit/v596-pt27-village-evidence.json",
+  "note": "Highway 27 east of Victory Village restored using existing NLSC simplified alignment. Performance baseline 9a64af3.",
+  "browser_artifact_id": 16925421178,
+  "merged_ci_run_id": 49641260953
 }
