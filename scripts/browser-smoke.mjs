@@ -1,3 +1,4 @@
+import {resizeProbe} from './v596-resize-probe.mjs';
 import {checkHighways} from './v596-highway-review.mjs';
 import {checkBayScene} from './v596-bay-review.mjs';
 import {chromium} from 'playwright';
@@ -469,7 +470,13 @@ try{
     if(['donggang-estuary-view','mapped-ponds-view','mapped-ponds-detail-view','dapeng-lagoon-view'].includes(id)){const labels=JSON.parse(await page.locator('#world').getAttribute('data-coastal-scene-labels'));assert.equal(labels.clean,true);assert.equal(labels.waterfront,0);assert.equal(labels.mainlandFerryMarkers,0);assert.equal(labels.market,false);}
     if(id==='mapped-ponds-detail-view'){const d=await page.locator('#world').evaluate(e=>({...e.dataset})),view=JSON.parse(d.pondRecoveryView),focus=d.cameraFocus.split(',').map(Number);assert.deepEqual(view.sourceIds,[642360512,998666051]);assert.ok(Math.hypot(focus[0]-view.point[0],focus[1]-view.point[1])<.02);assert.deepEqual(JSON.parse(d.mappedPonds),pondManifest.keys.mappedPonds.after);assert.equal(JSON.parse(d.mappedPondRoadClearance).available,true);}
     const stationShot=await page.screenshot({path:'audit-output/screens/'+label+'-'+name+'.png',timeout:30000});
-    if(id==='pingtung-rail-view')await checkRenderedMap(stationShot,name);
+    if(id==='pingtung-rail-view'){
+     await checkRenderedMap(stationShot,name);
+     const resize=await page.evaluate(resizeProbe);
+     writeFileSync('audit-output/resize-'+label+'.json',JSON.stringify(resize,null,2));
+     assert.equal(resize.results.length,2);
+     for(const frame of resize.results)assert.ok(frame.colors>8,'Empty Pingtung canvas on resize '+JSON.stringify(frame));
+    }
    }
    if(!await page.locator('#play-tools').evaluate(e=>e.open))await page.locator('#play-tools > summary').click();
    const previousCounty=await viewRevision();await page.locator('#art-county-view').click();

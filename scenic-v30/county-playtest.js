@@ -1,3 +1,4 @@
+import {villageModel,outsideVillage} from './victory-miniature-v596.js';
 import {liucuo,shashe} from './liucuo-v596.js';
 import {createStaticRenderPlan} from './static-render-v596.js';
 import {createStaticInstanceCullPlan} from './instance-cull-v596.js';
@@ -179,8 +180,8 @@ try{
  const instanceCull=createStaticInstanceCullPlan(sc,{enabled:perfParams.get('perfInstanceCull')!=='0',diagnostics:perfParams.get('perfProfile')==='1'});
  instanceCull.attach(r);
  const mobileArt=matchMedia('(max-width:720px)').matches;
- let qualityDirty=false,contextLost=false,frameId=0,perfReportAt=-Infinity;
- const governor=new FrameGovernor({mobile:mobileArt,onChange:()=>{qualityDirty=true;}});host.dataset.webglContext='active';host.dataset.qualityTier=governor.tier.name;
+ let viewportDirty=false,contextLost=false,frameId=0,perfReportAt=-Infinity;
+ const governor=new FrameGovernor({mobile:mobileArt,onChange:()=>{viewportDirty=true;}});host.dataset.webglContext='active';host.dataset.qualityTier=governor.tier.name;
  r.setPixelRatio(Math.min(devicePixelRatio||1,mobileArt?1.2:1.62));r.outputColorSpace=T.SRGBColorSpace;
  r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.06;
  // Warm directional light and cooler sky fill; preserve mobile shadow budget.
@@ -441,7 +442,6 @@ try{
  // Two unoccupied courtyard miniatures, inspired by Qingdao Street's tile and brick palette.
  const village=modelSights.find(d=>d.model==='victory-village');
  let villagePos=null;
- const villageHouseHalf={x:1.37,z:1.04}, villageHouses=[[-1.6,-.5],[1.6,-.5]];
  if(village){
   findVillage:for(let rad=0;rad<=6.5;rad+=.26)for(let k=0;k<24;k++){
    const a=k*Math.PI/12,p=[village.point[0]+rad*Math.cos(a),village.point[1]+rad*Math.sin(a)];
@@ -450,27 +450,11 @@ try{
   }
   if(villagePos){
    village.point=villagePos;
-   const g=new T.Group();g.position.set(villagePos[0],0,villagePos[1]);sc.add(g);
-   const box=(w,h,d,x,y,z,color)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);g.add(m);return m;};
-   box(6.12,.075,4.05,0,.037,.05,'#b2af80');
-   box(.63,.02,3.54,0,.085,.14,'#e4cfa4');
-   for(const [x,z] of villageHouses){
-    box(2.50,.19,1.94,x,.13,z,'#965f43');
-    box(2.29,.83,1.70,x,.65,z,'#e2cda7');
-    box(2.34,.33,1.73,x,.40,z,'#7a5541');
-    const roof=new T.Mesh(new T.CylinderGeometry(1.12,1.12,2.68,3),mat('#3f3b36'));
-    roof.rotation.z=Math.PI/2;roof.rotation.x=Math.PI/2;roof.scale.set(.95,1,1.06);roof.position.set(x,1.11,z);g.add(roof);
-    box(2.62,.055,.1,x,1.83,z,'#504842');
-    box(.56,.66,.05,x,.53,z+.865,'#705844');
-    box(.48,.35,.06,x-.72,.71,z+.865,'#9b8060');
-    box(.48,.35,.06,x+.72,.71,z+.865,'#9b8060');
-    box(2.2,.25,.12,x,.195,1.72,'#995e46');
-    for(const a of [-1.04,1.04])box(.16,.35,.18,x+a,.24,1.72,'#bb8460');
-   }
+   sc.add(villageModel(T,mat,villagePos));
   }
  }
  host.dataset.victoryVillage=String(Boolean(villagePos));
- const clearVillage=(x,z)=>!villagePos||villageHouses.every(([u,v])=>Math.abs(x-villagePos[0]-u)>villageHouseHalf.x+.12||Math.abs(z-villagePos[1]-v)>villageHouseHalf.z+.12);
+ const clearVillage=(x,z)=>outsideVillage(x,z,villagePos);
  const yanpuFerryPoints=[[120.43733,22.47047],[120.419,22.459],[120.400,22.420],[120.398,22.368],[120.396,22.350],[120.395,22.335],[120.37396,22.33444]].map(a=>geo(...a));
  const protection=[...routes,{points:modelFerry,halfWidth:1.8,buffer:1},{points:yanpuFerryPoints,halfWidth:1.8,buffer:1}];
  let candidate=null;
@@ -1901,8 +1885,10 @@ try{
  }
  cycle.onclick=()=>rideOnRoad('bicycle');scooter.onclick=()=>rideOnRoad('scooter');
  $('#ferry').onclick=()=>{if(ride||bikeRide||siteOpen)return;const dock=nearestDock(pos);if(dock){ride={...dock,start:clock};tapStop();look=null;overview=false;cameraZoom=1;}};
- let lastSize=[0,0],resizeFrame=0;function size(){if(contextLost)return;const {width,height}=host.getBoundingClientRect();const w=Math.round(width),h=Math.round(height);if(w<1||h<1)return;const dpr=tierPixelRatio(viewportPixelRatio(w,h,devicePixelRatio||1,mobileArt),governor.tier);host.dataset.qualityTier=governor.tier.name;if(w===lastSize[0]&&h===lastSize[1]&&r.getPixelRatio()===dpr)return;lastSize=[w,h];if(r.getPixelRatio()!==dpr)r.setPixelRatio(dpr);host.dataset.viewportDpr=String(dpr);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
- new ResizeObserver(()=>{if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;size();});}).observe(host);size();
+ let lastSize=[0,0];function size(){if(contextLost)return;const {width,height}=host.getBoundingClientRect();const w=Math.round(width),h=Math.round(height);if(w<1||h<1)return;const dpr=tierPixelRatio(viewportPixelRatio(w,h,devicePixelRatio||1,mobileArt),governor.tier);host.dataset.qualityTier=governor.tier.name;if(w===lastSize[0]&&h===lastSize[1]&&r.getPixelRatio()===dpr)return;lastSize=[w,h];if(r.getPixelRatio()!==dpr)r.setPixelRatio(dpr);host.dataset.viewportDpr=String(dpr);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+ // Resizing clears the WebGL drawing buffer. Consume the latest size only
+ // in a frame that will draw, never in a second callback after rendering.
+ new ResizeObserver(()=>{viewportDirty=true;}).observe(host);size();
  const transportOverview=mountTransportOverview({scene:sc,host,roads:[...finishedRoads,dryTail],rail:portalIndex>=0?rail.points.slice(0,portalIndex+1):rail.points,reference:[...referencePaths,...hengchunSurfaces].map(p=>p.points),national:NATIONAL3_EDGES.map(e=>e.points.map(p=>geo(...p))),heightAt,toggle:$('#v548-transport-toggle'),camera:cam,viewportHeight:()=>r.domElement.clientHeight});
  host.dataset.national3Source=JSON.stringify(NATIONAL3_RECEIPT);
  const roadSupport=roadTopSampler(sc),walkSupport=(x,z)=>Math.max(heightAt(x,z),roadSupport.at(x,z));
@@ -1974,12 +1960,13 @@ try{
  function scheduleFrame(){if(!frameId&&!contextLost&&!document.hidden)frameId=requestAnimationFrame(tick);}
  function stopFrame(){if(frameId)cancelAnimationFrame(frameId);frameId=0;governor.reset();}
  r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;stopFrame();host.dataset.webglContext='lost';ambientAudio.setScenePaused(true);travel.stopGuide();});
- r.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;governor.recovered();qualityDirty=true;last=performance.now();perfReportAt=-Infinity;host.dataset.webglContext='restoring';scheduleFrame();});
+ r.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;governor.recovered();viewportDirty=true;last=performance.now();perfReportAt=-Infinity;host.dataset.webglContext='restoring';scheduleFrame();});
  document.addEventListener('visibilitychange',()=>{stopFrame();last=performance.now();perfReportAt=-Infinity;if(!document.hidden)scheduleFrame();});
- function tick(ms){frameId=0;if(contextLost||document.hidden)return;if(qualityDirty){qualityDirty=false;size();}
+ function tick(ms){frameId=0;if(contextLost||document.hidden)return;
   const dt=Math.max(0,Math.min(.065,(ms-last)/1000));last=ms;
   ambientAudio.setScenePaused(siteOpen);
   if(siteOpen){travel.stopGuide();selfie.exit();tapStop();governor.reset();scheduleFrame();return;}
+  if(viewportDirty){viewportDirty=false;size();}
   const startPos=pos;
   clock+=dt;if(!reduceMotion.matches)animateQing?.(clock);const away=browsing();bayEntry.hidden=away||!atBay();taiwuEntry.hidden=away||!atTaiwu();wanluanEntry.hidden=away||!atWanluan();victoryEntry.hidden=away||!atVictory();
   const venue=away?null:nearVenue();hengchunEntry.hidden=!venue;
