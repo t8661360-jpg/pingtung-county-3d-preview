@@ -1,0 +1,62 @@
+[
+  {
+    "center": 403166899,
+    "v": 4,
+    "arm": 157740161,
+    "version": 20,
+    "route": "屏19",
+    "node": 4055449694,
+    "centerEnd": -1,
+    "armEnd": 0
+  },
+  {
+    "center": 403166899,
+    "v": 4,
+    "arm": 403166900,
+    "version": 7,
+    "route": "屏19",
+    "node": 2841488029,
+    "centerEnd": 0,
+    "armEnd": -1
+  },
+  {
+    "center": 520362147,
+    "v": 4,
+    "arm": 224987257,
+    "version": 19,
+    "route": "189",
+    "node": 2833580647,
+    "centerEnd": 0,
+    "armEnd": -1
+  },
+  {
+    "center": 520362147,
+    "v": 4,
+    "arm": 279113139,
+    "version": 9,
+    "route": "189",
+    "node": 2817668295,
+    "centerEnd": -1,
+    "armEnd": 0
+  },
+  {
+    "center": 520362147,
+    "v": 4,
+    "arm": 521622824,
+    "version": 6,
+    "route": "屏75",
+    "node": 2833580647,
+    "centerEnd": 0,
+    "armEnd": -1
+  },
+  {
+    "center": 520362147,
+    "v": 4,
+    "arm": 521622831,
+    "version": 5,
+    "route": "屏75",
+    "node": 2833580647,
+    "centerEnd": 0,
+    "armEnd": 0
+  }
+]

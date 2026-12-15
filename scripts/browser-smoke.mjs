@@ -403,6 +403,22 @@ try{
     await checkRenderedMap(shot,name);
     await page.locator('#play-tools > summary').click();
    }
+   const sourceSelect=page.locator('#county-source-view');
+   const values=await sourceSelect.evaluate(el=>Array.from(el.options,o=>o.value));
+   assert.equal(new Set(values).size,values.length);
+   assert.ok(values.includes('rail')&&values.includes('n3-rail'));
+   for(const key of ['east','drain','rail','ping19','wukui']){
+    await sourceSelect.evaluate(el=>{for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;});
+    const prior=await viewRevision();
+    await sourceSelect.selectOption('n3-'+key);
+    await waitView(prior);
+    assert.ok(await page.locator('#n3-crossing-legend').isVisible());
+    const shot=await page.screenshot({path:'audit-output/screens/'+label+'-n3-'+key+'.png',timeout:30000});
+    await checkRenderedMap(shot,key);
+    await page.locator('#play-tools > summary').click();
+   }
+   await sourceSelect.selectOption('');
+   assert.ok(await page.locator('#n3-crossing-legend').isHidden());
    const beforeDeck=await viewRevision();
    await clickGrouped('bay-deck-view');
    await waitView(beforeDeck);

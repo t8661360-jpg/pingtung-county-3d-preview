@@ -9,12 +9,12 @@ function fixture(device){
  const candidate={token:'v596-native',hud:'V5.96 交通與地景候選'};
  return {manifest:{schema:'v596-browser-partition-1',headSha:sha,cleanCheckout:true,candidate,devices:[device],complete:true,screens:[...screens]},results:[{label:device,headSha:sha,candidate,status:'passed'}],screens};
 }
-test('both partitions retain all 187 existing screenshots plus the two recovered-pond close views',()=>{
+test('both partitions retain all 189 existing screenshots plus ten N3 crossing views',()=>{
  assert.deepEqual(selectedBrowserDevices().map(d=>d[0]),['desktop','mobile']);
  assert.deepEqual(selectedBrowserDevices('mobile').map(d=>d[0]),['mobile']);
  assert.throws(()=>selectedBrowserDevices('mobile-viewport'));
  const result=aggregateBrowserPartitions([fixture('desktop'),fixture('mobile')],sha);
- assert.equal(result.status,'passed');assert.equal(result.complete,true);assert.equal(result.screenshotCount,189);
+ assert.equal(result.status,'passed');assert.equal(result.complete,true);assert.equal(result.screenshotCount,199);
 });
 test('one successful viewport or duplicate device cannot pass a browser release',()=>{
  assert.throws(()=>aggregateBrowserPartitions([fixture('desktop')],sha));

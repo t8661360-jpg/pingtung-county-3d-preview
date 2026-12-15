@@ -1648,7 +1648,7 @@ try{
  populateLandmarkMenu(v541Select,placesV541.entries,focusV541Place,id=>countyTowns.find(t=>t.id===id)?.name??id);
  const borderBtn=document.createElement('button');borderBtn.type='button';borderBtn.id='v541-border-toggle';borderBtn.textContent='高屏溪行政外框參考';borderBtn.setAttribute('aria-pressed','false');borderBtn.onclick=()=>{placesV541.border.visible=!placesV541.border.visible;borderBtn.setAttribute('aria-pressed',String(placesV541.border.visible));};
  v541Panel.append(v541Select,borderBtn);$('#play-tools .tool-panel').prepend(v541Panel);
- mountComparison({visitor,panel:v541Panel,scene:sc,host,geo,heightAt,canFocus:()=>!siteOpen&&!ride&&!bikeRide,
+ const activeCrossing=mountComparison({visitor,panel:v541Panel,scene:sc,host,geo,heightAt,canFocus:()=>!siteOpen&&!ride&&!bikeRide,
   focus:(...args)=>{tapStop();$('#play-tools').open=false;modelPeek(...args);},
   overview:()=>{tapStop();$('#play-tools').open=false;overview=true;look=null;cameraZoom=1;viewYaw=0;viewTilt=0;syncOrbit();requestCameraJump();}
  });
@@ -2176,6 +2176,13 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
     cameraTarget=fit.center;const o=applyMapOrbit(fit.x,fit.z,fit.height,viewYaw,viewTilt);
     targetCamera.set(cameraTarget[0]+o.x,cameraTarget[1]+o.height,cameraTarget[2]+o.z);
    }
+  const crossing=activeCrossing(peekName,!!look&&!overview);
+  if(crossing){
+   const d=crossing.span*cameraZoom/Math.min(1,cam.aspect);
+   const o=applyMapOrbit(0,.08*d,d,viewYaw,viewTilt);
+   cameraTarget=[p[0],crossing.y,p[1]];
+   targetCamera.set(p[0]+o.x,crossing.y+o.height,p[1]+o.z);
+  }
   const cameraRevision=viewLatch.snapshot().requested;
   if(!selfie.active){if(viewLatch.pending()||performance.now()<cameraJumpUntil)cam.position.copy(targetCamera);else cam.position.lerp(targetCamera,(coastView||stationView||portalView||harborView)?.63:.2);}
   const selfiePose=selfie.pose(dt,moving||Boolean(look)||overview);if(selfiePose){cam.position.lerp(selfiePose.camera,reduceMotion.matches?1:.45);cam.lookAt(selfiePose.aim);}else cam.lookAt(...cameraTarget);

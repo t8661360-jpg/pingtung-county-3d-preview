@@ -10,6 +10,7 @@ export const REQUIRED_SCREEN_SUFFIXES = [
  "baisha-coast.png",
  "bay-cycle.png",
  "bay-deck.png",
+ "n3-east.png","n3-drain.png","n3-rail.png","n3-ping19.png","n3-wukui.png",
  "bay-junction.png",
  "chaozhou-station-ground.png",
  "county-clean.png",
