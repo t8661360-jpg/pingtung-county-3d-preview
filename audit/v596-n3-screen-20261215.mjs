@@ -5,9 +5,9 @@ import {NATIONAL3_EDGES as edges} from '../scenic-v30/national3-source-v552.js';
 import {links} from '../scenic-v30/expressway-data-v596.js';
 import {sourceLayers} from '../scenic-v30/county-osm-v596.js';
 
-function screen(edges,ways){
+export function screen(edges,ways,project){
  // Local east/north approximation in metres near 22.6 N, only for screening.
- const xy=([lon,lat])=>[(lon-120.5)*102800,(lat-22.6)*110750];
+ const xy=project??(([lon,lat])=>[(lon-120.5)*102800,(lat-22.6)*110750]);
  function segments(points){
   const out=[];
   for(let i=1;i<points.length;i++){
@@ -52,7 +52,7 @@ function screen(edges,ways){
 }
 
 const shared=new Map([...sourceLayers.n3,...sourceLayers.t88].map(w=>[w.id,w]));
-const ways=links.map(w=>{
+export const ways=links.map(w=>{
  const record=w.points?w:shared.get(w.id);
  assert.equal(record.v,w.v);
  assert.equal(record.points.length,w.nodes.length);
@@ -60,7 +60,7 @@ const ways=links.map(w=>{
 });
 assert.equal(ways.length,256);
 assert.equal(edges.length,155);
-const rows=screen(edges,ways);
+export const rows=screen(edges,ways);
 assert.equal(rows.length,93);
 assert.equal(new Set(rows.map(r=>r.sourceId)).size,93);
 assert.deepEqual(rows,JSON.parse(readFileSync(new URL('./v596-n3-screen-20261215.json',import.meta.url),'utf8')));

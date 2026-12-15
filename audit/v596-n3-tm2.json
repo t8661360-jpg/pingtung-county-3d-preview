@@ -1,0 +1,2162 @@
+{
+  "crs": "EPSG:3826",
+  "tileSHA256": "835ae8d6084231fc5eab3a81b8153a3e40f52ddd67f894adab177794fa1adbb1",
+  "river": [
+    761247715,
+    18
+  ],
+  "samples": 6110,
+  "profiles": {
+    "NLSC52365": {
+      "lengthM": 1770.91,
+      "riverDistanceM": 390.25,
+      "crossingTM2": null,
+      "cells": 71,
+      "surfaceMinM": 27.09,
+      "surfaceMaxM": 46.62
+    },
+    "OSM294847804": {
+      "lengthM": 3159.87,
+      "riverDistanceM": 0,
+      "crossingTM2": [
+        193599.24,
+        2518427.36
+      ],
+      "cells": 124,
+      "surfaceMinM": 23.21,
+      "surfaceMaxM": 82.05
+    },
+    "NLSC52366": {
+      "lengthM": 1769.48,
+      "riverDistanceM": 390.33,
+      "crossingTM2": null,
+      "cells": 73,
+      "surfaceMinM": 25.89,
+      "surfaceMaxM": 46.62
+    },
+    "OSM294847806": {
+      "lengthM": 3177.52,
+      "riverDistanceM": 0,
+      "crossingTM2": [
+        193596.99,
+        2518407.29
+      ],
+      "cells": 126,
+      "surfaceMinM": 20.97,
+      "surfaceMaxM": 81.53
+    },
+    "NLSC52371": {
+      "lengthM": 25.38,
+      "riverDistanceM": 2898.78,
+      "crossingTM2": null,
+      "cells": 1,
+      "surfaceMinM": 38.23,
+      "surfaceMaxM": 38.23
+    },
+    "OSM309150427": {
+      "lengthM": 1618.33,
+      "riverDistanceM": 2422.16,
+      "crossingTM2": null,
+      "cells": 66,
+      "surfaceMinM": 36.86,
+      "surfaceMaxM": 43.98
+    },
+    "NLSC52372": {
+      "lengthM": 25.29,
+      "riverDistanceM": 2892.9,
+      "crossingTM2": null,
+      "cells": 2,
+      "surfaceMinM": 34.7,
+      "surfaceMaxM": 35.01
+    },
+    "OSM294847805": {
+      "lengthM": 1281.26,
+      "riverDistanceM": 2427.71,
+      "crossingTM2": null,
+      "cells": 50,
+      "surfaceMinM": 34.42,
+      "surfaceMaxM": 42.89
+    }
+  },
+  "rows": [
+    {
+      "sourceId": 49071,
+      "lengthM": 327.4,
+      "count": 68,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 446822857,
+          "v": 8,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49072,
+      "lengthM": 391.14,
+      "count": 81,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 446822858,
+          "v": 8,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49073,
+      "lengthM": 666.95,
+      "count": 136,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 227649814,
+          "v": 16,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49074,
+      "lengthM": 676.31,
+      "count": 140,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "offset-or-angle",
+        "other-road"
+      ],
+      "matches": [
+        {
+          "id": 85718071,
+          "v": 20,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49075,
+      "lengthM": 208.81,
+      "count": 43,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 520362145,
+          "v": 8,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49076,
+      "lengthM": 185.71,
+      "count": 39,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49081,
+      "lengthM": 701.83,
+      "count": 142,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 227649807,
+          "v": 40,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49084,
+      "lengthM": 284.22,
+      "count": 58,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 85718071,
+          "v": 20,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 520362146,
+          "v": 7,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1318024772,
+          "v": 2,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 2
+        }
+      ]
+    },
+    {
+      "sourceId": 49085,
+      "lengthM": 541.01,
+      "count": 111,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 227649808,
+          "v": 39,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49087,
+      "lengthM": 763.12,
+      "count": 156,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 227649808,
+          "v": 39,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49092,
+      "lengthM": 269.77,
+      "count": 57,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49093,
+      "lengthM": 281.23,
+      "count": 59,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49094,
+      "lengthM": 44.85,
+      "count": 10,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49095,
+      "lengthM": 43.73,
+      "count": 10,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49096,
+      "lengthM": 336.17,
+      "count": 69,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 613051031,
+          "v": 7,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        },
+        {
+          "id": 1539488657,
+          "v": 1,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1539787077,
+          "v": 1,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1539787078,
+          "v": 1,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 49097,
+      "lengthM": 295.16,
+      "count": 61,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 609975676,
+          "v": 7,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        },
+        {
+          "id": 1539488657,
+          "v": 1,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1539488658,
+          "v": 1,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1539787075,
+          "v": 1,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        },
+        {
+          "id": 1539787076,
+          "v": 1,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1539787077,
+          "v": 1,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1539787078,
+          "v": 1,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 49098,
+      "lengthM": 703.18,
+      "count": 157,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49099,
+      "lengthM": 66.78,
+      "count": 15,
+      "maxOffsetM": 3.41,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 613051031,
+          "v": 7,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        },
+        {
+          "id": 1539488657,
+          "v": 1,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1539787077,
+          "v": 1,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1539787078,
+          "v": 1,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 49100,
+      "lengthM": 66.47,
+      "count": 15,
+      "maxOffsetM": 4.27,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 609975676,
+          "v": 7,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        },
+        {
+          "id": 613051031,
+          "v": 7,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        },
+        {
+          "id": 1539488657,
+          "v": 1,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1539488658,
+          "v": 1,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1539787075,
+          "v": 1,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        },
+        {
+          "id": 1539787076,
+          "v": 1,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1539787077,
+          "v": 1,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1539787078,
+          "v": 1,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 49239,
+      "lengthM": 722.07,
+      "count": 160,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49247,
+      "lengthM": 269.75,
+      "count": 55,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 85718068,
+          "v": 26,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 171702748,
+          "v": 22,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 609975675,
+          "v": 9,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 922785992,
+          "v": 3,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49248,
+      "lengthM": 851.73,
+      "count": 172,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 612035219,
+          "v": 9,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 922785992,
+          "v": 3,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49249,
+      "lengthM": 413.76,
+      "count": 85,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49283,
+      "lengthM": 593.97,
+      "count": 122,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 609975675,
+          "v": 9,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 922785992,
+          "v": 3,
+          "bridge": "viaduct",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49328,
+      "lengthM": 68.01,
+      "count": 15,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49329,
+      "lengthM": 313.53,
+      "count": 64,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49334,
+      "lengthM": 293.75,
+      "count": 62,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49335,
+      "lengthM": 783.61,
+      "count": 163,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 227649807,
+          "v": 40,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49336,
+      "lengthM": 608.81,
+      "count": 125,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 227649808,
+          "v": 39,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49337,
+      "lengthM": 596.56,
+      "count": 121,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 227649807,
+          "v": 40,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49343,
+      "lengthM": 527.2,
+      "count": 107,
+      "maxOffsetM": 9.16,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 227649807,
+          "v": 40,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49351,
+      "lengthM": 110.57,
+      "count": 25,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "offset-or-angle",
+        "other-road",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49352,
+      "lengthM": 50.6,
+      "count": 12,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49353,
+      "lengthM": 139.81,
+      "count": 31,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49354,
+      "lengthM": 107.49,
+      "count": 24,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49355,
+      "lengthM": 393.57,
+      "count": 85,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49356,
+      "lengthM": 431.83,
+      "count": 92,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49357,
+      "lengthM": 847.69,
+      "count": 180,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49358,
+      "lengthM": 885.15,
+      "count": 187,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49359,
+      "lengthM": 666.2,
+      "count": 142,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49360,
+      "lengthM": 682.52,
+      "count": 148,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49361,
+      "lengthM": 253.01,
+      "count": 52,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 1318024789,
+          "v": 3,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 49362,
+      "lengthM": 282.07,
+      "count": 58,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 1318024781,
+          "v": 3,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 1318024786,
+          "v": 3,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 1318024787,
+          "v": 2,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49363,
+      "lengthM": 193.68,
+      "count": 40,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49364,
+      "lengthM": 593.37,
+      "count": 121,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 227649807,
+          "v": 40,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49365,
+      "lengthM": 38.37,
+      "count": 10,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49366,
+      "lengthM": 73.76,
+      "count": 16,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49367,
+      "lengthM": 624.37,
+      "count": 128,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 227649808,
+          "v": 39,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49370,
+      "lengthM": 39.43,
+      "count": 9,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49375,
+      "lengthM": 583.83,
+      "count": 122,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 227649808,
+          "v": 39,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49376,
+      "lengthM": 154.23,
+      "count": 34,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49377,
+      "lengthM": 103.99,
+      "count": 24,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49378,
+      "lengthM": 54.17,
+      "count": 12,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49379,
+      "lengthM": 91.62,
+      "count": 20,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49380,
+      "lengthM": 65.5,
+      "count": 15,
+      "maxOffsetM": 3.06,
+      "hint": "review",
+      "flags": [
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 1539787073,
+          "v": 1,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        },
+        {
+          "id": 1539787074,
+          "v": 1,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1539787075,
+          "v": 1,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        },
+        {
+          "id": 1539787078,
+          "v": 1,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        },
+        {
+          "id": 1539787079,
+          "v": 1,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1539787080,
+          "v": 1,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 49381,
+      "lengthM": 65.54,
+      "count": 15,
+      "maxOffsetM": 3.09,
+      "hint": "review",
+      "flags": [
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 1539787078,
+          "v": 1,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        },
+        {
+          "id": 1539787079,
+          "v": 1,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1539787080,
+          "v": 1,
+          "bridge": null,
+          "embankment": "right",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 49388,
+      "lengthM": 114.57,
+      "count": 24,
+      "maxOffsetM": 1.57,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 368976529,
+          "v": 6,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 368976530,
+          "v": 8,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 1318024779,
+          "v": 3,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 49389,
+      "lengthM": 114.69,
+      "count": 24,
+      "maxOffsetM": 2.82,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 227649809,
+          "v": 11,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 368976527,
+          "v": 8,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 368976528,
+          "v": 6,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 368976529,
+          "v": 6,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 368976530,
+          "v": 8,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 1318024779,
+          "v": 3,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 49392,
+      "lengthM": 122.08,
+      "count": 26,
+      "maxOffsetM": 2.77,
+      "hint": "review",
+      "flags": [
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 227649810,
+          "v": 10,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1318024779,
+          "v": 3,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 1318024782,
+          "v": 3,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 49393,
+      "lengthM": 122.21,
+      "count": 26,
+      "maxOffsetM": 1.96,
+      "hint": "review",
+      "flags": [
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 227649810,
+          "v": 10,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 368976527,
+          "v": 8,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 1318024778,
+          "v": 2,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1318024779,
+          "v": 3,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 1318024781,
+          "v": 3,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 1318024782,
+          "v": 3,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 49395,
+      "lengthM": 35.02,
+      "count": 9,
+      "maxOffsetM": 1.94,
+      "hint": "review",
+      "flags": [
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 1318024782,
+          "v": 3,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 1318024788,
+          "v": 2,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1318024789,
+          "v": 3,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 49396,
+      "lengthM": 34.52,
+      "count": 8,
+      "maxOffsetM": 1.13,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 1318024781,
+          "v": 3,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 1318024782,
+          "v": 3,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 1318024786,
+          "v": 3,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 1318024787,
+          "v": 2,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 1318024788,
+          "v": 2,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 49422,
+      "lengthM": 70.63,
+      "count": 16,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49423,
+      "lengthM": 90.68,
+      "count": 20,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49424,
+      "lengthM": 174.92,
+      "count": 38,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49585,
+      "lengthM": 11.61,
+      "count": 4,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "short",
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 49587,
+      "lengthM": 11.8,
+      "count": 4,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "short",
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 50023,
+      "lengthM": 8.16,
+      "count": 3,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "short",
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 50028,
+      "lengthM": 96.23,
+      "count": 21,
+      "maxOffsetM": 8.32,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 227649807,
+          "v": 40,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 52304,
+      "lengthM": 642.97,
+      "count": 139,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle"
+      ],
+      "matches": [
+        {
+          "id": 991761416,
+          "v": 4,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 52306,
+      "lengthM": 769.67,
+      "count": 163,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 227649813,
+          "v": 13,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 347958680,
+          "v": 8,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 347958685,
+          "v": 6,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 347958695,
+          "v": 8,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 52307,
+      "lengthM": 841.9,
+      "count": 181,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 309150423,
+          "v": 7,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 309150426,
+          "v": 8,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 347958695,
+          "v": 8,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 991761416,
+          "v": 4,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 991761423,
+          "v": 4,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 52308,
+      "lengthM": 614.88,
+      "count": 136,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 309150426,
+          "v": 8,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 991761416,
+          "v": 4,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 52312,
+      "lengthM": 39.61,
+      "count": 9,
+      "maxOffsetM": 4.98,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 227649813,
+          "v": 13,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 347958680,
+          "v": 8,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 347958685,
+          "v": 6,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 347958695,
+          "v": 8,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 347958706,
+          "v": 6,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 52314,
+      "lengthM": 74.76,
+      "count": 16,
+      "maxOffsetM": 5.3,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 309150423,
+          "v": 7,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 309150426,
+          "v": 8,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 347958695,
+          "v": 8,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 991761416,
+          "v": 4,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 991761423,
+          "v": 4,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 52315,
+      "lengthM": 75.8,
+      "count": 17,
+      "maxOffsetM": 3.76,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 309150425,
+          "v": 10,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 309150426,
+          "v": 8,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 991761416,
+          "v": 4,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 52348,
+      "lengthM": 35.12,
+      "count": 9,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 52353,
+      "lengthM": 93.35,
+      "count": 22,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 52354,
+      "lengthM": 105.97,
+      "count": 24,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 52355,
+      "lengthM": 32.78,
+      "count": 8,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 52356,
+      "lengthM": 66.57,
+      "count": 15,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 52357,
+      "lengthM": 78.67,
+      "count": 17,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 52362,
+      "lengthM": 43.93,
+      "count": 10,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 52363,
+      "lengthM": 46.83,
+      "count": 12,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 52365,
+      "lengthM": 1770.91,
+      "count": 360,
+      "maxOffsetM": 4.3,
+      "hint": "bridge-tag",
+      "flags": [],
+      "matches": [
+        {
+          "id": 294847804,
+          "v": 11,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 52366,
+      "lengthM": 1769.48,
+      "count": 359,
+      "maxOffsetM": 4.75,
+      "hint": "bridge-tag",
+      "flags": [],
+      "matches": [
+        {
+          "id": 294847806,
+          "v": 9,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 52369,
+      "lengthM": 40.21,
+      "count": 10,
+      "maxOffsetM": 2.47,
+      "hint": "review",
+      "flags": [
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 309150425,
+          "v": 10,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 347958680,
+          "v": 8,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 347958706,
+          "v": 6,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 52371,
+      "lengthM": 25.38,
+      "count": 7,
+      "maxOffsetM": 2.37,
+      "hint": "embankment-tag",
+      "flags": [],
+      "matches": [
+        {
+          "id": 309150427,
+          "v": 12,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 52372,
+      "lengthM": 25.29,
+      "count": 7,
+      "maxOffsetM": 2.41,
+      "hint": "embankment-tag",
+      "flags": [],
+      "matches": [
+        {
+          "id": 294847805,
+          "v": 13,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 52377,
+      "lengthM": 186.72,
+      "count": 39,
+      "maxOffsetM": 3.79,
+      "hint": "review",
+      "flags": [
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 294847804,
+          "v": 11,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        },
+        {
+          "id": 309150427,
+          "v": 12,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "sourceId": 52378,
+      "lengthM": 187.23,
+      "count": 39,
+      "maxOffsetM": 2.1,
+      "hint": "review",
+      "flags": [
+        "no-unique-way"
+      ],
+      "matches": [
+        {
+          "id": 294847805,
+          "v": 13,
+          "bridge": null,
+          "embankment": "yes",
+          "layer": 0
+        },
+        {
+          "id": 294847806,
+          "v": 9,
+          "bridge": "yes",
+          "embankment": null,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "sourceId": 52397,
+      "lengthM": 13.56,
+      "count": 4,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "short",
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    },
+    {
+      "sourceId": 52405,
+      "lengthM": 14.41,
+      "count": 4,
+      "maxOffsetM": null,
+      "hint": "review",
+      "flags": [
+        "short",
+        "other-road",
+        "offset-or-angle",
+        "no-unique-way"
+      ],
+      "matches": []
+    }
+  ]
+}
