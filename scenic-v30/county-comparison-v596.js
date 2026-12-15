@@ -11,7 +11,7 @@ export function bayRoadPaths(geo){
  }));
 }
 
-export function mountComparison({visitor,panel,scene,host,geo,heightAt,focus,overview,canFocus}){
+export function mountComparison({visitor,stationSites,clearPlatforms,stationModels,panel,scene,host,geo,heightAt,focus,overview,canFocus}){
  const modes={
   bay:['大鵬灣｜藍 道路・綠 自行車道・橙 橋梁',['bay','bike']],
   rail:['鐵路｜藍 軌道・橙 橋梁・紫 隧道',['rail']],
@@ -68,6 +68,53 @@ export function mountComparison({visitor,panel,scene,host,geo,heightAt,focus,ove
   focus(center,title,1);
   return {title,span,y};
  }
+ // Read the actual fitted rings, including the extra building clearance step.
+ const stations=new Map();
+ for(const site of stationSites){
+  const layout=clearPlatforms.find(d=>d.name===site.station);
+  const model=stationModels.find(d=>d.name===site.station);
+  if(!layout?.parts||!model||!site.parts.every(p=>model.parts.some(r=>r.id===p.id&&r.placed)))continue;
+  stations.set('plan-station-'+site.parts[0].id,{site,layout,model});
+ }
+ function stationView({site,layout,model}){
+  const entries=site.parts.map(p=>({
+   source:p.ring.map(q=>geo(...q)),fit:layout.parts.find(r=>r.id===p.id),
+   bottom:model.parts.find(r=>r.id===p.id).bottom
+  }));
+  const maxError=Math.max(...entries.flatMap(e=>e.source.map(([x,z],i)=>{
+   const [u,v]=e.fit.ring[i];
+   return Math.hypot(u-x-layout.normal[0]*e.fit.shift,v-z-layout.normal[1]*e.fit.shift);
+  })));
+  host.dataset.stationPlan=JSON.stringify({name:site.station,maxError,parts:entries.map(e=>[e.fit.id,e.fit.shift])});
+  const points=entries.flatMap(e=>[...e.source,...e.fit.ring]);
+  const bounds=[0,1].map(i=>points.map(q=>q[i]));
+  const center=bounds.map(v=>(Math.min(...v)+Math.max(...v))/2);
+  const radius=Math.max(...points.map(q=>Math.hypot(q[0]-center[0],q[1]-center[1])));
+  const y=Math.max(...entries.map(e=>e.bottom))+.04;
+  const vertices=[],colors=[];
+  function outline(ring,color){
+   const rgb=new T.Color(color).toArray();
+   ring.forEach(([x,z],i)=>{
+    const next=ring[(i+1)%ring.length];
+    vertices.push(x,y,z,next[0],y,next[1]);colors.push(...rgb,...rgb);
+   });
+  }
+  for(const e of entries)outline(e.source,0xad2612);
+  for(const e of entries)outline(e.fit.ring,e.fit.kind==='building'?0x60228a:0x103ea3);
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  const lines=new T.LineSegments(g,new T.LineBasicMaterial({vertexColors:true,depthTest:false,depthWrite:false,transparent:true}));
+  lines.renderOrder=110;group.add(lines);
+  const title=site.station+'站｜月台與站房平面比對';
+  const shift=Math.max(...entries.map(e=>Math.abs(e.fit.shift)));
+  const building=entries.some(e=>e.fit.kind==='building');
+  legend.replaceChildren(site.station+'站 · 最大側移 '+shift.toFixed(3)+' 模型單位',document.createElement('br'),
+   '紅 原始輪廓 · 藍 模型月台'+(building?' · 紫 模型站房':' · 缺站房輪廓'));
+  legend.append(document.createElement('br'),'重合時顯示模型色 · 高度示意');
+  focus(center,title,1);
+  return {title,span:radius*3.5,y};
+ }
  const select=document.createElement('select');
  select.id='county-source-view';
  select.style.cssText='max-width:100%;width:100%;min-width:0';
@@ -75,6 +122,7 @@ export function mountComparison({visitor,panel,scene,host,geo,heightAt,focus,ove
  select.add(new Option('關閉圖資比對｜選擇圖層或景點',''));
  for(const [id,[label]] of Object.entries(modes))select.add(new Option(label,id));
  for(const [key,title] of Object.entries(titles))select.add(new Option('國3比對・'+title,'n3-'+key));
+ for(const [id,{site}] of stations)select.add(new Option('車站比對・'+site.station,id));
  for(const site of baySites)select.add(new Option('大鵬灣・'+site.name,String(site.id)));
  const note=document.createElement('small');
  const credit='© OpenStreetMap contributors · 2026-12-11｜僅比對平面位置，非實測高度或導航。';
@@ -91,12 +139,18 @@ export function mountComparison({visitor,panel,scene,host,geo,heightAt,focus,ove
  select.onchange=()=>{
   const value=select.value;
   if(value&&!canFocus()){select.value=active;return;}
+  delete host.dataset.stationPlan;
   clear();active=value;host.dataset.sourceView=value;
   detail=null;legend.hidden=true;group.visible=true;note.textContent=credit;
   if(!value)return;
   if(value.startsWith('n3-')&&Object.hasOwn(crossings,value.slice(3))){
    detail=crossingView(value.slice(3));
    note.textContent='藍 國3（國土測繪中心），其餘依畫面圖例。'+credit;
+   return;
+  }
+  if(stations.has(value)){
+   detail=stationView(stations.get(value));
+   note.textContent='側移量依模型避讓軌道後的位置計算。'+credit;
    return;
   }
   const site=baySites.find(s=>String(s.id)===value);

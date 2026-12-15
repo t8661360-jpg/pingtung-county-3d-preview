@@ -417,6 +417,23 @@ try{
     await checkRenderedMap(shot,key);
     await page.locator('#play-tools > summary').click();
    }
+   for(const key of ["plan-station-530977645","plan-station-1436786010","plan-station-530977654","plan-station-530977657","plan-station-564743107"]){
+    assert.ok(values.includes(key),key);
+    await sourceSelect.evaluate(el=>{for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;});
+    const prior=await viewRevision();
+    await sourceSelect.selectOption(key);
+    await waitView(prior);
+    const plan=await page.locator('#world').evaluate(e=>JSON.parse(e.dataset.stationPlan));
+    assert.equal(key,'plan-station-'+plan.parts[0][0]);
+    assert.ok(Number.isFinite(plan.maxError)&&plan.maxError<1e-9);
+    console.log('station-plan',label,JSON.stringify(plan));
+    const legend=page.locator('#n3-crossing-legend');
+    assert.ok(await legend.isVisible());
+    assert.match(await legend.innerText(),/最大側移 [0-9]+\.[0-9]{3} 模型單位/);
+    const shot=await page.screenshot({path:'audit-output/screens/'+label+'-'+key+'.png',timeout:30000});
+    await checkRenderedMap(shot,key);
+    await page.locator('#play-tools > summary').click();
+   }
    await sourceSelect.selectOption('');
    assert.ok(await page.locator('#n3-crossing-legend').isHidden());
    const beforeDeck=await viewRevision();
