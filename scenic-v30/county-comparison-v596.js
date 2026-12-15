@@ -111,7 +111,8 @@ export function mountComparison({visitor,stationSites,clearPlatforms,stationMode
   const building=entries.some(e=>e.fit.kind==='building');
   legend.replaceChildren(site.station+'站 · 最大側移 '+shift.toFixed(3)+' 模型單位',document.createElement('br'),
    '紅 原始輪廓 · 藍 模型月台'+(building?' · 紫 模型站房':' · 缺站房輪廓'));
-  legend.append(document.createElement('br'),'重合時顯示模型色 · 高度示意');
+  const offsets=entries.map(({fit})=>(fit.kind==='building'?'站房':fit.name)+' '+(fit.shift>0?'+':'')+fit.shift.toFixed(3));
+  legend.append(document.createElement('br'),offsets.join(' ｜ '),document.createElement('br'),'正負為月台法線兩側 · 高度示意');
   focus(center,title,1);
   return {title,span:radius*3.5,y};
  }

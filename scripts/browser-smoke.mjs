@@ -426,12 +426,27 @@ try{
     const plan=await page.locator('#world').evaluate(e=>JSON.parse(e.dataset.stationPlan));
     assert.equal(key,'plan-station-'+plan.parts[0][0]);
     assert.ok(Number.isFinite(plan.maxError)&&plan.maxError<1e-9);
+    const caption=await legend.innerText();
+    for(const [,shift] of plan.parts)assert.ok(caption.includes((shift>0?'+':'')+shift.toFixed(3)));
     console.log('station-plan',label,JSON.stringify(plan));
     const legend=page.locator('#n3-crossing-legend');
     assert.ok(await legend.isVisible());
     assert.match(await legend.innerText(),/最大側移 [0-9]+\.[0-9]{3} 模型單位/);
     const shot=await page.screenshot({path:'audit-output/screens/'+label+'-'+key+'.png',timeout:30000});
     await checkRenderedMap(shot,key);
+    // Small, map-only previews for manual review without the full PNG archive.
+    const preview=await page.evaluate(async data=>{
+     const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+     const r=document.querySelector('#world > canvas').getBoundingClientRect();
+     const x=Math.max(0,r.left),y=Math.max(0,r.top);
+     const w=Math.min(innerWidth,r.right)-x,h=Math.min(innerHeight,r.bottom)-y;
+     const scale=Math.min(520/w,490/h),canvas=document.createElement('canvas');
+     canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+     const sx=img.width/innerWidth,sy=img.height/innerHeight;
+     canvas.getContext('2d').drawImage(img,x*sx,y*sy,w*sx,h*sy,0,0,canvas.width,canvas.height);
+     return canvas.toDataURL('image/jpeg',.83).split(',')[1];
+    },shot.toString('base64'));
+    for(let i=0;i<preview.length;i+=3000)console.log('plan-jpeg',key,i,preview.slice(i,i+3000));
     await page.locator('#play-tools > summary').click();
    }
    await sourceSelect.selectOption('');
