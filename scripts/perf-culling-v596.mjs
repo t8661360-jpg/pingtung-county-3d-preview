@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {assertSameScenePhase} from './qa-simulation-clock-v596.mjs';
 
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const hash=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
@@ -36,6 +37,7 @@ export function assertDiagnosticAlignment(timing,diagnostic){
  assert.equal(diagnostic.profileEnabled,true,'diagnostic profile was not enabled');
  for(const key of ['variant','device','view','sha'])assert.equal(diagnostic[key],timing[key],'diagnostic identity mismatch: '+key);
  assert.deepEqual(diagnostic.renderer,timing.renderer,'diagnostic renderer mismatch');
+ assertSameScenePhase(timing,diagnostic);
  const reference=timing.frames.at(-1);
  for(const frame of diagnostic.frames){
   assert.equal(frame.focus,reference.focus);assert.equal(frame.position,reference.position);

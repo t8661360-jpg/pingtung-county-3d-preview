@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import {BASELINE_SHA,GEOGRAPHY_KEYS,validateGeographyManifest,verifyGeographySources,compareGeography} from './perf-geography-v596.mjs';
 import {assertDiagnosticAlignment,comparePassEvidence,validateInstanceCullPair} from './perf-culling-v596.mjs';
 import {captureRenderCost} from './qa-render-cost-v596.mjs';
+import {SCENE_CLOCK_SETTINGS,installFixedSceneClock,trainPhaseReceipt,validateSceneClockFrames,assertSameScenePhase} from './qa-simulation-clock-v596.mjs';
 
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
 const output=resolve(process.env.PERF_OUTPUT||'perf-recovery-output');
@@ -53,8 +54,13 @@ const orderedViews=device=>{
 };
 result.settings.viewOrder=Object.fromEntries(devices.map(device=>[device.name,orderedViews(device).map(view=>view[0])]));
 result.settings.executionOrder=[];
+result.settings.sceneClock=SCENE_CLOCK_SETTINGS;
+result.benchmarkStimulus='Fixed animation phase at simulation time 0; native RAF scheduling and performance.now/Date.now remain unchanged. Static-scene render comparison, not complete dynamic gameplay performance.';
 const phaseUrl=(variant,profile)=>{const url=new URL(variant.url);url.searchParams.set('mode','qa');url.searchParams.set('perfOptimize','1');url.searchParams.set('perfProfile',profile?'1':'0');if(variant.change!==null)url.searchParams.set(changeParameter,variant.change);else url.searchParams.delete(changeParameter);return url;};
-const readFrame=world=>world.evaluate(e=>({perf:JSON.parse(e.dataset.renderPerformance),focus:e.dataset.cameraFocus,position:e.dataset.cameraPosition,profile:JSON.parse(e.dataset.renderLayerProfile||'null')}));
+const readFrame=async world=>{
+ const frame=await world.evaluate(e=>({perf:JSON.parse(e.dataset.renderPerformance),focus:e.dataset.cameraFocus,position:e.dataset.cameraPosition,profile:JSON.parse(e.dataset.renderLayerProfile||'null'),sceneClock:globalThis.__countyBenchmarkSceneClock?.snapshot()??null,trainPhase:{station:e.dataset.v541TrainStation??null,next:e.dataset.v541TrainNext??null,railTrainContact:e.dataset.railTrainContact??null}}));
+ frame.trainPhase=trainPhaseReceipt(frame.trainPhase);return frame;
+};
 async function resetAndWait(page,minimum){
  await page.locator('#county-qa-isolation [data-tier="LOW_MOBILE"]').evaluate(button=>{button.click();delete document.querySelector('#world').dataset.renderPerformance;});
  await page.waitForFunction(min=>{const p=JSON.parse(document.querySelector('#world')?.dataset.renderPerformance||'null');return p?.samples>=min&&p.manual&&p.reason==='qa-manual'&&p.tier==='LOW_MOBILE'&&p.scene==='county'&&p.context==='active';},minimum,{timeout:360000});
@@ -71,7 +77,7 @@ async function collectFrames(page,world,minimum,{profile}){
   else assert.equal(frame.profile,null,'layer profiling contaminated an official timing context');
   frames.push(frame);
  }
- return frames;
+ validateSceneClockFrames(frames);return frames;
 }
 async function focus(page,world,id){
  if(!id)return;
@@ -92,6 +98,7 @@ async function screenshot(page,path){
 let browser;
 async function runContext(device,variant,{diagnostic}){
  const context=await browser.newContext({viewport:device.viewport,hasTouch:device.mobile,isMobile:device.mobile,deviceScaleFactor:1,reducedMotion:'reduce'});
+ await context.addInitScript(installFixedSceneClock);
  const page=await context.newPage(),errors=[],httpErrors=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  page.on('response',r=>{if(r.status()>=400&&!/favicon\.ico(?:\?|$)/.test(r.url()))httpErrors.push({url:r.url(),status:r.status()});});
@@ -154,7 +161,9 @@ try{
   for(const referenceName of ['baseline','control']){
    const reference=find(result.samples,referenceName),referenceDiagnostic=find(result.diagnostics,referenceName),kind=referenceName==='control'?'optimization-on-vs-off':'new-vs-published';
    if(!reference||!optimized||!referenceDiagnostic||!optimizedDiagnostic){result.failures.push({device:device.name,view,comparison:referenceName,error:'missing timing/diagnostic pair'});continue;}
-   const comparable=reference.frames.every((f,i)=>{const c=optimized.frames[i];return f.focus===c.focus&&f.position===c.position&&f.perf.viewportDpr===c.perf.viewportDpr&&f.perf.tier===c.perf.tier;})&&JSON.stringify(reference.renderer)===JSON.stringify(optimized.renderer)&&reference.pixels.width===optimized.pixels.width&&reference.pixels.height===optimized.pixels.height;
+   let scenePhaseComparable=true;
+   try{assertSameScenePhase(reference,optimized);}catch(error){scenePhaseComparable=false;result.failures.push({device:device.name,view,kind,stage:'simulation-phase',error:String(error)});}
+   const comparable=scenePhaseComparable&&reference.frames.every((f,i)=>{const c=optimized.frames[i];return f.focus===c.focus&&f.position===c.position&&f.perf.viewportDpr===c.perf.viewportDpr&&f.perf.tier===c.perf.tier;})&&JSON.stringify(reference.renderer)===JSON.stringify(optimized.renderer)&&reference.pixels.width===optimized.pixels.width&&reference.pixels.height===optimized.pixels.height;
    let geography={accepted:false,unchanged:false},passEvidence=null;
    try{geography=compareGeography(reference.geography,optimized.geography,{kind,manifest:geographyManifest});}
    catch(error){result.failures.push({device:device.name,view,kind,stage:'geography',error:String(error)});}
