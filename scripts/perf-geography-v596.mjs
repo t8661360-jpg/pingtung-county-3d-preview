@@ -3,6 +3,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {resolve,relative,isAbsolute} from 'node:path';
+import {STATION_ROAD_KEYS,STATION_ROAD_FINGERPRINTS,validateStationRoadReceipts} from './station-road-geography-v596.mjs';
 
 export const GEOGRAPHY_KEYS=['stationGroundAudit','sourceRoadGapLedger','venueLayouts','harborSourceBuildings','mappedPonds','lighthousePlacement','national3Ground'];
 export const ALLOWED_POND_IDS=[642360512,998666051,998666055,998669210,998669234];
@@ -14,7 +15,15 @@ const decode=value=>typeof value==='string'?JSON.parse(value):value;
 export function validateGeographyManifest(manifest){
  assert.equal(manifest?.schema,'v596-geography-change-1','unexpected geography manifest schema');
  assert.equal(manifest.baselineSha,BASELINE_SHA,'geography manifest must pin the measured 9a baseline');
- assert.deepEqual(Object.keys(manifest.keys??{}),['mappedPonds'],'only the explicit mappedPonds change is authorized');
+ const keys=Object.keys(manifest.keys??{}),combined=keys.some(key=>STATION_ROAD_KEYS.includes(key));
+ assert.deepEqual([...keys].sort(),(combined?[...STATION_ROAD_KEYS,'mappedPonds']:['mappedPonds']).sort(),'only the explicit complete pond or combined station/road changes are authorized');
+ if(combined){
+  validateStationRoadReceipts(manifest.keys);
+  assert.equal(manifest.stationRoadEvidence?.schema,'v596-exact-station-road-change-1');
+  assert.equal(manifest.stationRoadEvidence.baseline.candidateSha,BASELINE_SHA,'station receipts must use the published 9a baseline');
+  assert.equal(manifest.stationRoadEvidence.priorCandidate.candidateSha,'1e25f3d57aac2f0336533368307e351afa4b4d3a');
+  assert.deepEqual(manifest.stationRoadEvidence.receiptSha256,STATION_ROAD_FINGERPRINTS);
+ }
  assert.deepEqual(sorted(manifest.allowedChangedSourceIds??[]),ALLOWED_POND_IDS,'only the five reviewed source ponds may change');
  assert.deepEqual(sorted(manifest.expectedRecoveredIds??[]),RECOVERED_POND_IDS,'only the two demonstrated recoveries may be claimed');
  const changedIds=manifest.changedSourceIds??[];
@@ -71,14 +80,15 @@ export function compareGeography(reference,candidate,{kind,manifest=null}={}){
  const changedKeys=GEOGRAPHY_KEYS.filter(key=>!isDeepStrictEqual(decode(reference[key]),decode(candidate[key])));
  if(kind==='new-vs-published'&&manifest){
   validateGeographyManifest(manifest);
-  assert.deepEqual(decode(reference.mappedPonds),manifest.keys.mappedPonds.before,'baseline pond receipt does not match the complete manifest');
-  assert.deepEqual(decode(candidate.mappedPonds),manifest.keys.mappedPonds.after,'candidate pond receipt does not match the complete manifest');
+  for(const [key,receipts] of Object.entries(manifest.keys)){
+   const label=key==='mappedPonds'?'pond':key;
+   assert.deepEqual(decode(reference[key]),receipts.before,'baseline '+label+' receipt does not match the complete manifest');
+   assert.deepEqual(decode(candidate[key]),receipts.after,'candidate '+label+' receipt does not match the complete manifest');
+  }
  }
  if(changedKeys.length===0)return {unchanged:true,accepted:true,changedKeys:[],manifestApplied:false};
  assert.equal(kind,'new-vs-published','same-candidate optimization may not change geography');
  validateGeographyManifest(manifest);
- assert.deepEqual(changedKeys,['mappedPonds'],'unmanifested geography field changed');
- assert.deepEqual(decode(reference.mappedPonds),manifest.keys.mappedPonds.before,'baseline pond receipt does not match the complete manifest');
- assert.deepEqual(decode(candidate.mappedPonds),manifest.keys.mappedPonds.after,'candidate pond receipt does not match the complete manifest');
+ assert.deepEqual(changedKeys,GEOGRAPHY_KEYS.filter(key=>Object.hasOwn(manifest.keys,key)),'unmanifested geography field changed');
  return {unchanged:false,accepted:true,changedKeys,manifestApplied:true,changedSourceIds:[...manifest.changedSourceIds]};
 }

@@ -202,7 +202,7 @@ jobs:
           PERF_OUTPUT: perf-recovery-output
           PERF_DEVICE: ${{ matrix.device }}
           PERF_CHANGE_PARAM: perfInstanceCull
-          PERF_GEOGRAPHY_MANIFEST: audit/v596-pond-road-geography-change.json
+          PERF_GEOGRAPHY_MANIFEST: audit/v596-combined-geography-change.json
         run: |
           python3 -m http.server 8766 --bind 127.0.0.1 --directory .qa-baseline > /tmp/pingtung-baseline-http.log 2>&1 &
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/pingtung-candidate-http.log 2>&1 &

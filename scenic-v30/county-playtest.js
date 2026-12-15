@@ -1039,7 +1039,8 @@ try{
  const centers=Object.fromEntries(VENUE_PINS.map(([town,lon,lat])=>[ids[town],[town,...geo(lon,lat)]]));
  centers.xiaoliuqiu=['T22',...geo(120.374,22.339)];
  const bayTrigger=bay&&{point:bay,radius:3.0};
- const reserved=[zhOld&&{point:[zhOld.x,zhOld.z],radius:zhOld.radius},{point:[northStation.x,northStation.z],radius:3.7},{point:[northStation.chao.x,northStation.chao.z],radius:3.9},wanluanGate&&{point:wanluanGate,radius:2.5},villagePos&&{point:villagePos,radius:3.8},gatePos&&{point:gatePos,radius:3},towerPos&&{point:towerPos,radius:2.4*towerScale},bayTrigger].filter(Boolean);
+ const stationSite={point:[northStation.x,northStation.z],radius:3.7};
+ const reserved=[zhOld&&{point:[zhOld.x,zhOld.z],radius:zhOld.radius},stationSite,{point:[northStation.chao.x,northStation.chao.z],radius:3.9},wanluanGate&&{point:wanluanGate,radius:2.5},villagePos&&{point:villagePos,radius:3.8},gatePos&&{point:gatePos,radius:3},towerPos&&{point:towerPos,radius:2.4*towerScale},bayTrigger].filter(Boolean);
  for(const p of clearPlatforms)reserved.push({point:p.position,radius:p.radius??Math.hypot(p.length,p.width)*.5});
  if(fangliao)reserved.push(fangliao.reserved);
  if(landPilot)reserved.push({point:fangshanPortal.point,radius:4.55});
@@ -1166,11 +1167,14 @@ try{
  const sourceClear=(x,z,r,sites=reserved,buildings=buildingRoadClearance)=>landAt(x,z)==='main'&&!plotWet(x,z)&&!hydroCorridors.some(c=>c(x,z,r))&&existingRoadClear([x,z],r)&&originalArt.footprints.every(f=>!buildings.blocks(f,x,z,r))&&sites.every(f=>!buildings.blocks(f,x,z,r));
  const sourceClearanceClasses=(x,z,r,sites=reserved)=>{const reasons=[];if(landAt(x,z)!=='main'||plotWet(x,z))reasons.push('water-or-outside-land');if(hydroCorridors.some(c=>c(x,z,r)))reasons.push('river-corridor');if(!existingRoadClear([x,z],r))reasons.push('existing-road-or-rail');if(originalArt.footprints.some(f=>buildingRoadClearance.blocks(f,x,z,r)))reasons.push('existing-object');if(sites.some(f=>buildingRoadClearance.blocks(f,x,z,r)))reasons.push('reserved-site');return reasons;};
  const roadDefaults={heightAt,refineClearance:3,onPlan:p=>roadPlans.push(p),classifyClearance:sourceClearanceClasses,clear:sourceClear,clearPolygon:buildingPolygonClear,classifyPolygon:buildingRoadClearance.polygonReasons};
- const pt27Checks=sourceBuildingRoadClearance(harborSource.footprints,reserved,frontages.margins);
+ // Limit the tighter station envelope to Highway 27, including its gap diagnostics.
+ const pt27Sites=reserved.map(site=>site===stationSite?{...site,radius:1.20}:site);
+ const pt27Checks=sourceBuildingRoadClearance(harborSource.footprints,pt27Sites,frontages.margins);
  const liucuoPlan=liucuo(geo,referencePaths.find(w=>w.route===27).points,frontages.widthAt);
  let liucuoDeck=null;
  const pt27Options={...roadDefaults,onPlan:p=>{liucuoDeck=liucuoPlan?.split(p.result);roadPlans.push(p);},
-  widthAt:liucuoPlan?.widthAt??frontages.widthAt,liftAt:frontages.liftAt,clear:(x,z,r)=>sourceClear(x,z,r,reserved,pt27Checks),
+  widthAt:liucuoPlan?.widthAt??frontages.widthAt,liftAt:frontages.liftAt,clear:(x,z,r)=>sourceClear(x,z,r,pt27Sites,pt27Checks),
+  classifyClearance:(x,z,r)=>sourceClearanceClasses(x,z,r,pt27Sites),
   clearPolygon:p=>!pt27Checks.polygonReasons(p).length,classifyPolygon:pt27Checks.polygonReasons,onSurface:frontages.inspect};
  const sourceRoadStats=mountSourceRoads(sc,[...referencePaths,...hengchunSurfaces],{...roadDefaults,forWay:name=>name==='台27線'?pt27Options:roadDefaults});
  host.dataset.pt27Frontages=JSON.stringify(frontages.receipt());

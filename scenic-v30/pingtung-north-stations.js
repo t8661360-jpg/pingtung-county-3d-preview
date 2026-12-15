@@ -9,11 +9,13 @@ export function addPingtungNorthStations(scene,profile){
  const paint={stone:material('#d6cbb6'),dark:material('#7d8b87'),glass:material('#8bbcb7'),roof:material('#93b7b4'),trim:material('#e5d6bd'),floor:material('#be9f72'),wood:material('#9b765d')};
  for(const [name,loc,isCity] of names){
   const group=new T.Group();group.position.set(loc.x,0,loc.z);group.rotation.y=loc.heading;scene.add(group);
-  const b=(x,y,z,w,h,d,mat)=>{const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),paint[mat]);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;};
+  // Model fit within the mapped elevated section. Keep vertical rail datum unchanged.
+  const across=isCity?.32:1,along=isCity?.27:1;
+  const b=(x,y,z,w,h,d,mat)=>{const mesh=new T.Mesh(new T.BoxGeometry(w*across,h,d*along),paint[mat]);mesh.position.set(x*across,y,z*along);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;};
   const level=loc.rise,junction=name==='潮州',span=junction?5.10:isCity?5.35:2.5;
-  const support=(kind,x,y,z,w,h,l,material)=>{const m=b(x,y,z,w,h,l,material);supportPads.push(stationPad({name,kind,origin:[loc.x,loc.z],heading:loc.heading,x,z,width:w,length:l,bottom:y-h/2,top:y+h/2}));return m;};
+  const support=(kind,x,y,z,w,h,l,material)=>{const m=b(x,y,z,w,h,l,material);supportPads.push(stationPad({name,kind,origin:[loc.x,loc.z],heading:loc.heading,x:x*across,z:z*along,width:w*across,length:l*along,bottom:y-h/2,top:y+h/2}));return m;};
   // Ground-level foyer and separated long raised platforms; keep the center train corridor unobstructed.
-  support('ground-foyer',-1.22,.11,0,isCity?2.14:1.18,.22,span+.38,'stone');
+  support('ground-foyer',isCity?-1.44:-1.22,.11,0,isCity?2.14:1.18,.22,span+.38,'stone');
   if(junction){
    // Three raised island platforms with a spacious ground level, based on TRA's station material.
    for(const dx of [-1.88,-.88,1.01]){
@@ -31,20 +33,21 @@ export function addPingtungNorthStations(scene,profile){
    // Broad, translucent roof strips with the railway ventilation slot left open.
    for(const side of [-1,1])for(let j=0;j<8;j++){
     const z=-2.32+j*.675;
-    const roof=b(side*1.14,level+1.12,z,1.71,.095,.667,j%3===0?'glass':'roof');
-    roof.rotation.z=side*.13;roof.position.y+=j%2?.024:0;
+    const roof=b(side*1.14,level+.55,z,1.71,.05,.677,j%3===0?'glass':'roof');
+    roof.rotation.z=side*.13;roof.position.y+=j%2?.008:0;
    }
   }
   for(const side of (junction?[]:isCity?[-1,1]:[-1])){
    b(side*1.01,level+.15,0,1.02,.24,span,'floor');
    b(side*.55,level+.283,0,.075,.025,span,'trim');
-   for(const z of [-.37*span,0,.37*span]){support('ground-column',side*1.46,(level+.68)/2,z,.12,level+.70,.11,'dark');}
+   const columnTop=level+(isCity?.56:.69);
+   for(const z of [-.37*span,0,.37*span]){support('ground-column',side*1.46,(columnTop-.01)/2,z,.12,columnTop+.01,.11,'dark');}
    if(!isCity)b(side*1.03,level+.83,0,1.17,.12,span*.88,name==='六塊厝'?'wood':'roof');
   }
   const ink=document.createElement('canvas');ink.width=384;ink.height=130;const ctx=ink.getContext('2d');ctx.fillStyle='#295e59';ctx.fillRect(0,0,384,130);
   ctx.fillStyle='#fff2d4';ctx.textBaseline='middle';ctx.textAlign='center';ctx.font='700 58px sans-serif';ctx.fillText(name+'站',192,65);
   const label=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(ink),depthWrite:false}));
-  label.position.set(junction?-2.16:-1.28,level+(isCity||junction?1.94:1.30),0);label.scale.set(isCity?1.75:1.30,isCity?.57:.42,1);group.add(label);
+  label.position.set(junction?-2.16:-1.28*across,level+(isCity?.98:junction?1.94:1.30),0);label.scale.set(isCity?.86:1.30,isCity?.29:.42,1);group.add(label);
  }
  return {supportPads,x:prominent.x,z:prominent.z,rise:prominent.rise,chao:{x:chao.x,z:chao.z,rise:chao.rise}};
 }
