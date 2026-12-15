@@ -2,13 +2,13 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
+  "candidate_sha": "ab9e0dc305c1a4ff80ca66d1ee7773b20ba686b7",
   "baseline_sha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
-  "runtime_tree_sha": "07eba64178d7b43ff37cdaa470ede2dc105119f7",
-  "ci_run_id": 49554761431,
-  "ci_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49554761431",
+  "runtime_tree_sha": "96db1e4cc22537502b8f462c90297108a94a13e6",
+  "ci_run_id": 49577652674,
+  "ci_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49577652674",
   "regression": {
-    "passed": 493,
+    "passed": 494,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -33,44 +33,44 @@
         "device": "desktop",
         "kind": "new-vs-published",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7264278153183076,
-        "p95FrameTimeRatioMedian": 0.7254525507405549,
-        "averageFrameTimeIncreased": 0,
+        "averageFrameTimeRatioMedian": 0.738757743127235,
+        "p95FrameTimeRatioMedian": 0.7287041068061446,
+        "averageFrameTimeIncreased": 1,
         "p95FrameTimeIncreased": 2,
-        "bothIncreased": 0
+        "bothIncreased": 1
       },
       {
         "device": "desktop",
         "kind": "optimization-on-vs-off",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7218654706356095,
-        "p95FrameTimeRatioMedian": 0.6950770916491551,
-        "averageFrameTimeIncreased": 0,
+        "averageFrameTimeRatioMedian": 0.7457326462721005,
+        "p95FrameTimeRatioMedian": 0.7263325377886116,
+        "averageFrameTimeIncreased": 1,
         "p95FrameTimeIncreased": 1,
-        "bothIncreased": 0
+        "bothIncreased": 1
       },
       {
         "device": "mobile-viewport",
         "kind": "new-vs-published",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7470269793928308,
-        "p95FrameTimeRatioMedian": 0.7582322357019446,
+        "averageFrameTimeRatioMedian": 0.75214650676874,
+        "p95FrameTimeRatioMedian": 1.089377068913575,
         "averageFrameTimeIncreased": 0,
-        "p95FrameTimeIncreased": 2,
+        "p95FrameTimeIncreased": 4,
         "bothIncreased": 0
       },
       {
         "device": "mobile-viewport",
         "kind": "optimization-on-vs-off",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7548418297241898,
-        "p95FrameTimeRatioMedian": 0.7542019824738078,
-        "averageFrameTimeIncreased": 1,
-        "p95FrameTimeIncreased": 2,
-        "bothIncreased": 1
+        "averageFrameTimeRatioMedian": 0.7222451006516303,
+        "p95FrameTimeRatioMedian": 0.7040358744395427,
+        "averageFrameTimeIncreased": 0,
+        "p95FrameTimeIncreased": 1,
+        "bothIncreased": 0
       }
     ],
-    "artifact_id": 16893161851
+    "artifact_id": 16903140678
   },
   "browser_verification": "CI accepted 88 desktop and 121 mobile viewport PNGs. Manually reviewed ten station JPEG previews from those screenshots. Full archives not independently decoded.",
   "live_browser_limit": "Public WebGL and physical phones unverified at packaging.",
@@ -85,9 +85,9 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "change_report": "./audit/v596-station-plans-published.md",
-  "evidence_summary": "./audit/v596-station-plans-evidence.json",
-  "note": "Five station plan comparisons, nine platforms and three buildings. No changes to track or station positions. Fixed-phase performance baseline 9a64af3.",
-  "browser_artifact_id": 16886268910,
-  "merged_ci_run_id": 49564061312
+  "change_report": "./audit/v596-station-fit-published.md",
+  "evidence_summary": "./audit/v596-station-fit-evidence.json",
+  "note": "Refined 11 platform or station offsets at five stations. OSM outlines preserved. Heights remain illustrative. Performance baseline 9a64af3.",
+  "browser_artifact_id": 16899073697,
+  "merged_ci_run_id": 49587838359
 }
