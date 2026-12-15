@@ -2,13 +2,13 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "f1217c58fa8e904329ca5dcd48350c12750b1bdd",
+  "candidate_sha": "dbf699d29fdadc5222ad8eeb2bc9e1437b5a8558",
   "baseline_sha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
-  "runtime_tree_sha": "9457fa0559b2d32f5beb0bf08c22598d26c6a68e",
-  "ci_run_id": 49469141877,
-  "ci_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49469141877",
+  "runtime_tree_sha": "cc10992f70f536b1b104f9e7e08cf4785d28d51c",
+  "ci_run_id": 49522561999,
+  "ci_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49522561999",
   "regression": {
-    "passed": 485,
+    "passed": 493,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -33,18 +33,18 @@
         "device": "desktop",
         "kind": "new-vs-published",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7319889409609021,
-        "p95FrameTimeRatioMedian": 0.84598508117601,
-        "averageFrameTimeIncreased": 1,
-        "p95FrameTimeIncreased": 1,
+        "averageFrameTimeRatioMedian": 0.7194660744120677,
+        "p95FrameTimeRatioMedian": 0.6115225496706,
+        "averageFrameTimeIncreased": 0,
+        "p95FrameTimeIncreased": 0,
         "bothIncreased": 0
       },
       {
         "device": "desktop",
         "kind": "optimization-on-vs-off",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7406545633931659,
-        "p95FrameTimeRatioMedian": 0.9177955093712722,
+        "averageFrameTimeRatioMedian": 0.7146921646982849,
+        "p95FrameTimeRatioMedian": 0.7140012575980715,
         "averageFrameTimeIncreased": 0,
         "p95FrameTimeIncreased": 2,
         "bothIncreased": 0
@@ -53,26 +53,26 @@
         "device": "mobile-viewport",
         "kind": "new-vs-published",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7456067147052666,
-        "p95FrameTimeRatioMedian": 0.740139616056009,
-        "averageFrameTimeIncreased": 1,
-        "p95FrameTimeIncreased": 2,
-        "bothIncreased": 1
+        "averageFrameTimeRatioMedian": 0.7550977736903725,
+        "p95FrameTimeRatioMedian": 1.0019650429206983,
+        "averageFrameTimeIncreased": 0,
+        "p95FrameTimeIncreased": 4,
+        "bothIncreased": 0
       },
       {
         "device": "mobile-viewport",
         "kind": "optimization-on-vs-off",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7475177670120033,
-        "p95FrameTimeRatioMedian": 1.0224820143886206,
-        "averageFrameTimeIncreased": 1,
-        "p95FrameTimeIncreased": 4,
-        "bothIncreased": 1
+        "averageFrameTimeRatioMedian": 0.7506377727226692,
+        "p95FrameTimeRatioMedian": 0.727658971817113,
+        "averageFrameTimeIncreased": 0,
+        "p95FrameTimeIncreased": 1,
+        "bothIncreased": 0
       }
     ],
-    "artifact_id": 16848730280
+    "artifact_id": 16872611697
   },
-  "browser_verification": "189 PNGs decoded, mobile and desktop resize probes passed, Chromium 141.0.7390.37 SwiftShader.",
+  "browser_verification": "CI accepted 83 desktop + 116 mobile PNGs. Independently decoded 116 mobile PNGs. Separately checked six local scenes per viewport in Chromium 156 SwiftShader.",
   "live_browser_limit": "No physical phone verification",
   "known_issues": [
     "30 of 249 mapped pond polygons unresolved",
@@ -85,8 +85,8 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "change_report": "./audit/v596-bay-contact-published.md",
-  "evidence_summary": "./audit/v596-bay-contact-evidence.json",
-  "note": "Traveler contact on triangulated Dapeng Bay bridge deck, four approach seams checked. Heights illustrative. Fixed-phase comparison against 9a64af3, not the preceding public build.",
-  "browser_artifact_id": 16847320925
+  "change_report": "./audit/v596-n3-crossings-published.md",
+  "evidence_summary": "./audit/v596-n3-crossings-evidence.json",
+  "note": "Five optional N3 plan views with 15 crossings. Unknown structure types preserved. Fixed-phase comparison against 9a64af3, not the preceding public build.",
+  "browser_artifact_id": 16870178784
 }

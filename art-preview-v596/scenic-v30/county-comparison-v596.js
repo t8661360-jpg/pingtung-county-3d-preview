@@ -1,3 +1,5 @@
+import {crossings} from './n3-crossings-v596.js';
+import {NATIONAL3_EDGES} from './national3-source-v552.js';
 import * as T from 'three';
 import {sourceLayers,baySites} from './county-osm-v596.js';
 
@@ -16,15 +18,67 @@ export function mountComparison({visitor,panel,scene,host,geo,heightAt,focus,ove
   highway:['藍 國道3號・綠 台88線・橙 橋梁',['n3','t88']],
   water:['藍 海岸・綠 河川',['shore','river']]
  };
+ const legend=document.createElement('div');
+ legend.id='n3-crossing-legend';
+ legend.style.cssText='position:absolute;top:52px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:#fff9e9f2;color:#1d453b;font:600 13px/1.55 sans-serif;text-align:center;border-radius:9px;padding:6px 11px;box-shadow:0 2px 8px #18383633;pointer-events:none;z-index:3';
+ legend.hidden=true;
+ host.append(legend);
+ const titles={east:'斜張橋東側・三條地方道路',drain:'九如・排水涵管',rail:'林邊・屏東線雙軌與地方道路',ping19:'屏19・德新路',wukui:'五魁橋・東港溪'};
+ function crossingView(key){
+  const data=crossings[key],points=data.hits.map(r=>geo(...r.ll));
+  const center=[0,1].map(k=>points.reduce((s,p)=>s+p[k],0)/points.length);
+  const y=heightAt(...center)+.025;
+  const vertices=[],colors=[];
+  function segment(a,b,color){
+   vertices.push(a[0],y,a[1],b[0],y,b[1]);
+   const rgb=new T.Color(color).toArray();
+   colors.push(...rgb,...rgb);
+  }
+  function trace(line,color){
+   const path=line.map(ll=>geo(...ll));
+   for(let i=1;i<path.length;i++)segment(path[i-1],path[i],color);
+  }
+  for(const id of data.edges)trace(NATIONAL3_EDGES.find(e=>e.sourceId===id).points,0x104ab9);
+  for(const way of data.ways)trace(way.points,way.tags.ref==='屏75'?0x8838c7:way.tags.waterway?0x008a91:way.tags.railway?0x7e238f:0xb63711);
+  const radius=key==='wukui'?.025:key==='east'?.014:.005;
+  for(const p of points){
+   const ring=t=>[p[0]+radius*Math.cos(t),p[1]+radius*Math.sin(t)];
+   for(let j=0;j<24;j++)segment(ring(j*Math.PI/12),ring((j+1)*Math.PI/12),0x912645);
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  const lines=new T.LineSegments(g,new T.LineBasicMaterial({vertexColors:true,depthTest:false,depthWrite:false,transparent:true}));
+  lines.renderOrder=110;group.add(lines);
+  const title=titles[key]+'｜平面交點 '+points.length+' 處・高程待核';
+  const span=key==='wukui'?3.8:key==='east'?2.25:key==='ping19'?.86:.52;
+  legend.replaceChildren(document.createTextNode(titles[key]+' · '+points.length+' 處平面交點'),document.createElement('br'));
+  const symbols=[['國3','#104ab9']];
+  if(key==='drain')symbols.push(['涵管','#007276']);
+  else if(key==='wukui')symbols.push(['縣189','#b63711'],['屏75','#8838c7'],['東港溪','#007276']);
+  else symbols.push([key==='ping19'?'屏19':'地方道路','#b63711']);
+  if(key==='rail')symbols.push(['鐵路','#7e238f']);
+  for(const [label,color] of symbols){
+   const item=document.createElement('span');
+   item.style.color=color;item.textContent=' ━ '+label+' ';
+   legend.append(item);
+  }
+  legend.append(' · 高程待核');
+  if(key==='wukui')legend.append(document.createElement('br'),'OSM 標記國3在五魁橋上方');
+  focus(center,title,1);
+  return {title,span,y};
+ }
  const select=document.createElement('select');
  select.id='county-source-view';
  select.style.cssText='max-width:100%;width:100%;min-width:0';
  select.setAttribute('aria-label','圖資比對與大鵬灣景點');
  select.add(new Option('關閉圖資比對｜選擇圖層或景點',''));
  for(const [id,[label]] of Object.entries(modes))select.add(new Option(label,id));
+ for(const [key,title] of Object.entries(titles))select.add(new Option('國3比對・'+title,'n3-'+key));
  for(const site of baySites)select.add(new Option('大鵬灣・'+site.name,String(site.id)));
  const note=document.createElement('small');
- note.textContent='© OpenStreetMap contributors · 2026-12-11｜僅比對平面位置，非實測高度或導航。';
+ const credit='© OpenStreetMap contributors · 2026-12-11｜僅比對平面位置，非實測高度或導航。';
+ note.textContent=credit;
  panel.prepend(select,note);
  const group=new T.Group();
  group.name='OSM 平面比對（不參與接地或碰撞）';
@@ -33,12 +87,18 @@ export function mountComparison({visitor,panel,scene,host,geo,heightAt,focus,ove
   for(const mesh of group.children){mesh.geometry.dispose();mesh.material.dispose();}
   group.clear();
  }
- let active='';
+ let active='',detail=null;
  select.onchange=()=>{
   const value=select.value;
   if(value&&!canFocus()){select.value=active;return;}
   clear();active=value;host.dataset.sourceView=value;
+  detail=null;legend.hidden=true;group.visible=true;note.textContent=credit;
   if(!value)return;
+  if(value.startsWith('n3-')&&Object.hasOwn(crossings,value.slice(3))){
+   detail=crossingView(value.slice(3));
+   note.textContent='藍 國3（國土測繪中心），其餘依畫面圖例。'+credit;
+   return;
+  }
   const site=baySites.find(s=>String(s.id)===value);
   if(site?.id===641918269&&visitor){
    focus(geo(...site.point),'青洲遊客中心｜來源輪廓・立面示意',.68);
@@ -70,5 +130,12 @@ export function mountComparison({visitor,panel,scene,host,geo,heightAt,focus,ove
    focus(p,site.name+'｜OSM '+(site.type==='way'?'範圍內參考點':'定位點'),.74);
   }else if(mode==='bay')focus(geo(120.474,22.446),modes.bay[0],1.55);
   else overview();
+ };
+ return (peekName,looking)=>{
+  if(!detail)return null;
+  const show=looking&&peekName===detail.title;
+  group.visible=show;
+  if(legend.hidden===show)legend.hidden=!show;
+  return show?detail:null;
  };
 }
