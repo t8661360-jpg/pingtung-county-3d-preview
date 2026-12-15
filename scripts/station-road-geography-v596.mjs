@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 
-// These full-receipt fingerprints were read from 28 matching real samples per
-// revision, across both device viewports. They pin expected data, not a waiver
+// Prior fingerprints came from 28 matching real samples per
+// revision. The revised station hash is from both local WebGL viewports
+// (audit/v596-station-fit.md). These pin expected data, not a waiver
 // of the new candidate's complete browser/paired evidence requirements.
 export const STATION_ROAD_KEYS=['stationGroundAudit','sourceRoadGapLedger'];
 export const STATION_ROAD_FINGERPRINTS={
- stationGroundAudit:{before:'1967ed3c220e12ac85cae63d07fc459381ff81a64f5c887f1632a86c7de515d9',after:'88b7582c348cad424f64ede11f36c825b62413c11536f336478a73e26a7bb579'},
+ stationGroundAudit:{before:'1967ed3c220e12ac85cae63d07fc459381ff81a64f5c887f1632a86c7de515d9',after:'bb6750b4e16a7010b47a39709806ebef4656a6365c48f4426b02e8dff1cfaa8f'},
  sourceRoadGapLedger:{before:'110b5830bb5d2fcac8abec242b476916a092741e1f8d1e738babe365cba4ae19',after:'f527b267c10978dec51fd9454700d12fca986b79d0b8fb155c211a833c6ed609'}
 };
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -23,7 +24,7 @@ export function validateStationRoadReceipts(keys){
   assert.equal(receipt.checked,61);assert.equal(receipt.entries.length,61);assert.equal(receipt.unresolved,0);
  }
  const changedStations=station.before.entries.map((entry,index)=>isDeepStrictEqual(entry,station.after.entries[index])?null:index).filter(index=>index!==null);
- assert.deepEqual(changedStations,[0,1,2,3,4,5,6,16,17,18],'station changes exceed the seven Pingtung pads and three Liukuaicuo floating-point results');
+ assert.deepEqual(changedStations,[0,1,2,3,4,5,6,16,17,18,43,44,45,46,48,49,50,51,54,55,56],'station changes exceed the seven Pingtung pads three Liukuaicuo floating-point results and eleven reviewed station translations');
  assert.equal(roads.before.routes.length,roads.after.routes.length);
  const changedRoutes=roads.before.routes.filter((entry,index)=>!isDeepStrictEqual(entry,roads.after.routes[index])).map(entry=>entry.name);
  assert.deepEqual(changedRoutes,['台27線'],'other source road routes changed');

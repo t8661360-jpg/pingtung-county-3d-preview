@@ -2548,8 +2548,8 @@
             "name": "崁頂",
             "kind": "月台 1",
             "point": [
-              -15.514285710962362,
-              -42.13061283174852
+              -15.512031810321083,
+              -42.12863294995932
             ],
             "padBottom": 0,
             "padTop": 0.014,
@@ -2572,8 +2572,8 @@
             "name": "崁頂",
             "kind": "崁頂站房",
             "point": [
-              -15.483490009099867,
-              -42.19883116271281
+              -15.479733508031071,
+              -42.195531359730786
             ],
             "padBottom": 0,
             "padTop": 0.034,
@@ -2596,8 +2596,8 @@
             "name": "南州",
             "kind": "第一月台",
             "point": [
-              -16.418341682261147,
-              -33.74182075981226
+              -16.41934135794421,
+              -33.74184622603867
             ],
             "padBottom": 0,
             "padTop": 0.014,
@@ -2620,8 +2620,8 @@
             "name": "南州",
             "kind": "第二月台",
             "point": [
-              -16.356248306261183,
-              -33.7544421798125
+              -16.357247981944248,
+              -33.754467646038904
             ],
             "padBottom": 0,
             "padTop": 0.014,
@@ -2668,8 +2668,8 @@
             "name": "鎮安",
             "kind": "西側月台",
             "point": [
-              -16.834645412317926,
-              -20.378376561812274
+              -16.833645455456217,
+              -20.378367273393536
             ],
             "padBottom": 0,
             "padTop": 0.014,
@@ -2692,8 +2692,8 @@
             "name": "佳冬",
             "kind": "月台 1",
             "point": [
-              -3.723352146210732,
-              -3.0370206337922863
+              -3.7253793088135043,
+              -3.0335723571528734
             ],
             "padBottom": 0,
             "padTop": 0.014,
@@ -2716,8 +2716,8 @@
             "name": "佳冬",
             "kind": "月台 2",
             "point": [
-              -3.8246206120543658,
-              -2.8817748647122867
+              -3.8225934494515936,
+              -2.8852231413516995
             ],
             "padBottom": 0,
             "padTop": 0.014,
@@ -2740,8 +2740,8 @@
             "name": "佳冬",
             "kind": "佳冬車站",
             "point": [
-              -3.310856034211008,
-              -2.895882993792003
+              -3.31288319681378,
+              -2.8924347171525904
             ],
             "padBottom": 0,
             "padTop": 0.034,
@@ -2823,8 +2823,8 @@
             "name": "加祿",
             "kind": "第一月台",
             "point": [
-              24.838471467639007,
-              30.119925389245374
+              24.83929852676624,
+              30.11936327431045
             ],
             "padBottom": 0,
             "padTop": 0.014,
@@ -2847,8 +2847,8 @@
             "name": "加祿",
             "kind": "第二月台",
             "point": [
-              24.877530963637454,
-              30.093710144245332
+              24.878358022764687,
+              30.09314802931041
             ],
             "padBottom": 0,
             "padTop": 0.014,
@@ -2871,8 +2871,8 @@
             "name": "加祿",
             "kind": "加祿站房",
             "point": [
-              24.772710023639267,
-              30.16634945924559
+              24.7735370827665,
+              30.165787344310672
             ],
             "padBottom": 0,
             "padTop": 0.034,
@@ -16811,7 +16811,7 @@
     "receiptSha256": {
       "stationGroundAudit": {
         "before": "1967ed3c220e12ac85cae63d07fc459381ff81a64f5c887f1632a86c7de515d9",
-        "after": "88b7582c348cad424f64ede11f36c825b62413c11536f336478a73e26a7bb579"
+        "after": "bb6750b4e16a7010b47a39709806ebef4656a6365c48f4426b02e8dff1cfaa8f"
       },
       "sourceRoadGapLedger": {
         "before": "110b5830bb5d2fcac8abec242b476916a092741e1f8d1e738babe365cba4ae19",
@@ -16832,6 +16832,24 @@
         "sha256": "900bc1ac5685c0bb6fe24cc79c53403d18d9e6727947a970c7b3ab8fcf18ef10"
       }
     ],
-    "scope": "Prior artifacts provide complete expected receipt values only. They are not timing, screenshot or acceptance evidence for this combined candidate."
+    "scope": "Prior artifacts provide complete expected receipt values only. They are not timing, screenshot or acceptance evidence for this combined candidate.",
+    "fit": {
+      "previous": "4e13666c9fd0339c1450e65e5199192ac3299ba7",
+      "previousStationSha256": "88b7582c348cad424f64ede11f36c825b62413c11536f336478a73e26a7bb579",
+      "pointOnly": [
+        43,
+        44,
+        45,
+        46,
+        48,
+        49,
+        50,
+        51,
+        54,
+        55,
+        56
+      ],
+      "source": "Local Chromium 156.0.8078.79 SwiftShader desktop and mobile viewport. See audit/v596-station-fit.md."
+    }
   }
 }

@@ -82,16 +82,18 @@ export function stationLayout(site,geo,rail,segmentRingDistance,ringDistance){
  const move=(ring,t)=>ring.map(q=>q.map((x,i)=>x+t*normal[i]));
  const offsets=new Map(),placed=[];
  // Keep all corners and edge lengths. Clear the display railway with
- // the smallest .005 step per side, including the inside of bends.
+ // a coarse search, then refine the last interval at legend precision.
+ const railClear=ring=>rail.every((p,i)=>!i||segmentRingDistance(rail[i-1],p,ring)>=.078);
  for(const {side} of site.parts){
   if(offsets.has(side))continue;
   const group=rings.filter((_,i)=>site.parts[i].side===side);
   for(let k=0;k<=40;k++){
-   const t=side*k*.005;
-   if(group.every(r=>{
-    const ring=move(r,t);
-    return rail.every((p,i)=>!i||segmentRingDistance(rail[i-1],p,ring)>=.078);
-   })){offsets.set(side,t);break;}
+   const fits=step=>group.every(r=>railClear(move(r,side*step/1000)));
+   if(!fits(k*5))continue;
+   let step=Math.max(0,k*5-4);
+   while(step<k*5&&!fits(step))step++;
+   offsets.set(side,side*step/1000);
+   break;
   }
   if(!offsets.has(side))return null;
  }
@@ -99,11 +101,12 @@ export function stationLayout(site,geo,rail,segmentRingDistance,ringDistance){
   let shift=offsets.get(source.side),ring=move(rings[i],shift);
   // Kanding's source building overlaps the edge of the platform.
   if(source.kind==='building'){
-   for(let k=0;k<6&&placed.some(p=>ringDistance(p.ring,ring)<.002);k++){
-    shift+=source.side*.005;ring=move(rings[i],shift);
+   const initial=shift;
+   for(let k=1;k<=30&&placed.some(p=>ringDistance(p.ring,ring)<.002);k++){
+    shift=initial+source.side*k/1000;ring=move(rings[i],shift);
    }
   }
-  if(placed.some(p=>ringDistance(p.ring,ring)<.002))return null;
+  if(!railClear(ring)||placed.some(p=>ringDistance(p.ring,ring)<.002))return null;
   const point=[0,1].map(j=>ring.reduce((s,q)=>s+q[j],0)/ring.length);
   placed.push({...source,ring,point,shift});
  }

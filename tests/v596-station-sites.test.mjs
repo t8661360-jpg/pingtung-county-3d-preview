@@ -24,7 +24,7 @@ for(const site of stationSites)test(site.station+' uses translated source rings 
  }
 });
 test('Nanzhou retains the platform pair spacing and Zhenan straddles the display track',()=>{
- for(const [station,ids,shifts] of [['南州',['1436786010','1436786011'],[-.045,-.045]],['鎮安',['530977654','797862668'],[.06,-.07]]]){
+ for(const [station,ids,shifts] of [['南州',['1436786010','1436786011'],[-.044,-.044]],['鎮安',['530977654','797862668'],[.06,-.069]]]){
   const site=stationSites.find(s=>s.station===station);
   const {parts}=stationLayout(site,geo,railwayPoints,segmentRingDistance,ringDistance);
   assert.deepEqual(parts.map(p=>p.id),ids);
@@ -33,4 +33,13 @@ test('Nanzhou retains the platform pair spacing and Zhenan straddles the display
    assert.equal(p.ring.length,station==='南州'?7:4);
   }
  }
+});
+test('Kanding keeps both translated footprints at the first safe thousandth',()=>{
+ const site=stationSites.find(s=>s.station==='崁頂');
+ const {parts:[platform,hall],normal}=stationLayout(site,geo,railwayPoints,segmentRingDistance,ringDistance);
+ const inward=p=>p.ring.map(q=>q.map((v,i)=>v-.001*normal[i]));
+ assert.ok(Math.abs(platform.shift-.067)<1e-10);
+ assert.ok(Math.abs(hall.shift-.075)<1e-10);
+ assert.ok(railwayPoints.some((q,i)=>i&&segmentRingDistance(railwayPoints[i-1],q,inward(platform))<.078));
+ assert.ok(ringDistance(platform.ring,inward(hall))<.002);
 });
