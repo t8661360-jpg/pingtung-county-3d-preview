@@ -162,6 +162,18 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
   catch(error){result={schema:'v596-paired-recovery-aggregate-1',status:'not-accepted',complete:false,incrementalValidated:false,targetAccepted:false,failures:[String(error)]};}
   mkdirSync(outputDir,{recursive:true});writeFileSync(join(outputDir,'comparison.json'),JSON.stringify(result,null,2));
   console.log(JSON.stringify({status:result.status,complete:result.complete,sampleCount:result.sampleCount,comparisonCount:result.comparisonCount,incrementalValidated:result.incrementalValidated,targetAccepted:result.targetAccepted,timingSummary:result.timingSummary,failures:result.failures}));
+  // Keep the per-view regressions accessible even without unpacking the artifacts.
+  if(result.complete){
+   for(const {device,kind,view,before,after,averageFrameTimeRatio,p95FrameTimeRatio,timingRegressionFlags} of result.comparisons)
+    console.log('view-evidence',JSON.stringify({device,kind,view,before,after,averageFrameTimeRatio,p95FrameTimeRatio,timingRegressionFlags}));
+   for(const path of [desktopFile,mobileFile]){
+    const {browserVersion,samples}=JSON.parse(readFileSync(path,'utf8'));
+    const {renderer,viewport}=samples[0];
+    console.log('device-evidence',JSON.stringify({browserVersion,renderer,viewport}));
+   }
+   const {samples,diagnostics,comparisons,geographyManifest,baselineCostChanges,...overview}=result;
+   console.log('summary-evidence',JSON.stringify(overview));
+  }
   if(!result.incrementalValidated||(process.env.PERF_REQUIRE_TARGET==='1'&&!result.targetAccepted))process.exitCode=1;
  }
 }

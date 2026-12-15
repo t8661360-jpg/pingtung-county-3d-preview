@@ -426,10 +426,10 @@ try{
     const plan=await page.locator('#world').evaluate(e=>JSON.parse(e.dataset.stationPlan));
     assert.equal(key,'plan-station-'+plan.parts[0][0]);
     assert.ok(Number.isFinite(plan.maxError)&&plan.maxError<1e-9);
+    const legend=page.locator('#n3-crossing-legend');
     const caption=await legend.innerText();
     for(const [,shift] of plan.parts)assert.ok(caption.includes((shift>0?'+':'')+shift.toFixed(3)));
     console.log('station-plan',label,JSON.stringify(plan));
-    const legend=page.locator('#n3-crossing-legend');
     assert.ok(await legend.isVisible());
     assert.match(await legend.innerText(),/最大側移 [0-9]+\.[0-9]{3} 模型單位/);
     const shot=await page.screenshot({path:'audit-output/screens/'+label+'-'+key+'.png',timeout:30000});
