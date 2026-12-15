@@ -1,0 +1,1871 @@
+{
+  "candidateSha": "f1217c58fa8e904329ca5dcd48350c12750b1bdd",
+  "baselineSha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
+  "sceneClock": {
+    "mode": "fixed-raf-simulation-timestamp",
+    "simulationTimestampMs": 0,
+    "wallClock": "native-performance-now",
+    "scheduling": "native-requestAnimationFrame",
+    "scope": "static-scene-benchmark"
+  },
+  "timingSummary": [
+    {
+      "device": "desktop",
+      "kind": "new-vs-published",
+      "views": 7,
+      "averageFrameTimeRatioMedian": 0.7319889409609021,
+      "p95FrameTimeRatioMedian": 0.84598508117601,
+      "averageFrameTimeIncreased": 1,
+      "p95FrameTimeIncreased": 1,
+      "bothIncreased": 0
+    },
+    {
+      "device": "desktop",
+      "kind": "optimization-on-vs-off",
+      "views": 7,
+      "averageFrameTimeRatioMedian": 0.7406545633931659,
+      "p95FrameTimeRatioMedian": 0.9177955093712722,
+      "averageFrameTimeIncreased": 0,
+      "p95FrameTimeIncreased": 2,
+      "bothIncreased": 0
+    },
+    {
+      "device": "mobile-viewport",
+      "kind": "new-vs-published",
+      "views": 7,
+      "averageFrameTimeRatioMedian": 0.7456067147052666,
+      "p95FrameTimeRatioMedian": 0.740139616056009,
+      "averageFrameTimeIncreased": 1,
+      "p95FrameTimeIncreased": 2,
+      "bothIncreased": 1
+    },
+    {
+      "device": "mobile-viewport",
+      "kind": "optimization-on-vs-off",
+      "views": 7,
+      "averageFrameTimeRatioMedian": 0.7475177670120033,
+      "p95FrameTimeRatioMedian": 1.0224820143886206,
+      "averageFrameTimeIncreased": 1,
+      "p95FrameTimeIncreased": 4,
+      "bothIncreased": 1
+    }
+  ],
+  "counterDefinition": "Native counts describe the main pass. Separate main+other profile sums include shadow passes and must align with unprofiled native counts.",
+  "benchmarkStimulus": "Fixed simulation time 0 with native RAF scheduling and unchanged performance.now/Date.now; static-scene rendering, not complete dynamic gameplay performance.",
+  "timingNote": "Official timings use separate perfProfile=0 contexts, 30 unmeasured warm-up frames and fresh 60-frame windows at fixed animation phase 0. Native wall clocks and RAF scheduling are unchanged. Adjacent receipts overlap; GPU/CPU profile diagnostics are separate and are not production timing. Same-runner ratios above 1 report observed slower samples without claiming statistical significance or physical-device performance.",
+  "validationScope": "same-candidate source-preserving optimization non-regression; previous-version costs and manifested geography changes are reported separately",
+  "comparisons": [
+    {
+      "kind": "new-vs-published",
+      "device": "desktop",
+      "view": "default",
+      "before": {
+        "drawCalls": 342,
+        "triangles": 1106168,
+        "averageFrameMs": 566.3388888888888,
+        "fps": 1.765727257485772,
+        "p95FrameMs": 1053.9000000000087
+      },
+      "after": {
+        "drawCalls": 342,
+        "triangles": 627386,
+        "averageFrameMs": 419.99222222222147,
+        "fps": 2.381085585735572,
+        "p95FrameMs": 450.30000000004657
+      },
+      "averageFrameTimeRatio": 0.7415917050058355,
+      "p95FrameTimeRatio": 0.4272701394819649,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 342,
+            "triangles": 1106168
+          },
+          "other": {
+            "calls": 268,
+            "triangles": 89460
+          },
+          "total": {
+            "calls": 610,
+            "triangles": 1195628
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 342,
+            "triangles": 627386
+          },
+          "other": {
+            "calls": 268,
+            "triangles": 89460
+          },
+          "total": {
+            "calls": 610,
+            "triangles": 716846
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "desktop",
+      "view": "default",
+      "before": {
+        "drawCalls": 342,
+        "triangles": 1107126,
+        "averageFrameMs": 562.4238888888898,
+        "fps": 1.7780184249872988,
+        "p95FrameMs": 1047.1999999999534
+      },
+      "after": {
+        "drawCalls": 342,
+        "triangles": 627386,
+        "averageFrameMs": 419.99222222222147,
+        "fps": 2.381085585735572,
+        "p95FrameMs": 450.30000000004657
+      },
+      "averageFrameTimeRatio": 0.7467538817598011,
+      "p95FrameTimeRatio": 0.43000381970976564,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 342,
+            "triangles": 1107126
+          },
+          "other": {
+            "calls": 268,
+            "triangles": 89460
+          },
+          "total": {
+            "calls": 610,
+            "triangles": 1196586
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 342,
+            "triangles": 627386
+          },
+          "other": {
+            "calls": 268,
+            "triangles": 89460
+          },
+          "total": {
+            "calls": 610,
+            "triangles": 716846
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "desktop",
+      "view": "county-overview",
+      "before": {
+        "drawCalls": 1578,
+        "triangles": 1512680,
+        "averageFrameMs": 1052.6850000000002,
+        "fps": 0.9499518044090401,
+        "p95FrameMs": 1068.2999999999884
+      },
+      "after": {
+        "drawCalls": 1578,
+        "triangles": 1513644,
+        "averageFrameMs": 1053.4755555555562,
+        "fps": 0.9492389630488526,
+        "p95FrameMs": 1065.7000000001863
+      },
+      "averageFrameTimeRatio": 1.0007509896650526,
+      "p95FrameTimeRatio": 0.9975662267155273,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": true,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 1578,
+            "triangles": 1512680
+          },
+          "other": {
+            "calls": 157,
+            "triangles": 50924
+          },
+          "total": {
+            "calls": 1735,
+            "triangles": 1563604
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 1578,
+            "triangles": 1513644
+          },
+          "other": {
+            "calls": 157,
+            "triangles": 50924
+          },
+          "total": {
+            "calls": 1735,
+            "triangles": 1564568
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": false,
+        "shadowUnchanged": true,
+        "measuredImprovement": false,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "desktop",
+      "view": "county-overview",
+      "before": {
+        "drawCalls": 1578,
+        "triangles": 1513644,
+        "averageFrameMs": 1055.464444444445,
+        "fps": 0.9474502081867174,
+        "p95FrameMs": 1074.0999999999767
+      },
+      "after": {
+        "drawCalls": 1578,
+        "triangles": 1513644,
+        "averageFrameMs": 1053.4755555555562,
+        "fps": 0.9492389630488526,
+        "p95FrameMs": 1065.7000000001863
+      },
+      "averageFrameTimeRatio": 0.9981156268225257,
+      "p95FrameTimeRatio": 0.9921794991157336,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 1578,
+            "triangles": 1513644
+          },
+          "other": {
+            "calls": 157,
+            "triangles": 50924
+          },
+          "total": {
+            "calls": 1735,
+            "triangles": 1564568
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 1578,
+            "triangles": 1513644
+          },
+          "other": {
+            "calls": 157,
+            "triangles": 50924
+          },
+          "total": {
+            "calls": 1735,
+            "triangles": 1564568
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": false,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "desktop",
+      "view": "pingtung-station",
+      "before": {
+        "drawCalls": 308,
+        "triangles": 1099097,
+        "averageFrameMs": 546.9633333333331,
+        "fps": 1.8282776611402134,
+        "p95FrameMs": 1045.5
+      },
+      "after": {
+        "drawCalls": 308,
+        "triangles": 614527,
+        "averageFrameMs": 400.37111111111136,
+        "fps": 2.4976891836068966,
+        "p95FrameMs": 735
+      },
+      "averageFrameTimeRatio": 0.7319889409609021,
+      "p95FrameTimeRatio": 0.703012912482066,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 308,
+            "triangles": 1099097
+          },
+          "other": {
+            "calls": 239,
+            "triangles": 82596
+          },
+          "total": {
+            "calls": 547,
+            "triangles": 1181693
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 308,
+            "triangles": 614527
+          },
+          "other": {
+            "calls": 239,
+            "triangles": 82596
+          },
+          "total": {
+            "calls": 547,
+            "triangles": 697123
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "desktop",
+      "view": "pingtung-station",
+      "before": {
+        "drawCalls": 308,
+        "triangles": 1100055,
+        "averageFrameMs": 540.5638888888882,
+        "fps": 1.849922291839036,
+        "p95FrameMs": 602.7999999999302
+      },
+      "after": {
+        "drawCalls": 308,
+        "triangles": 614527,
+        "averageFrameMs": 400.37111111111136,
+        "fps": 2.4976891836068966,
+        "p95FrameMs": 735
+      },
+      "averageFrameTimeRatio": 0.7406545633931659,
+      "p95FrameTimeRatio": 1.2193098871932402,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": true
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 308,
+            "triangles": 1100055
+          },
+          "other": {
+            "calls": 239,
+            "triangles": 82596
+          },
+          "total": {
+            "calls": 547,
+            "triangles": 1182651
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 308,
+            "triangles": 614527
+          },
+          "other": {
+            "calls": 239,
+            "triangles": 82596
+          },
+          "total": {
+            "calls": 547,
+            "triangles": 697123
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "desktop",
+      "view": "donggang-estuary",
+      "before": {
+        "drawCalls": 141,
+        "triangles": 1176108,
+        "averageFrameMs": 468.36777777777775,
+        "fps": 2.1350762816751914,
+        "p95FrameMs": 883.8999999999651
+      },
+      "after": {
+        "drawCalls": 137,
+        "triangles": 684768,
+        "averageFrameMs": 320.9838888888907,
+        "fps": 3.1155913375159208,
+        "p95FrameMs": 352.80000000004657
+      },
+      "averageFrameTimeRatio": 0.6853244482612232,
+      "p95FrameTimeRatio": 0.3991401742279223,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 141,
+            "triangles": 1176108
+          },
+          "other": {
+            "calls": 87,
+            "triangles": 51868
+          },
+          "total": {
+            "calls": 228,
+            "triangles": 1227976
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 137,
+            "triangles": 684768
+          },
+          "other": {
+            "calls": 87,
+            "triangles": 51868
+          },
+          "total": {
+            "calls": 224,
+            "triangles": 736636
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "desktop",
+      "view": "donggang-estuary",
+      "before": {
+        "drawCalls": 141,
+        "triangles": 1177072,
+        "averageFrameMs": 469.07111111111135,
+        "fps": 2.131874497011663,
+        "p95FrameMs": 485.79999999993015
+      },
+      "after": {
+        "drawCalls": 137,
+        "triangles": 684768,
+        "averageFrameMs": 320.9838888888907,
+        "fps": 3.1155913375159208,
+        "p95FrameMs": 352.80000000004657
+      },
+      "averageFrameTimeRatio": 0.6842968609355641,
+      "p95FrameTimeRatio": 0.7262247838618717,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 141,
+            "triangles": 1177072
+          },
+          "other": {
+            "calls": 87,
+            "triangles": 51868
+          },
+          "total": {
+            "calls": 228,
+            "triangles": 1228940
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 137,
+            "triangles": 684768
+          },
+          "other": {
+            "calls": 87,
+            "triangles": 51868
+          },
+          "total": {
+            "calls": 224,
+            "triangles": 736636
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "desktop",
+      "view": "dapeng-lagoon",
+      "before": {
+        "drawCalls": 209,
+        "triangles": 1193796,
+        "averageFrameMs": 495.4316666666667,
+        "fps": 2.0184444166660405,
+        "p95FrameMs": 530.3999999999651
+      },
+      "after": {
+        "drawCalls": 209,
+        "triangles": 703316,
+        "averageFrameMs": 352.324444444444,
+        "fps": 2.838297872104379,
+        "p95FrameMs": 664.7999999998137
+      },
+      "averageFrameTimeRatio": 0.7111463964645861,
+      "p95FrameTimeRatio": 1.2533936651581024,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": true
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 209,
+            "triangles": 1193796
+          },
+          "other": {
+            "calls": 99,
+            "triangles": 55024
+          },
+          "total": {
+            "calls": 308,
+            "triangles": 1248820
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 209,
+            "triangles": 703316
+          },
+          "other": {
+            "calls": 99,
+            "triangles": 55024
+          },
+          "total": {
+            "calls": 308,
+            "triangles": 758340
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "desktop",
+      "view": "dapeng-lagoon",
+      "before": {
+        "drawCalls": 209,
+        "triangles": 1194760,
+        "averageFrameMs": 495.0550000000001,
+        "fps": 2.01998067521135,
+        "p95FrameMs": 531.5999999999767
+      },
+      "after": {
+        "drawCalls": 209,
+        "triangles": 703316,
+        "averageFrameMs": 352.324444444444,
+        "fps": 2.838297872104379,
+        "p95FrameMs": 664.7999999998137
+      },
+      "averageFrameTimeRatio": 0.7116874780467703,
+      "p95FrameTimeRatio": 1.250564334085483,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": true
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 209,
+            "triangles": 1194760
+          },
+          "other": {
+            "calls": 99,
+            "triangles": 55024
+          },
+          "total": {
+            "calls": 308,
+            "triangles": 1249784
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 209,
+            "triangles": 703316
+          },
+          "other": {
+            "calls": 99,
+            "triangles": 55024
+          },
+          "total": {
+            "calls": 308,
+            "triangles": 758340
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "desktop",
+      "view": "fangliao-station",
+      "before": {
+        "drawCalls": 283,
+        "triangles": 1197931,
+        "averageFrameMs": 704.9477777777779,
+        "fps": 1.4186127081298447,
+        "p95FrameMs": 1367.399999999965
+      },
+      "after": {
+        "drawCalls": 281,
+        "triangles": 847017,
+        "averageFrameMs": 591.6972222222222,
+        "fps": 1.690053625184552,
+        "p95FrameMs": 1156.8000000000466
+      },
+      "averageFrameTimeRatio": 0.8393490140325601,
+      "p95FrameTimeRatio": 0.84598508117601,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 283,
+            "triangles": 1197931
+          },
+          "other": {
+            "calls": 155,
+            "triangles": 49112
+          },
+          "total": {
+            "calls": 438,
+            "triangles": 1247043
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 281,
+            "triangles": 847017
+          },
+          "other": {
+            "calls": 155,
+            "triangles": 49112
+          },
+          "total": {
+            "calls": 436,
+            "triangles": 896129
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "desktop",
+      "view": "fangliao-station",
+      "before": {
+        "drawCalls": 283,
+        "triangles": 1198889,
+        "averageFrameMs": 705.8527777777784,
+        "fps": 1.4167411210366059,
+        "p95FrameMs": 1367.1000000000931
+      },
+      "after": {
+        "drawCalls": 281,
+        "triangles": 847017,
+        "averageFrameMs": 591.6972222222222,
+        "fps": 1.690053625184552,
+        "p95FrameMs": 1156.8000000000466
+      },
+      "averageFrameTimeRatio": 0.8382728535616878,
+      "p95FrameTimeRatio": 0.8461707263550345,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 283,
+            "triangles": 1198889
+          },
+          "other": {
+            "calls": 155,
+            "triangles": 49112
+          },
+          "total": {
+            "calls": 438,
+            "triangles": 1248001
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 281,
+            "triangles": 847017
+          },
+          "other": {
+            "calls": 155,
+            "triangles": 49112
+          },
+          "total": {
+            "calls": 436,
+            "triangles": 896129
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "desktop",
+      "view": "south-rail",
+      "before": {
+        "drawCalls": 69,
+        "triangles": 1190011,
+        "averageFrameMs": 490.57833333333156,
+        "fps": 2.038413659918237,
+        "p95FrameMs": 519.9000000000233
+      },
+      "after": {
+        "drawCalls": 65,
+        "triangles": 703945,
+        "averageFrameMs": 350.03999999999843,
+        "fps": 2.8568166503471004,
+        "p95FrameMs": 494.60000000009313
+      },
+      "averageFrameTimeRatio": 0.7135251930544555,
+      "p95FrameTimeRatio": 0.9513367955377399,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 69,
+            "triangles": 1190011
+          },
+          "other": {
+            "calls": 37,
+            "triangles": 37776
+          },
+          "total": {
+            "calls": 106,
+            "triangles": 1227787
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 65,
+            "triangles": 703945
+          },
+          "other": {
+            "calls": 37,
+            "triangles": 37776
+          },
+          "total": {
+            "calls": 102,
+            "triangles": 741721
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "desktop",
+      "view": "south-rail",
+      "before": {
+        "drawCalls": 69,
+        "triangles": 1190969,
+        "averageFrameMs": 492.17166666666617,
+        "fps": 2.0318127164185094,
+        "p95FrameMs": 538.8999999999069
+      },
+      "after": {
+        "drawCalls": 65,
+        "triangles": 703945,
+        "averageFrameMs": 350.03999999999843,
+        "fps": 2.8568166503471004,
+        "p95FrameMs": 494.60000000009313
+      },
+      "averageFrameTimeRatio": 0.7112152602581053,
+      "p95FrameTimeRatio": 0.9177955093712722,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 69,
+            "triangles": 1190969
+          },
+          "other": {
+            "calls": 37,
+            "triangles": 37776
+          },
+          "total": {
+            "calls": 106,
+            "triangles": 1228745
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 65,
+            "triangles": 703945
+          },
+          "other": {
+            "calls": 37,
+            "triangles": 37776
+          },
+          "total": {
+            "calls": 102,
+            "triangles": 741721
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "mobile-viewport",
+      "view": "default",
+      "before": {
+        "drawCalls": 170,
+        "triangles": 891969,
+        "averageFrameMs": 346.1722222222224,
+        "fps": 2.888744463776323,
+        "p95FrameMs": 625.1000000000058
+      },
+      "after": {
+        "drawCalls": 174,
+        "triangles": 587635,
+        "averageFrameMs": 258.1083333333327,
+        "fps": 3.8743424498266363,
+        "p95FrameMs": 314.20000000006985
+      },
+      "averageFrameTimeRatio": 0.7456067147052666,
+      "p95FrameTimeRatio": 0.5026395776676803,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 170,
+            "triangles": 891969
+          },
+          "other": {
+            "calls": 268,
+            "triangles": 89460
+          },
+          "total": {
+            "calls": 438,
+            "triangles": 981429
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 174,
+            "triangles": 587635
+          },
+          "other": {
+            "calls": 268,
+            "triangles": 89460
+          },
+          "total": {
+            "calls": 442,
+            "triangles": 677095
+          }
+        },
+        "noCallIncrease": false,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "mobile-viewport",
+      "view": "default",
+      "before": {
+        "drawCalls": 174,
+        "triangles": 892927,
+        "averageFrameMs": 345.28722222222194,
+        "fps": 2.8961396588625608,
+        "p95FrameMs": 627
+      },
+      "after": {
+        "drawCalls": 174,
+        "triangles": 587635,
+        "averageFrameMs": 258.1083333333327,
+        "fps": 3.8743424498266363,
+        "p95FrameMs": 314.20000000006985
+      },
+      "averageFrameTimeRatio": 0.7475177670120033,
+      "p95FrameTimeRatio": 0.5011164274323283,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 174,
+            "triangles": 892927
+          },
+          "other": {
+            "calls": 268,
+            "triangles": 89460
+          },
+          "total": {
+            "calls": 442,
+            "triangles": 982387
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 174,
+            "triangles": 587635
+          },
+          "other": {
+            "calls": 268,
+            "triangles": 89460
+          },
+          "total": {
+            "calls": 442,
+            "triangles": 677095
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "mobile-viewport",
+      "view": "county-overview",
+      "before": {
+        "drawCalls": 1578,
+        "triangles": 1314008,
+        "averageFrameMs": 881.6133333333336,
+        "fps": 1.1342843601126125,
+        "p95FrameMs": 897.7000000000116
+      },
+      "after": {
+        "drawCalls": 1578,
+        "triangles": 1314972,
+        "averageFrameMs": 883.9611111111099,
+        "fps": 1.1312715403197193,
+        "p95FrameMs": 909.6000000000931
+      },
+      "averageFrameTimeRatio": 1.0026630470400208,
+      "p95FrameTimeRatio": 1.0132560989195514,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": true,
+        "p95FrameTimeIncreased": true
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 1578,
+            "triangles": 1314008
+          },
+          "other": {
+            "calls": 157,
+            "triangles": 50924
+          },
+          "total": {
+            "calls": 1735,
+            "triangles": 1364932
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 1578,
+            "triangles": 1314972
+          },
+          "other": {
+            "calls": 157,
+            "triangles": 50924
+          },
+          "total": {
+            "calls": 1735,
+            "triangles": 1365896
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": false,
+        "shadowUnchanged": true,
+        "measuredImprovement": false,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "mobile-viewport",
+      "view": "county-overview",
+      "before": {
+        "drawCalls": 1578,
+        "triangles": 1314972,
+        "averageFrameMs": 876.2944444444438,
+        "fps": 1.1411689629568316,
+        "p95FrameMs": 889.5999999999767
+      },
+      "after": {
+        "drawCalls": 1578,
+        "triangles": 1314972,
+        "averageFrameMs": 883.9611111111099,
+        "fps": 1.1312715403197193,
+        "p95FrameMs": 909.6000000000931
+      },
+      "averageFrameTimeRatio": 1.0087489618532577,
+      "p95FrameTimeRatio": 1.0224820143886206,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": true,
+        "p95FrameTimeIncreased": true
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 1578,
+            "triangles": 1314972
+          },
+          "other": {
+            "calls": 157,
+            "triangles": 50924
+          },
+          "total": {
+            "calls": 1735,
+            "triangles": 1365896
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 1578,
+            "triangles": 1314972
+          },
+          "other": {
+            "calls": 157,
+            "triangles": 50924
+          },
+          "total": {
+            "calls": 1735,
+            "triangles": 1365896
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": false,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "mobile-viewport",
+      "view": "pingtung-station",
+      "before": {
+        "drawCalls": 115,
+        "triangles": 880643,
+        "averageFrameMs": 342.70555555555524,
+        "fps": 2.918041489062343,
+        "p95FrameMs": 624.5
+      },
+      "after": {
+        "drawCalls": 115,
+        "triangles": 575681,
+        "averageFrameMs": 249.4516666666656,
+        "fps": 4.0088407089843665,
+        "p95FrameMs": 293.30000000004657
+      },
+      "averageFrameTimeRatio": 0.7278891824857725,
+      "p95FrameTimeRatio": 0.4696557245797383,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 115,
+            "triangles": 880643
+          },
+          "other": {
+            "calls": 239,
+            "triangles": 82596
+          },
+          "total": {
+            "calls": 354,
+            "triangles": 963239
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 115,
+            "triangles": 575681
+          },
+          "other": {
+            "calls": 239,
+            "triangles": 82596
+          },
+          "total": {
+            "calls": 354,
+            "triangles": 658277
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "mobile-viewport",
+      "view": "pingtung-station",
+      "before": {
+        "drawCalls": 117,
+        "triangles": 881625,
+        "averageFrameMs": 332.02888888888805,
+        "fps": 3.0117908821363777,
+        "p95FrameMs": 373.69999999995343
+      },
+      "after": {
+        "drawCalls": 115,
+        "triangles": 575681,
+        "averageFrameMs": 249.4516666666656,
+        "fps": 4.0088407089843665,
+        "p95FrameMs": 293.30000000004657
+      },
+      "averageFrameTimeRatio": 0.7512950680329008,
+      "p95FrameTimeRatio": 0.7848541610920072,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 117,
+            "triangles": 881625
+          },
+          "other": {
+            "calls": 239,
+            "triangles": 82596
+          },
+          "total": {
+            "calls": 356,
+            "triangles": 964221
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 115,
+            "triangles": 575681
+          },
+          "other": {
+            "calls": 239,
+            "triangles": 82596
+          },
+          "total": {
+            "calls": 354,
+            "triangles": 658277
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "mobile-viewport",
+      "view": "donggang-estuary",
+      "before": {
+        "drawCalls": 131,
+        "triangles": 944657,
+        "averageFrameMs": 332.370555555556,
+        "fps": 3.008701014322542,
+        "p95FrameMs": 367.19999999995343
+      },
+      "after": {
+        "drawCalls": 125,
+        "triangles": 636717,
+        "averageFrameMs": 240.36666666666795,
+        "fps": 4.160546424624786,
+        "p95FrameMs": 278.29999999981374
+      },
+      "averageFrameTimeRatio": 0.7231888103472225,
+      "p95FrameTimeRatio": 0.7578976034854277,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 131,
+            "triangles": 944657
+          },
+          "other": {
+            "calls": 87,
+            "triangles": 51868
+          },
+          "total": {
+            "calls": 218,
+            "triangles": 996525
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 125,
+            "triangles": 636717
+          },
+          "other": {
+            "calls": 87,
+            "triangles": 51868
+          },
+          "total": {
+            "calls": 212,
+            "triangles": 688585
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "mobile-viewport",
+      "view": "donggang-estuary",
+      "before": {
+        "drawCalls": 131,
+        "triangles": 945621,
+        "averageFrameMs": 330.7683333333336,
+        "fps": 3.023264110293376,
+        "p95FrameMs": 338.69999999995343
+      },
+      "after": {
+        "drawCalls": 125,
+        "triangles": 636717,
+        "averageFrameMs": 240.36666666666795,
+        "fps": 4.160546424624786,
+        "p95FrameMs": 278.29999999981374
+      },
+      "averageFrameTimeRatio": 0.7266918941252974,
+      "p95FrameTimeRatio": 0.8216710953641925,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 131,
+            "triangles": 945621
+          },
+          "other": {
+            "calls": 87,
+            "triangles": 51868
+          },
+          "total": {
+            "calls": 218,
+            "triangles": 997489
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 125,
+            "triangles": 636717
+          },
+          "other": {
+            "calls": 87,
+            "triangles": 51868
+          },
+          "total": {
+            "calls": 212,
+            "triangles": 688585
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "mobile-viewport",
+      "view": "dapeng-lagoon",
+      "before": {
+        "drawCalls": 171,
+        "triangles": 989640,
+        "averageFrameMs": 351.58111111111134,
+        "fps": 2.8444507204890983,
+        "p95FrameMs": 671.5999999999767
+      },
+      "after": {
+        "drawCalls": 167,
+        "triangles": 682020,
+        "averageFrameMs": 263.4677777777775,
+        "fps": 3.79553076174663,
+        "p95FrameMs": 478.19999999995343
+      },
+      "averageFrameTimeRatio": 0.7493797859194798,
+      "p95FrameTimeRatio": 0.7120309708159173,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 171,
+            "triangles": 989640
+          },
+          "other": {
+            "calls": 99,
+            "triangles": 55024
+          },
+          "total": {
+            "calls": 270,
+            "triangles": 1044664
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 167,
+            "triangles": 682020
+          },
+          "other": {
+            "calls": 99,
+            "triangles": 55024
+          },
+          "total": {
+            "calls": 266,
+            "triangles": 737044
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "mobile-viewport",
+      "view": "dapeng-lagoon",
+      "before": {
+        "drawCalls": 171,
+        "triangles": 990604,
+        "averageFrameMs": 360.847777777777,
+        "fps": 2.7712518753554853,
+        "p95FrameMs": 371.5
+      },
+      "after": {
+        "drawCalls": 167,
+        "triangles": 682020,
+        "averageFrameMs": 263.4677777777775,
+        "fps": 3.79553076174663,
+        "p95FrameMs": 478.19999999995343
+      },
+      "averageFrameTimeRatio": 0.7301355142057446,
+      "p95FrameTimeRatio": 1.2872139973080847,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": true
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 171,
+            "triangles": 990604
+          },
+          "other": {
+            "calls": 99,
+            "triangles": 55024
+          },
+          "total": {
+            "calls": 270,
+            "triangles": 1045628
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 167,
+            "triangles": 682020
+          },
+          "other": {
+            "calls": 99,
+            "triangles": 55024
+          },
+          "total": {
+            "calls": 266,
+            "triangles": 737044
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "mobile-viewport",
+      "view": "fangliao-station",
+      "before": {
+        "drawCalls": 90,
+        "triangles": 769240,
+        "averageFrameMs": 306.4166666666667,
+        "fps": 3.2635379288867745,
+        "p95FrameMs": 573
+      },
+      "after": {
+        "drawCalls": 88,
+        "triangles": 486734,
+        "averageFrameMs": 232.00277777777714,
+        "fps": 4.310982927085295,
+        "p95FrameMs": 424.10000000009313
+      },
+      "averageFrameTimeRatio": 0.7571480373492863,
+      "p95FrameTimeRatio": 0.740139616056009,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": false
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 90,
+            "triangles": 769240
+          },
+          "other": {
+            "calls": 155,
+            "triangles": 49112
+          },
+          "total": {
+            "calls": 245,
+            "triangles": 818352
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 88,
+            "triangles": 486734
+          },
+          "other": {
+            "calls": 155,
+            "triangles": 49112
+          },
+          "total": {
+            "calls": 243,
+            "triangles": 535846
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "mobile-viewport",
+      "view": "fangliao-station",
+      "before": {
+        "drawCalls": 90,
+        "triangles": 770198,
+        "averageFrameMs": 302.03444444444483,
+        "fps": 3.3110366737375982,
+        "p95FrameMs": 323.5
+      },
+      "after": {
+        "drawCalls": 88,
+        "triangles": 486734,
+        "averageFrameMs": 232.00277777777714,
+        "fps": 4.310982927085295,
+        "p95FrameMs": 424.10000000009313
+      },
+      "averageFrameTimeRatio": 0.7681335094231312,
+      "p95FrameTimeRatio": 1.3109737248843683,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": true
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 90,
+            "triangles": 770198
+          },
+          "other": {
+            "calls": 155,
+            "triangles": 49112
+          },
+          "total": {
+            "calls": 245,
+            "triangles": 819310
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 88,
+            "triangles": 486734
+          },
+          "other": {
+            "calls": 155,
+            "triangles": 49112
+          },
+          "total": {
+            "calls": 243,
+            "triangles": 535846
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "new-vs-published",
+      "device": "mobile-viewport",
+      "view": "south-rail",
+      "before": {
+        "drawCalls": 65,
+        "triangles": 994445,
+        "averageFrameMs": 323.79277777777787,
+        "fps": 3.08839541757902,
+        "p95FrameMs": 338.3999999999651
+      },
+      "after": {
+        "drawCalls": 59,
+        "triangles": 690723,
+        "averageFrameMs": 238.8783333333332,
+        "fps": 4.18623180346415,
+        "p95FrameMs": 445.30000000004657
+      },
+      "averageFrameTimeRatio": 0.7377506532813333,
+      "p95FrameTimeRatio": 1.3158983451539377,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": true
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 65,
+            "triangles": 994445
+          },
+          "other": {
+            "calls": 37,
+            "triangles": 37776
+          },
+          "total": {
+            "calls": 102,
+            "triangles": 1032221
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 59,
+            "triangles": 690723
+          },
+          "other": {
+            "calls": 37,
+            "triangles": 37776
+          },
+          "total": {
+            "calls": 96,
+            "triangles": 728499
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    },
+    {
+      "kind": "optimization-on-vs-off",
+      "device": "mobile-viewport",
+      "view": "south-rail",
+      "before": {
+        "drawCalls": 65,
+        "triangles": 995403,
+        "averageFrameMs": 325.3761111111108,
+        "fps": 3.073509531456138,
+        "p95FrameMs": 346.80000000004657
+      },
+      "after": {
+        "drawCalls": 59,
+        "triangles": 690723,
+        "averageFrameMs": 238.8783333333332,
+        "fps": 4.18623180346415,
+        "p95FrameMs": 445.30000000004657
+      },
+      "averageFrameTimeRatio": 0.7341606380308603,
+      "p95FrameTimeRatio": 1.2840253748557866,
+      "timingRegressionFlags": {
+        "averageFrameTimeIncreased": false,
+        "p95FrameTimeIncreased": true
+      },
+      "passEvidence": {
+        "before": {
+          "main": {
+            "calls": 65,
+            "triangles": 995403
+          },
+          "other": {
+            "calls": 37,
+            "triangles": 37776
+          },
+          "total": {
+            "calls": 102,
+            "triangles": 1033179
+          }
+        },
+        "after": {
+          "main": {
+            "calls": 59,
+            "triangles": 690723
+          },
+          "other": {
+            "calls": 37,
+            "triangles": 37776
+          },
+          "total": {
+            "calls": 96,
+            "triangles": 728499
+          }
+        },
+        "noCallIncrease": true,
+        "noTriangleIncrease": true,
+        "shadowUnchanged": true,
+        "measuredImprovement": true,
+        "alignedSnapshots": 6
+      },
+      "geographyAccepted": true,
+      "geometryPreserved": true
+    }
+  ],
+  "resize": {
+    "desktop": {
+      "initial": 453,
+      "results": [
+        {
+          "width": 767,
+          "height": 340,
+          "colors": 270,
+          "frames": 0
+        },
+        {
+          "width": 767,
+          "height": 453,
+          "colors": 182,
+          "frames": 0
+        }
+      ]
+    },
+    "mobile": {
+      "initial": 590,
+      "results": [
+        {
+          "width": 273,
+          "height": 443,
+          "colors": 83,
+          "frames": 0
+        },
+        {
+          "width": 273,
+          "height": 590,
+          "colors": 79,
+          "frames": 0
+        }
+      ]
+    }
+  },
+  "desktop": {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "renderer": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "multiDraw": true
+    },
+    "browser": "141.0.7390.37"
+  },
+  "mobile-viewport": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "renderer": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "multiDraw": true
+    },
+    "browser": "141.0.7390.37"
+  },
+  "bridgeDeckContact": {
+    "152284833015": {
+      "samples": 1008,
+      "maxBefore": 0.23444654034480716,
+      "maxAfter": 2.0911050668814823e-13,
+      "units": "model"
+    },
+    "152284833032": {
+      "samples": 1008,
+      "maxBefore": 0.23444654034480716,
+      "maxAfter": 2.0911050668814823e-13,
+      "units": "model"
+    }
+  }
+}

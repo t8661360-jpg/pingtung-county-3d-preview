@@ -2,13 +2,13 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "c699da14c1529a2368c9ddcb224e40e6aca36746",
+  "candidate_sha": "f1217c58fa8e904329ca5dcd48350c12750b1bdd",
   "baseline_sha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
-  "runtime_tree_sha": "c571ce8dbe03cea278e03aaca3370b3af7a1b3ea",
-  "ci_run_id": 49444204004,
-  "ci_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49444204004",
+  "runtime_tree_sha": "9457fa0559b2d32f5beb0bf08c22598d26c6a68e",
+  "ci_run_id": 49469141877,
+  "ci_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49469141877",
   "regression": {
-    "passed": 483,
+    "passed": 485,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -33,8 +33,8 @@
         "device": "desktop",
         "kind": "new-vs-published",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7316167162510213,
-        "p95FrameTimeRatioMedian": 0.7200980767755961,
+        "averageFrameTimeRatioMedian": 0.7319889409609021,
+        "p95FrameTimeRatioMedian": 0.84598508117601,
         "averageFrameTimeIncreased": 1,
         "p95FrameTimeIncreased": 1,
         "bothIncreased": 0
@@ -43,34 +43,34 @@
         "device": "desktop",
         "kind": "optimization-on-vs-off",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.740839112948223,
-        "p95FrameTimeRatioMedian": 0.7301685960686161,
-        "averageFrameTimeIncreased": 1,
-        "p95FrameTimeIncreased": 1,
-        "bothIncreased": 1
+        "averageFrameTimeRatioMedian": 0.7406545633931659,
+        "p95FrameTimeRatioMedian": 0.9177955093712722,
+        "averageFrameTimeIncreased": 0,
+        "p95FrameTimeIncreased": 2,
+        "bothIncreased": 0
       },
       {
         "device": "mobile-viewport",
         "kind": "new-vs-published",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7316140866307576,
-        "p95FrameTimeRatioMedian": 0.7493251754542378,
+        "averageFrameTimeRatioMedian": 0.7456067147052666,
+        "p95FrameTimeRatioMedian": 0.740139616056009,
         "averageFrameTimeIncreased": 1,
-        "p95FrameTimeIncreased": 3,
+        "p95FrameTimeIncreased": 2,
         "bothIncreased": 1
       },
       {
         "device": "mobile-viewport",
         "kind": "optimization-on-vs-off",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7463530822183885,
-        "p95FrameTimeRatioMedian": 0.7178763061278921,
+        "averageFrameTimeRatioMedian": 0.7475177670120033,
+        "p95FrameTimeRatioMedian": 1.0224820143886206,
         "averageFrameTimeIncreased": 1,
-        "p95FrameTimeIncreased": 1,
+        "p95FrameTimeIncreased": 4,
         "bothIncreased": 1
       }
     ],
-    "artifact_id": 16837063326
+    "artifact_id": 16848730280
   },
   "browser_verification": "189 PNGs decoded, mobile and desktop resize probes passed, Chromium 141.0.7390.37 SwiftShader.",
   "live_browser_limit": "No physical phone verification",
@@ -85,8 +85,8 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "change_report": "./audit/v596-village-published.md",
-  "evidence_summary": "./audit/v596-village-evidence.json",
-  "note": "Victory Village scale and walking bounds, resize before drawing, visible instance culling, 219/249 source ponds. Fixed-phase comparison against 9a64af3, not the preceding public build.",
-  "browser_artifact_id": 16836830378
+  "change_report": "./audit/v596-bay-contact-published.md",
+  "evidence_summary": "./audit/v596-bay-contact-evidence.json",
+  "note": "Traveler contact on triangulated Dapeng Bay bridge deck, four approach seams checked. Heights illustrative. Fixed-phase comparison against 9a64af3, not the preceding public build.",
+  "browser_artifact_id": 16847320925
 }
