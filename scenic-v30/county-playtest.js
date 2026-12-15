@@ -3,7 +3,7 @@ import {liucuo,shashe} from './liucuo-v596.js';
 import {createStaticRenderPlan} from './static-render-v596.js';
 import {createStaticInstanceCullPlan} from './instance-cull-v596.js';
 import {kandingCrossings} from './kanding-crossings-v596.js';
-import {crossingWater} from './junction-streets-v596.js';
+import {crossingWater,crossingStrips} from './junction-streets-v596.js';
 import {pt27Frontages} from './pt27-frontages-v596.js';
 import {districtHalls,fangshanLayout,hallInsideTown,stationSites,stationLayout} from './civic-footprints-v596.js';
 import {wetlandWalk,intakeAccess} from './bay-footway-v596.js';
@@ -1380,24 +1380,19 @@ try{
   const stats=streetStats.find(s=>s.name==='屏75 OSM '+id);
   return {id,node,offset,pending:stats.pendingLength,ground:heightAt(...point),contacts:probes.map(p=>({pavement:crossingTop(...p),railTop:built.railTop(...p)}))};
  }));
- const crossingReceipts=[];
  if(liucuoDeck)host.dataset.liucuoDeck=JSON.stringify(liucuoDeck);
- for(const way of liucuoDeck?[...crossingWater,shashe]:crossingWater){
-  const supported=way===shashe||way.bridges.every(id=>streetStats.some(w=>w.name.endsWith(' OSM '+id)&&w.shown>0&&!w.pending));
-  if(!supported)continue;
-  const line=way.points.map(p=>geo(...p));
-  const vertices=[],indices=[];
-  for(const [i,[x,z]] of line.entries()){
-   const a=line[i-1]??line[i],b=line[i+1]??line[i];
-   const dx=b[0]-a[0],dz=b[1]-a[1],k=way.halfWidth/Math.hypot(dx,dz);
-   for(const sign of [-1,1])vertices.push(x-sign*k*dz,heightAt(x,z)+.006,z+sign*k*dx);
-   const n=i*2;
-   if(i)indices.push(n-2,n-1,n,n,n-1,n+1);
-  }
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);
-  const stream=new T.Mesh(g,new T.MeshBasicMaterial({color:0x64acb2,side:T.DoubleSide}));
-  stream.name=way.name+'｜寬度示意';sc.add(stream);
-  crossingReceipts.push({way:way.way,points:line.length,bridges:way.bridges});
+ const activeWater=crossingWater.filter(way=>way.bridges.every(id=>
+  streetStats.some(w=>w.name.endsWith(' OSM '+id)&&w.shown>0&&!w.pending)));
+ if(liucuoDeck)activeWater.push(shashe);
+ const {positions:waterVertices,indices:waterIndices,receipts:crossingReceipts}=crossingStrips(activeWater,geo,heightAt);
+ if(waterIndices.length){
+  const g=new T.BufferGeometry(),colors=[],deep=new T.Color(0x64acb2),shallow=new T.Color(0x9ec8bb);
+  for(let i=0;i<waterVertices.length/3;i++)(i%4===0||i%4===3?shallow:deep).toArray(colors,i*3);
+  g.setAttribute('position',new T.Float32BufferAttribute(waterVertices,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  g.setIndex(waterIndices);
+  const stream=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
+  stream.name=activeWater.map(w=>w.name).join('、')+'｜寬度與淺灘示意';sc.add(stream);
  }
  host.dataset.crossingWater=JSON.stringify(crossingReceipts);
  const ringLink=streetStats.find(s=>s.name===junction?.path.name);
