@@ -1,3 +1,4 @@
+import {firstBoreProfile} from './first-bore-model-v596.js';
 import * as T from 'three';
 import {TRANSPORT_STYLE} from './unified-transport-scale.js?v=v537';
 import {sampleRoute} from './county-world-model.js';
@@ -20,7 +21,9 @@ export function addFangshanRailEntry(scene,route,portalAt){
  // This is a local bore mask, not a half-plane hiding trains elsewhere in
  // the county. Only the mapped rail segment after this portal may use it.
  handoff.occlusion.startAt=portalAt;
- const opening=1.16*miniatureScale,spring=1.73*miniatureScale,crown=spring+opening;
+ const section=firstBoreProfile(TRANSPORT_STYLE);
+ if(!section)throw Error('Fangshan portal cannot clear current train profile');
+ const {half:opening,spring,crown,outer}=section;
  const front=p.front,throat=front+.018,linerStart=front+.064;
 
  const shadow=new T.Shape();
@@ -34,7 +37,7 @@ export function addFangshanRailEntry(scene,route,portalAt){
  const linerEnd=3.51;
  // Lift the floor just above the meadow, below the sleepers. Fade into the bore.
  const floorStart=p.front,floorEnd=darkness.position.z,floorLength=floorEnd-floorStart;
- const interiorFloor=new T.Mesh(new T.PlaneGeometry(opening*1.96,floorLength),new T.MeshStandardMaterial({vertexColors:true,roughness:1}));
+ const interiorFloor=new T.Mesh(new T.PlaneGeometry(opening*2,floorLength),new T.MeshStandardMaterial({vertexColors:true,roughness:1}));
  const near=new T.Color('#66665a').toArray(),far=new T.Color('#242e2a').toArray();
  interiorFloor.geometry.setAttribute('color',new T.Float32BufferAttribute([...near,...near,...far,...far],3));
  interiorFloor.rotation.x=-Math.PI/2;interiorFloor.position.set(0,.005,floorStart+floorLength/2);interiorFloor.receiveShadow=true;group.add(interiorFloor);
@@ -44,9 +47,9 @@ export function addFangshanRailEntry(scene,route,portalAt){
  intrados.moveTo(-opening,-.04);intrados.lineTo(-opening,spring);
  intrados.absellipse(0,spring,opening,crown-spring,Math.PI,0,true,0);
  intrados.lineTo(opening,-.04);
- const railWall=intrados.getPoints(36),vertices=[],ix=[];
+ const railWall=intrados.getPoints(40),vertices=[],ix=[];
  const linerSections=[linerStart,.96,1.22,1.46,1.90,2.70,linerEnd];
- for(const depth of linerSections)for(const v of railWall)vertices.push(v.x*.98,v.y*.99,depth);
+ for(const depth of linerSections)for(const v of railWall)vertices.push(v.x,v.y,depth);
  for(let j=0;j<linerSections.length-1;j++)for(let i=0;i<railWall.length-1;i++){
   const a=j*railWall.length+i,b=a+railWall.length;ix.push(a,b,a+1,a+1,b,b+1);
  }
@@ -57,9 +60,9 @@ export function addFangshanRailEntry(scene,route,portalAt){
  // An explicitly miniature engineered portal, not an as-built architectural survey.
  // The opening must clear the scaled train; the outer arch is embedded in the
  // same fitted mountain, rather than a decorative freestanding tunnel box.
- const rimWidth=.026,outer=opening+rimWidth,outerTop=crown+rimWidth;
+ const rimWidth=outer-opening,outerTop=crown+rimWidth;
  // Open-bottom ring made from a consistent arch strip: no threshold across the track.
- const profile=intrados.getPoints(40),rimV=[],rimI=[];
+ const profile=railWall,rimV=[],rimI=[];
  for(const z of [front,linerStart])for(const v of profile){
    const nx=v.y<spring?(v.x<0?-1:1):v.x/opening;
    const ny=v.y<spring?0:(v.y-spring)/(crown-spring);

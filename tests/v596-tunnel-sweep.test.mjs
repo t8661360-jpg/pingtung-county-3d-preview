@@ -34,6 +34,19 @@ function meshTriangles(mesh,ranges){
 const firstMesh=root.getObjectByName('枋山一號隧道｜雙洞口與山體示意');
 const rim=root.getObjectByName('枋山隧道混凝土拱圈（微縮示意）');
 const liner=root.getObjectByName('枋山隧道連續內襯（微縮示意）');
+test('Fangshan No. 2 shares the first bore scale and joins the sleeve without a step',()=>{
+ assert.equal(portal.opening,first.half);
+ assert.equal(portal.crown,first.crown);
+ const r=rim.geometry.attributes.position,l=liner.geometry.attributes.position;
+ const count=l.count/portal.linerSectionCount;
+ assert.equal(r.count,4*count);
+ for(let i=0;i<count;i++){
+  const inner=new T.Vector3().fromBufferAttribute(r,2*count+2*i);
+  const outer=new T.Vector3().fromBufferAttribute(r,2*count+2*i+1);
+  assert.ok(Math.abs(inner.distanceTo(outer)-(first.outer-first.half))<1e-7);
+  assert.ok(inner.equals(new T.Vector3().fromBufferAttribute(l,i)));
+ }
+});
 const ceilings=[triangleSupportIndex(meshTriangles(firstMesh,firstMesh.userData.tunnelInnerRanges),.12),
  triangleSupportIndex([...meshTriangles(rim,rim.userData.tunnelInnerRanges),...meshTriangles(liner)],.12)];
 const normal=yaw=>[Math.sin(yaw),Math.cos(yaw)];
@@ -112,6 +125,10 @@ for(const modern of [false,true])test((modern?'modern':'steam')+' five-car mesh 
     for(const p of points[i]){
      const point=v.fromArray(p).applyMatrix4(cars[i].matrixWorld).toArray();
      if(onSide(point,gate.start,gate.n0)<1e-5||onSide(point,gate.end,gate.n1)>-1e-5)continue;
+     if(bore===1){
+      const lateral=(point[0]-gate.start[0])*gate.n0[1]-(point[2]-gate.start[1])*gate.n0[0];
+      receipt.minWallGap=Math.min(receipt.minWallGap??Infinity,portal.opening-Math.abs(lateral));
+     }
      const ceiling=ceilings[bore](point[0],point[2]);
      if(!Number.isFinite(ceiling)){receipt.missingCeiling++;continue;}
      receipt.vertices++;receipt.minCeilingGap=Math.min(receipt.minCeilingGap,ceiling-point[1]);
@@ -123,6 +140,7 @@ for(const modern of [false,true])test((modern?'modern':'steam')+' five-car mesh 
   assert.ok(receipt.vertices>10000);
   assert.ok(receipt.minCeilingGap>.005,JSON.stringify(receipt));
   assert.ok(receipt.minFloorGap>.01,JSON.stringify(receipt));
+  if(bore===1)assert.ok(receipt.minWallGap>.01,JSON.stringify(receipt));
   receipts.push(receipt);
  }
  // The old center cutoff dropped a body still in front of the mask.

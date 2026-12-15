@@ -239,11 +239,11 @@ try{
    const {opening,spring,crown,scale,coverDepth,linerStart,linerEnd,linerSections}=portal;
    assert.ok([opening,spring,crown,scale,coverDepth,linerStart,linerEnd,linerSections].every(Number.isFinite),'portal geometry diagnostics are finite');
    assert.equal(scale,style.railScale);
-   assert.ok(Math.abs(opening-.116)<1e-8&&Math.abs(crown-.289)<1e-8);
-   const halfTrain=.55*scale,trainTop=(2.05*1.015+.26)*scale;
-   assert.ok(halfTrain<opening*.98,'scaled train fits inner sleeve width');
-   const clearanceAtEdge=(spring+(crown-spring)*Math.sqrt(1-(halfTrain/(opening*.98))**2))*.99;
-   assert.ok(trainTop<clearanceAtEdge,'nominal scaled train envelope fits inner arch at its outer edge');
+   assert.ok(Math.abs(opening-.102)<1e-8&&Math.abs(crown-.275)<1e-8);
+   const halfTrain=2.05*.27*scale+.015,trainTop=(2.05*1.015+.263)*scale;
+   assert.ok(halfTrain<opening,'scaled train fits inner sleeve width');
+   const clearanceAtEdge=spring+Math.sqrt((opening*Math.cos(Math.PI/160))**2-halfTrain**2);
+   assert.ok(trainTop+.01<clearanceAtEdge,'nominal scaled train envelope fits inner arch at its outer edge');
    assert.ok(Math.abs(linerStart-(coverDepth+.046))<1e-9,'liner starts at rear of arch');
    assert.ok(linerEnd>linerStart+2.5&&Number.isInteger(linerSections)&&linerSections>=7,'continuous sleeve section coverage');
    const handoff=portal.handoff;
