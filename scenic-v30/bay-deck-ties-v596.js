@@ -195,3 +195,22 @@ export function bridgeBands(ties,geo,tris){
  }
  return faces;
 }
+
+import {triangleSupportIndex} from './ground-contact-v560.js?v=v562';
+
+// Sample the same Float32 triangles as the asphalt. The analytic crest is
+// only a vertex generator; between vertices it may be above OR below the deck.
+export function bayContactHeight(triangles,terrain,road){
+ const deck=triangleSupportIndex(triangles,.25);
+ const vertices=triangles.flat();
+ const xs=vertices.map(p=>p[0]),zs=vertices.map(p=>p[2]);
+ const west=Math.min(...xs),east=Math.max(...xs),north=Math.min(...zs),south=Math.max(...zs);
+ function base(x,z){
+  if(x>=west&&x<=east&&z>=north&&z<=south){
+   const y=deck(x,z);
+   if(Number.isFinite(y))return y;
+  }
+  return terrain(x,z);
+ }
+ return {base,support:(x,z)=>Math.max(base(x,z),road(x,z))};
+}

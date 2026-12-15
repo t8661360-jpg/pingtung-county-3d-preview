@@ -340,6 +340,10 @@ try{
    await page.screenshot({path:'audit-output/screens/'+label+'-sankong.png',timeout:30000});
    await page.locator('#play-tools > summary').click();
    const deckBands=JSON.parse(status.bayBridgeBands);
+   const contactDeck=JSON.parse(status.bayDeckContact);
+   assert.equal(contactDeck.samples,1008);
+   assert.ok(Number.isFinite(contactDeck.maxAfter)&&contactDeck.maxAfter<1e-8,"bridge contact exceeds rendered surface tolerance");
+   console.log(label,"bay deck height comparison",contactDeck);
    assert.ok(bayArt.medianClearance>.0005&&deckBands.faces>500);
    assert.equal(deckBands.linked,4);
    assert.equal(deckBands.groundOnlyPending,4);

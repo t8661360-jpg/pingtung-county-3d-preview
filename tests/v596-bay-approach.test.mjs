@@ -107,3 +107,37 @@ test('all four ramp stripe pairs reach the deck and missing surfaces veto paint'
  assert.equal(bridgeBands(ties.slice(1),geo,triangles),null);
  assert.equal(bridgeBands(ties,geo,[]),null);
 });
+
+import {bayContactHeight} from '../scenic-v30/bay-deck-ties-v596.js';
+test('deck contact follows rendered triangles, including the four approach lanes',()=>{
+ const {base,support}=bayContactHeight(triangles,bay.deckY,()=>-Infinity);
+ let worstBefore=0,worstAfter=0,below=0,above=0,samples=0;
+ for(const face of triangles){
+  for(let a=1;a<10;a++)for(let b=1;a+b<10;b++){
+   const [x,y,z]=face[0].map((v,k)=>(a*v+b*face[1][k]+(10-a-b)*face[2][k])/10);
+   const delta=bay.deckY(x,z)-y;
+   if(delta>1e-5)above++;
+   if(delta< -1e-5)below++;
+   worstBefore=Math.max(worstBefore,Math.abs(delta));
+   worstAfter=Math.max(worstAfter,Math.abs(base(x,z)-y),Math.abs(support(x,z)-y));
+   samples++;
+  }
+ }
+ console.log({samples,worstBefore,worstAfter,above,below});
+ assert.equal(samples,1008);
+ assert.ok(worstBefore>.001&&worstAfter<1e-8);
+ for(const tie of ties){
+  for(const [x,y,z] of tie.rows.at(-1)){
+   // Probe just inside the cap to avoid sub-pixel Float32 edge rounding.
+   const next=bay.deck[tie.id===430892180||tie.id===560222952?1:bay.deck.length-2];
+   const t=.00001/Math.hypot(next[0]-x,next[1]-z);
+   assert.ok(Math.abs(support(x+(next[0]-x)*t,z+(next[1]-z)*t)-y)<.00001);
+  }
+ }
+});
+test('outside asphalt, preserve the previous ground and raised road rules',()=>{
+ const {base,support}=bayContactHeight(triangles,()=>.15,()=>.23);
+ assert.equal(base(0,0),.15);
+ assert.equal(support(0,0),.23);
+ assert.equal(bayContactHeight([],()=>.1,()=>-Infinity).support(0,0),.1);
+});

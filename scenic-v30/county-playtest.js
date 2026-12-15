@@ -17,7 +17,7 @@ import {mountFirstBore} from './first-bore-art-v596.js';
 import {provincialSeats} from './provincial-seat-v596.js';
 import {deckClearance,bayContactPaths} from './underpass-v596.js';
 import {streetContacts} from './ramp-contact-v596.js';
-import {deckTie,bridgeBands} from './bay-deck-ties-v596.js';
+import {deckTie,bridgeBands,bayContactHeight} from './bay-deck-ties-v596.js';
 import {expressways,junctionStreets,elevatedPlan} from './expressway-model-v596.js';
 import {mountExpressways,addJunctionMenu} from './expressway-art-v596.js';
 import {bayApproachGuard,visitorLL,visitorPlan} from './bay-approach-v596.js';
@@ -1891,7 +1891,21 @@ try{
  new ResizeObserver(()=>{viewportDirty=true;}).observe(host);size();
  const transportOverview=mountTransportOverview({scene:sc,host,roads:[...finishedRoads,dryTail],rail:portalIndex>=0?rail.points.slice(0,portalIndex+1):rail.points,reference:[...referencePaths,...hengchunSurfaces].map(p=>p.points),national:NATIONAL3_EDGES.map(e=>e.points.map(p=>geo(...p))),heightAt,toggle:$('#v548-transport-toggle'),camera:cam,viewportHeight:()=>r.domElement.clientHeight});
  host.dataset.national3Source=JSON.stringify(NATIONAL3_RECEIPT);
- const roadSupport=roadTopSampler(sc),walkSupport=(x,z)=>Math.max(heightAt(x,z),roadSupport.at(x,z));
+ const roadSupport=roadTopSampler(sc);
+ const {base:actorBase,support:walkSupport}=bayContactHeight(countyBay.deckTriangles,heightAt,roadSupport.at);
+ if(contactAuditEnabled){
+  // Compare both contact paths against the visible deck, with nearby roads loaded.
+  let samples=0,maxBefore=0,maxAfter=0;
+  for(const face of countyBay.deckTriangles){
+   for(let a=1;a<10;a++)for(let b=1;a+b<10;b++){
+    const [x,y,z]=face[0].map((v,k)=>(a*v+b*face[1][k]+(10-a-b)*face[2][k])/10);
+    maxBefore=Math.max(maxBefore,Math.abs(Math.max(heightAt(x,z),roadSupport.at(x,z))-y));
+    maxAfter=Math.max(maxAfter,Math.abs(walkSupport(x,z)-y));
+    samples++;
+   }
+  }
+  host.dataset.bayDeckContact=JSON.stringify({samples,maxBefore,maxAfter,units:'model'});
+ }
  const continuity=roadGapLedger(roadPlans,[...finishedRoads,dryTail],roadSupport.at,heightAt);host.dataset.roadContinuityAudit=JSON.stringify({mode:'remaining-gaps-and-aligned-existing-surface-candidates',routes:continuity,unknownNational:93,note:'Model lengths; aligned pavement is not confirmation of road identity, survey grade or route connectivity. Unknown bridge/tunnel segments remain unresolved.'});
  host.dataset.groundFoundationAudit=JSON.stringify({mode:'analytic-model-terrain',original:originalArt.foundationAudit,classified:coverArt.foundationAudit,treeRoots:coverArt.rootAudit,fixedLandmarks:placesV541.fixedAudit,stationGround:JSON.parse(host.dataset.stationGroundAudit),railPierSupport:JSON.parse(host.dataset.railPierSupport),railTopTriangles:built.railTriangleCount,roadTriangles:roadSupport.triangles,coveragePending:['individual landmarks and station foundations','all bridge piers and port structures','actual rendered terrain triangulation and all moving NPCs']});
  host.dataset.staticRenderReceipt=JSON.stringify(staticRender.finish());
@@ -2023,7 +2037,7 @@ try{
    syncTeleportControl();
   if(peekName)txt(clock<tapUntil?tapMessage:peekName===detailName?'台1線靠海，南迴鐵路靠山；兩座跨溪橋分開。拖曳旋轉，人物仍在原處。':peekName===nanwanName?'沿真實岸線縮景，台26在沙灘後方。拖曳可看不同角度，人物仍在原處。':'鏡頭預覽，人物仍在原處。');
   else if(away&&!ride&&clock>=tapUntil)txt('正在查看地圖；人物仍在'+(townLabel(pos)||'原處')+'。可按「回到人物」。');
-  host.dataset.tapWalk=tapTarget?'moving':'ready';host.dataset.cameraZoom=cameraZoom.toFixed(3);showTown(peekName);showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:heightAt(...pos);pawn.position.set(pos[0],ride?0:capeHeight,pos[1]);
+  host.dataset.tapWalk=tapTarget?'moving':'ready';host.dataset.cameraZoom=cameraZoom.toFixed(3);showTown(peekName);showSight();if(capeBird){const near=!ride&&Math.hypot(...[pos[0]-birdPos[0],pos[1]-birdPos[1]])<10;capeBird.update(clock,near,reduceMotion.matches);host.dataset.capeBirdNearby=String(near);}host.dataset.playtestPosition=pos.map(x=>x.toFixed(2)).join(',');host.dataset.trip=ride?'ferry':'on-foot';host.dataset.dock=ride?ride.crossing.key:(nearestDock(pos)?.crossing.key??'');ship.visible=Boolean(ride);pawn.visible=!ride;const capeHeight=ride?0:actorBase(...pos);pawn.position.set(pos[0],ride?0:capeHeight,pos[1]);
   const dx=pos[0]-startPos[0],dz=pos[1]-startPos[1],moving=Math.hypot(dx,dz)>.002&&!bikeRide;
   const pawnYaw=bikeRide?bikeRide.heading:moving?Math.atan2(dx,dz):pawn.rotation.y; pawn.rotation.set(0,pawnYaw,0);
   const walking=moving&&!ride&&player.mobility!=='輪椅'&&!bikeRide;
