@@ -1,0 +1,62 @@
+{
+  "node": "v24.22.3",
+  "synthetic": true,
+  "rows": [
+    {
+      "sha": "21b75f7f6dc76e8db6d8c2a29720272bfa01f92e",
+      "overview": true,
+      "original": false,
+      "updateUs": 3.6279256666666697,
+      "dispatchUs": 8.350355000000036
+    },
+    {
+      "sha": "21b75f7f6dc76e8db6d8c2a29720272bfa01f92e",
+      "overview": false,
+      "original": false,
+      "updateUs": 0.03718199999999191,
+      "dispatchUs": 8.503454999999889
+    },
+    {
+      "sha": "421623caa0c93f746208163d5a814ff790c0f7bf",
+      "overview": true,
+      "original": false,
+      "updateUs": 0.5556599999999889,
+      "dispatchUs": 20.942024999999944
+    },
+    {
+      "sha": "421623caa0c93f746208163d5a814ff790c0f7bf",
+      "overview": false,
+      "original": true,
+      "updateUs": 0.028647000000016003,
+      "dispatchUs": 10.750612499999761
+    },
+    {
+      "sha": "421623caa0c93f746208163d5a814ff790c0f7bf",
+      "overview": true,
+      "original": false,
+      "updateUs": 0.5681726666666691,
+      "dispatchUs": 21.827994999999873
+    },
+    {
+      "sha": "421623caa0c93f746208163d5a814ff790c0f7bf",
+      "overview": false,
+      "original": true,
+      "updateUs": 0.04450200000000374,
+      "dispatchUs": 11.416325000000143
+    },
+    {
+      "sha": "21b75f7f6dc76e8db6d8c2a29720272bfa01f92e",
+      "overview": true,
+      "original": false,
+      "updateUs": 3.5177203333333487,
+      "dispatchUs": 24.66299499999991
+    },
+    {
+      "sha": "21b75f7f6dc76e8db6d8c2a29720272bfa01f92e",
+      "overview": false,
+      "original": false,
+      "updateUs": 0.008711333333318786,
+      "dispatchUs": 25.107730000000288
+    }
+  ]
+}
