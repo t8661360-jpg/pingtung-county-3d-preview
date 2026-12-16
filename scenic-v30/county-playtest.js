@@ -1,5 +1,5 @@
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
-import {liucuo,shashe} from './liucuo-v596.js';
+import {liucuo,shashe,wannian,wannianCreek} from './liucuo-v596.js';
 import {createStaticRenderPlan} from './static-render-v596.js';
 import {createStaticInstanceCullPlan} from './instance-cull-v596.js';
 import {kandingCrossings} from './kanding-crossings-v596.js';
@@ -1165,8 +1165,9 @@ try{
  });
  const pt27Checks=sourceBuildingRoadClearance(harborSource.footprints,pt27Sites,frontages.margins);
  const liucuoPlan=liucuo(geo,referencePaths.find(w=>w.route===27).points,frontages.widthAt);
- let liucuoDeck=null;
- const pt27Options={...roadDefaults,onPlan:p=>{liucuoDeck=liucuoPlan?.split(p.result);roadPlans.push(p);},
+ const wannianPlan=wannian(geo,referencePaths.find(w=>w.route===27).points);
+ let liucuoDeck=null,wannianDeck=null;
+ const pt27Options={...roadDefaults,onPlan:p=>{liucuoDeck=liucuoPlan?.split(p.result);wannianDeck=wannianPlan?.split(p.result);roadPlans.push(p);},
   widthAt:liucuoPlan?.widthAt??frontages.widthAt,liftAt:frontages.liftAt,clear:(x,z,r)=>sourceClear(x,z,r,pt27Sites,pt27Checks),
   classifyClearance:(x,z,r)=>sourceClearanceClasses(x,z,r,pt27Sites),
   clearPolygon:p=>!pt27Checks.polygonReasons(p).length,classifyPolygon:pt27Checks.polygonReasons,onSurface:frontages.inspect};
@@ -1384,6 +1385,10 @@ try{
  const activeWater=crossingWater.filter(way=>way.bridges.every(id=>
   streetStats.some(w=>w.name.endsWith(' OSM '+id)&&w.shown>0&&!w.pending)));
  if(liucuoDeck)activeWater.push(shashe);
+ if(wannianDeck){
+  host.dataset.wannianDeck=JSON.stringify(wannianDeck);
+  activeWater.push(wannianCreek);
+ }
  const {positions:waterVertices,indices:waterIndices,receipts:crossingReceipts}=crossingStrips(activeWater,geo,heightAt);
  if(waterIndices.length){
   const g=new T.BufferGeometry(),colors=[],deep=new T.Color(0x64acb2),shallow=new T.Color(0x9ec8bb);
@@ -1792,6 +1797,7 @@ try{
   ['wetland-east','右岸濕地東側','季節性水域示意，跨水構造待核實',walk?.links.find(l=>l.id===1028558094)&&geo(120.49179,22.44322),0,.94],
   ['pt75-level','屏75平交道','屏東線雙向路口，坡度示意',crossing?.entries[0].point.map((v,j)=>(v+crossing.entries[1].point[j])/2),0,.38],
   ['pt27-village','台27線勝利星村東側','國土測繪中心道路線形，路幅與高度示意，缺口待查',geo(120.4892,22.67863),0,3.2],
+  ['wannian-span','台27線萬年橋','萬年溪局部，雙向合併與橋高示意，北側道路仍有缺口',wannianDeck&&geo(120.48886,22.6666),0,1.7],
   ['liucuo-span','台27線劉厝橋','殺蛇溪局部，雙向合併，橋高及河寬示意',liucuoDeck?.center,liucuoDeck?heightAt(...liucuoDeck.center):0,.32],
   ['jiuru-span','台3線九如橋','武洛溪，河寬及橋高示意',geo(120.48864,22.72458),0,.66],
   ['donggang-office','東港鎮公所','建築輪廓，外觀示意',harborSource.receipt.find(x=>x.id==='929277203'&&x.placed)?.point,0,.45],

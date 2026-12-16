@@ -40,3 +40,32 @@ test('a missing approach inside the opening suppresses the bridge',()=>{
  assert.equal(bridge.split(plan),null);
  assert.ok(plan.segments.every(s=>!s.bridge));
 });
+
+import {wannian,wannianDecks,wannianCreek} from '../scenic-v30/liucuo-v596.js';
+import {sourceLayers} from '../scenic-v30/county-osm-v596.js';
+import {crossingStrips} from '../scenic-v30/junction-streets-v596.js';
+const wan=wannian(geo,points);
+test('Wannian Bridge keeps both carriageways and creek banks inside the accepted opening',()=>{
+ const creek=sourceLayers.river.find(w=>w.id===wannianCreek.way);
+ assert.equal(creek.v,wannianCreek.v);
+ assert.deepEqual(creek.points.slice(2,4),[0,3].map(i=>wannianCreek.points[i]));
+ const {positions}=crossingStrips([wannianCreek],geo,()=>0);
+ for(let i=0;i<positions.length;i+=3){
+  const t=wan.along([positions[i],positions[i+2]]);
+  assert.ok(t>wan.start&&t<wan.end);
+ }
+ for(const d of wannianDecks)for(const p of d.ends)assert.ok(Math.abs(wan.across(geo(...p)))<.034);
+ assert.ok(wan.end<wan.along(geo(120.48884223750001,22.666578465)));
+});
+test('two bridges retain separate spans, do not extend the source axis or cover gaps',()=>{
+ const plan=make(),liu=bridge.split(plan),w=wan.split(plan);
+ assert.ok(Math.abs(w.covered-.12755799507)<1e-8);
+ assert.equal(plan.segments.filter(s=>s.bridge).length,liu.spans+w.spans);
+ for(const k of ['abutStart','abutEnd'])assert.equal(plan.segments.filter(s=>s[k]).length,2);
+ assert.ok(Math.abs(plan.segments.reduce((n,s)=>n+Math.hypot(s.p[0]-s.q[0],s.p[1]-s.q[1]),0)-plan.sourceLength)<1e-8);
+ const broken=make();
+ broken.segments=broken.segments.filter(s=>!(wan.along(s.p)<wan.end&&wan.along(s.q)>wan.start));
+ const original=structuredClone(broken);
+ assert.equal(wan.split(broken),null);
+ assert.deepEqual(broken,original);
+});
