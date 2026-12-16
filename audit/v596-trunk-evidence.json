@@ -1,0 +1,5039 @@
+{
+  "base": "61e574dc244a7540066807d95d38dca362e97b5a",
+  "candidate": "21b75f7f6dc76e8db6d8c2a29720272bfa01f92e",
+  "runtime": "13f3ccdefdf7a609ac43f1a7c1cd32b4afc98502",
+  "localDiagnostics": {
+    "/tmp/before571280station-530977645-view.json": {
+      "profile": {
+        "main": {
+          "Mesh": {
+            "calls": 18,
+            "triangles": 162207
+          },
+          "道路連續表面-shoulder": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-asphalt": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-edges": {
+            "calls": 2,
+            "triangles": 11132
+          },
+          "道路連續表面-center": {
+            "calls": 2,
+            "triangles": 3118
+          },
+          "連續固定鐵道-ballast": {
+            "calls": 1,
+            "triangles": 20064
+          },
+          "連續固定鐵道-leftRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-rightRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-deck": {
+            "calls": 1,
+            "triangles": 7808
+          },
+          "連續固定鐵道-leftGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "連續固定鐵道-rightGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "月台 1（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "崁頂站房（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "窗帶示意": {
+            "calls": 1,
+            "triangles": 8
+          },
+          "臺鐵月台警示燈（位置、色彩及數量示意）": {
+            "calls": 1,
+            "triangles": 732
+          },
+          "車站地面支撐與月台原位地基": {
+            "calls": 1,
+            "triangles": 576
+          },
+          "decorative-town": {
+            "calls": 8,
+            "triangles": 2080
+          },
+          "原創建物底座貼地補面": {
+            "calls": 1,
+            "triangles": 4242
+          },
+          "來源道路平面縮景（橋隧及高程待核）": {
+            "calls": 2,
+            "triangles": 47204
+          },
+          "來源道路貼地側緣（美術示意）": {
+            "calls": 2,
+            "triangles": 43024
+          },
+          "已通過貼地道路之邊線縮景": {
+            "calls": 2,
+            "triangles": 92088
+          },
+          "屏75雙橋下無名溪流、九如橋下武洛溪、冷水坑橋下排水路、劉厝橋下殺蛇溪局部、萬年橋下萬年溪局部｜寬度與淺灘示意": {
+            "calls": 1,
+            "triangles": 702
+          },
+          "國3、國10、台88及匝道｜OSM 線形，橋高示意": {
+            "calls": 1,
+            "triangles": 82520
+          },
+          "高架道路示意橋墩": {
+            "calls": 1,
+            "triangles": 24352
+          },
+          "landcover-scenery": {
+            "calls": 2,
+            "triangles": 34964
+          },
+          "分類水域示意堤埂": {
+            "calls": 1,
+            "triangles": 7056
+          },
+          "分類水域藍綠水面": {
+            "calls": 1,
+            "triangles": 1764
+          },
+          "分類水域水光": {
+            "calls": 1,
+            "triangles": 3528
+          },
+          "gaoping-crossing": {
+            "calls": 1,
+            "triangles": 4496
+          },
+          "沿岸線砂灘縮景（非實測）": {
+            "calls": 2,
+            "triangles": 440
+          },
+          "林邊溪河口與瓦魯斯溪": {
+            "calls": 2,
+            "triangles": 37296
+          },
+          "青洲灣：乾沙、濕沙與浪花": {
+            "calls": 2,
+            "triangles": 160
+          }
+        },
+        "other": {
+          "進德大橋紅色鋼構合併網格": {
+            "calls": 1,
+            "triangles": 336
+          },
+          "linbian-road-bridge": {
+            "calls": 3,
+            "triangles": 168
+          },
+          "donggang-road-bridge": {
+            "calls": 3,
+            "triangles": 60
+          },
+          "Mesh": {
+            "calls": 1,
+            "triangles": 27876
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "zhutian-heritage": {
+            "calls": 2,
+            "triangles": 840
+          },
+          "source-harbor-buildings": {
+            "calls": 18,
+            "triangles": 672
+          },
+          "venue-building": {
+            "calls": 45,
+            "triangles": 3212
+          },
+          "decorative-town": {
+            "calls": 103,
+            "triangles": 40624
+          },
+          "northern-stations": {
+            "calls": 2,
+            "triangles": 636
+          },
+          "linbian-station": {
+            "calls": 2,
+            "triangles": 584
+          }
+        }
+      },
+      "camera": "-15.89,0.50,-42.47",
+      "focus": "-15.51,-42.13",
+      "lod": "full",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 2.143775903961122,
+        "frameMs": 703.8999999910593,
+        "averageFrameMs": 466.46666666616994,
+        "p95FrameMs": 706.8999999910593,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 70,
+        "triangles": 657893,
+        "textures": 864,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        767,
+        403
+      ]
+    },
+    "/tmp/before57390overview.json": {
+      "profile": {
+        "main": {
+          "Mesh": {
+            "calls": 185,
+            "triangles": 175884
+          },
+          "加祿與內獅山坡": {
+            "calls": 1,
+            "triangles": 3343
+          },
+          "加祿至內獅山腰連續路基": {
+            "calls": 1,
+            "triangles": 0
+          },
+          "枋寮漁港：與外海連續的水面": {
+            "calls": 1,
+            "triangles": 1656
+          },
+          "大鵬灣主地圖：單口潟湖與跨海橋": {
+            "calls": 18,
+            "triangles": 1288
+          },
+          "跨海大橋來源平面輪廓（橋高示意）": {
+            "calls": 1,
+            "triangles": 28
+          },
+          "來源橋面輪廓側緣縮景": {
+            "calls": 1,
+            "triangles": 60
+          },
+          "東港溪下游": {
+            "calls": 1,
+            "triangles": 48
+          },
+          "潟湖未核岸段保留外緣": {
+            "calls": 1,
+            "triangles": 34
+          },
+          "雙港海岸外緣": {
+            "calls": 1,
+            "triangles": 336
+          },
+          "碼頭原位可見水線側壁（非基樁）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "東港溪外緣": {
+            "calls": 1,
+            "triangles": 98
+          },
+          "大鵬灣來源岸線淺坡（高程示意）": {
+            "calls": 1,
+            "triangles": 352
+          },
+          "雙港防波堤合併網格": {
+            "calls": 1,
+            "triangles": 60
+          },
+          "碼頭來源輪廓": {
+            "calls": 2,
+            "triangles": 8
+          },
+          "進德大橋來源橋面輪廓（高程示意）": {
+            "calls": 1,
+            "triangles": 5
+          },
+          "來源橋面接續合併網格": {
+            "calls": 1,
+            "triangles": 72
+          },
+          "東港大橋來源橋面輪廓（高程示意）": {
+            "calls": 1,
+            "triangles": 20
+          },
+          "進德大橋吊桿合併網格": {
+            "calls": 1,
+            "triangles": 312
+          },
+          "進德大橋紅色鋼構合併網格": {
+            "calls": 1,
+            "triangles": 336
+          },
+          "華僑市場來源建築輪廓（兩層立面色帶縮景）": {
+            "calls": 1,
+            "triangles": 572
+          },
+          "華僑市場雙坡屋頂（美術示意，來源輪廓內）": {
+            "calls": 1,
+            "triangles": 17
+          },
+          "華僑市場山牆（美術示意）": {
+            "calls": 1,
+            "triangles": 20
+          },
+          "枋寮漁港：港池、防波堤與漁船": {
+            "calls": 83,
+            "triangles": 1532
+          },
+          "gaoping-crossing": {
+            "calls": 9,
+            "triangles": 12533
+          },
+          "道路連續表面-shoulder": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-asphalt": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-edges": {
+            "calls": 2,
+            "triangles": 11132
+          },
+          "道路連續表面-center": {
+            "calls": 2,
+            "triangles": 3118
+          },
+          "道路連續表面-bridgeStructure": {
+            "calls": 1,
+            "triangles": 450
+          },
+          "道路連續表面-bridgeGuards": {
+            "calls": 1,
+            "triangles": 900
+          },
+          "linbian-road-bridge": {
+            "calls": 3,
+            "triangles": 168
+          },
+          "donggang-road-bridge": {
+            "calls": 3,
+            "triangles": 60
+          },
+          "枋山以東南迴線入山口（遊戲縮景）": {
+            "calls": 2,
+            "triangles": 27
+          },
+          "枋山隧道連續內襯（微縮示意）": {
+            "calls": 1,
+            "triangles": 984
+          },
+          "枋山隧道混凝土拱圈（微縮示意）": {
+            "calls": 1,
+            "triangles": 656
+          },
+          "枋山一號隧道｜雙洞口與山體示意": {
+            "calls": 1,
+            "triangles": 3232
+          },
+          "連續固定鐵道-ballast": {
+            "calls": 1,
+            "triangles": 20064
+          },
+          "連續固定鐵道-leftRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-rightRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-deck": {
+            "calls": 1,
+            "triangles": 7808
+          },
+          "連續固定鐵道-leftGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "連續固定鐵道-rightGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "青洲灣：乾沙、濕沙與浪花": {
+            "calls": 5,
+            "triangles": 1624
+          },
+          "東港溪高架橋下河景": {
+            "calls": 4,
+            "triangles": 3424
+          },
+          "東港溪彎內礫灘": {
+            "calls": 1,
+            "triangles": 84
+          },
+          "南勢湖溪至海岸": {
+            "calls": 2,
+            "triangles": 17688
+          },
+          "低矮砂礫": {
+            "calls": 1,
+            "triangles": 1460
+          },
+          "枋山溪下游｜淺灘及入海坡面示意": {
+            "calls": 1,
+            "triangles": 4576
+          },
+          "枋山溪台1線橋台示意": {
+            "calls": 1,
+            "triangles": 24
+          },
+          "港口溪連續中下游與上游可辨段": {
+            "calls": 1,
+            "triangles": 7380
+          },
+          "eluanbi-source-tower": {
+            "calls": 17,
+            "triangles": 712
+          },
+          "鵝鑾鼻遊戲示意步道（非實地路線）": {
+            "calls": 1,
+            "triangles": 8
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "月台 1（高度及側移示意）": {
+            "calls": 4,
+            "triangles": 48
+          },
+          "崁頂站房（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "窗帶示意": {
+            "calls": 4,
+            "triangles": 136
+          },
+          "第一月台（高度及側移示意）": {
+            "calls": 6,
+            "triangles": 96
+          },
+          "第二月台（高度及側移示意）": {
+            "calls": 6,
+            "triangles": 96
+          },
+          "東側月台（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "西側月台（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "月台 2（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "佳冬車站（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "加祿站房（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 88
+          },
+          "ground-stations": {
+            "calls": 5,
+            "triangles": 224
+          },
+          "枋山車站（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 88
+          },
+          "車站地面支撐與月台原位地基": {
+            "calls": 1,
+            "triangles": 576
+          },
+          "fangliao-station": {
+            "calls": 11,
+            "triangles": 2130
+          },
+          "zhutian-heritage": {
+            "calls": 3,
+            "triangles": 888
+          },
+          "縣圖五節列車": {
+            "calls": 32,
+            "triangles": 1104
+          },
+          "train-body-static-box-batch": {
+            "calls": 24,
+            "triangles": 1644
+          },
+          "source-harbor-buildings": {
+            "calls": 44,
+            "triangles": 2870
+          },
+          "東隆宮黃金牌樓（來源點位、造型示意）": {
+            "calls": 30,
+            "triangles": 504
+          },
+          "dajian-deck": {
+            "calls": 28,
+            "triangles": 362
+          },
+          "county-park": {
+            "calls": 21,
+            "triangles": 360
+          },
+          "nmmba": {
+            "calls": 30,
+            "triangles": 1876
+          },
+          "south-gate": {
+            "calls": 22,
+            "triangles": 750
+          },
+          "fuan": {
+            "calls": 39,
+            "triangles": 2078
+          },
+          "gateway-ligang": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "gateway-gaoping-cable": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "gateway-gaoping-highway": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "gateway-shuangyuan": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "decorative-town": {
+            "calls": 476,
+            "triangles": 178324
+          },
+          "venue-building": {
+            "calls": 201,
+            "triangles": 12548
+          },
+          "原創建物底座貼地補面": {
+            "calls": 1,
+            "triangles": 4242
+          },
+          "屏東市起點附近街景": {
+            "calls": 73,
+            "triangles": 2644
+          },
+          "來源道路平面縮景（橋隧及高程待核）": {
+            "calls": 3,
+            "triangles": 54632
+          },
+          "來源道路貼地側緣（美術示意）": {
+            "calls": 3,
+            "triangles": 48992
+          },
+          "已通過貼地道路之邊線縮景": {
+            "calls": 3,
+            "triangles": 105958
+          },
+          "鵬灣大道六段｜橋下水域 OSM 1273953910": {
+            "calls": 1,
+            "triangles": 38
+          },
+          "映霞橋亭與林邊抽水站": {
+            "calls": 1,
+            "triangles": 1582
+          },
+          "鵬灣大道｜三孔橋及東側橋梁": {
+            "calls": 2,
+            "triangles": 2032
+          },
+          "青洲遊客中心｜OSM 641918269 輪廓，立面與高度示意": {
+            "calls": 3,
+            "triangles": 180
+          },
+          "鵬灣跨海大橋｜雙向引坡與橋面標線（示意）": {
+            "calls": 1,
+            "triangles": 864
+          },
+          "屏75雙橋下無名溪流、九如橋下武洛溪、冷水坑橋下排水路、劉厝橋下殺蛇溪局部、萬年橋下萬年溪局部｜寬度與淺灘示意": {
+            "calls": 1,
+            "triangles": 702
+          },
+          "國3、國10、台88及匝道｜OSM 線形，橋高示意": {
+            "calls": 1,
+            "triangles": 82520
+          },
+          "高架道路示意橋墩": {
+            "calls": 1,
+            "triangles": 24352
+          },
+          "OSM 養殖池來源輪廓縮景（非實測高程）": {
+            "calls": 1,
+            "triangles": 3579
+          },
+          "養殖池來源邊緣": {
+            "calls": 1,
+            "triangles": 0
+          },
+          "landcover-scenery": {
+            "calls": 12,
+            "triangles": 334968
+          },
+          "分類水域示意堤埂": {
+            "calls": 1,
+            "triangles": 7056
+          },
+          "分類水域藍綠水面": {
+            "calls": 1,
+            "triangles": 1764
+          },
+          "分類水域水光": {
+            "calls": 1,
+            "triangles": 3528
+          },
+          "fangliao-overpass": {
+            "calls": 1,
+            "triangles": 48
+          },
+          "northern-stations": {
+            "calls": 11,
+            "triangles": 1334
+          },
+          "linbian-station": {
+            "calls": 4,
+            "triangles": 1234
+          },
+          "林邊溪｜來社溪支流": {
+            "calls": 2,
+            "triangles": 13888
+          },
+          "林邊溪河口與瓦魯斯溪": {
+            "calls": 2,
+            "triangles": 37296
+          },
+          "Sprite": {
+            "calls": 5,
+            "triangles": 10
+          },
+          "東港溪及雙港來源水岸": {
+            "calls": 3,
+            "triangles": 6
+          },
+          "無縫山坡接入隧道": {
+            "calls": 1,
+            "triangles": 18850
+          },
+          "沿岸線砂灘縮景（非實測）": {
+            "calls": 2,
+            "triangles": 440
+          },
+          "南灣沿岸砂灘縮景（非實測潮線）": {
+            "calls": 2,
+            "triangles": 1368
+          },
+          "東港溪流向細紋": {
+            "calls": 2,
+            "triangles": 664
+          },
+          "屏南砂礫岸坡與白浪": {
+            "calls": 2,
+            "triangles": 5488
+          },
+          "佳樂水砂岩層與拍岸白沫": {
+            "calls": 2,
+            "triangles": 2272
+          }
+        },
+        "other": {
+          "枋寮漁港：港池、防波堤與漁船": {
+            "calls": 69,
+            "triangles": 1028
+          },
+          "Mesh": {
+            "calls": 1,
+            "triangles": 27876
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "source-harbor-buildings": {
+            "calls": 2,
+            "triangles": 120
+          },
+          "venue-building": {
+            "calls": 16,
+            "triangles": 780
+          },
+          "decorative-town": {
+            "calls": 65,
+            "triangles": 19632
+          },
+          "fangliao-overpass": {
+            "calls": 1,
+            "triangles": 48
+          },
+          "ground-stations": {
+            "calls": 2,
+            "triangles": 192
+          }
+        }
+      },
+      "camera": "72.95,681.48,340.54",
+      "focus": "26.29,6.55",
+      "lod": "subpixel",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 0.4240462493107462,
+        "frameMs": 3119.4000000059605,
+        "averageFrameMs": 2358.2333333343267,
+        "p95FrameMs": 3389.5,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 1575,
+        "triangles": 1320390,
+        "textures": 863,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        273,
+        590
+      ]
+    },
+    "/tmp/before57390station-530977645-view.json": {
+      "profile": {
+        "main": {
+          "Mesh": {
+            "calls": 11,
+            "triangles": 160202
+          },
+          "東港溪下游": {
+            "calls": 1,
+            "triangles": 48
+          },
+          "道路連續表面-shoulder": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-asphalt": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-edges": {
+            "calls": 2,
+            "triangles": 11132
+          },
+          "道路連續表面-center": {
+            "calls": 2,
+            "triangles": 3118
+          },
+          "連續固定鐵道-ballast": {
+            "calls": 1,
+            "triangles": 20064
+          },
+          "連續固定鐵道-leftRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-rightRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-deck": {
+            "calls": 1,
+            "triangles": 7808
+          },
+          "連續固定鐵道-leftGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "連續固定鐵道-rightGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "月台 1（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "崁頂站房（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "窗帶示意": {
+            "calls": 1,
+            "triangles": 8
+          },
+          "臺鐵月台警示燈（位置、色彩及數量示意）": {
+            "calls": 1,
+            "triangles": 732
+          },
+          "車站地面支撐與月台原位地基": {
+            "calls": 1,
+            "triangles": 576
+          },
+          "decorative-town": {
+            "calls": 3,
+            "triangles": 688
+          },
+          "原創建物底座貼地補面": {
+            "calls": 1,
+            "triangles": 4242
+          },
+          "來源道路平面縮景（橋隧及高程待核）": {
+            "calls": 2,
+            "triangles": 47204
+          },
+          "來源道路貼地側緣（美術示意）": {
+            "calls": 2,
+            "triangles": 43024
+          },
+          "已通過貼地道路之邊線縮景": {
+            "calls": 2,
+            "triangles": 92088
+          },
+          "屏75雙橋下無名溪流、九如橋下武洛溪、冷水坑橋下排水路、劉厝橋下殺蛇溪局部、萬年橋下萬年溪局部｜寬度與淺灘示意": {
+            "calls": 1,
+            "triangles": 702
+          },
+          "國3、國10、台88及匝道｜OSM 線形，橋高示意": {
+            "calls": 1,
+            "triangles": 82520
+          },
+          "高架道路示意橋墩": {
+            "calls": 1,
+            "triangles": 24352
+          },
+          "OSM 養殖池來源輪廓縮景（非實測高程）": {
+            "calls": 1,
+            "triangles": 3579
+          },
+          "養殖池來源邊緣": {
+            "calls": 1,
+            "triangles": 0
+          },
+          "landcover-scenery": {
+            "calls": 2,
+            "triangles": 25784
+          },
+          "分類水域示意堤埂": {
+            "calls": 1,
+            "triangles": 7056
+          },
+          "分類水域藍綠水面": {
+            "calls": 1,
+            "triangles": 1764
+          },
+          "分類水域水光": {
+            "calls": 1,
+            "triangles": 3528
+          },
+          "gaoping-crossing": {
+            "calls": 1,
+            "triangles": 4496
+          },
+          "沿岸線砂灘縮景（非實測）": {
+            "calls": 2,
+            "triangles": 440
+          },
+          "林邊溪河口與瓦魯斯溪": {
+            "calls": 2,
+            "triangles": 37296
+          },
+          "青洲灣：乾沙、濕沙與浪花": {
+            "calls": 2,
+            "triangles": 160
+          }
+        },
+        "other": {
+          "進德大橋紅色鋼構合併網格": {
+            "calls": 1,
+            "triangles": 336
+          },
+          "linbian-road-bridge": {
+            "calls": 3,
+            "triangles": 168
+          },
+          "donggang-road-bridge": {
+            "calls": 3,
+            "triangles": 60
+          },
+          "Mesh": {
+            "calls": 1,
+            "triangles": 27876
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "zhutian-heritage": {
+            "calls": 2,
+            "triangles": 840
+          },
+          "source-harbor-buildings": {
+            "calls": 18,
+            "triangles": 672
+          },
+          "venue-building": {
+            "calls": 45,
+            "triangles": 3212
+          },
+          "decorative-town": {
+            "calls": 103,
+            "triangles": 40624
+          },
+          "northern-stations": {
+            "calls": 2,
+            "triangles": 636
+          },
+          "linbian-station": {
+            "calls": 2,
+            "triangles": 584
+          }
+        }
+      },
+      "camera": "-14.96,0.83,-42.76",
+      "focus": "-15.51,-42.13",
+      "lod": "full",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 2.0192501851040094,
+        "frameMs": 597.6999999880791,
+        "averageFrameMs": 495.2333333318432,
+        "p95FrameMs": 931.5999999940395,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 61,
+        "triangles": 648943,
+        "textures": 863,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        273,
+        590
+      ]
+    },
+    "/tmp/after571280station-530977645-view.json": {
+      "trunks": "{\"enabled\":true,\"groups\":18,\"tiles\":82,\"instances\":350,\"maxError\":0.0000013486991523486091,\"saved\":0}",
+      "profile": {
+        "main": {
+          "Mesh": {
+            "calls": 18,
+            "triangles": 162207
+          },
+          "道路連續表面-shoulder": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-asphalt": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-edges": {
+            "calls": 2,
+            "triangles": 11132
+          },
+          "道路連續表面-center": {
+            "calls": 2,
+            "triangles": 3118
+          },
+          "連續固定鐵道-ballast": {
+            "calls": 1,
+            "triangles": 20064
+          },
+          "連續固定鐵道-leftRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-rightRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-deck": {
+            "calls": 1,
+            "triangles": 7808
+          },
+          "連續固定鐵道-leftGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "連續固定鐵道-rightGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "月台 1（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "崁頂站房（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "窗帶示意": {
+            "calls": 1,
+            "triangles": 8
+          },
+          "臺鐵月台警示燈（位置、色彩及數量示意）": {
+            "calls": 1,
+            "triangles": 732
+          },
+          "車站地面支撐與月台原位地基": {
+            "calls": 1,
+            "triangles": 576
+          },
+          "decorative-town": {
+            "calls": 8,
+            "triangles": 2080
+          },
+          "原創建物底座貼地補面": {
+            "calls": 1,
+            "triangles": 4242
+          },
+          "來源道路平面縮景（橋隧及高程待核）": {
+            "calls": 2,
+            "triangles": 47204
+          },
+          "來源道路貼地側緣（美術示意）": {
+            "calls": 2,
+            "triangles": 43024
+          },
+          "已通過貼地道路之邊線縮景": {
+            "calls": 2,
+            "triangles": 92088
+          },
+          "屏75雙橋下無名溪流、九如橋下武洛溪、冷水坑橋下排水路、劉厝橋下殺蛇溪局部、萬年橋下萬年溪局部｜寬度與淺灘示意": {
+            "calls": 1,
+            "triangles": 702
+          },
+          "國3、國10、台88及匝道｜OSM 線形，橋高示意": {
+            "calls": 1,
+            "triangles": 82520
+          },
+          "高架道路示意橋墩": {
+            "calls": 1,
+            "triangles": 24352
+          },
+          "landcover-scenery": {
+            "calls": 2,
+            "triangles": 34964
+          },
+          "分類水域示意堤埂": {
+            "calls": 1,
+            "triangles": 7056
+          },
+          "分類水域藍綠水面": {
+            "calls": 1,
+            "triangles": 1764
+          },
+          "分類水域水光": {
+            "calls": 1,
+            "triangles": 3528
+          },
+          "gaoping-crossing": {
+            "calls": 1,
+            "triangles": 4496
+          },
+          "沿岸線砂灘縮景（非實測）": {
+            "calls": 2,
+            "triangles": 440
+          },
+          "林邊溪河口與瓦魯斯溪": {
+            "calls": 2,
+            "triangles": 37296
+          },
+          "青洲灣：乾沙、濕沙與浪花": {
+            "calls": 2,
+            "triangles": 160
+          }
+        },
+        "other": {
+          "進德大橋紅色鋼構合併網格": {
+            "calls": 1,
+            "triangles": 336
+          },
+          "linbian-road-bridge": {
+            "calls": 3,
+            "triangles": 168
+          },
+          "donggang-road-bridge": {
+            "calls": 3,
+            "triangles": 60
+          },
+          "Mesh": {
+            "calls": 1,
+            "triangles": 27876
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "zhutian-heritage": {
+            "calls": 2,
+            "triangles": 840
+          },
+          "source-harbor-buildings": {
+            "calls": 18,
+            "triangles": 672
+          },
+          "venue-building": {
+            "calls": 45,
+            "triangles": 3212
+          },
+          "decorative-town": {
+            "calls": 103,
+            "triangles": 40624
+          },
+          "northern-stations": {
+            "calls": 2,
+            "triangles": 636
+          },
+          "linbian-station": {
+            "calls": 2,
+            "triangles": 584
+          }
+        }
+      },
+      "camera": "-15.89,0.50,-42.47",
+      "focus": "-15.51,-42.13",
+      "lod": "full",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 2.1208907741251326,
+        "frameMs": 721.8999999910593,
+        "averageFrameMs": 471.5,
+        "p95FrameMs": 766.3999999910593,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 70,
+        "triangles": 657893,
+        "textures": 864,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        767,
+        403
+      ]
+    },
+    "/tmp/after571280overview.json": {
+      "trunks": "{\"enabled\":true,\"groups\":18,\"tiles\":82,\"instances\":350,\"maxError\":0.0000013486991523486091,\"saved\":64}",
+      "profile": {
+        "main": {
+          "Mesh": {
+            "calls": 185,
+            "triangles": 175884
+          },
+          "加祿與內獅山坡": {
+            "calls": 1,
+            "triangles": 3343
+          },
+          "加祿至內獅山腰連續路基": {
+            "calls": 1,
+            "triangles": 0
+          },
+          "枋寮漁港：與外海連續的水面": {
+            "calls": 1,
+            "triangles": 1656
+          },
+          "大鵬灣主地圖：單口潟湖與跨海橋": {
+            "calls": 18,
+            "triangles": 1288
+          },
+          "跨海大橋來源平面輪廓（橋高示意）": {
+            "calls": 1,
+            "triangles": 28
+          },
+          "來源橋面輪廓側緣縮景": {
+            "calls": 1,
+            "triangles": 60
+          },
+          "東港溪下游": {
+            "calls": 1,
+            "triangles": 48
+          },
+          "潟湖未核岸段保留外緣": {
+            "calls": 1,
+            "triangles": 34
+          },
+          "雙港海岸外緣": {
+            "calls": 1,
+            "triangles": 336
+          },
+          "碼頭原位可見水線側壁（非基樁）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "東港溪外緣": {
+            "calls": 1,
+            "triangles": 98
+          },
+          "大鵬灣來源岸線淺坡（高程示意）": {
+            "calls": 1,
+            "triangles": 352
+          },
+          "雙港防波堤合併網格": {
+            "calls": 1,
+            "triangles": 60
+          },
+          "碼頭來源輪廓": {
+            "calls": 2,
+            "triangles": 8
+          },
+          "進德大橋來源橋面輪廓（高程示意）": {
+            "calls": 1,
+            "triangles": 5
+          },
+          "來源橋面接續合併網格": {
+            "calls": 1,
+            "triangles": 72
+          },
+          "東港大橋來源橋面輪廓（高程示意）": {
+            "calls": 1,
+            "triangles": 20
+          },
+          "進德大橋吊桿合併網格": {
+            "calls": 1,
+            "triangles": 312
+          },
+          "進德大橋紅色鋼構合併網格": {
+            "calls": 1,
+            "triangles": 336
+          },
+          "華僑市場來源建築輪廓（兩層立面色帶縮景）": {
+            "calls": 1,
+            "triangles": 572
+          },
+          "華僑市場雙坡屋頂（美術示意，來源輪廓內）": {
+            "calls": 1,
+            "triangles": 17
+          },
+          "華僑市場山牆（美術示意）": {
+            "calls": 1,
+            "triangles": 20
+          },
+          "枋寮漁港：港池、防波堤與漁船": {
+            "calls": 83,
+            "triangles": 1532
+          },
+          "gaoping-crossing": {
+            "calls": 9,
+            "triangles": 12533
+          },
+          "道路連續表面-shoulder": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-asphalt": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-edges": {
+            "calls": 2,
+            "triangles": 11132
+          },
+          "道路連續表面-center": {
+            "calls": 2,
+            "triangles": 3118
+          },
+          "道路連續表面-bridgeStructure": {
+            "calls": 1,
+            "triangles": 450
+          },
+          "道路連續表面-bridgeGuards": {
+            "calls": 1,
+            "triangles": 900
+          },
+          "linbian-road-bridge": {
+            "calls": 3,
+            "triangles": 168
+          },
+          "donggang-road-bridge": {
+            "calls": 3,
+            "triangles": 60
+          },
+          "枋山以東南迴線入山口（遊戲縮景）": {
+            "calls": 2,
+            "triangles": 27
+          },
+          "枋山隧道連續內襯（微縮示意）": {
+            "calls": 1,
+            "triangles": 984
+          },
+          "枋山隧道混凝土拱圈（微縮示意）": {
+            "calls": 1,
+            "triangles": 656
+          },
+          "枋山一號隧道｜雙洞口與山體示意": {
+            "calls": 1,
+            "triangles": 3232
+          },
+          "連續固定鐵道-ballast": {
+            "calls": 1,
+            "triangles": 20064
+          },
+          "連續固定鐵道-leftRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-rightRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-deck": {
+            "calls": 1,
+            "triangles": 7808
+          },
+          "連續固定鐵道-leftGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "連續固定鐵道-rightGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "青洲灣：乾沙、濕沙與浪花": {
+            "calls": 5,
+            "triangles": 1624
+          },
+          "東港溪高架橋下河景": {
+            "calls": 4,
+            "triangles": 3424
+          },
+          "東港溪彎內礫灘": {
+            "calls": 1,
+            "triangles": 84
+          },
+          "南勢湖溪至海岸": {
+            "calls": 2,
+            "triangles": 17688
+          },
+          "低矮砂礫": {
+            "calls": 1,
+            "triangles": 2920
+          },
+          "枋山溪下游｜淺灘及入海坡面示意": {
+            "calls": 1,
+            "triangles": 4576
+          },
+          "枋山溪台1線橋台示意": {
+            "calls": 1,
+            "triangles": 24
+          },
+          "港口溪連續中下游與上游可辨段": {
+            "calls": 1,
+            "triangles": 11412
+          },
+          "eluanbi-source-tower": {
+            "calls": 17,
+            "triangles": 712
+          },
+          "鵝鑾鼻遊戲示意步道（非實地路線）": {
+            "calls": 1,
+            "triangles": 8
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "月台 1（高度及側移示意）": {
+            "calls": 4,
+            "triangles": 48
+          },
+          "崁頂站房（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "窗帶示意": {
+            "calls": 4,
+            "triangles": 136
+          },
+          "第一月台（高度及側移示意）": {
+            "calls": 6,
+            "triangles": 96
+          },
+          "第二月台（高度及側移示意）": {
+            "calls": 6,
+            "triangles": 96
+          },
+          "東側月台（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "西側月台（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "月台 2（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "佳冬車站（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "加祿站房（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 88
+          },
+          "ground-stations": {
+            "calls": 5,
+            "triangles": 224
+          },
+          "枋山車站（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 88
+          },
+          "車站地面支撐與月台原位地基": {
+            "calls": 1,
+            "triangles": 576
+          },
+          "fangliao-station": {
+            "calls": 11,
+            "triangles": 2130
+          },
+          "zhutian-heritage": {
+            "calls": 3,
+            "triangles": 888
+          },
+          "縣圖五節列車": {
+            "calls": 32,
+            "triangles": 1104
+          },
+          "train-body-static-box-batch": {
+            "calls": 24,
+            "triangles": 1644
+          },
+          "source-harbor-buildings": {
+            "calls": 44,
+            "triangles": 2870
+          },
+          "東隆宮黃金牌樓（來源點位、造型示意）": {
+            "calls": 30,
+            "triangles": 504
+          },
+          "dajian-deck": {
+            "calls": 28,
+            "triangles": 362
+          },
+          "county-park": {
+            "calls": 21,
+            "triangles": 360
+          },
+          "nmmba": {
+            "calls": 30,
+            "triangles": 1876
+          },
+          "south-gate": {
+            "calls": 22,
+            "triangles": 750
+          },
+          "fuan": {
+            "calls": 39,
+            "triangles": 2078
+          },
+          "gateway-ligang": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "gateway-gaoping-cable": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "gateway-gaoping-highway": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "gateway-shuangyuan": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "鳥瞰綠帶樹幹": {
+            "calls": 18,
+            "triangles": 9800
+          },
+          "decorative-town": {
+            "calls": 394,
+            "triangles": 168524
+          },
+          "venue-building": {
+            "calls": 201,
+            "triangles": 12548
+          },
+          "原創建物底座貼地補面": {
+            "calls": 1,
+            "triangles": 4242
+          },
+          "屏東市起點附近街景": {
+            "calls": 73,
+            "triangles": 2644
+          },
+          "來源道路平面縮景（橋隧及高程待核）": {
+            "calls": 3,
+            "triangles": 54632
+          },
+          "來源道路貼地側緣（美術示意）": {
+            "calls": 3,
+            "triangles": 48992
+          },
+          "已通過貼地道路之邊線縮景": {
+            "calls": 3,
+            "triangles": 105958
+          },
+          "鵬灣大道六段｜橋下水域 OSM 1273953910": {
+            "calls": 1,
+            "triangles": 38
+          },
+          "映霞橋亭與林邊抽水站": {
+            "calls": 1,
+            "triangles": 1582
+          },
+          "鵬灣大道｜三孔橋及東側橋梁": {
+            "calls": 2,
+            "triangles": 2032
+          },
+          "青洲遊客中心｜OSM 641918269 輪廓，立面與高度示意": {
+            "calls": 3,
+            "triangles": 180
+          },
+          "鵬灣跨海大橋｜雙向引坡與橋面標線（示意）": {
+            "calls": 1,
+            "triangles": 864
+          },
+          "屏75雙橋下無名溪流、九如橋下武洛溪、冷水坑橋下排水路、劉厝橋下殺蛇溪局部、萬年橋下萬年溪局部｜寬度與淺灘示意": {
+            "calls": 1,
+            "triangles": 702
+          },
+          "國3、國10、台88及匝道｜OSM 線形，橋高示意": {
+            "calls": 1,
+            "triangles": 82520
+          },
+          "高架道路示意橋墩": {
+            "calls": 1,
+            "triangles": 24352
+          },
+          "OSM 養殖池來源輪廓縮景（非實測高程）": {
+            "calls": 1,
+            "triangles": 3579
+          },
+          "養殖池來源邊緣": {
+            "calls": 1,
+            "triangles": 0
+          },
+          "landcover-scenery": {
+            "calls": 12,
+            "triangles": 528148
+          },
+          "分類水域示意堤埂": {
+            "calls": 1,
+            "triangles": 7056
+          },
+          "分類水域藍綠水面": {
+            "calls": 1,
+            "triangles": 1764
+          },
+          "分類水域水光": {
+            "calls": 1,
+            "triangles": 3528
+          },
+          "fangliao-overpass": {
+            "calls": 1,
+            "triangles": 48
+          },
+          "northern-stations": {
+            "calls": 11,
+            "triangles": 1334
+          },
+          "linbian-station": {
+            "calls": 4,
+            "triangles": 1234
+          },
+          "林邊溪｜來社溪支流": {
+            "calls": 2,
+            "triangles": 13888
+          },
+          "林邊溪河口與瓦魯斯溪": {
+            "calls": 2,
+            "triangles": 37296
+          },
+          "Sprite": {
+            "calls": 5,
+            "triangles": 10
+          },
+          "東港溪及雙港來源水岸": {
+            "calls": 3,
+            "triangles": 6
+          },
+          "無縫山坡接入隧道": {
+            "calls": 1,
+            "triangles": 18850
+          },
+          "沿岸線砂灘縮景（非實測）": {
+            "calls": 2,
+            "triangles": 440
+          },
+          "南灣沿岸砂灘縮景（非實測潮線）": {
+            "calls": 2,
+            "triangles": 1368
+          },
+          "東港溪流向細紋": {
+            "calls": 2,
+            "triangles": 664
+          },
+          "屏南砂礫岸坡與白浪": {
+            "calls": 2,
+            "triangles": 5488
+          },
+          "佳樂水砂岩層與拍岸白沫": {
+            "calls": 2,
+            "triangles": 2272
+          }
+        },
+        "other": {
+          "枋寮漁港：港池、防波堤與漁船": {
+            "calls": 69,
+            "triangles": 1028
+          },
+          "Mesh": {
+            "calls": 1,
+            "triangles": 27876
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "source-harbor-buildings": {
+            "calls": 2,
+            "triangles": 120
+          },
+          "venue-building": {
+            "calls": 16,
+            "triangles": 780
+          },
+          "decorative-town": {
+            "calls": 65,
+            "triangles": 19632
+          },
+          "fangliao-overpass": {
+            "calls": 1,
+            "triangles": 48
+          },
+          "ground-stations": {
+            "calls": 2,
+            "triangles": 192
+          }
+        }
+      },
+      "camera": "68.99,623.60,312.17",
+      "focus": "26.29,6.55",
+      "lod": "subpixel",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 0.31517736606289987,
+        "frameMs": 3487.8999999910593,
+        "averageFrameMs": 3172.8166666651764,
+        "p95FrameMs": 5714.0999999940395,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 1511,
+        "triangles": 1519062,
+        "textures": 864,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        767,
+        403
+      ]
+    },
+    "/tmp/before571280overview.json": {
+      "profile": {
+        "main": {
+          "Mesh": {
+            "calls": 185,
+            "triangles": 175884
+          },
+          "加祿與內獅山坡": {
+            "calls": 1,
+            "triangles": 3343
+          },
+          "加祿至內獅山腰連續路基": {
+            "calls": 1,
+            "triangles": 0
+          },
+          "枋寮漁港：與外海連續的水面": {
+            "calls": 1,
+            "triangles": 1656
+          },
+          "大鵬灣主地圖：單口潟湖與跨海橋": {
+            "calls": 18,
+            "triangles": 1288
+          },
+          "跨海大橋來源平面輪廓（橋高示意）": {
+            "calls": 1,
+            "triangles": 28
+          },
+          "來源橋面輪廓側緣縮景": {
+            "calls": 1,
+            "triangles": 60
+          },
+          "東港溪下游": {
+            "calls": 1,
+            "triangles": 48
+          },
+          "潟湖未核岸段保留外緣": {
+            "calls": 1,
+            "triangles": 34
+          },
+          "雙港海岸外緣": {
+            "calls": 1,
+            "triangles": 336
+          },
+          "碼頭原位可見水線側壁（非基樁）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "東港溪外緣": {
+            "calls": 1,
+            "triangles": 98
+          },
+          "大鵬灣來源岸線淺坡（高程示意）": {
+            "calls": 1,
+            "triangles": 352
+          },
+          "雙港防波堤合併網格": {
+            "calls": 1,
+            "triangles": 60
+          },
+          "碼頭來源輪廓": {
+            "calls": 2,
+            "triangles": 8
+          },
+          "進德大橋來源橋面輪廓（高程示意）": {
+            "calls": 1,
+            "triangles": 5
+          },
+          "來源橋面接續合併網格": {
+            "calls": 1,
+            "triangles": 72
+          },
+          "東港大橋來源橋面輪廓（高程示意）": {
+            "calls": 1,
+            "triangles": 20
+          },
+          "進德大橋吊桿合併網格": {
+            "calls": 1,
+            "triangles": 312
+          },
+          "進德大橋紅色鋼構合併網格": {
+            "calls": 1,
+            "triangles": 336
+          },
+          "華僑市場來源建築輪廓（兩層立面色帶縮景）": {
+            "calls": 1,
+            "triangles": 572
+          },
+          "華僑市場雙坡屋頂（美術示意，來源輪廓內）": {
+            "calls": 1,
+            "triangles": 17
+          },
+          "華僑市場山牆（美術示意）": {
+            "calls": 1,
+            "triangles": 20
+          },
+          "枋寮漁港：港池、防波堤與漁船": {
+            "calls": 83,
+            "triangles": 1532
+          },
+          "gaoping-crossing": {
+            "calls": 9,
+            "triangles": 12533
+          },
+          "道路連續表面-shoulder": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-asphalt": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-edges": {
+            "calls": 2,
+            "triangles": 11132
+          },
+          "道路連續表面-center": {
+            "calls": 2,
+            "triangles": 3118
+          },
+          "道路連續表面-bridgeStructure": {
+            "calls": 1,
+            "triangles": 450
+          },
+          "道路連續表面-bridgeGuards": {
+            "calls": 1,
+            "triangles": 900
+          },
+          "linbian-road-bridge": {
+            "calls": 3,
+            "triangles": 168
+          },
+          "donggang-road-bridge": {
+            "calls": 3,
+            "triangles": 60
+          },
+          "枋山以東南迴線入山口（遊戲縮景）": {
+            "calls": 2,
+            "triangles": 27
+          },
+          "枋山隧道連續內襯（微縮示意）": {
+            "calls": 1,
+            "triangles": 984
+          },
+          "枋山隧道混凝土拱圈（微縮示意）": {
+            "calls": 1,
+            "triangles": 656
+          },
+          "枋山一號隧道｜雙洞口與山體示意": {
+            "calls": 1,
+            "triangles": 3232
+          },
+          "連續固定鐵道-ballast": {
+            "calls": 1,
+            "triangles": 20064
+          },
+          "連續固定鐵道-leftRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-rightRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-deck": {
+            "calls": 1,
+            "triangles": 7808
+          },
+          "連續固定鐵道-leftGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "連續固定鐵道-rightGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "青洲灣：乾沙、濕沙與浪花": {
+            "calls": 5,
+            "triangles": 1624
+          },
+          "東港溪高架橋下河景": {
+            "calls": 4,
+            "triangles": 3424
+          },
+          "東港溪彎內礫灘": {
+            "calls": 1,
+            "triangles": 84
+          },
+          "南勢湖溪至海岸": {
+            "calls": 2,
+            "triangles": 17688
+          },
+          "低矮砂礫": {
+            "calls": 1,
+            "triangles": 2920
+          },
+          "枋山溪下游｜淺灘及入海坡面示意": {
+            "calls": 1,
+            "triangles": 4576
+          },
+          "枋山溪台1線橋台示意": {
+            "calls": 1,
+            "triangles": 24
+          },
+          "港口溪連續中下游與上游可辨段": {
+            "calls": 1,
+            "triangles": 11412
+          },
+          "eluanbi-source-tower": {
+            "calls": 17,
+            "triangles": 712
+          },
+          "鵝鑾鼻遊戲示意步道（非實地路線）": {
+            "calls": 1,
+            "triangles": 8
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "月台 1（高度及側移示意）": {
+            "calls": 4,
+            "triangles": 48
+          },
+          "崁頂站房（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "窗帶示意": {
+            "calls": 4,
+            "triangles": 136
+          },
+          "第一月台（高度及側移示意）": {
+            "calls": 6,
+            "triangles": 96
+          },
+          "第二月台（高度及側移示意）": {
+            "calls": 6,
+            "triangles": 96
+          },
+          "東側月台（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "西側月台（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "月台 2（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "佳冬車站（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "加祿站房（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 88
+          },
+          "ground-stations": {
+            "calls": 5,
+            "triangles": 224
+          },
+          "枋山車站（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 88
+          },
+          "車站地面支撐與月台原位地基": {
+            "calls": 1,
+            "triangles": 576
+          },
+          "fangliao-station": {
+            "calls": 11,
+            "triangles": 2130
+          },
+          "zhutian-heritage": {
+            "calls": 3,
+            "triangles": 888
+          },
+          "縣圖五節列車": {
+            "calls": 32,
+            "triangles": 1104
+          },
+          "train-body-static-box-batch": {
+            "calls": 24,
+            "triangles": 1644
+          },
+          "source-harbor-buildings": {
+            "calls": 44,
+            "triangles": 2870
+          },
+          "東隆宮黃金牌樓（來源點位、造型示意）": {
+            "calls": 30,
+            "triangles": 504
+          },
+          "dajian-deck": {
+            "calls": 28,
+            "triangles": 362
+          },
+          "county-park": {
+            "calls": 21,
+            "triangles": 360
+          },
+          "nmmba": {
+            "calls": 30,
+            "triangles": 1876
+          },
+          "south-gate": {
+            "calls": 22,
+            "triangles": 750
+          },
+          "fuan": {
+            "calls": 39,
+            "triangles": 2078
+          },
+          "gateway-ligang": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "gateway-gaoping-cable": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "gateway-gaoping-highway": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "gateway-shuangyuan": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "decorative-town": {
+            "calls": 476,
+            "triangles": 178324
+          },
+          "venue-building": {
+            "calls": 201,
+            "triangles": 12548
+          },
+          "原創建物底座貼地補面": {
+            "calls": 1,
+            "triangles": 4242
+          },
+          "屏東市起點附近街景": {
+            "calls": 73,
+            "triangles": 2644
+          },
+          "來源道路平面縮景（橋隧及高程待核）": {
+            "calls": 3,
+            "triangles": 54632
+          },
+          "來源道路貼地側緣（美術示意）": {
+            "calls": 3,
+            "triangles": 48992
+          },
+          "已通過貼地道路之邊線縮景": {
+            "calls": 3,
+            "triangles": 105958
+          },
+          "鵬灣大道六段｜橋下水域 OSM 1273953910": {
+            "calls": 1,
+            "triangles": 38
+          },
+          "映霞橋亭與林邊抽水站": {
+            "calls": 1,
+            "triangles": 1582
+          },
+          "鵬灣大道｜三孔橋及東側橋梁": {
+            "calls": 2,
+            "triangles": 2032
+          },
+          "青洲遊客中心｜OSM 641918269 輪廓，立面與高度示意": {
+            "calls": 3,
+            "triangles": 180
+          },
+          "鵬灣跨海大橋｜雙向引坡與橋面標線（示意）": {
+            "calls": 1,
+            "triangles": 864
+          },
+          "屏75雙橋下無名溪流、九如橋下武洛溪、冷水坑橋下排水路、劉厝橋下殺蛇溪局部、萬年橋下萬年溪局部｜寬度與淺灘示意": {
+            "calls": 1,
+            "triangles": 702
+          },
+          "國3、國10、台88及匝道｜OSM 線形，橋高示意": {
+            "calls": 1,
+            "triangles": 82520
+          },
+          "高架道路示意橋墩": {
+            "calls": 1,
+            "triangles": 24352
+          },
+          "OSM 養殖池來源輪廓縮景（非實測高程）": {
+            "calls": 1,
+            "triangles": 3579
+          },
+          "養殖池來源邊緣": {
+            "calls": 1,
+            "triangles": 0
+          },
+          "landcover-scenery": {
+            "calls": 12,
+            "triangles": 528148
+          },
+          "分類水域示意堤埂": {
+            "calls": 1,
+            "triangles": 7056
+          },
+          "分類水域藍綠水面": {
+            "calls": 1,
+            "triangles": 1764
+          },
+          "分類水域水光": {
+            "calls": 1,
+            "triangles": 3528
+          },
+          "fangliao-overpass": {
+            "calls": 1,
+            "triangles": 48
+          },
+          "northern-stations": {
+            "calls": 11,
+            "triangles": 1334
+          },
+          "linbian-station": {
+            "calls": 4,
+            "triangles": 1234
+          },
+          "林邊溪｜來社溪支流": {
+            "calls": 2,
+            "triangles": 13888
+          },
+          "林邊溪河口與瓦魯斯溪": {
+            "calls": 2,
+            "triangles": 37296
+          },
+          "Sprite": {
+            "calls": 5,
+            "triangles": 10
+          },
+          "東港溪及雙港來源水岸": {
+            "calls": 3,
+            "triangles": 6
+          },
+          "無縫山坡接入隧道": {
+            "calls": 1,
+            "triangles": 18850
+          },
+          "沿岸線砂灘縮景（非實測）": {
+            "calls": 2,
+            "triangles": 440
+          },
+          "南灣沿岸砂灘縮景（非實測潮線）": {
+            "calls": 2,
+            "triangles": 1368
+          },
+          "東港溪流向細紋": {
+            "calls": 2,
+            "triangles": 664
+          },
+          "屏南砂礫岸坡與白浪": {
+            "calls": 2,
+            "triangles": 5488
+          },
+          "佳樂水砂岩層與拍岸白沫": {
+            "calls": 2,
+            "triangles": 2272
+          }
+        },
+        "other": {
+          "枋寮漁港：港池、防波堤與漁船": {
+            "calls": 69,
+            "triangles": 1028
+          },
+          "Mesh": {
+            "calls": 1,
+            "triangles": 27876
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "source-harbor-buildings": {
+            "calls": 2,
+            "triangles": 120
+          },
+          "venue-building": {
+            "calls": 16,
+            "triangles": 780
+          },
+          "decorative-town": {
+            "calls": 65,
+            "triangles": 19632
+          },
+          "fangliao-overpass": {
+            "calls": 1,
+            "triangles": 48
+          },
+          "ground-stations": {
+            "calls": 2,
+            "triangles": 192
+          }
+        }
+      },
+      "camera": "68.99,623.60,312.17",
+      "focus": "26.29,6.55",
+      "lod": "subpixel",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 0.3826994342424515,
+        "frameMs": 3929.5,
+        "averageFrameMs": 2613.0166666681566,
+        "p95FrameMs": 3929.5,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 1575,
+        "triangles": 1519062,
+        "textures": 864,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        767,
+        403
+      ]
+    },
+    "/tmp/after57390overview.json": {
+      "trunks": "{\"enabled\":true,\"groups\":18,\"tiles\":82,\"instances\":350,\"maxError\":0.0000013486991523486091,\"saved\":64}",
+      "profile": {
+        "main": {
+          "Mesh": {
+            "calls": 185,
+            "triangles": 175884
+          },
+          "加祿與內獅山坡": {
+            "calls": 1,
+            "triangles": 3343
+          },
+          "加祿至內獅山腰連續路基": {
+            "calls": 1,
+            "triangles": 0
+          },
+          "枋寮漁港：與外海連續的水面": {
+            "calls": 1,
+            "triangles": 1656
+          },
+          "大鵬灣主地圖：單口潟湖與跨海橋": {
+            "calls": 18,
+            "triangles": 1288
+          },
+          "跨海大橋來源平面輪廓（橋高示意）": {
+            "calls": 1,
+            "triangles": 28
+          },
+          "來源橋面輪廓側緣縮景": {
+            "calls": 1,
+            "triangles": 60
+          },
+          "東港溪下游": {
+            "calls": 1,
+            "triangles": 48
+          },
+          "潟湖未核岸段保留外緣": {
+            "calls": 1,
+            "triangles": 34
+          },
+          "雙港海岸外緣": {
+            "calls": 1,
+            "triangles": 336
+          },
+          "碼頭原位可見水線側壁（非基樁）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "東港溪外緣": {
+            "calls": 1,
+            "triangles": 98
+          },
+          "大鵬灣來源岸線淺坡（高程示意）": {
+            "calls": 1,
+            "triangles": 352
+          },
+          "雙港防波堤合併網格": {
+            "calls": 1,
+            "triangles": 60
+          },
+          "碼頭來源輪廓": {
+            "calls": 2,
+            "triangles": 8
+          },
+          "進德大橋來源橋面輪廓（高程示意）": {
+            "calls": 1,
+            "triangles": 5
+          },
+          "來源橋面接續合併網格": {
+            "calls": 1,
+            "triangles": 72
+          },
+          "東港大橋來源橋面輪廓（高程示意）": {
+            "calls": 1,
+            "triangles": 20
+          },
+          "進德大橋吊桿合併網格": {
+            "calls": 1,
+            "triangles": 312
+          },
+          "進德大橋紅色鋼構合併網格": {
+            "calls": 1,
+            "triangles": 336
+          },
+          "華僑市場來源建築輪廓（兩層立面色帶縮景）": {
+            "calls": 1,
+            "triangles": 572
+          },
+          "華僑市場雙坡屋頂（美術示意，來源輪廓內）": {
+            "calls": 1,
+            "triangles": 17
+          },
+          "華僑市場山牆（美術示意）": {
+            "calls": 1,
+            "triangles": 20
+          },
+          "枋寮漁港：港池、防波堤與漁船": {
+            "calls": 83,
+            "triangles": 1532
+          },
+          "gaoping-crossing": {
+            "calls": 9,
+            "triangles": 12533
+          },
+          "道路連續表面-shoulder": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-asphalt": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-edges": {
+            "calls": 2,
+            "triangles": 11132
+          },
+          "道路連續表面-center": {
+            "calls": 2,
+            "triangles": 3118
+          },
+          "道路連續表面-bridgeStructure": {
+            "calls": 1,
+            "triangles": 450
+          },
+          "道路連續表面-bridgeGuards": {
+            "calls": 1,
+            "triangles": 900
+          },
+          "linbian-road-bridge": {
+            "calls": 3,
+            "triangles": 168
+          },
+          "donggang-road-bridge": {
+            "calls": 3,
+            "triangles": 60
+          },
+          "枋山以東南迴線入山口（遊戲縮景）": {
+            "calls": 2,
+            "triangles": 27
+          },
+          "枋山隧道連續內襯（微縮示意）": {
+            "calls": 1,
+            "triangles": 984
+          },
+          "枋山隧道混凝土拱圈（微縮示意）": {
+            "calls": 1,
+            "triangles": 656
+          },
+          "枋山一號隧道｜雙洞口與山體示意": {
+            "calls": 1,
+            "triangles": 3232
+          },
+          "連續固定鐵道-ballast": {
+            "calls": 1,
+            "triangles": 20064
+          },
+          "連續固定鐵道-leftRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-rightRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-deck": {
+            "calls": 1,
+            "triangles": 7808
+          },
+          "連續固定鐵道-leftGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "連續固定鐵道-rightGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "青洲灣：乾沙、濕沙與浪花": {
+            "calls": 5,
+            "triangles": 1624
+          },
+          "東港溪高架橋下河景": {
+            "calls": 4,
+            "triangles": 3424
+          },
+          "東港溪彎內礫灘": {
+            "calls": 1,
+            "triangles": 84
+          },
+          "南勢湖溪至海岸": {
+            "calls": 2,
+            "triangles": 17688
+          },
+          "低矮砂礫": {
+            "calls": 1,
+            "triangles": 1460
+          },
+          "枋山溪下游｜淺灘及入海坡面示意": {
+            "calls": 1,
+            "triangles": 4576
+          },
+          "枋山溪台1線橋台示意": {
+            "calls": 1,
+            "triangles": 24
+          },
+          "港口溪連續中下游與上游可辨段": {
+            "calls": 1,
+            "triangles": 7380
+          },
+          "eluanbi-source-tower": {
+            "calls": 17,
+            "triangles": 712
+          },
+          "鵝鑾鼻遊戲示意步道（非實地路線）": {
+            "calls": 1,
+            "triangles": 8
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "月台 1（高度及側移示意）": {
+            "calls": 4,
+            "triangles": 48
+          },
+          "崁頂站房（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "窗帶示意": {
+            "calls": 4,
+            "triangles": 136
+          },
+          "第一月台（高度及側移示意）": {
+            "calls": 6,
+            "triangles": 96
+          },
+          "第二月台（高度及側移示意）": {
+            "calls": 6,
+            "triangles": 96
+          },
+          "東側月台（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "西側月台（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "月台 2（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "佳冬車站（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "加祿站房（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 88
+          },
+          "ground-stations": {
+            "calls": 5,
+            "triangles": 224
+          },
+          "枋山車站（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 88
+          },
+          "車站地面支撐與月台原位地基": {
+            "calls": 1,
+            "triangles": 576
+          },
+          "fangliao-station": {
+            "calls": 11,
+            "triangles": 2130
+          },
+          "zhutian-heritage": {
+            "calls": 3,
+            "triangles": 888
+          },
+          "縣圖五節列車": {
+            "calls": 32,
+            "triangles": 1104
+          },
+          "train-body-static-box-batch": {
+            "calls": 24,
+            "triangles": 1644
+          },
+          "source-harbor-buildings": {
+            "calls": 44,
+            "triangles": 2870
+          },
+          "東隆宮黃金牌樓（來源點位、造型示意）": {
+            "calls": 30,
+            "triangles": 504
+          },
+          "dajian-deck": {
+            "calls": 28,
+            "triangles": 362
+          },
+          "county-park": {
+            "calls": 21,
+            "triangles": 360
+          },
+          "nmmba": {
+            "calls": 30,
+            "triangles": 1876
+          },
+          "south-gate": {
+            "calls": 22,
+            "triangles": 750
+          },
+          "fuan": {
+            "calls": 39,
+            "triangles": 2078
+          },
+          "gateway-ligang": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "gateway-gaoping-cable": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "gateway-gaoping-highway": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "gateway-shuangyuan": {
+            "calls": 11,
+            "triangles": 112
+          },
+          "鳥瞰綠帶樹幹": {
+            "calls": 18,
+            "triangles": 9800
+          },
+          "decorative-town": {
+            "calls": 394,
+            "triangles": 168524
+          },
+          "venue-building": {
+            "calls": 201,
+            "triangles": 12548
+          },
+          "原創建物底座貼地補面": {
+            "calls": 1,
+            "triangles": 4242
+          },
+          "屏東市起點附近街景": {
+            "calls": 73,
+            "triangles": 2644
+          },
+          "來源道路平面縮景（橋隧及高程待核）": {
+            "calls": 3,
+            "triangles": 54632
+          },
+          "來源道路貼地側緣（美術示意）": {
+            "calls": 3,
+            "triangles": 48992
+          },
+          "已通過貼地道路之邊線縮景": {
+            "calls": 3,
+            "triangles": 105958
+          },
+          "鵬灣大道六段｜橋下水域 OSM 1273953910": {
+            "calls": 1,
+            "triangles": 38
+          },
+          "映霞橋亭與林邊抽水站": {
+            "calls": 1,
+            "triangles": 1582
+          },
+          "鵬灣大道｜三孔橋及東側橋梁": {
+            "calls": 2,
+            "triangles": 2032
+          },
+          "青洲遊客中心｜OSM 641918269 輪廓，立面與高度示意": {
+            "calls": 3,
+            "triangles": 180
+          },
+          "鵬灣跨海大橋｜雙向引坡與橋面標線（示意）": {
+            "calls": 1,
+            "triangles": 864
+          },
+          "屏75雙橋下無名溪流、九如橋下武洛溪、冷水坑橋下排水路、劉厝橋下殺蛇溪局部、萬年橋下萬年溪局部｜寬度與淺灘示意": {
+            "calls": 1,
+            "triangles": 702
+          },
+          "國3、國10、台88及匝道｜OSM 線形，橋高示意": {
+            "calls": 1,
+            "triangles": 82520
+          },
+          "高架道路示意橋墩": {
+            "calls": 1,
+            "triangles": 24352
+          },
+          "OSM 養殖池來源輪廓縮景（非實測高程）": {
+            "calls": 1,
+            "triangles": 3579
+          },
+          "養殖池來源邊緣": {
+            "calls": 1,
+            "triangles": 0
+          },
+          "landcover-scenery": {
+            "calls": 12,
+            "triangles": 334968
+          },
+          "分類水域示意堤埂": {
+            "calls": 1,
+            "triangles": 7056
+          },
+          "分類水域藍綠水面": {
+            "calls": 1,
+            "triangles": 1764
+          },
+          "分類水域水光": {
+            "calls": 1,
+            "triangles": 3528
+          },
+          "fangliao-overpass": {
+            "calls": 1,
+            "triangles": 48
+          },
+          "northern-stations": {
+            "calls": 11,
+            "triangles": 1334
+          },
+          "linbian-station": {
+            "calls": 4,
+            "triangles": 1234
+          },
+          "林邊溪｜來社溪支流": {
+            "calls": 2,
+            "triangles": 13888
+          },
+          "林邊溪河口與瓦魯斯溪": {
+            "calls": 2,
+            "triangles": 37296
+          },
+          "Sprite": {
+            "calls": 5,
+            "triangles": 10
+          },
+          "東港溪及雙港來源水岸": {
+            "calls": 3,
+            "triangles": 6
+          },
+          "無縫山坡接入隧道": {
+            "calls": 1,
+            "triangles": 18850
+          },
+          "沿岸線砂灘縮景（非實測）": {
+            "calls": 2,
+            "triangles": 440
+          },
+          "南灣沿岸砂灘縮景（非實測潮線）": {
+            "calls": 2,
+            "triangles": 1368
+          },
+          "東港溪流向細紋": {
+            "calls": 2,
+            "triangles": 664
+          },
+          "屏南砂礫岸坡與白浪": {
+            "calls": 2,
+            "triangles": 5488
+          },
+          "佳樂水砂岩層與拍岸白沫": {
+            "calls": 2,
+            "triangles": 2272
+          }
+        },
+        "other": {
+          "枋寮漁港：港池、防波堤與漁船": {
+            "calls": 69,
+            "triangles": 1028
+          },
+          "Mesh": {
+            "calls": 1,
+            "triangles": 27876
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "source-harbor-buildings": {
+            "calls": 2,
+            "triangles": 120
+          },
+          "venue-building": {
+            "calls": 16,
+            "triangles": 780
+          },
+          "decorative-town": {
+            "calls": 65,
+            "triangles": 19632
+          },
+          "fangliao-overpass": {
+            "calls": 1,
+            "triangles": 48
+          },
+          "ground-stations": {
+            "calls": 2,
+            "triangles": 192
+          }
+        }
+      },
+      "camera": "72.95,681.48,340.54",
+      "focus": "26.29,6.55",
+      "lod": "subpixel",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 0.3835287199089028,
+        "frameMs": 4143,
+        "averageFrameMs": 2607.3666666671634,
+        "p95FrameMs": 4143,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 1511,
+        "triangles": 1320390,
+        "textures": 863,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        273,
+        590
+      ]
+    },
+    "/tmp/after57390station-530977645-view.json": {
+      "trunks": "{\"enabled\":true,\"groups\":18,\"tiles\":82,\"instances\":350,\"maxError\":0.0000013486991523486091,\"saved\":0}",
+      "profile": {
+        "main": {
+          "Mesh": {
+            "calls": 11,
+            "triangles": 160202
+          },
+          "東港溪下游": {
+            "calls": 1,
+            "triangles": 48
+          },
+          "道路連續表面-shoulder": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-asphalt": {
+            "calls": 2,
+            "triangles": 9238
+          },
+          "道路連續表面-edges": {
+            "calls": 2,
+            "triangles": 11132
+          },
+          "道路連續表面-center": {
+            "calls": 2,
+            "triangles": 3118
+          },
+          "連續固定鐵道-ballast": {
+            "calls": 1,
+            "triangles": 20064
+          },
+          "連續固定鐵道-leftRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-rightRail": {
+            "calls": 1,
+            "triangles": 16672
+          },
+          "連續固定鐵道-deck": {
+            "calls": 1,
+            "triangles": 7808
+          },
+          "連續固定鐵道-leftGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "連續固定鐵道-rightGuard": {
+            "calls": 1,
+            "triangles": 6608
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "月台 1（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "崁頂站房（高度及側移示意）": {
+            "calls": 2,
+            "triangles": 24
+          },
+          "窗帶示意": {
+            "calls": 1,
+            "triangles": 8
+          },
+          "臺鐵月台警示燈（位置、色彩及數量示意）": {
+            "calls": 1,
+            "triangles": 732
+          },
+          "車站地面支撐與月台原位地基": {
+            "calls": 1,
+            "triangles": 576
+          },
+          "decorative-town": {
+            "calls": 3,
+            "triangles": 688
+          },
+          "原創建物底座貼地補面": {
+            "calls": 1,
+            "triangles": 4242
+          },
+          "來源道路平面縮景（橋隧及高程待核）": {
+            "calls": 2,
+            "triangles": 47204
+          },
+          "來源道路貼地側緣（美術示意）": {
+            "calls": 2,
+            "triangles": 43024
+          },
+          "已通過貼地道路之邊線縮景": {
+            "calls": 2,
+            "triangles": 92088
+          },
+          "屏75雙橋下無名溪流、九如橋下武洛溪、冷水坑橋下排水路、劉厝橋下殺蛇溪局部、萬年橋下萬年溪局部｜寬度與淺灘示意": {
+            "calls": 1,
+            "triangles": 702
+          },
+          "國3、國10、台88及匝道｜OSM 線形，橋高示意": {
+            "calls": 1,
+            "triangles": 82520
+          },
+          "高架道路示意橋墩": {
+            "calls": 1,
+            "triangles": 24352
+          },
+          "OSM 養殖池來源輪廓縮景（非實測高程）": {
+            "calls": 1,
+            "triangles": 3579
+          },
+          "養殖池來源邊緣": {
+            "calls": 1,
+            "triangles": 0
+          },
+          "landcover-scenery": {
+            "calls": 2,
+            "triangles": 25784
+          },
+          "分類水域示意堤埂": {
+            "calls": 1,
+            "triangles": 7056
+          },
+          "分類水域藍綠水面": {
+            "calls": 1,
+            "triangles": 1764
+          },
+          "分類水域水光": {
+            "calls": 1,
+            "triangles": 3528
+          },
+          "gaoping-crossing": {
+            "calls": 1,
+            "triangles": 4496
+          },
+          "沿岸線砂灘縮景（非實測）": {
+            "calls": 2,
+            "triangles": 440
+          },
+          "林邊溪河口與瓦魯斯溪": {
+            "calls": 2,
+            "triangles": 37296
+          },
+          "青洲灣：乾沙、濕沙與浪花": {
+            "calls": 2,
+            "triangles": 160
+          }
+        },
+        "other": {
+          "進德大橋紅色鋼構合併網格": {
+            "calls": 1,
+            "triangles": 336
+          },
+          "linbian-road-bridge": {
+            "calls": 3,
+            "triangles": 168
+          },
+          "donggang-road-bridge": {
+            "calls": 3,
+            "triangles": 60
+          },
+          "Mesh": {
+            "calls": 1,
+            "triangles": 27876
+          },
+          "rail-piers": {
+            "calls": 1,
+            "triangles": 1248
+          },
+          "zhutian-heritage": {
+            "calls": 2,
+            "triangles": 840
+          },
+          "source-harbor-buildings": {
+            "calls": 18,
+            "triangles": 672
+          },
+          "venue-building": {
+            "calls": 45,
+            "triangles": 3212
+          },
+          "decorative-town": {
+            "calls": 103,
+            "triangles": 40624
+          },
+          "northern-stations": {
+            "calls": 2,
+            "triangles": 636
+          },
+          "linbian-station": {
+            "calls": 2,
+            "triangles": 584
+          }
+        }
+      },
+      "camera": "-14.96,0.83,-42.76",
+      "focus": "-15.51,-42.13",
+      "lod": "full",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 2.2317277292170354,
+        "frameMs": 700.8000000119209,
+        "averageFrameMs": 448.0833333333333,
+        "p95FrameMs": 842.3999999910593,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 61,
+        "triangles": 648943,
+        "textures": 863,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        273,
+        590
+      ]
+    }
+  },
+  "localTiming": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "port": 8361,
+      "browser": "156.0.8078.79",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "size": [
+        767,
+        403
+      ],
+      "camera": "68.99,623.60,312.17",
+      "focus": "26.29,6.55",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 0.5357525537538396,
+        "frameMs": 1779.7000000029802,
+        "averageFrameMs": 1866.5333333333333,
+        "p95FrameMs": 2258.8999999910593,
+        "samples": 60,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 1575,
+        "triangles": 1519062,
+        "textures": 864,
+        "geometries": 1090,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      }
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "port": 8362,
+      "browser": "156.0.8078.79",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "size": [
+        767,
+        403
+      ],
+      "camera": "68.99,623.60,312.17",
+      "focus": "26.29,6.55",
+      "trunks": "{\"enabled\":true,\"groups\":18,\"tiles\":82,\"instances\":350,\"maxError\":0.0000013486991523486091,\"saved\":64}",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 0.5315256735759378,
+        "frameMs": 1965.2000000029802,
+        "averageFrameMs": 1881.3766666665674,
+        "p95FrameMs": 2298.5,
+        "samples": 60,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 1511,
+        "triangles": 1519062,
+        "textures": 864,
+        "geometries": 1090,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "port": 8362,
+      "browser": "156.0.8078.79",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "size": [
+        273,
+        590
+      ],
+      "camera": "72.95,681.48,340.54",
+      "focus": "26.29,6.55",
+      "trunks": "{\"enabled\":true,\"groups\":18,\"tiles\":82,\"instances\":350,\"maxError\":0.0000013486991523486091,\"saved\":64}",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 0.5821783561611767,
+        "frameMs": 1665.800000011921,
+        "averageFrameMs": 1717.6866666667163,
+        "p95FrameMs": 1981.5999999940395,
+        "samples": 60,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 1511,
+        "triangles": 1320390,
+        "textures": 863,
+        "geometries": 1090,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "port": 8361,
+      "browser": "156.0.8078.79",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "size": [
+        273,
+        590
+      ],
+      "camera": "72.95,681.48,340.54",
+      "focus": "26.29,6.55",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 0.600844787771571,
+        "frameMs": 1632.6000000089407,
+        "averageFrameMs": 1664.3233333334326,
+        "p95FrameMs": 1927.2999999970198,
+        "samples": 60,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 1575,
+        "triangles": 1320390,
+        "textures": 863,
+        "geometries": 1090,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      }
+    }
+  ],
+  "method": "Timing from clean worktrees. 8361 base, 8362 candidate, fixed phase 0, unprofiled, 30 warmup then one 60-frame window each. Diagnostic runs concurrent, use counts only. Max channel diff 1/255. AE desktop/mobile overview 117335/75884 Kanding 0/0. CI compares 9a64af3 or WorldCover toggle, not isolated trunk effect.",
+  "public": "d1a3390",
+  "stage": "candidate-only",
+  "review": "GPT single model. CI summaries; no independent raw timing recomputation or full PNG review.",
+  "id": 49899979925,
+  "jobs": [
+    [
+      "terrain-source-assets",
+      153783926838,
+      "success"
+    ],
+    [
+      "regression",
+      153783927561,
+      "success"
+    ],
+    [
+      "paired-render-review (desktop)",
+      153783927697,
+      "success"
+    ],
+    [
+      "paired-render-review (mobile-viewport)",
+      153783927772,
+      "success"
+    ],
+    [
+      "browser-smoke (mobile)",
+      153783927870,
+      "success"
+    ],
+    [
+      "browser-smoke (desktop)",
+      153783927918,
+      "success"
+    ],
+    [
+      "official-inputs",
+      153783929651,
+      "skipped"
+    ],
+    [
+      "qa-perf-smoke",
+      153784310213,
+      "success"
+    ],
+    [
+      "browser-summary",
+      153793537099,
+      "success"
+    ],
+    [
+      "paired-render-summary",
+      153806134157,
+      "success"
+    ]
+  ],
+  "paired": {
+    "overview": {
+      "schema": "v596-paired-recovery-aggregate-2",
+      "status": "incremental-validated-target-not-met",
+      "complete": true,
+      "baselineSha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
+      "candidateSha": "21b75f7f6dc76e8db6d8c2a29720272bfa01f92e",
+      "physicalDevice": false,
+      "sceneClock": {
+        "mode": "fixed-raf-simulation-timestamp",
+        "simulationTimestampMs": 0,
+        "wallClock": "native-performance-now",
+        "scheduling": "native-requestAnimationFrame",
+        "scope": "static-scene-benchmark"
+      },
+      "benchmarkStimulus": "Fixed simulation time 0 with native RAF scheduling and unchanged performance.now/Date.now; static-scene rendering, not complete dynamic gameplay performance.",
+      "expectedSamples": 42,
+      "expectedComparisons": 28,
+      "sampleCount": 42,
+      "diagnosticSampleCount": 42,
+      "comparisonCount": 28,
+      "devices": [
+        {
+          "device": "desktop",
+          "inputStatus": "incremental-validated-target-not-met",
+          "browserVersion": "141.0.7390.37",
+          "executionOrder": [
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "baseline",
+              "view": "default"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "baseline",
+              "view": "donggang-estuary"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "baseline",
+              "view": "county-overview"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "baseline",
+              "view": "pingtung-station"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "baseline",
+              "view": "dapeng-lagoon"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "baseline",
+              "view": "fangliao-station"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "baseline",
+              "view": "south-rail"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "control",
+              "view": "default"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "control",
+              "view": "donggang-estuary"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "control",
+              "view": "county-overview"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "control",
+              "view": "pingtung-station"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "control",
+              "view": "dapeng-lagoon"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "control",
+              "view": "fangliao-station"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "control",
+              "view": "south-rail"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "optimized",
+              "view": "default"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "optimized",
+              "view": "donggang-estuary"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "optimized",
+              "view": "county-overview"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "optimized",
+              "view": "pingtung-station"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "optimized",
+              "view": "dapeng-lagoon"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "optimized",
+              "view": "fangliao-station"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "desktop",
+              "variant": "optimized",
+              "view": "south-rail"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "baseline",
+              "view": "default"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "baseline",
+              "view": "donggang-estuary"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "baseline",
+              "view": "county-overview"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "baseline",
+              "view": "pingtung-station"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "baseline",
+              "view": "dapeng-lagoon"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "baseline",
+              "view": "fangliao-station"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "baseline",
+              "view": "south-rail"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "control",
+              "view": "default"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "control",
+              "view": "donggang-estuary"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "control",
+              "view": "county-overview"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "control",
+              "view": "pingtung-station"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "control",
+              "view": "dapeng-lagoon"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "control",
+              "view": "fangliao-station"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "control",
+              "view": "south-rail"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "optimized",
+              "view": "default"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "optimized",
+              "view": "donggang-estuary"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "optimized",
+              "view": "county-overview"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "optimized",
+              "view": "pingtung-station"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "optimized",
+              "view": "dapeng-lagoon"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "optimized",
+              "view": "fangliao-station"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "desktop",
+              "variant": "optimized",
+              "view": "south-rail"
+            }
+          ],
+          "baselineSha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
+          "candidateSha": "21b75f7f6dc76e8db6d8c2a29720272bfa01f92e",
+          "sampleCount": 21,
+          "diagnosticSampleCount": 21,
+          "comparisonCount": 14,
+          "nonRegressionValidated": true,
+          "materialImprovement": true,
+          "targetAccepted": false
+        },
+        {
+          "device": "mobile-viewport",
+          "inputStatus": "incremental-validated-target-not-met",
+          "browserVersion": "141.0.7390.37",
+          "executionOrder": [
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "baseline",
+              "view": "default"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "baseline",
+              "view": "fangliao-station"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "baseline",
+              "view": "south-rail"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "baseline",
+              "view": "county-overview"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "baseline",
+              "view": "pingtung-station"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "baseline",
+              "view": "donggang-estuary"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "baseline",
+              "view": "dapeng-lagoon"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "control",
+              "view": "default"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "control",
+              "view": "fangliao-station"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "control",
+              "view": "south-rail"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "control",
+              "view": "county-overview"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "control",
+              "view": "pingtung-station"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "control",
+              "view": "donggang-estuary"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "control",
+              "view": "dapeng-lagoon"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "optimized",
+              "view": "default"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "optimized",
+              "view": "fangliao-station"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "optimized",
+              "view": "south-rail"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "optimized",
+              "view": "county-overview"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "optimized",
+              "view": "pingtung-station"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "optimized",
+              "view": "donggang-estuary"
+            },
+            {
+              "phase": "unprofiled-timing",
+              "device": "mobile-viewport",
+              "variant": "optimized",
+              "view": "dapeng-lagoon"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "baseline",
+              "view": "default"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "baseline",
+              "view": "fangliao-station"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "baseline",
+              "view": "south-rail"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "baseline",
+              "view": "county-overview"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "baseline",
+              "view": "pingtung-station"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "baseline",
+              "view": "donggang-estuary"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "baseline",
+              "view": "dapeng-lagoon"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "control",
+              "view": "default"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "control",
+              "view": "fangliao-station"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "control",
+              "view": "south-rail"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "control",
+              "view": "county-overview"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "control",
+              "view": "pingtung-station"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "control",
+              "view": "donggang-estuary"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "control",
+              "view": "dapeng-lagoon"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "optimized",
+              "view": "default"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "optimized",
+              "view": "fangliao-station"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "optimized",
+              "view": "south-rail"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "optimized",
+              "view": "county-overview"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "optimized",
+              "view": "pingtung-station"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "optimized",
+              "view": "donggang-estuary"
+            },
+            {
+              "phase": "diagnostic",
+              "device": "mobile-viewport",
+              "variant": "optimized",
+              "view": "dapeng-lagoon"
+            }
+          ],
+          "baselineSha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
+          "candidateSha": "21b75f7f6dc76e8db6d8c2a29720272bfa01f92e",
+          "sampleCount": 21,
+          "diagnosticSampleCount": 21,
+          "comparisonCount": 14,
+          "nonRegressionValidated": true,
+          "materialImprovement": true,
+          "targetAccepted": false
+        }
+      ],
+      "nonRegressionValidated": true,
+      "materialImprovement": true,
+      "incrementalValidated": true,
+      "targetAccepted": false,
+      "timingSummary": [
+        {
+          "device": "desktop",
+          "kind": "new-vs-published",
+          "views": 7,
+          "averageFrameTimeRatioMedian": 0.7138863400150146,
+          "p95FrameTimeRatioMedian": 0.5910538506081179,
+          "averageFrameTimeIncreased": 1,
+          "p95FrameTimeIncreased": 1,
+          "bothIncreased": 1
+        },
+        {
+          "device": "desktop",
+          "kind": "optimization-on-vs-off",
+          "views": 7,
+          "averageFrameTimeRatioMedian": 0.7114906486879401,
+          "p95FrameTimeRatioMedian": 0.7019860663409005,
+          "averageFrameTimeIncreased": 1,
+          "p95FrameTimeIncreased": 0,
+          "bothIncreased": 0
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "new-vs-published",
+          "views": 7,
+          "averageFrameTimeRatioMedian": 0.7470392301998522,
+          "p95FrameTimeRatioMedian": 0.7654425811928465,
+          "averageFrameTimeIncreased": 0,
+          "p95FrameTimeIncreased": 2,
+          "bothIncreased": 0
+        },
+        {
+          "device": "mobile-viewport",
+          "kind": "optimization-on-vs-off",
+          "views": 7,
+          "averageFrameTimeRatioMedian": 0.7562383718939417,
+          "p95FrameTimeRatioMedian": 0.9916999692590206,
+          "averageFrameTimeIncreased": 0,
+          "p95FrameTimeIncreased": 3,
+          "bothIncreased": 0
+        }
+      ],
+      "timingAcceptance": "requires-independent-review",
+      "validationScope": "same-candidate source-preserving optimization non-regression; previous-version costs and manifested geography changes are reported separately",
+      "counterDefinition": "Native counts describe the main pass. Separate main+other profile sums include shadow passes and must align with unprofiled native counts.",
+      "timingNote": "Official timings use separate perfProfile=0 contexts, 30 unmeasured warm-up frames and fresh 60-frame windows at fixed animation phase 0. Native wall clocks and RAF scheduling are unchanged. Adjacent receipts overlap; GPU/CPU profile diagnostics are separate and are not production timing. Same-runner ratios above 1 report observed slower samples without claiming statistical significance or physical-device performance.",
+      "visualReview": "review both device screenshot sets before release"
+    },
+    "devices": [
+      {
+        "browserVersion": "141.0.7390.37",
+        "renderer": {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "multiDraw": true
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        }
+      },
+      {
+        "browserVersion": "141.0.7390.37",
+        "renderer": {
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "vendor": "Google Inc. (Google)",
+          "multiDraw": true
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      }
+    ],
+    "views": [
+      {
+        "device": "desktop",
+        "kind": "new-vs-published",
+        "view": "default",
+        "before": {
+          "drawCalls": 342,
+          "triangles": 1106168,
+          "averageFrameMs": 513.7255555555556,
+          "fps": 1.9465647155698107,
+          "p95FrameMs": 965.4000000000233
+        },
+        "after": {
+          "drawCalls": 340,
+          "triangles": 630036,
+          "averageFrameMs": 376.94222222222146,
+          "fps": 2.6529272693720034,
+          "p95FrameMs": 675.1000000000931
+        },
+        "averageFrameTimeRatio": 0.7337424002872248,
+        "p95FrameTimeRatio": 0.6992956287549998,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "desktop",
+        "kind": "optimization-on-vs-off",
+        "view": "default",
+        "before": {
+          "drawCalls": 340,
+          "triangles": 1109776,
+          "averageFrameMs": 514.2288888888893,
+          "fps": 1.944687666524393,
+          "p95FrameMs": 961.7000000000698
+        },
+        "after": {
+          "drawCalls": 340,
+          "triangles": 630036,
+          "averageFrameMs": 376.94222222222146,
+          "fps": 2.6529272693720034,
+          "p95FrameMs": 675.1000000000931
+        },
+        "averageFrameTimeRatio": 0.7330242045263006,
+        "p95FrameTimeRatio": 0.7019860663409005,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "desktop",
+        "kind": "new-vs-published",
+        "view": "county-overview",
+        "before": {
+          "drawCalls": 1578,
+          "triangles": 1512680,
+          "averageFrameMs": 967.4205555555556,
+          "fps": 1.0336766120865295,
+          "p95FrameMs": 1007.7999999999884
+        },
+        "after": {
+          "drawCalls": 1511,
+          "triangles": 1519062,
+          "averageFrameMs": 987.5872222222233,
+          "fps": 1.0125688274666396,
+          "p95FrameMs": 1012.3999999999069
+        },
+        "averageFrameTimeRatio": 1.0208458116285184,
+        "p95FrameTimeRatio": 1.004564397697875,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": true,
+          "p95FrameTimeIncreased": true
+        }
+      },
+      {
+        "device": "desktop",
+        "kind": "optimization-on-vs-off",
+        "view": "county-overview",
+        "before": {
+          "drawCalls": 1511,
+          "triangles": 1519062,
+          "averageFrameMs": 977.3288888888892,
+          "fps": 1.0232231727173573,
+          "p95FrameMs": 1183.4000000000233
+        },
+        "after": {
+          "drawCalls": 1511,
+          "triangles": 1519062,
+          "averageFrameMs": 987.5872222222233,
+          "fps": 1.0125688274666396,
+          "p95FrameMs": 1012.3999999999069
+        },
+        "averageFrameTimeRatio": 1.0104962960268131,
+        "p95FrameTimeRatio": 0.8555010985295648,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": true,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "desktop",
+        "kind": "new-vs-published",
+        "view": "pingtung-station",
+        "before": {
+          "drawCalls": 308,
+          "triangles": 1099097,
+          "averageFrameMs": 492.83444444444484,
+          "fps": 2.0290880903430177,
+          "p95FrameMs": 690.7999999999302
+        },
+        "after": {
+          "drawCalls": 306,
+          "triangles": 617177,
+          "averageFrameMs": 351.8277777777778,
+          "fps": 2.8423053505811104,
+          "p95FrameMs": 408.30000000004657
+        },
+        "averageFrameTimeRatio": 0.7138863400150146,
+        "p95FrameTimeRatio": 0.5910538506081179,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "desktop",
+        "kind": "optimization-on-vs-off",
+        "view": "pingtung-station",
+        "before": {
+          "drawCalls": 306,
+          "triangles": 1102705,
+          "averageFrameMs": 494.493888888889,
+          "fps": 2.022404241665019,
+          "p95FrameMs": 552.9000000000233
+        },
+        "after": {
+          "drawCalls": 306,
+          "triangles": 617177,
+          "averageFrameMs": 351.8277777777778,
+          "fps": 2.8423053505811104,
+          "p95FrameMs": 408.30000000004657
+        },
+        "averageFrameTimeRatio": 0.7114906486879401,
+        "p95FrameTimeRatio": 0.7384698860553977,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "desktop",
+        "kind": "new-vs-published",
+        "view": "donggang-estuary",
+        "before": {
+          "drawCalls": 141,
+          "triangles": 1176108,
+          "averageFrameMs": 440.1505555555556,
+          "fps": 2.272079954367447,
+          "p95FrameMs": 823.3999999999942
+        },
+        "after": {
+          "drawCalls": 139,
+          "triangles": 691044,
+          "averageFrameMs": 294.34999999999997,
+          "fps": 3.397466608973056,
+          "p95FrameMs": 312.0999999998603
+        },
+        "averageFrameTimeRatio": 0.6687484459231751,
+        "p95FrameTimeRatio": 0.37903813456383595,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "desktop",
+        "kind": "optimization-on-vs-off",
+        "view": "donggang-estuary",
+        "before": {
+          "drawCalls": 143,
+          "triangles": 1183348,
+          "averageFrameMs": 442.0272222222217,
+          "fps": 2.2623052109060837,
+          "p95FrameMs": 825.1999999999534
+        },
+        "after": {
+          "drawCalls": 139,
+          "triangles": 691044,
+          "averageFrameMs": 294.34999999999997,
+          "fps": 3.397466608973056,
+          "p95FrameMs": 312.0999999998603
+        },
+        "averageFrameTimeRatio": 0.6659092137362085,
+        "p95FrameTimeRatio": 0.3782113427046509,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "desktop",
+        "kind": "new-vs-published",
+        "view": "dapeng-lagoon",
+        "before": {
+          "drawCalls": 209,
+          "triangles": 1193796,
+          "averageFrameMs": 460.106111111111,
+          "fps": 2.173415237879192,
+          "p95FrameMs": 863.5
+        },
+        "after": {
+          "drawCalls": 211,
+          "triangles": 709592,
+          "averageFrameMs": 321.35555555555425,
+          "fps": 3.1119987244500322,
+          "p95FrameMs": 327.79999999981374
+        },
+        "averageFrameTimeRatio": 0.6984379207211836,
+        "p95FrameTimeRatio": 0.37961783439468877,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "desktop",
+        "kind": "optimization-on-vs-off",
+        "view": "dapeng-lagoon",
+        "before": {
+          "drawCalls": 211,
+          "triangles": 1201036,
+          "averageFrameMs": 467.9666666666673,
+          "fps": 2.1369074073681813,
+          "p95FrameMs": 484.39999999990687
+        },
+        "after": {
+          "drawCalls": 211,
+          "triangles": 709592,
+          "averageFrameMs": 321.35555555555425,
+          "fps": 3.1119987244500322,
+          "p95FrameMs": 327.79999999981374
+        },
+        "averageFrameTimeRatio": 0.6867060806800067,
+        "p95FrameTimeRatio": 0.6767134599501997,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "desktop",
+        "kind": "new-vs-published",
+        "view": "fangliao-station",
+        "before": {
+          "drawCalls": 283,
+          "triangles": 1197931,
+          "averageFrameMs": 598.8777777777777,
+          "fps": 1.669885841718633,
+          "p95FrameMs": 1156.1999999999534
+        },
+        "after": {
+          "drawCalls": 282,
+          "triangles": 849913,
+          "averageFrameMs": 505.30611111111034,
+          "fps": 1.9789988694028777,
+          "p95FrameMs": 956
+        },
+        "averageFrameTimeRatio": 0.8437549861778499,
+        "p95FrameTimeRatio": 0.8268465663380371,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "desktop",
+        "kind": "optimization-on-vs-off",
+        "view": "fangliao-station",
+        "before": {
+          "drawCalls": 284,
+          "triangles": 1201785,
+          "averageFrameMs": 598.545,
+          "fps": 1.6707181859759146,
+          "p95FrameMs": 1167.7999999999302
+        },
+        "after": {
+          "drawCalls": 282,
+          "triangles": 849913,
+          "averageFrameMs": 505.30611111111034,
+          "fps": 1.9789988694028777,
+          "p95FrameMs": 956
+        },
+        "averageFrameTimeRatio": 0.8442240952829116,
+        "p95FrameTimeRatio": 0.8186333276246422,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "desktop",
+        "kind": "new-vs-published",
+        "view": "south-rail",
+        "before": {
+          "drawCalls": 69,
+          "triangles": 1190011,
+          "averageFrameMs": 449.37055555555594,
+          "fps": 2.225336546555324,
+          "p95FrameMs": 857.2999999999302
+        },
+        "after": {
+          "drawCalls": 66,
+          "triangles": 706865,
+          "averageFrameMs": 311.9244444444439,
+          "fps": 3.205920405504689,
+          "p95FrameMs": 338.0999999998603
+        },
+        "averageFrameTimeRatio": 0.6941363660527609,
+        "p95FrameTimeRatio": 0.39437769742200846,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "desktop",
+        "kind": "optimization-on-vs-off",
+        "view": "south-rail",
+        "before": {
+          "drawCalls": 70,
+          "triangles": 1193889,
+          "averageFrameMs": 449.810555555555,
+          "fps": 2.223158201538261,
+          "p95FrameMs": 858
+        },
+        "after": {
+          "drawCalls": 66,
+          "triangles": 706865,
+          "averageFrameMs": 311.9244444444439,
+          "fps": 3.205920405504689,
+          "p95FrameMs": 338.0999999998603
+        },
+        "averageFrameTimeRatio": 0.6934573690899498,
+        "p95FrameTimeRatio": 0.39405594405578126,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "new-vs-published",
+        "view": "default",
+        "before": {
+          "drawCalls": 170,
+          "triangles": 891969,
+          "averageFrameMs": 249.17111111111112,
+          "fps": 4.0133134090750735,
+          "p95FrameMs": 300.40000000000873
+        },
+        "after": {
+          "drawCalls": 173,
+          "triangles": 590301,
+          "averageFrameMs": 191.2716666666668,
+          "fps": 5.228328643646836,
+          "p95FrameMs": 328.30000000004657
+        },
+        "averageFrameTimeRatio": 0.7676317925209811,
+        "p95FrameTimeRatio": 1.0928761651133057,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": true
+        }
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "optimization-on-vs-off",
+        "view": "default",
+        "before": {
+          "drawCalls": 173,
+          "triangles": 895593,
+          "averageFrameMs": 252.4433333333336,
+          "fps": 3.961287025811526,
+          "p95FrameMs": 289.4000000000233
+        },
+        "after": {
+          "drawCalls": 173,
+          "triangles": 590301,
+          "averageFrameMs": 191.2716666666668,
+          "fps": 5.228328643646836,
+          "p95FrameMs": 328.30000000004657
+        },
+        "averageFrameTimeRatio": 0.7576815919084148,
+        "p95FrameTimeRatio": 1.1344160331721498,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": true
+        }
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "new-vs-published",
+        "view": "county-overview",
+        "before": {
+          "drawCalls": 1578,
+          "triangles": 1314008,
+          "averageFrameMs": 630.4238888888889,
+          "fps": 1.586234314046405,
+          "p95FrameMs": 646.6000000000058
+        },
+        "after": {
+          "drawCalls": 1511,
+          "triangles": 1320390,
+          "averageFrameMs": 625.3061111111109,
+          "fps": 1.5992168426669107,
+          "p95FrameMs": 645.1999999999534
+        },
+        "averageFrameTimeRatio": 0.9918820053174096,
+        "p95FrameTimeRatio": 0.9978348283327368,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "optimization-on-vs-off",
+        "view": "county-overview",
+        "before": {
+          "drawCalls": 1511,
+          "triangles": 1320390,
+          "averageFrameMs": 629.5661111111109,
+          "fps": 1.588395558812764,
+          "p95FrameMs": 650.6000000000349
+        },
+        "after": {
+          "drawCalls": 1511,
+          "triangles": 1320390,
+          "averageFrameMs": 625.3061111111109,
+          "fps": 1.5992168426669107,
+          "p95FrameMs": 645.1999999999534
+        },
+        "averageFrameTimeRatio": 0.9932334350200623,
+        "p95FrameTimeRatio": 0.9916999692590206,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "new-vs-published",
+        "view": "pingtung-station",
+        "before": {
+          "drawCalls": 115,
+          "triangles": 880643,
+          "averageFrameMs": 248.37666666666678,
+          "fps": 4.026160851922408,
+          "p95FrameMs": 263.5999999999767
+        },
+        "after": {
+          "drawCalls": 115,
+          "triangles": 578531,
+          "averageFrameMs": 184.04111111111123,
+          "fps": 5.433689539622992,
+          "p95FrameMs": 319.4000000000233
+        },
+        "averageFrameTimeRatio": 0.7409758476149577,
+        "p95FrameTimeRatio": 1.211684370258162,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": true
+        }
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "optimization-on-vs-off",
+        "view": "pingtung-station",
+        "before": {
+          "drawCalls": 117,
+          "triangles": 884475,
+          "averageFrameMs": 243.36388888888857,
+          "fps": 4.109344039514192,
+          "p95FrameMs": 253.80000000004657
+        },
+        "after": {
+          "drawCalls": 115,
+          "triangles": 578531,
+          "averageFrameMs": 184.04111111111123,
+          "fps": 5.433689539622992,
+          "p95FrameMs": 319.4000000000233
+        },
+        "averageFrameTimeRatio": 0.7562383718939417,
+        "p95FrameTimeRatio": 1.2584712371945024,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": true
+        }
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "new-vs-published",
+        "view": "donggang-estuary",
+        "before": {
+          "drawCalls": 131,
+          "triangles": 944657,
+          "averageFrameMs": 240.59166666666667,
+          "fps": 4.156652518521521,
+          "p95FrameMs": 443.6000000000349
+        },
+        "after": {
+          "drawCalls": 126,
+          "triangles": 642291,
+          "averageFrameMs": 178.81333333333282,
+          "fps": 5.59242520379864,
+          "p95FrameMs": 189.09999999997672
+        },
+        "averageFrameTimeRatio": 0.7432233036611111,
+        "p95FrameTimeRatio": 0.4262849413885524,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "optimization-on-vs-off",
+        "view": "donggang-estuary",
+        "before": {
+          "drawCalls": 132,
+          "triangles": 951195,
+          "averageFrameMs": 238.89444444444442,
+          "fps": 4.185954631647125,
+          "p95FrameMs": 266.80000000004657
+        },
+        "after": {
+          "drawCalls": 126,
+          "triangles": 642291,
+          "averageFrameMs": 178.81333333333282,
+          "fps": 5.59242520379864,
+          "p95FrameMs": 189.09999999997672
+        },
+        "averageFrameTimeRatio": 0.7485035231738776,
+        "p95FrameTimeRatio": 0.7087706146924427,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "new-vs-published",
+        "view": "dapeng-lagoon",
+        "before": {
+          "drawCalls": 171,
+          "triangles": 989640,
+          "averageFrameMs": 254.92000000000053,
+          "fps": 3.92304665885505,
+          "p95FrameMs": 471.1000000000349
+        },
+        "after": {
+          "drawCalls": 169,
+          "triangles": 688296,
+          "averageFrameMs": 194.43444444444415,
+          "fps": 5.14334789881718,
+          "p95FrameMs": 360.5999999999767
+        },
+        "averageFrameTimeRatio": 0.7627273044266584,
+        "p95FrameTimeRatio": 0.7654425811928465,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "optimization-on-vs-off",
+        "view": "dapeng-lagoon",
+        "before": {
+          "drawCalls": 173,
+          "triangles": 996880,
+          "averageFrameMs": 256.0533333333332,
+          "fps": 3.905436436252081,
+          "p95FrameMs": 264.80000000004657
+        },
+        "after": {
+          "drawCalls": 169,
+          "triangles": 688296,
+          "averageFrameMs": 194.43444444444415,
+          "fps": 5.14334789881718,
+          "p95FrameMs": 360.5999999999767
+        },
+        "averageFrameTimeRatio": 0.7593513504131075,
+        "p95FrameTimeRatio": 1.3617824773410623,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": true
+        }
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "new-vs-published",
+        "view": "fangliao-station",
+        "before": {
+          "drawCalls": 90,
+          "triangles": 769240,
+          "averageFrameMs": 225.1666666666666,
+          "fps": 4.44115482398189,
+          "p95FrameMs": 422.1999999999971
+        },
+        "after": {
+          "drawCalls": 89,
+          "triangles": 488596,
+          "averageFrameMs": 168.20833333333334,
+          "fps": 5.945375764571502,
+          "p95FrameMs": 311.0999999999767
+        },
+        "averageFrameTimeRatio": 0.7470392301998522,
+        "p95FrameTimeRatio": 0.7368545712931759,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "optimization-on-vs-off",
+        "view": "fangliao-station",
+        "before": {
+          "drawCalls": 91,
+          "triangles": 772060,
+          "averageFrameMs": 224.0433333333333,
+          "fps": 4.4634240977626645,
+          "p95FrameMs": 413.5999999999767
+        },
+        "after": {
+          "drawCalls": 89,
+          "triangles": 488596,
+          "averageFrameMs": 168.20833333333334,
+          "fps": 5.945375764571502,
+          "p95FrameMs": 311.0999999999767
+        },
+        "averageFrameTimeRatio": 0.7507848184131047,
+        "p95FrameTimeRatio": 0.7521760154738739,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "new-vs-published",
+        "view": "south-rail",
+        "before": {
+          "drawCalls": 65,
+          "triangles": 994445,
+          "averageFrameMs": 236.14166666666685,
+          "fps": 4.234747438836409,
+          "p95FrameMs": 441.80000000001746
+        },
+        "after": {
+          "drawCalls": 60,
+          "triangles": 693643,
+          "averageFrameMs": 171.94222222222274,
+          "fps": 5.816536885708331,
+          "p95FrameMs": 320.5999999999767
+        },
+        "averageFrameTimeRatio": 0.7281316535507186,
+        "p95FrameTimeRatio": 0.7256677229514804,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      },
+      {
+        "device": "mobile-viewport",
+        "kind": "optimization-on-vs-off",
+        "view": "south-rail",
+        "before": {
+          "drawCalls": 66,
+          "triangles": 998323,
+          "averageFrameMs": 234.9705555555553,
+          "fps": 4.255852593142634,
+          "p95FrameMs": 442.0999999999767
+        },
+        "after": {
+          "drawCalls": 60,
+          "triangles": 693643,
+          "averageFrameMs": 171.94222222222274,
+          "fps": 5.816536885708331,
+          "p95FrameMs": 320.5999999999767
+        },
+        "averageFrameTimeRatio": 0.7317607170638432,
+        "p95FrameTimeRatio": 0.7251752997059344,
+        "timingRegressionFlags": {
+          "averageFrameTimeIncreased": false,
+          "p95FrameTimeIncreased": false
+        }
+      }
+    ]
+  },
+  "browser": {
+    "schema": "v596-browser-combined-1",
+    "headSha": "21b75f7f6dc76e8db6d8c2a29720272bfa01f92e",
+    "candidate": {
+      "version": "V5.96",
+      "token": "v596-native",
+      "hud": "V5.96 交通與地景候選"
+    },
+    "complete": true,
+    "status": "passed",
+    "devices": [
+      "desktop",
+      "mobile"
+    ],
+    "screenshotCount": 217,
+    "partitions": [
+      {
+        "device": "desktop",
+        "headSha": "21b75f7f6dc76e8db6d8c2a29720272bfa01f92e",
+        "candidate": {
+          "version": "V5.96",
+          "token": "v596-native",
+          "hud": "V5.96 交通與地景候選"
+        },
+        "screenshotCount": 92,
+        "requiredScreenshots": 92
+      },
+      {
+        "device": "mobile",
+        "headSha": "21b75f7f6dc76e8db6d8c2a29720272bfa01f92e",
+        "candidate": {
+          "version": "V5.96",
+          "token": "v596-native",
+          "hud": "V5.96 交通與地景候選"
+        },
+        "screenshotCount": 125,
+        "requiredScreenshots": 125
+      }
+    ]
+  },
+  "regression": [
+    "2026-12-16T20:42:22.7003910Z # pass 510",
+    "2026-12-16T20:42:22.7004198Z # fail 0"
+  ],
+  "artifacts": {
+    "paired-render-recovery-evidence": 17049847551,
+    "browser-render-evidence-mobile": 17048135666,
+    "terrain-source-assets": 17047910379,
+    "qa-perf-evidence": 17047835943,
+    "browser-render-evidence-desktop": 17047423720,
+    "paired-render-recovery-evidence-desktop": 17047159740,
+    "paired-render-recovery-evidence-mobile-viewport": 17046909677,
+    "county-model-audit": 17046132356,
+    "browser-render-evidence": 17045344522
+  }
+}
