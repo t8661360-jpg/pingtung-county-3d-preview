@@ -52,28 +52,49 @@ export function mountTrunkBatches(scene,roots,renderer,camera,enabled){
   receipt.maxError=Math.max(receipt.maxError,error);
   for(const tile of tiles)replacements.set(tile,batch);
  }
- if(groups.length){
-  // Keep the original objects in the shadow list. Only suppress a tile at
-  // submission time for this specific camera when its replacement is ready.
-  const direct=renderer.renderBufferDirect;
-  renderer.renderBufferDirect=function(cam,sc,g,mat,obj,group){
-   if(cam===camera&&sc===scene&&obj.isInstancedMesh&&replacements.get(obj)?.visible)return;
-   return direct.call(this,cam,sc,g,mat,obj,group);
-  };
+ // Capture the current renderer only while a group is actually replaced.
+ // Never uninstall somebody else's profiler or wrap our own hook twice.
+ let direct=null;
+ function submit(cam,sc,g,mat,obj,group){
+  if(obj.isInstancedMesh&&cam===camera&&sc===scene&&replacements.get(obj)?.visible)return;
+  return direct.call(this,cam,sc,g,mat,obj,group);
  }
+ function syncSubmission(){
+  if(receipt.saved&&!direct){
+   direct=renderer.renderBufferDirect;
+   renderer.renderBufferDirect=submit;
+  }else if(!receipt.saved&&renderer.renderBufferDirect===submit){
+   renderer.renderBufferDirect=direct;
+   direct=null;
+  }
+ }
+ // The source tiles are immutable. Cache only sphere tests, not visibility,
+ // attachment, layer masks or material state. Never reuse a partial result.
+ const previous=new T.Matrix4();
+ let valid=false,system,reversed;
  function update(overview){
-  if(!groups.length||(!overview&&!receipt.saved))return;
-  if(overview){
-   camera.updateMatrixWorld();
-   view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-   frustum.setFromProjectionMatrix(view,camera.coordinateSystem,camera.reversedDepth);
+  if(!groups.length)return;
+  if(!overview){
+   if(receipt.saved)for(const {batch} of groups)batch.visible=false;
+   receipt.saved=0;
+   if(direct)syncSubmission();
+   return;
+  }
+  camera.updateMatrixWorld();
+  view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  if(!valid||system!==camera.coordinateSystem||reversed!==camera.reversedDepth||!previous.equals(view)){
+   system=camera.coordinateSystem;reversed=camera.reversedDepth;
+   frustum.setFromProjectionMatrix(view,system,reversed);
+   for(const tile of replacements.keys())tile.updateWorldMatrix(true,false);
+   for(const group of groups)group.inside=group.tiles.every(m=>frustum.intersectsObject(m));
+   previous.copy(view);valid=true;
   }
   receipt.saved=0;
-  for(const {batch,tiles} of groups){
-   batch.visible=overview&&tiles.every(m=>m.visible&&m.parent===scene&&m.material.visible&&
-    m.layers.test(camera.layers)&&frustum.intersectsObject(m));
+  for(const {batch,tiles,inside} of groups){
+   batch.visible=inside&&tiles.every(m=>m.visible&&m.parent===scene&&m.material.visible&&m.layers.test(camera.layers));
    if(batch.visible)receipt.saved+=tiles.length-1;
   }
+  syncSubmission();
  }
  return {receipt,update};
 }

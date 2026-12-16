@@ -57,3 +57,41 @@ test('disable switch leaves renderer untouched and distinct materials stay separ
  for(const m of tiles)m.material=m.material.clone();
  assert.equal(plan().receipt.groups,0);assert.equal(renderer.renderBufferDirect,original);
 });
+test('submission hook is absent outside overview and while no group qualifies',()=>{
+ const {tiles,cam,renderer,plan}=fixture(),original=renderer.renderBufferDirect,p=plan();
+ assert.equal(renderer.renderBufferDirect,original);
+ p.update(true);assert.notEqual(renderer.renderBufferDirect,original);
+ const hook=renderer.renderBufferDirect;
+ p.update(true);assert.equal(renderer.renderBufferDirect,hook);
+ tiles[0].material.visible=false;p.update(true);assert.equal(renderer.renderBufferDirect,original);
+ tiles[0].material.visible=true;p.update(true);assert.equal(p.receipt.saved,2);
+ cam.layers.set(2);p.update(true);assert.equal(p.receipt.saved,0);
+ cam.layers.set(0);p.update(true);assert.equal(p.receipt.saved,2);
+ cam.zoom=10;cam.updateProjectionMatrix();p.update(true);
+ assert.equal(renderer.renderBufferDirect,original);
+ cam.zoom=1;cam.updateProjectionMatrix();p.update(true);assert.equal(p.receipt.saved,2);
+ p.update(false);assert.equal(renderer.renderBufferDirect,original);
+});
+test('later profiling wrapper survives fallback and re-entry without recursion',()=>{
+ const {tiles,scene,renderer,cam,calls,plan}=fixture(),p=plan();
+ p.update(true);
+ const hook=renderer.renderBufferDirect;
+ const profiler=(...args)=>hook.call(renderer,...args);
+ renderer.renderBufferDirect=profiler;
+ p.update(false);assert.equal(renderer.renderBufferDirect,profiler);
+ renderer.renderBufferDirect(cam,scene,null,null,tiles[0]);
+ p.update(true);renderer.renderBufferDirect(cam,scene,null,null,tiles[0]);
+ assert.equal(calls.length,1);
+ renderer.renderBufferDirect=hook;p.update(false);
+ assert.notEqual(renderer.renderBufferDirect,hook);
+});
+test('stationary camera reuses sphere tests and movement invalidates them',()=>{
+ const {cam,tiles,plan}=fixture(),p=plan();
+ let reads=0;
+ const tile=tiles[0],sphere=tile.boundingSphere;
+ Object.defineProperty(tile,'boundingSphere',{get(){reads++;return sphere}});
+ p.update(true);assert.ok(reads>0);
+ const warm=reads;
+ p.update(true);assert.equal(reads,warm);
+ cam.position.x+=.1;p.update(true);assert.ok(reads>warm);
+});
