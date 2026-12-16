@@ -1,3 +1,4 @@
+import {mountTrunkBatches} from './trunk-batch-v596.js';
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
 import {liucuo,shashe,wannian,wannianCreek} from './liucuo-v596.js';
 import {createStaticRenderPlan} from './static-render-v596.js';
@@ -1962,6 +1963,8 @@ try{
  const continuity=roadGapLedger(roadPlans,[...finishedRoads,dryTail],roadSupport.at,heightAt);host.dataset.roadContinuityAudit=JSON.stringify({mode:'remaining-gaps-and-aligned-existing-surface-candidates',routes:continuity,unknownNational:93,note:'Model lengths; aligned pavement is not confirmation of road identity, survey grade or route connectivity. Unknown bridge/tunnel segments remain unresolved.'});
  host.dataset.groundFoundationAudit=JSON.stringify({mode:'analytic-model-terrain',original:originalArt.foundationAudit,classified:coverArt.foundationAudit,treeRoots:coverArt.rootAudit,fixedLandmarks:placesV541.fixedAudit,stationGround:JSON.parse(host.dataset.stationGroundAudit),railPierSupport:JSON.parse(host.dataset.railPierSupport),railTopTriangles:built.railTriangleCount,roadTriangles:roadSupport.triangles,coveragePending:['individual landmarks and station foundations','all bridge piers and port structures','actual rendered terrain triangulation and all moving NPCs']});
  host.dataset.staticRenderReceipt=JSON.stringify(staticRender.finish());
+ const trunks=mountTrunkBatches(sc,originalArt.staticRenderRoots,r,cam,perfParams.get('perfTrunkBatch')!=='0');
+ let lastTrunkSavings=-1;
  const coastalDisplay=mountCoastalDisplayDatum(sc,{sunDirection:countyAirSunDirection});host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  host.dataset.instanceCullReceipt=JSON.stringify(instanceCull.receipt);
  if(perfParams.get('perfProfile')==='1')window.__countyInstanceCullAudit=options=>instanceCull.audit(options);
@@ -2265,7 +2268,9 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   host.dataset.nanwanDetail=nanwanPreview?'active':'off';
   if(creekPreview)neishiDetail.render(r,cam.aspect,cameraZoom,mobileArt);
   else if(nanwanPreview)nanwanDetail.render(r,cam.aspect,cameraZoom,mobileArt,reduceMotion.matches?1.8:clock);
-  else {updateLampDetail();staticRender.start(cam);r.render(sc,cam);const layerProfile=staticRender.end();if(perfParams.get('perfProfile')==='1')host.dataset.renderLayerProfile=JSON.stringify(layerProfile);if(contactAuditEnabled){host.dataset.waterRippleMaterial=JSON.stringify(finish.waterRippleReceipt());host.dataset.forestDetailMaterial=JSON.stringify(finish.forestDetailReceipt());}host.dataset.lightingFrame=JSON.stringify({mode:lightRig.mode,mood:host.dataset.lightingMood,target:sun.target.position.toArray(),position:sun.position.toArray(),direction:countyAirSunDirection.toArray(),focus:[...p],fogDensity:sc.fog.density,fogTarget:lightRig.fogTarget,exposure:r.toneMappingExposure,sunPower:sun.intensity,fillPower:skyFill.intensity,artistic:true,rendered:true});if(contactAuditEnabled&&motionAudit){motionAudit.observe(startPos,pos,contactFrame);host.dataset.motionContactAudit=JSON.stringify(motionAudit.snapshot());}}
+  else {updateLampDetail();trunks.update(overview);
+   if(lastTrunkSavings!==trunks.receipt.saved){lastTrunkSavings=trunks.receipt.saved;host.dataset.trunkBatch=JSON.stringify(trunks.receipt);}
+   staticRender.start(cam);r.render(sc,cam);const layerProfile=staticRender.end();if(perfParams.get('perfProfile')==='1')host.dataset.renderLayerProfile=JSON.stringify(layerProfile);if(contactAuditEnabled){host.dataset.waterRippleMaterial=JSON.stringify(finish.waterRippleReceipt());host.dataset.forestDetailMaterial=JSON.stringify(finish.forestDetailReceipt());}host.dataset.lightingFrame=JSON.stringify({mode:lightRig.mode,mood:host.dataset.lightingMood,target:sun.target.position.toArray(),position:sun.position.toArray(),direction:countyAirSunDirection.toArray(),focus:[...p],fogDensity:sc.fog.density,fogTarget:lightRig.fogTarget,exposure:r.toneMappingExposure,sunPower:sun.intensity,fillPower:skyFill.intensity,artistic:true,rendered:true});if(contactAuditEnabled&&motionAudit){motionAudit.observe(startPos,pos,contactFrame);host.dataset.motionContactAudit=JSON.stringify(motionAudit.snapshot());}}
   if(host.dataset.webglContext==='restoring')host.dataset.webglContext='active';
   const measuredAt=performance.now(),stats=governor.observe(measuredAt,r.info);if(stats&&measuredAt-perfReportAt>=500){perfReportAt=measuredAt;host.dataset.renderPerformance=JSON.stringify({...stats,viewportDpr:r.getPixelRatio(),scene:creekPreview?'neishi-detail':nanwanPreview?'nanwan-detail':'county',context:host.dataset.webglContext});isolatedQA.update(stats);}
   if(++perfTick%60===0)host.dataset.renderBudget=JSON.stringify({drawCalls:r.info.render.calls,triangles:r.info.render.triangles,ecologyVisible:ecoVisible,viewportDpr:r.getPixelRatio(),mode:'sampled-render-budget-not-fps'});

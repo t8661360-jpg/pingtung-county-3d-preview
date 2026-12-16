@@ -407,6 +407,7 @@ try{
     await waitView(before);
     const civicShot=await page.screenshot({path:'audit-output/screens/'+label+'-'+id+'.png',timeout:30000});
     if(id.startsWith('station-'))assert.equal(await page.locator('#world').getAttribute('data-platform-light-detail'),'full',id);
+    if(id.startsWith('station-'))assert.equal(JSON.parse(await page.locator('#world').getAttribute('data-trunk-batch')).saved,0,id);
     if(id==='pt27-village'||id==='wannian-span'||id==='n3-km388'||id==='n3-km425')await checkRenderedMap(civicShot,id);
     await page.locator('#play-tools > summary').click();
    }
@@ -556,6 +557,8 @@ try{
    await page.locator('#play-tools > summary').click();
    await waitView(previousCounty);const restored=JSON.parse(await page.locator('#world').getAttribute('data-coastal-scene-labels'));assert.equal(restored.clean,false);assert.equal(restored.market,true);assert.ok(restored.waterfront>0);
    const countyLight=await readLight();assertLight(countyLight,'overview',[-9,18,10]);assert.equal(countyLight.mood,'sunny');assert.equal(countyLight.fogTarget,.00032);lightingViews.overview=countyLight;recordContact('lighting-overview',countyLight);
+   const trunkBatch=JSON.parse(await page.locator('#world').getAttribute('data-trunk-batch'));
+   assert.ok(trunkBatch.enabled&&trunkBatch.saved>0&&trunkBatch.saved<=trunkBatch.tiles-trunkBatch.groups&&trunkBatch.maxError<=2e-6);
    await page.screenshot({path:'audit-output/screens/'+label+'-county.png',timeout:30000});
    assert.equal(await info.evaluate(e=>e.open),false);await page.screenshot({path:'audit-output/screens/'+label+'-county-clean.png',timeout:30000});
    await page.locator('#play-tools > summary').click();
