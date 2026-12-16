@@ -2,13 +2,13 @@
   "version": "V5.96",
   "channel": "public-test-preview",
   "release_approved": false,
-  "candidate_sha": "d1a3390b4ac7659c7e0d4bbb355e21f73c439524",
+  "candidate_sha": "bf9acc9651d6a218e75466acafe54cae87a3fcee",
   "baseline_sha": "9a64af3ad9102fb05a3d0e2acf5b60886dc8e4c9",
-  "runtime_tree_sha": "6e971ef304e9150d54f5ad18c52dbc5880426c2c",
-  "ci_run_id": 49632481987,
-  "ci_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49632481987",
+  "runtime_tree_sha": "b0338117d494ae40e96c076f7c02c1bf874ad640",
+  "ci_run_id": 49654365002,
+  "ci_url": "https://github.com/t8661360-jpg/pingtung-county-3d-preview/actions/runs/49654365002",
   "regression": {
-    "passed": 496,
+    "passed": 498,
     "failed": 0
   },
   "desktop_automated": "passed",
@@ -33,8 +33,8 @@
         "device": "desktop",
         "kind": "new-vs-published",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7350986607502966,
-        "p95FrameTimeRatioMedian": 0.7322400298174033,
+        "averageFrameTimeRatioMedian": 0.7403434085426428,
+        "p95FrameTimeRatioMedian": 0.9609692396983333,
         "averageFrameTimeIncreased": 0,
         "p95FrameTimeIncreased": 2,
         "bothIncreased": 0
@@ -43,36 +43,36 @@
         "device": "desktop",
         "kind": "optimization-on-vs-off",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7356338834150682,
-        "p95FrameTimeRatioMedian": 0.8383717620268107,
+        "averageFrameTimeRatioMedian": 0.7474292052921173,
+        "p95FrameTimeRatioMedian": 0.8403563864747786,
         "averageFrameTimeIncreased": 0,
-        "p95FrameTimeIncreased": 3,
+        "p95FrameTimeIncreased": 2,
         "bothIncreased": 0
       },
       {
         "device": "mobile-viewport",
         "kind": "new-vs-published",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7388785538200562,
-        "p95FrameTimeRatioMedian": 0.6756115370570795,
+        "averageFrameTimeRatioMedian": 0.7483259524964808,
+        "p95FrameTimeRatioMedian": 0.7203756332633762,
         "averageFrameTimeIncreased": 1,
-        "p95FrameTimeIncreased": 2,
-        "bothIncreased": 1
+        "p95FrameTimeIncreased": 0,
+        "bothIncreased": 0
       },
       {
         "device": "mobile-viewport",
         "kind": "optimization-on-vs-off",
         "views": 7,
-        "averageFrameTimeRatioMedian": 0.7357839449429661,
-        "p95FrameTimeRatioMedian": 0.7270742358080605,
-        "averageFrameTimeIncreased": 1,
-        "p95FrameTimeIncreased": 1,
-        "bothIncreased": 1
+        "averageFrameTimeRatioMedian": 0.7623744797416272,
+        "p95FrameTimeRatioMedian": 0.7512399847388049,
+        "averageFrameTimeIncreased": 0,
+        "p95FrameTimeIncreased": 0,
+        "bothIncreased": 0
       }
     ],
-    "artifact_id": 16927736449
+    "artifact_id": 16936566894
   },
-  "browser_verification": "CI passed 89 desktop and 122 mobile viewport screenshot checks. Four local Chromium SwiftShader frames reviewed. Full CI archives not independently decoded.",
+  "browser_verification": "211 CI screenshots per run. Four local Chromium SwiftShader frames reviewed at PT75. Full CI archives not independently decoded.",
   "live_browser_limit": "Public WebGL and physical phones unverified at packaging.",
   "known_issues": [
     "30 of 249 mapped pond polygons unresolved",
@@ -85,9 +85,9 @@
   ],
   "original_public_path": "../art-preview/",
   "previous_test_preview": "../art-preview-v565/",
-  "change_report": "./audit/v596-pt27-village-published.md",
-  "evidence_summary": "./audit/v596-pt27-village-evidence.json",
-  "note": "Highway 27 east of Victory Village restored using existing NLSC simplified alignment. Performance baseline 9a64af3.",
-  "browser_artifact_id": 16925421178,
-  "merged_ci_run_id": 49641260953
+  "change_report": "./audit/v596-stream-width-published.md",
+  "evidence_summary": "./audit/v596-stream-width-evidence.json",
+  "note": "Four bridge streams retain perpendicular bank offsets, with illustrative shallow edges. Performance baseline 9a64af3.",
+  "browser_artifact_id": 16933199395,
+  "merged_ci_run_id": 49695240639
 }
