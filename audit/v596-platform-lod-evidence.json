@@ -1,0 +1,1089 @@
+{
+  "base": "b3efb21b2f3757e0c9e36776a812913d34fcba17",
+  "candidate": "61e574dc244a7540066807d95d38dca362e97b5a",
+  "runtime": "db2af681886e2e533614286136623d8c13387716",
+  "local": {
+    "/tmp/after55390station-1436786010-view.json": {
+      "camera": "-16.38,1.56,-35.32",
+      "focus": "-16.42,-33.74",
+      "lod": "full",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 1.8715076330790519,
+        "frameMs": 450.5,
+        "averageFrameMs": 534.3285714281457,
+        "p95FrameMs": 744.7000000029802,
+        "samples": 7,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 64,
+        "triangles": 673321,
+        "textures": 863,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        273,
+        590
+      ]
+    },
+    "/tmp/before551280station-1436786010-view.json": {
+      "camera": "-17.37,0.94,-33.77",
+      "focus": "-16.42,-33.74",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 0.6637755553586624,
+        "frameMs": 1334.0999999940395,
+        "averageFrameMs": 1506.5333333338301,
+        "p95FrameMs": 1982.5,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 70,
+        "triangles": 661141,
+        "textures": 864,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        767,
+        403
+      ]
+    },
+    "/tmp/after55390overview.json": {
+      "camera": "72.95,681.48,340.54",
+      "focus": "26.29,6.55",
+      "lod": "subpixel",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 0.692736656160399,
+        "frameMs": 1951.7999999970198,
+        "averageFrameMs": 1443.5499999995034,
+        "p95FrameMs": 2011.5999999940395,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 1575,
+        "triangles": 1320390,
+        "textures": 863,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        273,
+        590
+      ]
+    },
+    "/tmp/after55390station-530977645-view.json": {
+      "camera": "-14.96,0.83,-42.76",
+      "focus": "-15.51,-42.13",
+      "lod": "full",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 1.8805829807240244,
+        "frameMs": 691.7999999970198,
+        "averageFrameMs": 531.75,
+        "p95FrameMs": 1065.5,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 61,
+        "triangles": 648943,
+        "textures": 863,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        273,
+        590
+      ]
+    },
+    "/tmp/after551280station-530977645-view.json": {
+      "camera": "-15.89,0.50,-42.47",
+      "focus": "-15.51,-42.13",
+      "lod": "full",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 1.8470063106048946,
+        "frameMs": 867.5,
+        "averageFrameMs": 541.4166666666666,
+        "p95FrameMs": 867.5,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 70,
+        "triangles": 657893,
+        "textures": 864,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        767,
+        403
+      ]
+    },
+    "/tmp/after551280station-1436786010-view.json": {
+      "camera": "-17.37,0.94,-33.77",
+      "focus": "-16.42,-33.74",
+      "lod": "full",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 1.1628357688255626,
+        "frameMs": 969.3000000119209,
+        "averageFrameMs": 859.9666666686535,
+        "p95FrameMs": 969.3000000119209,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 70,
+        "triangles": 661141,
+        "textures": 864,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        767,
+        403
+      ]
+    },
+    "/tmp/before55390station-1436786010-view.json": {
+      "camera": "-16.38,1.56,-35.32",
+      "focus": "-16.42,-33.74",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 1.6437905810826545,
+        "frameMs": 604.7000000029802,
+        "averageFrameMs": 608.3499999990066,
+        "p95FrameMs": 700.5999999940395,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 64,
+        "triangles": 673321,
+        "textures": 863,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        273,
+        590
+      ]
+    },
+    "/tmp/before55390overview.json": {
+      "camera": "72.95,681.48,340.54",
+      "focus": "26.29,6.55",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 0.38614759848387525,
+        "frameMs": 3638.3999999910593,
+        "averageFrameMs": 2589.6833333323398,
+        "p95FrameMs": 3638.3999999910593,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 1576,
+        "triangles": 1321122,
+        "textures": 863,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        273,
+        590
+      ]
+    },
+    "/tmp/after551280overview.json": {
+      "camera": "68.99,623.60,312.17",
+      "focus": "26.29,6.55",
+      "lod": "subpixel",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 0.49424207977018636,
+        "frameMs": 2985.7000000029802,
+        "averageFrameMs": 2023.3000000019867,
+        "p95FrameMs": 2985.7000000029802,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 1575,
+        "triangles": 1519062,
+        "textures": 864,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        767,
+        403
+      ]
+    },
+    "/tmp/before551280station-530977645-view.json": {
+      "camera": "-15.89,0.50,-42.47",
+      "focus": "-15.51,-42.13",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 1.7646020822289104,
+        "frameMs": 924.7999999970198,
+        "averageFrameMs": 566.7000000004967,
+        "p95FrameMs": 924.7999999970198,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 70,
+        "triangles": 657893,
+        "textures": 864,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        767,
+        403
+      ]
+    },
+    "/tmp/before55390station-530977645-view.json": {
+      "camera": "-14.96,0.83,-42.76",
+      "focus": "-15.51,-42.13",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 2.0383896721589947,
+        "frameMs": 618.4000000059605,
+        "averageFrameMs": 490.5833333333333,
+        "p95FrameMs": 1136.2999999970198,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 61,
+        "triangles": 648943,
+        "textures": 863,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        273,
+        590
+      ]
+    },
+    "/tmp/before551280overview.json": {
+      "camera": "68.99,623.60,312.17",
+      "focus": "26.29,6.55",
+      "perf": {
+        "mode": "actual-render-frame-wall-clock",
+        "fps": 0.24507801650191977,
+        "frameMs": 3908.199999988079,
+        "averageFrameMs": 4080.3333333333335,
+        "p95FrameMs": 6370.20000000298,
+        "samples": 6,
+        "tier": "LOW_MOBILE",
+        "drawCallTarget": 45,
+        "drawCalls": 1576,
+        "triangles": 1519794,
+        "textures": 864,
+        "geometries": 1091,
+        "overDrawTarget": true,
+        "manual": true,
+        "reason": "qa-manual",
+        "transitions": 1,
+        "adaptation": "dpr-only; actual geometry retained",
+        "viewportDpr": 0.7,
+        "scene": "county",
+        "context": "active"
+      },
+      "lights": {
+        "source": 44081,
+        "illustrative": true,
+        "rows": [
+          {
+            "station": "崁頂",
+            "id": "530977645",
+            "count": 12
+          },
+          {
+            "station": "南州",
+            "id": "1436786010",
+            "count": 22
+          },
+          {
+            "station": "南州",
+            "id": "1436786011",
+            "count": 22
+          },
+          {
+            "station": "鎮安",
+            "id": "530977654",
+            "count": 18
+          },
+          {
+            "station": "鎮安",
+            "id": "797862668",
+            "count": 18
+          },
+          {
+            "station": "佳冬",
+            "id": "530977657",
+            "count": 22
+          },
+          {
+            "station": "佳冬",
+            "id": "800278931",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743107",
+            "count": 23
+          },
+          {
+            "station": "加祿",
+            "id": "564743109",
+            "count": 23
+          }
+        ]
+      },
+      "size": [
+        767,
+        403
+      ]
+    }
+  },
+  "public": "d1a3390",
+  "stage": "candidate-only, paired desktop pending",
+  "review": "GPT single model. CI summaries; no independent raw timing recomputation or full PNG review. Local concurrent short runs for counts only. Max channel diff 1/255. AE desktop/mobile overview 85391/20974 Kanding 0/0 Nanzhou 0/3.",
+  "id": 49875931069,
+  "jobs": [
+    [
+      "regression",
+      153698409206,
+      "success"
+    ],
+    [
+      "paired-render-review (mobile-viewport)",
+      153698409712,
+      "success"
+    ],
+    [
+      "browser-smoke (desktop)",
+      153698409869,
+      "success"
+    ],
+    [
+      "paired-render-review (desktop)",
+      153698409902,
+      null
+    ],
+    [
+      "terrain-source-assets",
+      153698409945,
+      "success"
+    ],
+    [
+      "browser-smoke (mobile)",
+      153698409986,
+      "success"
+    ],
+    [
+      "official-inputs",
+      153698413454,
+      "skipped"
+    ],
+    [
+      "qa-perf-smoke",
+      153698673880,
+      "success"
+    ],
+    [
+      "browser-summary",
+      153709819003,
+      "success"
+    ]
+  ],
+  "browser": {
+    "schema": "v596-browser-combined-1",
+    "headSha": "61e574dc244a7540066807d95d38dca362e97b5a",
+    "candidate": {
+      "version": "V5.96",
+      "token": "v596-native",
+      "hud": "V5.96 交通與地景候選"
+    },
+    "complete": true,
+    "status": "passed",
+    "devices": [
+      "desktop",
+      "mobile"
+    ],
+    "screenshotCount": 217,
+    "partitions": [
+      {
+        "device": "desktop",
+        "headSha": "61e574dc244a7540066807d95d38dca362e97b5a",
+        "candidate": {
+          "version": "V5.96",
+          "token": "v596-native",
+          "hud": "V5.96 交通與地景候選"
+        },
+        "screenshotCount": 92,
+        "requiredScreenshots": 92
+      },
+      {
+        "device": "mobile",
+        "headSha": "61e574dc244a7540066807d95d38dca362e97b5a",
+        "candidate": {
+          "version": "V5.96",
+          "token": "v596-native",
+          "hud": "V5.96 交通與地景候選"
+        },
+        "screenshotCount": 125,
+        "requiredScreenshots": 125
+      }
+    ]
+  },
+  "regression": [
+    "2026-12-16T18:46:47.5291627Z # pass 507",
+    "2026-12-16T18:46:47.5291791Z # fail 0"
+  ],
+  "artifacts": {
+    "paired-render-recovery-evidence-mobile-viewport": 17037298986,
+    "browser-render-evidence-desktop": 17037177291,
+    "browser-render-evidence-mobile": 17036939157,
+    "browser-render-evidence": 17036508761,
+    "qa-perf-evidence": 17035724605,
+    "terrain-source-assets": 17035287813,
+    "county-model-audit": 17034294900
+  }
+}
