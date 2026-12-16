@@ -1,0 +1,8562 @@
+{
+ "head": "61e574dc244a7540066807d95d38dca362e97b5a",
+ "runtime": "db2af681886e2e533614286136623d8c13387716",
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "browser": "156.0.8078.79",
+ "totals": {
+  "main": {
+   "calls": 1575,
+   "triangles": 1320390
+  },
+  "other": {
+   "calls": 157,
+   "triangles": 50924
+  }
+ },
+ "native": {
+  "frame": 11,
+  "calls": 1575,
+  "triangles": 1320390,
+  "points": 0,
+  "lines": 1423
+ },
+ "rows": [
+  {
+   "key": [
+    "main",
+    "static batch decorative-town",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 130,
+   "triangles": 90828,
+   "materials": 130,
+   "geometries": 130
+  },
+  {
+   "key": [
+    "main",
+    "static batch venue-building",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 128,
+   "triangles": 11812,
+   "materials": 128,
+   "geometries": 128
+  },
+  {
+   "key": [
+    "main",
+    "原創綠帶同材質樹木分區實例",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "936c53",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 87,
+   "triangles": 10136,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "other",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "BoxGeometry",
+    "MeshDepthMaterial",
+    null,
+    false,
+    1,
+    true,
+    true,
+    false
+   ],
+   "calls": 64,
+   "triangles": 768,
+   "materials": 10,
+   "geometries": 64
+  },
+  {
+   "key": [
+    "main",
+    "原創綠帶同材質樹木分區實例",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "4c805b",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 37,
+   "triangles": 15660,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "原創綠帶同材質樹木分區實例",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "7eab72",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 37,
+   "triangles": 6960,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "other",
+    "原創綠帶同材質樹木分區實例",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshDepthMaterial",
+    null,
+    false,
+    1,
+    true,
+    true,
+    false
+   ],
+   "calls": 34,
+   "triangles": 10400,
+   "materials": 8,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "ShapeGeometry",
+    "MeshStandardMaterial",
+    "a6bd85",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 33,
+   "triangles": 6683,
+   "materials": 1,
+   "geometries": 33
+  },
+  {
+   "key": [
+    "main",
+    "原創綠帶同材質樹木分區實例",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "598d62",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 33,
+   "triangles": 13500,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "原創綠帶同材質樹木分區實例",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "65936d",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 32,
+   "triangles": 13500,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "原創綠帶同材質樹木分區實例",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "9cb879",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 32,
+   "triangles": 5920,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "原創綠帶同材質樹木分區實例",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "8caf69",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 32,
+   "triangles": 6000,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "426a71",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 28,
+   "triangles": 336,
+   "materials": 1,
+   "geometries": 28
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Sprite",
+    "BufferGeometry",
+    "SpriteMaterial",
+    "ffffff",
+    true,
+    0,
+    false,
+    false,
+    true
+   ],
+   "calls": 27,
+   "triangles": 54,
+   "materials": 27,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "原創綠帶同材質樹木分區實例",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "6b9560",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 23,
+   "triangles": 10800,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "原創綠帶同材質樹木分區實例",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "78a37a",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 23,
+   "triangles": 4800,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "fuan",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "a84432",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 21,
+   "triangles": 960,
+   "materials": 1,
+   "geometries": 21
+  },
+  {
+   "key": [
+    "main",
+    "縣圖五節列車",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "333e42",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 20,
+   "triangles": 960,
+   "materials": 1,
+   "geometries": 20
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "83aeb0",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 20,
+   "triangles": 240,
+   "materials": 1,
+   "geometries": 20
+  },
+  {
+   "key": [
+    "other",
+    "static batch decorative-town",
+    "Mesh",
+    "BufferGeometry",
+    "MeshDepthMaterial",
+    null,
+    false,
+    1,
+    true,
+    true,
+    false
+   ],
+   "calls": 17,
+   "triangles": 7836,
+   "materials": 17,
+   "geometries": 17
+  },
+  {
+   "key": [
+    "main",
+    "窗帶示意",
+    "Mesh",
+    "BufferGeometry",
+    "MeshBasicMaterial",
+    "547271",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 16,
+   "triangles": 1798,
+   "materials": 16,
+   "geometries": 16
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "635b45",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 16,
+   "triangles": 192,
+   "materials": 16,
+   "geometries": 16
+  },
+  {
+   "key": [
+    "main",
+    "county-park",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "9e6448",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 15,
+   "triangles": 180,
+   "materials": 1,
+   "geometries": 15
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "9e7358",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 14,
+   "triangles": 168,
+   "materials": 1,
+   "geometries": 14
+  },
+  {
+   "key": [
+    "main",
+    "nmmba",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "eee6d3",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 13,
+   "triangles": 156,
+   "materials": 1,
+   "geometries": 13
+  },
+  {
+   "key": [
+    "main",
+    "south-gate",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "b9b3a2",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 13,
+   "triangles": 156,
+   "materials": 1,
+   "geometries": 13
+  },
+  {
+   "key": [
+    "other",
+    "原創綠帶同材質樹木分區實例",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshDepthMaterial",
+    null,
+    false,
+    1,
+    true,
+    true,
+    false
+   ],
+   "calls": 12,
+   "triangles": 1372,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "dajian-deck",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "825d3d",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 12,
+   "triangles": 144,
+   "materials": 1,
+   "geometries": 12
+  },
+  {
+   "key": [
+    "main",
+    "dajian-deck",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "b79769",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 12,
+   "triangles": 144,
+   "materials": 1,
+   "geometries": 12
+  },
+  {
+   "key": [
+    "main",
+    "大鵬灣主地圖：單口潟湖與跨海橋",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "eeeccd",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 11,
+   "triangles": 352,
+   "materials": 1,
+   "geometries": 11
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "435856",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 11,
+   "triangles": 132,
+   "materials": 1,
+   "geometries": 11
+  },
+  {
+   "key": [
+    "other",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshDepthMaterial",
+    null,
+    false,
+    1,
+    true,
+    true,
+    false
+   ],
+   "calls": 10,
+   "triangles": 27984,
+   "materials": 4,
+   "geometries": 10
+  },
+  {
+   "key": [
+    "other",
+    "static batch venue-building",
+    "Mesh",
+    "BufferGeometry",
+    "MeshDepthMaterial",
+    null,
+    false,
+    1,
+    true,
+    true,
+    false
+   ],
+   "calls": 9,
+   "triangles": 696,
+   "materials": 9,
+   "geometries": 9
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "a39b88",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 9,
+   "triangles": 108,
+   "materials": 1,
+   "geometries": 9
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "e0d4b7",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 9,
+   "triangles": 108,
+   "materials": 1,
+   "geometries": 9
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "f2e7cc",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 9,
+   "triangles": 108,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "eluanbi-source-tower",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "3f5652",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 8,
+   "triangles": 96,
+   "materials": 8,
+   "geometries": 8
+  },
+  {
+   "key": [
+    "main",
+    "枋寮車站：格柵站房與站前廣場",
+    "Mesh",
+    "SphereGeometry",
+    "MeshStandardMaterial",
+    "648965",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 8,
+   "triangles": 448,
+   "materials": 1,
+   "geometries": 8
+  },
+  {
+   "key": [
+    "main",
+    "nmmba",
+    "Mesh",
+    "SphereGeometry",
+    "MeshStandardMaterial",
+    "536a70",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 8,
+   "triangles": 1096,
+   "materials": 1,
+   "geometries": 8
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "DodecahedronGeometry",
+    "MeshStandardMaterial",
+    "91987e",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 7,
+   "triangles": 252,
+   "materials": 1,
+   "geometries": 7
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "DodecahedronGeometry",
+    "MeshStandardMaterial",
+    "747d6b",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 7,
+   "triangles": 252,
+   "materials": 1,
+   "geometries": 7
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "7c8b7d",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 7,
+   "triangles": 84,
+   "materials": 7,
+   "geometries": 7
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "SphereGeometry",
+    "MeshStandardMaterial",
+    "e9b88f",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 6,
+   "triangles": 1512,
+   "materials": 1,
+   "geometries": 6
+  },
+  {
+   "key": [
+    "main",
+    "東隆宮黃金牌樓（來源點位、造型示意）",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "f4cd71",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 6,
+   "triangles": 72,
+   "materials": 6,
+   "geometries": 6
+  },
+  {
+   "key": [
+    "other",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshDepthMaterial",
+    null,
+    false,
+    1,
+    true,
+    false,
+    false
+   ],
+   "calls": 5,
+   "triangles": 260,
+   "materials": 3,
+   "geometries": 5
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "a9977f",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 5,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 5
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "b59a79",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 5,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 5
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "d9d0ae",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 5,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 5
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "f0e6ce",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 5,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 5
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "455c58",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 5,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 5
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "768472",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 5,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 5
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "857f68",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 5,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 5
+  },
+  {
+   "key": [
+    "main",
+    "train-body-static-box-batch",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "84cbd7",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 5,
+   "triangles": 624,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "train-body-static-box-batch",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "2563a6",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 5,
+   "triangles": 324,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "train-body-static-box-batch",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "e1e8e6",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 5,
+   "triangles": 120,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "縣圖五節列車",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "63778a",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 5,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "train-body-static-box-batch",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "333e42",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 5,
+   "triangles": 480,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "954e42",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 5,
+   "triangles": 60,
+   "materials": 5,
+   "geometries": 5
+  },
+  {
+   "key": [
+    "main",
+    "fuan",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "d7ad55",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 5,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 5
+  },
+  {
+   "key": [
+    "main",
+    "fuan",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "d7ad55",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 5,
+   "triangles": 960,
+   "materials": 1,
+   "geometries": 5
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "8b6348",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 5,
+   "triangles": 140,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "65966a",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 5,
+   "triangles": 400,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "78a674",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 5,
+   "triangles": 400,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "88b580",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 5,
+   "triangles": 400,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東港溪高架橋下河景",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 4,
+   "triangles": 3424,
+   "materials": 4,
+   "geometries": 4
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "9b8060",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 4,
+   "triangles": 48,
+   "materials": 4,
+   "geometries": 4
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "bb8460",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 4,
+   "triangles": 48,
+   "materials": 4,
+   "geometries": 4
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "3d648a",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 4,
+   "triangles": 48,
+   "materials": 1,
+   "geometries": 4
+  },
+  {
+   "key": [
+    "main",
+    "縣圖五節列車",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "536c71",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 4,
+   "triangles": 48,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "c8b991",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 4,
+   "triangles": 48,
+   "materials": 4,
+   "geometries": 4
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "587170",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 4,
+   "triangles": 48,
+   "materials": 4,
+   "geometries": 4
+  },
+  {
+   "key": [
+    "main",
+    "東隆宮黃金牌樓（來源點位、造型示意）",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "d0aa79",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 4,
+   "triangles": 48,
+   "materials": 4,
+   "geometries": 4
+  },
+  {
+   "key": [
+    "main",
+    "東隆宮黃金牌樓（來源點位、造型示意）",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "a14f2f",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 4,
+   "triangles": 192,
+   "materials": 4,
+   "geometries": 4
+  },
+  {
+   "key": [
+    "main",
+    "東隆宮黃金牌樓（來源點位、造型示意）",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "d6a448",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 4,
+   "triangles": 48,
+   "materials": 4,
+   "geometries": 4
+  },
+  {
+   "key": [
+    "main",
+    "south-gate",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "a84432",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 4,
+   "triangles": 192,
+   "materials": 1,
+   "geometries": 4
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "7c6b54",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 4,
+   "triangles": 48,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "dfae7a",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 4,
+   "triangles": 320,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "dd8d6f",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 4,
+   "triangles": 320,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "static batch northern-stations",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 4,
+   "triangles": 1320,
+   "materials": 4,
+   "geometries": 4
+  },
+  {
+   "key": [
+    "main",
+    "第一月台（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "b4a083",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 3,
+   "triangles": 48,
+   "materials": 3,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "第一月台（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ebd8a6",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 3,
+   "triangles": 48,
+   "materials": 3,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "第二月台（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "b4a083",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 3,
+   "triangles": 48,
+   "materials": 3,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "第二月台（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ebd8a6",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 3,
+   "triangles": 48,
+   "materials": 3,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "54a6c9",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "縣圖五節列車",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "e6b96c",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "8d7660",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 3,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "東隆宮黃金牌樓（來源點位、造型示意）",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "a7552f",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 3,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "東隆宮黃金牌樓（來源點位、造型示意）",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "dda94a",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 3,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "東隆宮黃金牌樓（來源點位、造型示意）",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "9f7334",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 3,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "nmmba",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "d8f1ef",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 3,
+   "triangles": 96,
+   "materials": 1,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "fuan",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "eee6d3",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "fuan",
+    "Mesh",
+    "ConeGeometry",
+    "MeshStandardMaterial",
+    "d7ad55",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 3,
+   "triangles": 48,
+   "materials": 1,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "gateway-ligang",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "b9b3a2",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "gateway-gaoping-cable",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "b9b3a2",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "gateway-gaoping-highway",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "b9b3a2",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "gateway-shuangyuan",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "b9b3a2",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "fff0d7",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "bbb497",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "9f8e6d",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "94664d",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "597d77",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "87b3ae",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "d7b08b",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 3,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "來源道路平面縮景（橋隧及高程待核）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "817f70",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 3,
+   "triangles": 54632,
+   "materials": 3,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "來源道路貼地側緣（美術示意）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "a39b82",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 3,
+   "triangles": 48992,
+   "materials": 3,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "已通過貼地道路之邊線縮景",
+    "Mesh",
+    "BufferGeometry",
+    "MeshBasicMaterial",
+    "dad7bf",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 3,
+   "triangles": 105958,
+   "materials": 3,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "東港溪及雙港來源水岸",
+    "Sprite",
+    "BufferGeometry",
+    "SpriteMaterial",
+    "ffffff",
+    true,
+    0,
+    false,
+    false,
+    true
+   ],
+   "calls": 3,
+   "triangles": 6,
+   "materials": 3,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "RingGeometry",
+    "MeshBasicMaterial",
+    "dcedd9",
+    true,
+    1,
+    false,
+    false,
+    false
+   ],
+   "calls": 3,
+   "triangles": 138,
+   "materials": 3,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "RingGeometry",
+    "MeshBasicMaterial",
+    "dcedd9",
+    true,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 3,
+   "triangles": 138,
+   "materials": 3,
+   "geometries": 3
+  },
+  {
+   "key": [
+    "other",
+    "static batch ground-stations",
+    "Mesh",
+    "BufferGeometry",
+    "MeshDepthMaterial",
+    null,
+    false,
+    1,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 192,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "f1ddab",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 12882,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "碼頭原位可見水線側壁（非基樁）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "b4ae95",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "碼頭來源輪廓",
+    "Mesh",
+    "ShapeGeometry",
+    "MeshStandardMaterial",
+    "d5c9aa",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 8,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "a24f46",
+    false,
+    0,
+    true,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 104,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "345f62",
+    false,
+    0,
+    true,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 104,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "道路連續表面-shoulder",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "b4aa96",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 9238,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "道路連續表面-asphalt",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "434d52",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 9238,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "道路連續表面-edges",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "f2f0de",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 11132,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "道路連續表面-center",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "f1ca67",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 3118,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "b1ab99",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "c7c0ac",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "b8ad91",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 60,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "eee0c2",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 120,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "9e9984",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 48,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "965f43",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "e2cda7",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "7a5541",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "3f3b36",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "504842",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "705844",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "995e46",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "南勢湖溪至海岸",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 17688,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "月台 1（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "b4a083",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "月台 1（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ebd8a6",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "SphereGeometry",
+    "MeshStandardMaterial",
+    "fff9ef",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 504,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "SphereGeometry",
+    "MeshStandardMaterial",
+    "403330",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 504,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "SphereGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 504,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "272628",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "SphereGeometry",
+    "MeshStandardMaterial",
+    "cf8d79",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 504,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "f4f3ec",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "f3f1e7",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "train-body-static-box-batch",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "e6b96c",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 48,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "train-body-static-box-batch",
+    "Mesh",
+    "BoxGeometry",
+    "MeshBasicMaterial",
+    "ffedba",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 48,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "a27a58",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "b48661",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "f5df9f",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "f2d7a1",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "6d5846",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "715040",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "東港漁港立體停車場樓層色帶示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "aaa28b",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 128,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "county-park",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "eee6d3",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 96,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "nmmba",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "80a8ae",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "nmmba",
+    "Mesh",
+    "PlaneGeometry",
+    "MeshStandardMaterial",
+    "538c91",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 480,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "gateway-ligang",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "eee6d3",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "gateway-ligang",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "538c91",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "gateway-ligang",
+    "Mesh",
+    "PlaneGeometry",
+    "MeshBasicMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    false,
+    true
+   ],
+   "calls": 2,
+   "triangles": 4,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "gateway-gaoping-cable",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "eee6d3",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "gateway-gaoping-cable",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "538c91",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "gateway-gaoping-cable",
+    "Mesh",
+    "PlaneGeometry",
+    "MeshBasicMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    false,
+    true
+   ],
+   "calls": 2,
+   "triangles": 4,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "gateway-gaoping-highway",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "eee6d3",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "gateway-gaoping-highway",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "538c91",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "gateway-gaoping-highway",
+    "Mesh",
+    "PlaneGeometry",
+    "MeshBasicMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    false,
+    true
+   ],
+   "calls": 2,
+   "triangles": 4,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "gateway-shuangyuan",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "eee6d3",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "gateway-shuangyuan",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "538c91",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "gateway-shuangyuan",
+    "Mesh",
+    "PlaneGeometry",
+    "MeshBasicMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    false,
+    true
+   ],
+   "calls": 2,
+   "triangles": 4,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "936c53",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 56,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "d7c7a4",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "7c6047",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "b59871",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "f0cf90",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 160,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "static batch ground-stations",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 192,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "匯流口鄰近支流",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "518d8c",
+    true,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 2,
+   "triangles": 384,
+   "materials": 1,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "main",
+    "青洲灣：乾沙、濕沙與浪花",
+    "Mesh",
+    "BufferGeometry",
+    "ShaderMaterial",
+    null,
+    true,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 2,
+   "triangles": 160,
+   "materials": 2,
+   "geometries": 2
+  },
+  {
+   "key": [
+    "other",
+    "鐵路既有橋墩位置貼地支撐（高程示意）",
+    "Mesh",
+    "BoxGeometry",
+    "MeshDepthMaterial",
+    null,
+    false,
+    1,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 1248,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "other",
+    "佳冬鄉公所來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshDepthMaterial",
+    null,
+    false,
+    1,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "other",
+    "佳冬鄉公所屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshDepthMaterial",
+    null,
+    false,
+    1,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "other",
+    "static batch fangliao-overpass",
+    "Mesh",
+    "BufferGeometry",
+    "MeshDepthMaterial",
+    null,
+    false,
+    1,
+    true,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 48,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "加祿與內獅山坡",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 3343,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "加祿至內獅山腰連續路基",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 0,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 116937,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 2841,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：與外海連續的水面",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "429eac",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 1656,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "PlaneGeometry",
+    "MeshStandardMaterial",
+    "429eac",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 2,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "ShapeGeometry",
+    "MeshStandardMaterial",
+    "819779",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 2297,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "大鵬灣主地圖：單口潟湖與跨海橋",
+    "Mesh",
+    "ShapeGeometry",
+    "MeshStandardMaterial",
+    "4c9b95",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 104,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "跨海大橋來源平面輪廓（橋高示意）",
+    "Mesh",
+    "ShapeGeometry",
+    "MeshStandardMaterial",
+    "797d75",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 28,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "大鵬灣主地圖：單口潟湖與跨海橋",
+    "LineSegments",
+    "BufferGeometry",
+    "LineBasicMaterial",
+    "f1e4c8",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 0,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "來源橋面輪廓側緣縮景",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "c1ba9f",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東港溪下游",
+    "Mesh",
+    "ShapeGeometry",
+    "MeshStandardMaterial",
+    "4e9497",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 48,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "潟湖未核岸段保留外緣",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "b4ae95",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 34,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "雙港海岸外緣",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "b4ae95",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 336,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東港溪外緣",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "b4ae95",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 98,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "大鵬灣來源岸線淺坡（高程示意）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 352,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "雙港防波堤合併網格",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "c5c0ad",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "進德大橋來源橋面輪廓（高程示意）",
+    "Mesh",
+    "ShapeGeometry",
+    "MeshStandardMaterial",
+    "797f79",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 5,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "來源橋面接續合併網格",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "797f79",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 72,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東港大橋來源橋面輪廓（高程示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "797f79",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 20,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "進德大橋吊桿合併網格",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ddd7c8",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 312,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "進德大橋紅色鋼構合併網格",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "b73b35",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 336,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "華僑市場來源建築輪廓（兩層立面色帶縮景）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 572,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "華僑市場雙坡屋頂（美術示意，來源輪廓內）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "557c7e",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 17,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "華僑市場山牆（美術示意）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "d9c9a9",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 20,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 138,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "枋寮漁港：港池、防波堤與漁船",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "596f93",
+    false,
+    0,
+    true,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 52,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "高屏溪｜現役鐵路橋與下淡水溪鐵橋（縮景）",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "515e58",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 6480,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "高屏溪｜現役鐵路橋與下淡水溪鐵橋（縮景）",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "aa8764",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 216,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "高屏溪｜現役鐵路橋與下淡水溪鐵橋（縮景）",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "a15f43",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 240,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "高屏溪｜現役鐵路橋與下淡水溪鐵橋（縮景）",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "c5b39a",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 240,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "高屏溪｜現役鐵路橋與下淡水溪鐵橋（縮景）",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "5c5048",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 432,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "道路連續表面-bridgeStructure",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "a49f8f",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 450,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "道路連續表面-bridgeGuards",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "c5c0af",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 900,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "枋山以東南迴線入山口（遊戲縮景）",
+    "Mesh",
+    "ShapeGeometry",
+    "MeshBasicMaterial",
+    "242e2a",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 25,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "枋山以東南迴線入山口（遊戲縮景）",
+    "Mesh",
+    "PlaneGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 2,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "枋山隧道連續內襯（微縮示意）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "303733",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 984,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "枋山隧道混凝土拱圈（微縮示意）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "aaa99b",
+    false,
+    2,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 656,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "枋山一號隧道｜雙洞口與山體示意",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 3232,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "連續固定鐵道-ballast",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "77746b",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 20064,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "連續固定鐵道-leftRail",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "a4aaa8",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 16672,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "連續固定鐵道-rightRail",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "a4aaa8",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 16672,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "連續固定鐵道-deck",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "bbb4a2",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 7808,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "連續固定鐵道-leftGuard",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "c9c2ab",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 6608,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "連續固定鐵道-rightGuard",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "c9c2ab",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 6608,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "655e53",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 27876,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "青洲灣：乾沙、濕沙與浪花",
+    "Mesh",
+    "ConeGeometry",
+    "MeshStandardMaterial",
+    "75965e",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 664,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東港溪彎內礫灘",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 84,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "9d5942",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 32,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "b2af80",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "e4cfa4",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "低矮砂礫",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 1460,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "枋山溪下游｜淺灘及入海坡面示意",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 4576,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "枋山溪台1線橋台示意",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "bcaf95",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "港口溪連續中下游與上游可辨段",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 7380,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "eluanbi-source-tower",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "c8c2a6",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "eluanbi-source-tower",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "f5edda",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 128,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "eluanbi-source-tower",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "fff8e8",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 128,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "eluanbi-source-tower",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "395f63",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "eluanbi-source-tower",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "426365",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "eluanbi-source-tower",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "465d58",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 128,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "eluanbi-source-tower",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "86ada4",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 48,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "eluanbi-source-tower",
+    "Mesh",
+    "ConeGeometry",
+    "MeshStandardMaterial",
+    "3f5652",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 48,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "eluanbi-source-tower",
+    "Mesh",
+    "SphereGeometry",
+    "MeshStandardMaterial",
+    "bb8847",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 100,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "鵝鑾鼻遊戲示意步道（非實地路線）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "d6c99e",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 8,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "鐵路既有橋墩位置貼地支撐（高程示意）",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "aaa692",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 1248,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "崁頂站房（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddcfa9",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "崁頂站房（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "598486",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東側月台（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "b4a083",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東側月台（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ebd8a6",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "西側月台（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "b4a083",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "西側月台（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ebd8a6",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "月台 2（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "b4a083",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "月台 2（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ebd8a6",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "佳冬車站（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddcfa9",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "佳冬車站（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "598486",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "加祿站房（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddcfa9",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 44,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "加祿站房（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "598486",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 44,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "內獅月台隨地形接地基座",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "988c68",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 28,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "枋山車站（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddcfa9",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 44,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "枋山車站（高度及側移示意）",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "598486",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 44,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "車站地面支撐與月台原位地基",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "b6ac93",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 576,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "枋寮車站：格柵站房與站前廣場",
+    "Mesh",
+    "TorusGeometry",
+    "MeshStandardMaterial",
+    "4d8fa7",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 192,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "枋寮車站：格柵站房與站前廣場",
+    "Mesh",
+    "PlaneGeometry",
+    "MeshBasicMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    false,
+    true
+   ],
+   "calls": 1,
+   "triangles": 2,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "竹田驛園木造舊站",
+    "Mesh",
+    "TorusGeometry",
+    "MeshStandardMaterial",
+    "b6aa8d",
+    false,
+    2,
+    true,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 210,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "竹田驛園木造舊站",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "493e32",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 48,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "e9b88f",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 40,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "SphereGeometry",
+    "MeshStandardMaterial",
+    "272628",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 324,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "TubeGeometry",
+    "MeshStandardMaterial",
+    "975a53",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 100,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "8f8468",
+    false,
+    0,
+    true,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "a39474",
+    false,
+    0,
+    true,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "a19378",
+    false,
+    0,
+    true,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "a89879",
+    false,
+    0,
+    true,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "b2a180",
+    false,
+    0,
+    true,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "b3a383",
+    false,
+    0,
+    true,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "b1a07e",
+    false,
+    0,
+    true,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "c0b090",
+    false,
+    0,
+    true,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "ada286",
+    false,
+    0,
+    true,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 36,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "587445",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 80,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "748054",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 80,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "5d7b50",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 80,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "78935b",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 80,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "a15135",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "3e7778",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "ddd0ad",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "f0dfb9",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "2d7972",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "a25742",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "d5c7a5",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "e5d7b5",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "844b40",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "bd7455",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "53765d",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "c0a07b",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "caaf8a",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "9f5749",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "d8ad79",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "恆春鎮公所來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddd1b8",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 100,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "滿州鄉公所來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddd1b8",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "枋山鄉公所來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddd1b8",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 20,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "佳冬鄉公所來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddd1b8",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "林邊鄉公所來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddd1b8",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 16,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東港鎮公所來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddd1b8",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 44,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東港漁港安檢所來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddd1b8",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東港漁港立體停車場來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddd1b8",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 64,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "鹽埔進海宮來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddd1b8",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "新園鄉公所來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddd1b8",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 32,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "竹田鄉公所來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddd1b8",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 28,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "萬丹鄉公所來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddd1b8",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 64,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "內埔鄉公所來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddd1b8",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 20,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "長治鄉公所來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddd1b8",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 16,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "高樹鄉公所來源外牆",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "ddd1b8",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 40,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "恆春鎮公所屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "778b86",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 100,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "滿州鄉公所屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "778b86",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "枋山鄉公所屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "778b86",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 20,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "佳冬鄉公所屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "778b86",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "林邊鄉公所屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "778b86",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 16,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東港鎮公所屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "778b86",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 44,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東港漁港安檢所屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "778b86",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東港漁港立體停車場屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "778b86",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 64,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "新園鄉公所屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "778b86",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 32,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "竹田鄉公所屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "778b86",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 28,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "萬丹鄉公所屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "778b86",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 64,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "內埔鄉公所屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "778b86",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 20,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "長治鄉公所屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "778b86",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 16,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "高樹鄉公所屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "778b86",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 40,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "鹽埔進海宮屋頂示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "99634e",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東隆宮黃金牌樓（來源點位、造型示意）",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "bb9671",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東隆宮黃金牌樓（來源點位、造型示意）",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "664139",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東隆宮黃金牌樓（來源點位、造型示意）",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "edbe62",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "dajian-deck",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "eee6d3",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "dajian-deck",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "465858",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 48,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "dajian-deck",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "538c91",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "dajian-deck",
+    "Mesh",
+    "PlaneGeometry",
+    "MeshBasicMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    false,
+    true
+   ],
+   "calls": 1,
+   "triangles": 2,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "county-park",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "d6cbb3",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "county-park",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "538c91",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "county-park",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "965942",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 48,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "county-park",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "eee6d3",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "nmmba",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "8caeae",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "nmmba",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "67b7bb",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "south-gate",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "a5755b",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 184,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "south-gate",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "eee6d3",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "south-gate",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "495958",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 192,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "south-gate",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "d7ad55",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "south-gate",
+    "Mesh",
+    "PlaneGeometry",
+    "MeshBasicMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    false,
+    true
+   ],
+   "calls": 1,
+   "triangles": 2,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "fuan",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "b9b3a2",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "fuan",
+    "Mesh",
+    "PlaneGeometry",
+    "MeshBasicMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    false,
+    true
+   ],
+   "calls": 1,
+   "triangles": 2,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "gateway-ligang",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "254f50",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "gateway-ligang",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "d7ad55",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "gateway-gaoping-cable",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "254f50",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "gateway-gaoping-cable",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "d7ad55",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "gateway-gaoping-highway",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "254f50",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "gateway-gaoping-highway",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "d7ad55",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "gateway-shuangyuan",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "254f50",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "gateway-shuangyuan",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "d7ad55",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "f8cfab",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "8caf69",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 80,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "原創建物底座貼地補面",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "cbbd9d",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 4242,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "b2c998",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "d7c4a3",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "b5c69c",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 12,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "ConeGeometry",
+    "MeshStandardMaterial",
+    "dd9370",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 8,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "ConeGeometry",
+    "MeshStandardMaterial",
+    "d5ae65",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 8,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏東市起點附近街景",
+    "Mesh",
+    "ConeGeometry",
+    "MeshStandardMaterial",
+    "5d9992",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 8,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "鵬灣大道六段｜橋下水域 OSM 1273953910",
+    "Mesh",
+    "BufferGeometry",
+    "MeshBasicMaterial",
+    "69babe",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 38,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "映霞橋亭與林邊抽水站",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 1582,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "鵬灣大道｜三孔橋及東側橋梁",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "817f70",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 508,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "鵬灣大道｜三孔橋及東側橋梁",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "d9d6bd",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 1524,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "青洲遊客中心｜OSM 641918269 輪廓，立面與高度示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "e6d1aa",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "青洲遊客中心｜OSM 641918269 輪廓，立面與高度示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "467778",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "青洲遊客中心｜OSM 641918269 輪廓，立面與高度示意",
+    "Mesh",
+    "ExtrudeGeometry",
+    "MeshStandardMaterial",
+    "bb6042",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 60,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "鵬灣跨海大橋｜雙向引坡與橋面標線（示意）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshBasicMaterial",
+    "dad7bf",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 864,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏75雙橋下無名溪流、九如橋下武洛溪、冷水坑橋下排水路、劉厝橋下殺蛇溪局部、萬年橋下萬年溪局部｜寬度與淺灘示意",
+    "Mesh",
+    "BufferGeometry",
+    "MeshBasicMaterial",
+    "ffffff",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 702,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "國3、國10、台88及匝道｜OSM 線形，橋高示意",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 82520,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "高架道路示意橋墩",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "c7bda8",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 24352,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "OSM 養殖池來源輪廓縮景（非實測高程）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    2,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 3579,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "養殖池來源邊緣",
+    "LineSegments",
+    "BufferGeometry",
+    "LineBasicMaterial",
+    "b9b58e",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 0,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "農地分類貼地縮景",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 24870,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "森林分類樹幹",
+    "Mesh",
+    "CylinderGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 38400,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "森林分類樹冠",
+    "Mesh",
+    "IcosahedronGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 256000,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "分類聚落-urban-牆",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 2232,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "分類聚落-urban-屋頂",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 2232,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "分類聚落-hakka-牆",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 4968,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "分類聚落-hakka-屋頂",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 3312,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "分類聚落-indigenous-牆",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 24,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "分類聚落-indigenous-屋頂",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 16,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "分類聚落-southern-牆",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 1200,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "分類聚落-southern-屋頂",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 800,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "分類聚落依地形取樣基座",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "b0a797",
+    false,
+    2,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 914,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "分類水域示意堤埂",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 7056,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "分類水域藍綠水面",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 1764,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "分類水域水光",
+    "Mesh",
+    "BoxGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 3528,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "static batch gaoping-crossing",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 45,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "static batch fangliao-overpass",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    true,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 48,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "static batch linbian-station",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 324,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "static batch linbian-station",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    2,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 260,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "static batch linbian-station",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 648,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "static batch fangliao-station",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 1488,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "static batch zhutian-heritage",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    false,
+    2,
+    true,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 630,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "林邊溪｜來社溪支流",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    true,
+    1,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 6944,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "林邊溪｜來社溪支流",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    true,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 6944,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "林邊溪河口與瓦魯斯溪",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    true,
+    1,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 18648,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "林邊溪河口與瓦魯斯溪",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    true,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 18648,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "大鵬灣主地圖：單口潟湖與跨海橋",
+    "Mesh",
+    "BufferGeometry",
+    "MeshBasicMaterial",
+    "9bcfc1",
+    true,
+    1,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 208,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "大鵬灣主地圖：單口潟湖與跨海橋",
+    "Mesh",
+    "BufferGeometry",
+    "MeshBasicMaterial",
+    "9bcfc1",
+    true,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 208,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "大鵬灣主地圖：單口潟湖與跨海橋",
+    "LineSegments",
+    "BufferGeometry",
+    "LineBasicMaterial",
+    "d0ebe0",
+    true,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 0,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "大鵬灣主地圖：單口潟湖與跨海橋",
+    "Mesh",
+    "BufferGeometry",
+    "MeshBasicMaterial",
+    "c7d7ac",
+    true,
+    1,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 208,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "大鵬灣主地圖：單口潟湖與跨海橋",
+    "Mesh",
+    "BufferGeometry",
+    "MeshBasicMaterial",
+    "c7d7ac",
+    true,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 208,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東海側式月台縮景",
+    "Sprite",
+    "BufferGeometry",
+    "SpriteMaterial",
+    "ffffff",
+    true,
+    0,
+    false,
+    false,
+    true
+   ],
+   "calls": 1,
+   "triangles": 2,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "內獅側式月台縮景",
+    "Sprite",
+    "BufferGeometry",
+    "SpriteMaterial",
+    "ffffff",
+    true,
+    0,
+    false,
+    false,
+    true
+   ],
+   "calls": 1,
+   "triangles": 2,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "無縫山坡接入隧道",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    true,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 18850,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "沿岸線砂灘縮景（非實測）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    true,
+    1,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 220,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "沿岸線砂灘縮景（非實測）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    true,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 220,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "南灣沿岸砂灘縮景（非實測潮線）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    true,
+    1,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 684,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "南灣沿岸砂灘縮景（非實測潮線）",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    true,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 684,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東港溪流向細紋",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    true,
+    1,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 332,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "東港溪流向細紋",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    true,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 332,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "高屏溪主流與出海口連續河面",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "518d8c",
+    true,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 4496,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "青洲灣：乾沙、濕沙與浪花",
+    "Mesh",
+    "BufferGeometry",
+    "MeshBasicMaterial",
+    "ffffff",
+    true,
+    1,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 400,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "青洲灣：乾沙、濕沙與浪花",
+    "Mesh",
+    "BufferGeometry",
+    "MeshBasicMaterial",
+    "ffffff",
+    true,
+    0,
+    false,
+    false,
+    false
+   ],
+   "calls": 1,
+   "triangles": 400,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏南砂礫岸坡與白浪",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    true,
+    1,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 2744,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "屏南砂礫岸坡與白浪",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    true,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 2744,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "佳樂水砂岩層與拍岸白沫",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    true,
+    1,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 1136,
+   "materials": 1,
+   "geometries": 1
+  },
+  {
+   "key": [
+    "main",
+    "佳樂水砂岩層與拍岸白沫",
+    "Mesh",
+    "BufferGeometry",
+    "MeshStandardMaterial",
+    "ffffff",
+    true,
+    0,
+    false,
+    true,
+    false
+   ],
+   "calls": 1,
+   "triangles": 1136,
+   "materials": 1,
+   "geometries": 1
+  }
+ ],
+ "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "camera": [
+  72.95209518436047,
+  681.4829691400017,
+  340.54004974068556
+ ],
+ "size": [
+  273,
+  590
+ ],
+ "profile": {
+  "main": {
+   "Mesh": {
+    "calls": 185,
+    "triangles": 175884
+   },
+   "加祿與內獅山坡": {
+    "calls": 1,
+    "triangles": 3343
+   },
+   "加祿至內獅山腰連續路基": {
+    "calls": 1,
+    "triangles": 0
+   },
+   "枋寮漁港：與外海連續的水面": {
+    "calls": 1,
+    "triangles": 1656
+   },
+   "大鵬灣主地圖：單口潟湖與跨海橋": {
+    "calls": 18,
+    "triangles": 1288
+   },
+   "跨海大橋來源平面輪廓（橋高示意）": {
+    "calls": 1,
+    "triangles": 28
+   },
+   "來源橋面輪廓側緣縮景": {
+    "calls": 1,
+    "triangles": 60
+   },
+   "東港溪下游": {
+    "calls": 1,
+    "triangles": 48
+   },
+   "潟湖未核岸段保留外緣": {
+    "calls": 1,
+    "triangles": 34
+   },
+   "雙港海岸外緣": {
+    "calls": 1,
+    "triangles": 336
+   },
+   "碼頭原位可見水線側壁（非基樁）": {
+    "calls": 2,
+    "triangles": 24
+   },
+   "東港溪外緣": {
+    "calls": 1,
+    "triangles": 98
+   },
+   "大鵬灣來源岸線淺坡（高程示意）": {
+    "calls": 1,
+    "triangles": 352
+   },
+   "雙港防波堤合併網格": {
+    "calls": 1,
+    "triangles": 60
+   },
+   "碼頭來源輪廓": {
+    "calls": 2,
+    "triangles": 8
+   },
+   "進德大橋來源橋面輪廓（高程示意）": {
+    "calls": 1,
+    "triangles": 5
+   },
+   "來源橋面接續合併網格": {
+    "calls": 1,
+    "triangles": 72
+   },
+   "東港大橋來源橋面輪廓（高程示意）": {
+    "calls": 1,
+    "triangles": 20
+   },
+   "進德大橋吊桿合併網格": {
+    "calls": 1,
+    "triangles": 312
+   },
+   "進德大橋紅色鋼構合併網格": {
+    "calls": 1,
+    "triangles": 336
+   },
+   "華僑市場來源建築輪廓（兩層立面色帶縮景）": {
+    "calls": 1,
+    "triangles": 572
+   },
+   "華僑市場雙坡屋頂（美術示意，來源輪廓內）": {
+    "calls": 1,
+    "triangles": 17
+   },
+   "華僑市場山牆（美術示意）": {
+    "calls": 1,
+    "triangles": 20
+   },
+   "枋寮漁港：港池、防波堤與漁船": {
+    "calls": 83,
+    "triangles": 1532
+   },
+   "gaoping-crossing": {
+    "calls": 9,
+    "triangles": 12533
+   },
+   "道路連續表面-shoulder": {
+    "calls": 2,
+    "triangles": 9238
+   },
+   "道路連續表面-asphalt": {
+    "calls": 2,
+    "triangles": 9238
+   },
+   "道路連續表面-edges": {
+    "calls": 2,
+    "triangles": 11132
+   },
+   "道路連續表面-center": {
+    "calls": 2,
+    "triangles": 3118
+   },
+   "道路連續表面-bridgeStructure": {
+    "calls": 1,
+    "triangles": 450
+   },
+   "道路連續表面-bridgeGuards": {
+    "calls": 1,
+    "triangles": 900
+   },
+   "linbian-road-bridge": {
+    "calls": 3,
+    "triangles": 168
+   },
+   "donggang-road-bridge": {
+    "calls": 3,
+    "triangles": 60
+   },
+   "枋山以東南迴線入山口（遊戲縮景）": {
+    "calls": 2,
+    "triangles": 27
+   },
+   "枋山隧道連續內襯（微縮示意）": {
+    "calls": 1,
+    "triangles": 984
+   },
+   "枋山隧道混凝土拱圈（微縮示意）": {
+    "calls": 1,
+    "triangles": 656
+   },
+   "枋山一號隧道｜雙洞口與山體示意": {
+    "calls": 1,
+    "triangles": 3232
+   },
+   "連續固定鐵道-ballast": {
+    "calls": 1,
+    "triangles": 20064
+   },
+   "連續固定鐵道-leftRail": {
+    "calls": 1,
+    "triangles": 16672
+   },
+   "連續固定鐵道-rightRail": {
+    "calls": 1,
+    "triangles": 16672
+   },
+   "連續固定鐵道-deck": {
+    "calls": 1,
+    "triangles": 7808
+   },
+   "連續固定鐵道-leftGuard": {
+    "calls": 1,
+    "triangles": 6608
+   },
+   "連續固定鐵道-rightGuard": {
+    "calls": 1,
+    "triangles": 6608
+   },
+   "青洲灣：乾沙、濕沙與浪花": {
+    "calls": 5,
+    "triangles": 1624
+   },
+   "東港溪高架橋下河景": {
+    "calls": 4,
+    "triangles": 3424
+   },
+   "東港溪彎內礫灘": {
+    "calls": 1,
+    "triangles": 84
+   },
+   "南勢湖溪至海岸": {
+    "calls": 2,
+    "triangles": 17688
+   },
+   "低矮砂礫": {
+    "calls": 1,
+    "triangles": 1460
+   },
+   "枋山溪下游｜淺灘及入海坡面示意": {
+    "calls": 1,
+    "triangles": 4576
+   },
+   "枋山溪台1線橋台示意": {
+    "calls": 1,
+    "triangles": 24
+   },
+   "港口溪連續中下游與上游可辨段": {
+    "calls": 1,
+    "triangles": 7380
+   },
+   "eluanbi-source-tower": {
+    "calls": 17,
+    "triangles": 712
+   },
+   "鵝鑾鼻遊戲示意步道（非實地路線）": {
+    "calls": 1,
+    "triangles": 8
+   },
+   "rail-piers": {
+    "calls": 1,
+    "triangles": 1248
+   },
+   "月台 1（高度及側移示意）": {
+    "calls": 4,
+    "triangles": 48
+   },
+   "崁頂站房（高度及側移示意）": {
+    "calls": 2,
+    "triangles": 24
+   },
+   "窗帶示意": {
+    "calls": 4,
+    "triangles": 136
+   },
+   "第一月台（高度及側移示意）": {
+    "calls": 6,
+    "triangles": 96
+   },
+   "第二月台（高度及側移示意）": {
+    "calls": 6,
+    "triangles": 96
+   },
+   "東側月台（高度及側移示意）": {
+    "calls": 2,
+    "triangles": 24
+   },
+   "西側月台（高度及側移示意）": {
+    "calls": 2,
+    "triangles": 24
+   },
+   "月台 2（高度及側移示意）": {
+    "calls": 2,
+    "triangles": 24
+   },
+   "佳冬車站（高度及側移示意）": {
+    "calls": 2,
+    "triangles": 24
+   },
+   "加祿站房（高度及側移示意）": {
+    "calls": 2,
+    "triangles": 88
+   },
+   "ground-stations": {
+    "calls": 5,
+    "triangles": 224
+   },
+   "枋山車站（高度及側移示意）": {
+    "calls": 2,
+    "triangles": 88
+   },
+   "車站地面支撐與月台原位地基": {
+    "calls": 1,
+    "triangles": 576
+   },
+   "fangliao-station": {
+    "calls": 11,
+    "triangles": 2130
+   },
+   "zhutian-heritage": {
+    "calls": 3,
+    "triangles": 888
+   },
+   "縣圖五節列車": {
+    "calls": 32,
+    "triangles": 1104
+   },
+   "train-body-static-box-batch": {
+    "calls": 24,
+    "triangles": 1644
+   },
+   "source-harbor-buildings": {
+    "calls": 44,
+    "triangles": 2870
+   },
+   "東隆宮黃金牌樓（來源點位、造型示意）": {
+    "calls": 30,
+    "triangles": 504
+   },
+   "dajian-deck": {
+    "calls": 28,
+    "triangles": 362
+   },
+   "county-park": {
+    "calls": 21,
+    "triangles": 360
+   },
+   "nmmba": {
+    "calls": 30,
+    "triangles": 1876
+   },
+   "south-gate": {
+    "calls": 22,
+    "triangles": 750
+   },
+   "fuan": {
+    "calls": 39,
+    "triangles": 2078
+   },
+   "gateway-ligang": {
+    "calls": 11,
+    "triangles": 112
+   },
+   "gateway-gaoping-cable": {
+    "calls": 11,
+    "triangles": 112
+   },
+   "gateway-gaoping-highway": {
+    "calls": 11,
+    "triangles": 112
+   },
+   "gateway-shuangyuan": {
+    "calls": 11,
+    "triangles": 112
+   },
+   "decorative-town": {
+    "calls": 476,
+    "triangles": 178324
+   },
+   "venue-building": {
+    "calls": 201,
+    "triangles": 12548
+   },
+   "原創建物底座貼地補面": {
+    "calls": 1,
+    "triangles": 4242
+   },
+   "屏東市起點附近街景": {
+    "calls": 73,
+    "triangles": 2644
+   },
+   "來源道路平面縮景（橋隧及高程待核）": {
+    "calls": 3,
+    "triangles": 54632
+   },
+   "來源道路貼地側緣（美術示意）": {
+    "calls": 3,
+    "triangles": 48992
+   },
+   "已通過貼地道路之邊線縮景": {
+    "calls": 3,
+    "triangles": 105958
+   },
+   "鵬灣大道六段｜橋下水域 OSM 1273953910": {
+    "calls": 1,
+    "triangles": 38
+   },
+   "映霞橋亭與林邊抽水站": {
+    "calls": 1,
+    "triangles": 1582
+   },
+   "鵬灣大道｜三孔橋及東側橋梁": {
+    "calls": 2,
+    "triangles": 2032
+   },
+   "青洲遊客中心｜OSM 641918269 輪廓，立面與高度示意": {
+    "calls": 3,
+    "triangles": 180
+   },
+   "鵬灣跨海大橋｜雙向引坡與橋面標線（示意）": {
+    "calls": 1,
+    "triangles": 864
+   },
+   "屏75雙橋下無名溪流、九如橋下武洛溪、冷水坑橋下排水路、劉厝橋下殺蛇溪局部、萬年橋下萬年溪局部｜寬度與淺灘示意": {
+    "calls": 1,
+    "triangles": 702
+   },
+   "國3、國10、台88及匝道｜OSM 線形，橋高示意": {
+    "calls": 1,
+    "triangles": 82520
+   },
+   "高架道路示意橋墩": {
+    "calls": 1,
+    "triangles": 24352
+   },
+   "OSM 養殖池來源輪廓縮景（非實測高程）": {
+    "calls": 1,
+    "triangles": 3579
+   },
+   "養殖池來源邊緣": {
+    "calls": 1,
+    "triangles": 0
+   },
+   "landcover-scenery": {
+    "calls": 12,
+    "triangles": 334968
+   },
+   "分類水域示意堤埂": {
+    "calls": 1,
+    "triangles": 7056
+   },
+   "分類水域藍綠水面": {
+    "calls": 1,
+    "triangles": 1764
+   },
+   "分類水域水光": {
+    "calls": 1,
+    "triangles": 3528
+   },
+   "fangliao-overpass": {
+    "calls": 1,
+    "triangles": 48
+   },
+   "northern-stations": {
+    "calls": 11,
+    "triangles": 1334
+   },
+   "linbian-station": {
+    "calls": 4,
+    "triangles": 1234
+   },
+   "林邊溪｜來社溪支流": {
+    "calls": 2,
+    "triangles": 13888
+   },
+   "林邊溪河口與瓦魯斯溪": {
+    "calls": 2,
+    "triangles": 37296
+   },
+   "Sprite": {
+    "calls": 5,
+    "triangles": 10
+   },
+   "東港溪及雙港來源水岸": {
+    "calls": 3,
+    "triangles": 6
+   },
+   "無縫山坡接入隧道": {
+    "calls": 1,
+    "triangles": 18850
+   },
+   "沿岸線砂灘縮景（非實測）": {
+    "calls": 2,
+    "triangles": 440
+   },
+   "南灣沿岸砂灘縮景（非實測潮線）": {
+    "calls": 2,
+    "triangles": 1368
+   },
+   "東港溪流向細紋": {
+    "calls": 2,
+    "triangles": 664
+   },
+   "屏南砂礫岸坡與白浪": {
+    "calls": 2,
+    "triangles": 5488
+   },
+   "佳樂水砂岩層與拍岸白沫": {
+    "calls": 2,
+    "triangles": 2272
+   }
+  },
+  "other": {
+   "枋寮漁港：港池、防波堤與漁船": {
+    "calls": 69,
+    "triangles": 1028
+   },
+   "Mesh": {
+    "calls": 1,
+    "triangles": 27876
+   },
+   "rail-piers": {
+    "calls": 1,
+    "triangles": 1248
+   },
+   "source-harbor-buildings": {
+    "calls": 2,
+    "triangles": 120
+   },
+   "venue-building": {
+    "calls": 16,
+    "triangles": 780
+   },
+   "decorative-town": {
+    "calls": 65,
+    "triangles": 19632
+   },
+   "fangliao-overpass": {
+    "calls": 1,
+    "triangles": 48
+   },
+   "ground-stations": {
+    "calls": 2,
+    "triangles": 192
+   }
+  }
+ },
+ "perf": {
+  "mode": "actual-render-frame-wall-clock",
+  "fps": 0.5813325803693732,
+  "frameMs": 1624.7999999970198,
+  "averageFrameMs": 1720.1857142852884,
+  "p95FrameMs": 3403.7999999970198,
+  "samples": 7,
+  "tier": "LOW_MOBILE",
+  "drawCallTarget": 45,
+  "drawCalls": 1575,
+  "triangles": 1320390,
+  "textures": 863,
+  "geometries": 1090,
+  "overDrawTarget": true,
+  "manual": true,
+  "reason": "qa-manual",
+  "transitions": 1,
+  "adaptation": "dpr-only; actual geometry retained",
+  "viewportDpr": 0.7,
+  "scene": "county",
+  "context": "active"
+ },
+ "lod": "subpixel"
+}
