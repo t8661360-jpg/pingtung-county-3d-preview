@@ -31,3 +31,20 @@ export function platformLenses(ring,normal,rail){
  }
  return out;
 }
+
+// Upper bound for a visible housing's projected diameter, in drawing-buffer
+// pixels. The mesh has identity transform. Its sphere encloses all five sites.
+// For any visible point, depth >= radial distance / corner ray length.
+// Perspective division contributes at most another corner ray length.
+export function showPlatformLights(camera,sphere,canvas,wasVisible){
+ const m=camera.projectionMatrix.elements;
+ const {width,height}=canvas;
+ if(!camera.isPerspectiveCamera||m[8]||m[9]||!(width>0&&height>0&&m[0]>0&&m[5]>0))return true;
+ const distance=camera.position.distanceTo(sphere.center)-sphere.radius;
+ if(!(distance>camera.near))return true;
+ const raySquared=1+1/(m[0]*m[0])+1/(m[5]*m[5]);
+ const focalPixels=Math.max(width*m[0],height*m[5])*.5;
+ // .006 x .0038 housing plus Float32 rounding and the lens height.
+ const pixels=.0072*focalPixels*raySquared/distance;
+ return !Number.isFinite(pixels)||pixels>=(wasVisible ? .125 : .16);
+}

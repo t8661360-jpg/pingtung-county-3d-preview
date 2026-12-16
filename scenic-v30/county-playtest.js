@@ -5,7 +5,7 @@ import {createStaticInstanceCullPlan} from './instance-cull-v596.js';
 import {kandingCrossings} from './kanding-crossings-v596.js';
 import {crossingWater,crossingStrips} from './junction-streets-v596.js';
 import {pt27Frontages} from './pt27-frontages-v596.js';
-import {platformLenses,lightStations} from './platform-lights-v596.js';
+import {platformLenses,lightStations,showPlatformLights} from './platform-lights-v596.js';
 import {districtHalls,fangshanLayout,hallInsideTown,stationSites,stationLayout} from './civic-footprints-v596.js';
 import {wetlandWalk,intakeAccess} from './bay-footway-v596.js';
 import {linbianPump} from './linbian-pump-v596.js';
@@ -773,6 +773,7 @@ try{
   staticRender.capture('ground-stations',()=>addClearStation(sc,d.name,d,top,footing?.ring));
   if(footing)host.dataset.neishiFoundation='terrain-fitted';
  }
+ let updateLampDetail=()=>{};
  if(lampIndices.length){
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(lampPositions,3));
@@ -781,6 +782,16 @@ try{
   const lights=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true}));
   lights.name='臺鐵月台警示燈（位置、色彩及數量示意）';
   sc.add(lights);
+  g.computeBoundingSphere();
+  const allowLod=perfParams.get('perfPlatformLod')!=='0';
+  updateLampDetail=()=>{
+   const visible=!allowLod||showPlatformLights(cam,g.boundingSphere,r.domElement,lights.visible);
+   if(lights.visible!==visible){
+    lights.visible=visible;
+    host.dataset.platformLightDetail=visible?'full':'subpixel';
+   }
+  };
+  host.dataset.platformLightDetail='full';
  }
  host.dataset.platformLights=JSON.stringify({source:44081,illustrative:true,rows:lampRows});
  host.dataset.stationModels=JSON.stringify(stationModels);
@@ -2254,7 +2265,7 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
   host.dataset.nanwanDetail=nanwanPreview?'active':'off';
   if(creekPreview)neishiDetail.render(r,cam.aspect,cameraZoom,mobileArt);
   else if(nanwanPreview)nanwanDetail.render(r,cam.aspect,cameraZoom,mobileArt,reduceMotion.matches?1.8:clock);
-  else {staticRender.start(cam);r.render(sc,cam);const layerProfile=staticRender.end();if(perfParams.get('perfProfile')==='1')host.dataset.renderLayerProfile=JSON.stringify(layerProfile);if(contactAuditEnabled){host.dataset.waterRippleMaterial=JSON.stringify(finish.waterRippleReceipt());host.dataset.forestDetailMaterial=JSON.stringify(finish.forestDetailReceipt());}host.dataset.lightingFrame=JSON.stringify({mode:lightRig.mode,mood:host.dataset.lightingMood,target:sun.target.position.toArray(),position:sun.position.toArray(),direction:countyAirSunDirection.toArray(),focus:[...p],fogDensity:sc.fog.density,fogTarget:lightRig.fogTarget,exposure:r.toneMappingExposure,sunPower:sun.intensity,fillPower:skyFill.intensity,artistic:true,rendered:true});if(contactAuditEnabled&&motionAudit){motionAudit.observe(startPos,pos,contactFrame);host.dataset.motionContactAudit=JSON.stringify(motionAudit.snapshot());}}
+  else {updateLampDetail();staticRender.start(cam);r.render(sc,cam);const layerProfile=staticRender.end();if(perfParams.get('perfProfile')==='1')host.dataset.renderLayerProfile=JSON.stringify(layerProfile);if(contactAuditEnabled){host.dataset.waterRippleMaterial=JSON.stringify(finish.waterRippleReceipt());host.dataset.forestDetailMaterial=JSON.stringify(finish.forestDetailReceipt());}host.dataset.lightingFrame=JSON.stringify({mode:lightRig.mode,mood:host.dataset.lightingMood,target:sun.target.position.toArray(),position:sun.position.toArray(),direction:countyAirSunDirection.toArray(),focus:[...p],fogDensity:sc.fog.density,fogTarget:lightRig.fogTarget,exposure:r.toneMappingExposure,sunPower:sun.intensity,fillPower:skyFill.intensity,artistic:true,rendered:true});if(contactAuditEnabled&&motionAudit){motionAudit.observe(startPos,pos,contactFrame);host.dataset.motionContactAudit=JSON.stringify(motionAudit.snapshot());}}
   if(host.dataset.webglContext==='restoring')host.dataset.webglContext='active';
   const measuredAt=performance.now(),stats=governor.observe(measuredAt,r.info);if(stats&&measuredAt-perfReportAt>=500){perfReportAt=measuredAt;host.dataset.renderPerformance=JSON.stringify({...stats,viewportDpr:r.getPixelRatio(),scene:creekPreview?'neishi-detail':nanwanPreview?'nanwan-detail':'county',context:host.dataset.webglContext});isolatedQA.update(stats);}
   if(++perfTick%60===0)host.dataset.renderBudget=JSON.stringify({drawCalls:r.info.render.calls,triangles:r.info.render.triangles,ecologyVisible:ecoVisible,viewportDpr:r.getPixelRatio(),mode:'sampled-render-budget-not-fps'});

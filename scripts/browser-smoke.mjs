@@ -406,6 +406,7 @@ try{
     await clickGrouped(id+'-view');
     await waitView(before);
     const civicShot=await page.screenshot({path:'audit-output/screens/'+label+'-'+id+'.png',timeout:30000});
+    if(id.startsWith('station-'))assert.equal(await page.locator('#world').getAttribute('data-platform-light-detail'),'full',id);
     if(id==='pt27-village'||id==='wannian-span'||id==='n3-km388'||id==='n3-km425')await checkRenderedMap(civicShot,id);
     await page.locator('#play-tools > summary').click();
    }
