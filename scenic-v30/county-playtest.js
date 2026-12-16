@@ -1421,7 +1421,7 @@ try{
  host.dataset.mappedPondRoadClearance=JSON.stringify({...mappedRoadMesh.receipt,scope:'source-pond-only',replacedMainRoadReservations:mappedMainRoads.size,preservedOtherRoutes:coverRoadPaths.length-mappedMainRoads.size,margin:.025,legacySceneryGuardUnchanged:true});
  const mappedPondBlocker=sourcePondBlocker({transportClear:mappedTransportClear,dryClear:(x,z,r)=>dryPlotFootprint(x,z,r,plotWet,hydroCorridors),footprints:originalArt.footprints,reserved});
  const mappedWater=mountMappedPonds(sc,{geo,landAt,heightAt,clear:(x,z,r)=>mappedPondBlocker(x,z,r)===null,diagnose:mappedPondBlocker});
- const {footprints:mappedFootprints,setSeconds:setPondSeconds,...mappedReceipt}=mappedWater;originalArt.footprints.push(...mappedFootprints);host.dataset.mappedPonds=JSON.stringify(mappedReceipt);
+ const {banks:pondBanks,footprints:mappedFootprints,setSeconds:setPondSeconds,...mappedReceipt}=mappedWater;originalArt.footprints.push(...mappedFootprints);host.dataset.mappedPonds=JSON.stringify(mappedReceipt);host.dataset.pondBanks=JSON.stringify(pondBanks);
  const coverArt=instanceCull.capture('landcover-scenery',()=>staticRender.capture('landcover-scenery',()=>mountCoverScenery(sc,worldcover,{geo,heightAt,landAt,townAt,mobile:mobileArt,clear:(x,z,r)=>
   coverRoadClear([x,z],r+.10)&&
   dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&

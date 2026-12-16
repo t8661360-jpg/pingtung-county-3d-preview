@@ -26,6 +26,7 @@ export function addMappedPondSurface(material,time){
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float pondSeconds; varying vec4 pondFx; varying vec2 pondXZ; varying vec3 pondWorld;')
     .replace('#include <color_fragment>',`#include <color_fragment>
     {
+     vec3 bankColor=diffuseColor.rgb;
      vec3 viewPond=normalize(cameraPosition-pondWorld);
      float fresnelPond=pow(1.-clamp(abs(viewPond.y),0.,1.),3.);
      float longWave=.5+.5*sin(pondXZ.x*44.+pondXZ.y*27.-pondSeconds*1.8+pondFx.w);
@@ -40,9 +41,9 @@ export function addMappedPondSurface(material,time){
      float spray=(1.-smoothstep(.10,.31,dPond))*(.68+.32*sin(pondSeconds*8.+pondFx.w));
      float aa=1.-smoothstep(.12,.7,fwidth(ripplePhase));
      float foam=(pondFx.z>0.?1.:0.)*visibleDetail*aa*clamp(spray+.32*ripple,0.,1.);
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.95,.92),foam*.83);
+     diffuseColor.rgb=pondFx.z<0.?bankColor:mix(diffuseColor.rgb,vec3(.84,.95,.92),foam*.83);
     }`);
  };
- material.customProgramCacheKey=()=>key()+'-source-pond-ripple-v567';material.needsUpdate=true;
+ material.customProgramCacheKey=()=>key()+'-source-pond-ripple-bank-v596';material.needsUpdate=true;
  return material;
 }
