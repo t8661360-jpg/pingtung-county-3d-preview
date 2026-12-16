@@ -393,12 +393,12 @@ try{
    assert.deepEqual(waterCrossings.map(w=>w.way),[1423877951,347958633,524135076,141910265,1055632016]);
    assert.ok(Math.abs(JSON.parse(status.wannianDeck).covered-.12755799507)<1e-8);
    assert.deepEqual(JSON.parse(status.expressways).kmBoards.map(b=>[b.id,b.km]).sort(),[[294847804,387],[294847804,388],[294847806,387],[294847806,388]]);
-   for(const id of ['station-1436786010','station-530977654','station-530977645','station-530977657','station-564743107','wetland-east','pt75-level','kanding-stream','pt27-village','liucuo-span','wannian-span','n3-km388','jiuru-span','fangshan-station','donggang-office']){
+   for(const id of ['station-1436786010','station-530977654','station-530977645','station-530977657','station-564743107','wetland-east','pt75-level','kanding-stream','pt27-village','liucuo-span','wannian-span','n3-km388','n3-km425','jiuru-span','fangshan-station','donggang-office']){
     const before=await viewRevision();
     await clickGrouped(id+'-view');
     await waitView(before);
     const civicShot=await page.screenshot({path:'audit-output/screens/'+label+'-'+id+'.png',timeout:30000});
-    if(id==='pt27-village'||id==='wannian-span'||id==='n3-km388')await checkRenderedMap(civicShot,id);
+    if(id==='pt27-village'||id==='wannian-span'||id==='n3-km388'||id==='n3-km425')await checkRenderedMap(civicShot,id);
     await page.locator('#play-tools > summary').click();
    }
    for(const name of ['林邊交流道','竹田系統交流道']){

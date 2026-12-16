@@ -2,7 +2,7 @@ import {deckSeams} from './deck-seams-v596.js';
 import {rampSeat} from './ramp-contact-v596.js';
 import * as T from 'three';
 import {geo} from './county-geography.js?v=v579';
-import {elevatedPlan,junctions,n3StripePlan} from './expressway-model-v596.js';
+import {elevatedPlan,junctions,n3StripePlan,southStripePlans} from './expressway-model-v596.js';
 import {pointSegmentDistance} from './footprint-support-v566.js';
 
 export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map(),plan=elevatedPlan(paths,heightAt)){
@@ -47,6 +47,7 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
   kmBoards.push({id,km:post.km,offset:post.offset,edge});
  }
  const seams=deckSeams(roads);
+ const south=southStripePlans(roads,geo);
  const seats=[],exitSet=new Set(exits);
  let rejected=0,spans=0;
  for(const {w,line} of roads){
@@ -82,7 +83,7 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
    seats.push({id,way:w.id,name:w.name,street:contacts.get(id)?.ways??[],delta:fit?.delta??null});
    if(fit){sections[i]=fit.section;joined.add(i);}
   }
-  const stripes=n3StripePlan({w,line},geo);
+  const stripes=n3StripePlan({w,line},geo)??south.get(w.id);
   let run=0;
   for(let i=1;i<line.length;i++){
    const a=sections[i-1],b=sections[i],p=line[i-1],q=line[i];
@@ -104,7 +105,7 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
     const point=(u,t,h)=>a(u,h).map((v,j)=>v+(b(u,h)[j]-v)*t);
     for(const [l,r] of stripes.intervals(i))
      quad(point(-.035,l,.001),point(-.035,r,.001),point(.035,r,.001),point(.035,l,.001),2);
-    for(const post of stripes.posts)if(post.i===i)board(post,p,q,point(1,post.t,0),w.id);
+    for(const post of stripes.posts??[])if(post.i===i)board(post,p,q,point(1,post.t,0),w.id);
    }else if(!ramp&&Math.floor(mid/.13)%2===0)quad(a(-.035,.001),b(-.035,.001),b(.035,.001),a(.035,.001),2);
    run+=len;spans++;
    // A second road below a deck, including another ramp, must remain clear.

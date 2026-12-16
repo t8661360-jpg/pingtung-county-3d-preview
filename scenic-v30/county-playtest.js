@@ -1798,6 +1798,7 @@ try{
   ['pt75-level','屏75平交道','屏東線雙向路口，坡度示意',crossing?.entries[0].point.map((v,j)=>(v+crossing.entries[1].point[j])/2),0,.38],
   ['pt27-village','台27線勝利星村東側','國土測繪中心道路線形，路幅與高度示意，缺口待查',geo(120.4892,22.67863),0,3.2],
   ['n3-km388','國3・388K','高公局里程位置，牌面與橋高示意',geo(120.4643131,22.75974213),heightAt(...geo(120.4643131,22.75974213))+.31,mobileArt?.315:.22],
+  ['n3-km425','國3・425K','南州交流道，依高公局里程定位，標線與橋高示意',geo(120.5310319,22.48621403),heightAt(...geo(120.5310319,22.48621403))+.31,mobileArt?.315:.22],
   ['wannian-span','台27線萬年橋','萬年溪局部，雙向合併與橋高示意，北側道路仍有缺口',wannianDeck&&geo(120.48886,22.6666),0,1.7],
   ['liucuo-span','台27線劉厝橋','殺蛇溪局部，雙向合併，橋高及河寬示意',liucuoDeck?.center,liucuoDeck?heightAt(...liucuoDeck.center):0,.32],
   ['jiuru-span','台3線九如橋','武洛溪，河寬及橋高示意',geo(120.48864,22.72458),0,.66],
@@ -2158,6 +2159,8 @@ bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode
      ?applyMapOrbit(-.42*cameraZoom,-.8*cameraZoom,.9*cameraZoom,viewYaw,viewTilt)
      :civic.id==='wetland-east'
      ?applyMapOrbit(.08*cameraZoom,.42*cameraZoom,1.05*cameraZoom,viewYaw,viewTilt)
+     :civic.id==='n3-km425'
+     ?applyMapOrbit(-.18*cameraZoom,1.03*cameraZoom,.55*cameraZoom,viewYaw,viewTilt)
      :civic.id==='n3-km388'
      ?applyMapOrbit(1.03*cameraZoom,.16*cameraZoom,.55*cameraZoom,viewYaw,viewTilt)
      :civic.id==='pt75-level'

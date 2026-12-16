@@ -147,12 +147,15 @@ export function junctionStreets(geo){
 export const n3Posts=[[387,120.4554139,22.76340067],[388,120.4643131,22.75974213]];
 export function n3StripePlan({w,line},project){
  if(![294847804,294847806].includes(w.id)||w.route!=='n3')return null;
+ return projectedStripes(line,project,n3Posts);
+}
+function projectedStripes(line,project,anchors){
  const distances=[0];
  for(let i=1;i<line.length;i++){
   const [x,z]=line[i-1].p,[u,v]=line[i].p;
   distances.push(distances[i-1]+Math.hypot(u-x,v-z));
  }
- const posts=n3Posts.map(([km,lon,lat])=>{
+ const posts=anchors.map(([km,lon,lat])=>{
   const [x,z]=project(lon,lat);
   let best=null;
   for(let i=1;i<line.length;i++){
@@ -180,4 +183,26 @@ export function n3StripePlan({w,line},project){
   return out;
  }
  return {posts,distances,period,intervals};
+}
+
+// Freeway Bureau 95016, N3 median. Keep one phase through shared OSM nodes.
+export const southPosts=[[424,120.5282837,22.49486189],[425,120.5310319,22.48621403]];
+export function southStripePlans(roads,project){
+ const plans=new Map(),byId=new Map(roads.map(r=>[r.w.id,r]));
+ for(const ids of [[1539488658,609975676,446822858],[446822857,613051031,1539488657]]){
+  const chain=ids.map(id=>byId.get(id));
+  if(chain.some((r,i)=>!r||r.w.route!=='n3'||r.line.length<2||
+    (i&&(chain[i-1].w.nodes.at(-1)!==r.w.nodes[0]||chain[i-1].line.at(-1)!==r.line[0]))))continue;
+  const merged=projectedStripes(chain.flatMap((r,i)=>r.line.slice(i?1:0)),project,southPosts);
+  if(!merged)continue;
+  let start=0;
+  for(const {w,line} of chain){
+   const offset=start;
+   start+=line.length-1;
+   const posts=merged.posts.filter(p=>p.i>offset&&p.i<=start).map(p=>({...p,i:p.i-offset}));
+   // References at Nanzhou are near ramps. Do not put signposts on merge lanes.
+   plans.set(w.id,{anchors:posts,intervals:i=>merged.intervals(offset+i)});
+  }
+ }
+ return plans;
 }

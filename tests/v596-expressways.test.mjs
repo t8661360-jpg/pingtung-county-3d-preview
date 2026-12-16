@@ -158,7 +158,7 @@ test('PT75 crossing mesh stays between sleepers and rail heads, without paint ov
  }
 });
 
-import {n3StripePlan} from '../scenic-v30/expressway-model-v596.js';
+import {n3StripePlan,southStripePlans} from '../scenic-v30/expressway-model-v596.js';
 test('N3 387–388 km dashes stay phase locked across mesh boundaries on both decks',()=>{
  const selected=[];
  for(const road of elevatedPlan(paths,()=>0).roads){
@@ -181,4 +181,36 @@ test('N3 387–388 km dashes stay phase locked across mesh boundaries on both de
   assert.equal(n3StripePlan(road,()=>[0,0]),null);
  }
  assert.deepEqual(selected.sort(),[294847804,294847806]);
+});
+
+test('N3 424–425 km preserves dash phase through shared way seams only',()=>{
+ const {roads}=elevatedPlan(paths,()=>0);
+ const plans=southStripePlans(roads,geo);
+ assert.equal(plans.size,6);
+ for(const ids of [[1539488658,609975676,446822858],[446822857,613051031,1539488657]]){
+  const posts=ids.flatMap(id=>plans.get(id).anchors).sort((a,b)=>a.at-b.at);
+  assert.deepEqual(posts.map(p=>p.km).sort(),[424,425]);
+  assert.ok(posts.every(p=>p.offset<.031));
+  const period=(posts[1].at-posts[0].at)/50;
+  let distance=0,paint=0;
+  for(const id of ids){
+   const {line}=roads.find(r=>r.w.id===id);
+   for(let i=1;i<line.length;i++){
+    const [x,z]=line[i].p,[u,v]=line[i-1].p,len=Math.hypot(x-u,z-v);
+    for(const [l,r] of plans.get(id).intervals(i)){
+     assert.ok(0<=l&&l<r&&r<=1);
+     const a=distance+l*len,b=distance+r*len;
+     const phase=((a+b)/2-posts[0].at)/period;
+     const mid=posts[0].at+(Math.floor(phase)+.5)*period;
+     assert.ok(a>=mid-.2*period-1e-9&&b<=mid+.2*period+1e-9);
+     paint+=Math.max(0,Math.min(posts[1].at,b)-Math.max(posts[0].at,a));
+    }
+    distance+=len;
+   }
+  }
+  assert.ok(Math.abs(paint-20*period)<1e-9);
+  const broken=roads.map(r=>r.w.id===ids[1]?{...r,w:{...r.w,nodes:[-1,...r.w.nodes.slice(1)]}}:r);
+  assert.equal(southStripePlans(broken,geo).size,3);
+ }
+ assert.equal(southStripePlans(roads,()=>[0,0]).size,0);
 });

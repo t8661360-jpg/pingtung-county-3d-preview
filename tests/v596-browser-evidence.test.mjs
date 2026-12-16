@@ -14,7 +14,7 @@ test('both partitions retain all 189 existing screenshots plus twelve N3, ten st
  assert.deepEqual(selectedBrowserDevices('mobile').map(d=>d[0]),['mobile']);
  assert.throws(()=>selectedBrowserDevices('mobile-viewport'));
  const result=aggregateBrowserPartitions([fixture('desktop'),fixture('mobile')],sha);
- assert.equal(result.status,'passed');assert.equal(result.complete,true);assert.equal(result.screenshotCount,215);
+ assert.equal(result.status,'passed');assert.equal(result.complete,true);assert.equal(result.screenshotCount,217);
 });
 test('one successful viewport or duplicate device cannot pass a browser release',()=>{
  assert.throws(()=>aggregateBrowserPartitions([fixture('desktop')],sha));
