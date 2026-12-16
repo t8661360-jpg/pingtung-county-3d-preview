@@ -1,13 +1,14 @@
 import {deckSeams} from './deck-seams-v596.js';
 import {rampSeat} from './ramp-contact-v596.js';
 import * as T from 'three';
-import {elevatedPlan,junctions} from './expressway-model-v596.js';
+import {geo} from './county-geography.js?v=v579';
+import {elevatedPlan,junctions,n3StripePlan} from './expressway-model-v596.js';
 import {pointSegmentDistance} from './footprint-support-v566.js';
 
 export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map(),plan=elevatedPlan(paths,heightAt)){
  const {roads,crossings,nodes,exits}=plan;
  const positions=[],colors=[],indices=[],piers=[],bins=new Map();
- const palette=['#505b63','#6c747a','#faf0ca','#d3c8ad','#aaa38e','#dcac54'].map(c=>new T.Color(c).toArray());
+ const palette=['#505b63','#6c747a','#faf0ca','#d3c8ad','#aaa38e','#dcac54','#126949'].map(c=>new T.Color(c).toArray());
  function quad(a,b,c,d,tint){
   const ix=positions.length/3;
   positions.push(...a,...b,...c,...d);
@@ -22,6 +23,29 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
   const dx=b.p[0]-a.p[0],dz=b.p[1]-a.p[1],d=Math.hypot(dx,dz);
   return [dx/d,dz/d];
  };
+ const kmBoards=[];
+ function board(post,p,q,edge,id){
+  const [dx,dz]=norm(p,q),[x,y,z]=edge;
+  // Right shoulder post. Lettering only on the approach face.
+  const at=(u,h,d=0)=>[x-dz*u+dx*d,y+h,z+dx*u+dz*d];
+  function rect(l,b,r,t,d,color){
+   quad(at(l,b,d),at(r,b,d),at(r,t,d),at(l,t,d),color);
+  }
+  rect(-.0008,-.008,.0008,.027,0,4);
+  rect(-.001,.023,.033,.042,0,6);
+  rect(.0002,.0242,.0318,.0408,-.0002,2);
+  rect(.0008,.0248,.0312,.0402,-.0004,6);
+  const segments=[[0,12,7,13],[6,6,7,13],[6,0,7,7],[0,0,7,1],[0,0,1,7],[0,6,1,13],[0,6,7,7]];
+  const digits={3:[0,1,2,3,6],7:[0,1,2],8:[0,1,2,3,4,5,6]};
+  for(const [i,digit] of [...String(post.km)].entries()){
+   const left=.0035+.009*i;
+   for(const j of digits[digit]){
+    const [a,b,c,d]=segments[j];
+    rect(left+a*.001,.026+b*.001,left+c*.001,.026+d*.001,-.0006,2);
+   }
+  }
+  kmBoards.push({id,km:post.km,offset:post.offset,edge});
+ }
  const seams=deckSeams(roads);
  const seats=[],exitSet=new Set(exits);
  let rejected=0,spans=0;
@@ -58,6 +82,7 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
    seats.push({id,way:w.id,name:w.name,street:contacts.get(id)?.ways??[],delta:fit?.delta??null});
    if(fit){sections[i]=fit.section;joined.add(i);}
   }
+  const stripes=n3StripePlan({w,line},geo);
   let run=0;
   for(let i=1;i<line.length;i++){
    const a=sections[i-1],b=sections[i],p=line[i-1],q=line[i];
@@ -75,7 +100,12 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
     if(end>start)quad(mark(.82,start),mark(.82,end),mark(.94,end),mark(.94,start),side<0?5:2);
    }
    quad(a(-1,-.032),a(1,-.032),b(1,-.032),b(-1,-.032),4);
-   if(!ramp&&Math.floor(mid/.13)%2===0)quad(a(-.035,.001),b(-.035,.001),b(.035,.001),a(.035,.001),2);
+   if(stripes){
+    const point=(u,t,h)=>a(u,h).map((v,j)=>v+(b(u,h)[j]-v)*t);
+    for(const [l,r] of stripes.intervals(i))
+     quad(point(-.035,l,.001),point(-.035,r,.001),point(.035,r,.001),point(.035,l,.001),2);
+    for(const post of stripes.posts)if(post.i===i)board(post,p,q,point(1,post.t,0),w.id);
+   }else if(!ramp&&Math.floor(mid/.13)%2===0)quad(a(-.035,.001),b(-.035,.001),b(.035,.001),a(.035,.001),2);
    run+=len;spans++;
    // A second road below a deck, including another ramp, must remain clear.
    const key=Math.floor(q.p[0])+','+Math.floor(q.p[1]);
@@ -117,7 +147,7 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
   transform.updateMatrix();pillars.setMatrixAt(i,transform.matrix);
  });
  pillars.name='高架道路示意橋墩';scene.add(pillars);
- return {mode:'osm-horizontal-illustrative-grade',main:paths.filter(w=>w.route!=='ramp').length,
+ return {kmBoards,mode:'osm-horizontal-illustrative-grade',main:paths.filter(w=>w.route!=='ramp').length,
   ramps:paths.filter(w=>w.route==='ramp').length,taggedBridges:paths.filter(w=>w.bridge).length,
   bayTerminals:plan.terminals.map(n=>({id:n.terminal,lift:n.y-n.ground})),
   deckSeams:seams.joins,closedApproaches:seats.filter(s=>s.provincial?.run>0).length,

@@ -142,3 +142,42 @@ export function junctionStreets(geo){
   nodes:w.nodes,bridge:w.bridge===true,name:w.name+' OSM '+w.id,points:w.points.map(p=>geo(...p)),halfWidth:.016,buffer:.04
  }));
 }
+
+// Freeway Bureau dataset 95016, National 3, LR=M. Horizontal reference only.
+export const n3Posts=[[387,120.4554139,22.76340067],[388,120.4643131,22.75974213]];
+export function n3StripePlan({w,line},project){
+ if(![294847804,294847806].includes(w.id)||w.route!=='n3')return null;
+ const distances=[0];
+ for(let i=1;i<line.length;i++){
+  const [x,z]=line[i-1].p,[u,v]=line[i].p;
+  distances.push(distances[i-1]+Math.hypot(u-x,v-z));
+ }
+ const posts=n3Posts.map(([km,lon,lat])=>{
+  const [x,z]=project(lon,lat);
+  let best=null;
+  for(let i=1;i<line.length;i++){
+   const [u,v]=line[i-1].p,dx=line[i].p[0]-u,dz=line[i].p[1]-v;
+   const len=distances[i]-distances[i-1];
+   if(!len)continue;
+   const t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(len*len)));
+   const offset=Math.hypot(x-u-t*dx,z-v-t*dz);
+   if(!best||offset<best.offset)best={km,i,t,offset,at:distances[i-1]+len*t};
+  }
+  return best;
+ });
+ if(posts.some(p=>!p||p.offset>.055))return null;
+ // 50 illustrative paint cycles per km, phase locked to both posts.
+ const period=Math.abs(posts[1].at-posts[0].at)/50;
+ if(period<.065||period>.08)return null;
+ function intervals(i){
+  const lo=distances[i-1],hi=distances[i],out=[];
+  const origin=posts[0].at;
+  for(let k=Math.floor((lo-origin)/period);origin+k*period<hi;k++){
+   const mid=origin+(k+.5)*period;
+   const a=Math.max(lo,mid-.2*period),b=Math.min(hi,mid+.2*period);
+   if(b-a>1e-9)out.push([(a-lo)/(hi-lo),(b-lo)/(hi-lo)]);
+  }
+  return out;
+ }
+ return {posts,distances,period,intervals};
+}

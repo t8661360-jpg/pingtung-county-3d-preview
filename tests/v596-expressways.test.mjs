@@ -157,3 +157,28 @@ test('PT75 crossing mesh stays between sleepers and rail heads, without paint ov
   assert.ok(checked>8);
  }
 });
+
+import {n3StripePlan} from '../scenic-v30/expressway-model-v596.js';
+test('N3 387–388 km dashes stay phase locked across mesh boundaries on both decks',()=>{
+ const selected=[];
+ for(const road of elevatedPlan(paths,()=>0).roads){
+  const plan=n3StripePlan(road,geo);
+  if(!plan)continue;
+  selected.push(road.w.id);
+  const {posts,distances,period,intervals}=plan;
+  assert.deepEqual(posts.map(p=>p.km),[387,388]);
+  assert.ok(posts.every(p=>p.offset<.042));
+  const [start,end]=posts.map(p=>p.at).sort((a,b)=>a-b);
+  let length=0;
+  for(let i=1;i<distances.length;i++){
+   const at=t=>distances[i-1]+(distances[i]-distances[i-1])*t;
+   for(const [a,b] of intervals(i)){
+    assert.ok(0<=a&&a<b&&b<=1);
+    length+=Math.max(0,Math.min(end,at(b))-Math.max(start,at(a)));
+   }
+  }
+  assert.ok(Math.abs(length-20*period)<1e-9);
+  assert.equal(n3StripePlan(road,()=>[0,0]),null);
+ }
+ assert.deepEqual(selected.sort(),[294847804,294847806]);
+});

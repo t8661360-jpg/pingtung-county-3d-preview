@@ -51,6 +51,7 @@ export const REQUIRED_SCREEN_SUFFIXES = [
  "linbian-station-ground.png",
  "liucuo-span.png",
  "wannian-span.png",
+ "n3-km388.png",
  "pt27-village.png",
  "mapped-ponds.png",
  "mapped-ponds-detail.png",
