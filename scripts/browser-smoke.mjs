@@ -387,6 +387,10 @@ try{
    await page.screenshot({path:'audit-output/screens/'+label+'-linbian-office.png',timeout:30000});
    await page.locator('#play-tools > summary').click();
    const sites=JSON.parse(status.stationModels);
+   const lights=JSON.parse(status.platformLights);
+   assert.equal(lights.source,44081);assert.equal(lights.illustrative,true);
+   assert.deepEqual(lights.rows.map(r=>[r.station,r.id]),sites.flatMap(s=>s.parts.filter(p=>p.kind==="platform").map(p=>[s.name,p.id])));
+   assert.deepEqual(lights.rows.map(r=>r.count),[12,22,22,18,18,22,23,23,23]);
    assert.deepEqual(sites.map(s=>s.name),['崁頂','南州','鎮安','佳冬','加祿']);
    assert.deepEqual(sites.map(s=>s.parts.length),[2,2,2,3,3]);
    assert.ok(sites.every(s=>s.parts.every(p=>p.placed&&Math.abs(p.shift)<.081)));

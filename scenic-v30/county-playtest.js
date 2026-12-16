@@ -5,6 +5,7 @@ import {createStaticInstanceCullPlan} from './instance-cull-v596.js';
 import {kandingCrossings} from './kanding-crossings-v596.js';
 import {crossingWater,crossingStrips} from './junction-streets-v596.js';
 import {pt27Frontages} from './pt27-frontages-v596.js';
+import {platformLenses,lightStations} from './platform-lights-v596.js';
 import {districtHalls,fangshanLayout,hallInsideTown,stationSites,stationLayout} from './civic-footprints-v596.js';
 import {wetlandWalk,intakeAccess} from './bay-footway-v596.js';
 import {linbianPump} from './linbian-pump-v596.js';
@@ -381,6 +382,15 @@ try{
  host.dataset.donggangRiverCrossing=donggangMid.center.map(x=>x.toFixed(3)).join(',');
  const stationParts=fangshanLayout(geo,railwayPoints,distanceToRoute);
  const clearPlatforms=[],stationModels=[];
+ const lampPositions=[],lampColors=[],lampIndices=[],lampRows=[];
+ function lampFace(corners,y,color){
+  const k=lampPositions.length/3;
+  for(const [x,z] of corners){
+   lampPositions.push(x,y,z);
+   lampColors.push(...color);
+  }
+  lampIndices.push(k,k+2,k+1,k,k+3,k+2);
+ }
  for(const d of railwayStations){
   if(!LEGACY_PLATFORM_NAMES.includes(d.name))continue;
   const site=stationSites.find(s=>s.station===d.name);
@@ -741,6 +751,14 @@ try{
     layer(bottom,top-bottom,kind==='building'?'#ddcfa9':'#b4a083');
     if(kind==='building')civicWindows(sc,ring,bottom,top-bottom,1);
     layer(top,.003,kind==='building'?'#598486':'#ebd8a6');
+    if(kind==='platform'&&lightStations.includes(d.name)){
+     const lamps=platformLenses(ring,d.normal,railwayPoints);
+     for(const lamp of lamps){
+      lampFace(lamp.base,top+.00315,[.055,.048,.041]);
+      lampFace(lamp.lens,top+.0033,[1,.16,.015]);
+     }
+     lampRows.push({station:d.name,id,count:lamps.length});
+    }
    }
    if(d.name==='枋山')host.dataset.fangshanModels=JSON.stringify(receipts);
    else stationModels.push({name:d.name,parts:receipts,point:d.position,span:2*d.radius,normal:d.normal});
@@ -755,6 +773,16 @@ try{
   staticRender.capture('ground-stations',()=>addClearStation(sc,d.name,d,top,footing?.ring));
   if(footing)host.dataset.neishiFoundation='terrain-fitted';
  }
+ if(lampIndices.length){
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(lampPositions,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(lampColors,3));
+  g.setIndex(lampIndices);
+  const lights=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true}));
+  lights.name='臺鐵月台警示燈（位置、色彩及數量示意）';
+  sc.add(lights);
+ }
+ host.dataset.platformLights=JSON.stringify({source:44081,illustrative:true,rows:lampRows});
  host.dataset.stationModels=JSON.stringify(stationModels);
  if(!fangliao?.onPlatform)recordFrontage();
  host.dataset.fangliaoFoundationAudit=JSON.stringify(stationReceipts.find(p=>p.name==='枋寮'&&p.kind==='frontage-foundation'));
@@ -1793,7 +1821,7 @@ try{
  }
  const civicViews=[
   ...stationModels.filter(s=>s.parts.every(p=>p.placed)).map(s=>[
-   'station-'+s.parts[0].id,s.name+'車站',s.parts.some(p=>p.kind==='building')?'站房與月台輪廓，側移及高度示意':'雙月台輪廓，單線軌道、側移及高度示意',s.point,s.parts[0].bottom,Math.max(.58,s.span*1.12)]),
+   'station-'+s.parts[0].id,s.name+'車站',(s.parts.some(p=>p.kind==='building')?'站房與月台輪廓，側移及高度示意':'雙月台輪廓，單線軌道、側移及高度示意')+'，月台警示燈示意',s.point,s.parts[0].bottom,Math.max(.58,s.span*1.12)]),
   ['wetland-east','右岸濕地東側','季節性水域示意，跨水構造待核實',walk?.links.find(l=>l.id===1028558094)&&geo(120.49179,22.44322),0,.94],
   ['pt75-level','屏75平交道','屏東線雙向路口，坡度示意',crossing?.entries[0].point.map((v,j)=>(v+crossing.entries[1].point[j])/2),0,.38],
   ['pt27-village','台27線勝利星村東側','國土測繪中心道路線形，路幅與高度示意，缺口待查',geo(120.4892,22.67863),0,3.2],
