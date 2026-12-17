@@ -1,0 +1,218 @@
+[
+  {
+    "lagMAE": [
+      191.64,
+      188.93,
+      195.97
+    ],
+    "sha": "21b75f7f6dc76e8db6d8c2a29720272bfa01f92e",
+    "utc": "2026-12-16T23:49:49.189Z",
+    "interval": {
+      "n": 11,
+      "mean": 1441.83,
+      "median": 1569.3,
+      "max": 1655.5
+    },
+    "callback": {
+      "n": 11,
+      "mean": 41.96,
+      "median": 36.9,
+      "max": 102.2
+    },
+    "render": {
+      "n": 11,
+      "mean": 38.8,
+      "median": 34,
+      "max": 95.3
+    },
+    "gap": {
+      "n": 11,
+      "mean": 1399.86,
+      "median": 1538.7,
+      "max": 1613.3
+    },
+    "flush": {
+      "n": 12,
+      "mean": 0.03,
+      "median": 0,
+      "max": 0.1
+    },
+    "observedWithin": {
+      "n": 12,
+      "mean": 3942.08,
+      "median": 3950.6,
+      "max": 4726
+    },
+    "statuses": {
+      "available": 12
+    },
+    "query": {
+      "n": 12,
+      "mean": 1566.52,
+      "median": 1561.74,
+      "max": 1628.68
+    }
+  },
+  {
+    "lagMAE": [
+      195.13,
+      114.15,
+      24.75
+    ],
+    "sha": "421623caa0c93f746208163d5a814ff790c0f7bf",
+    "utc": "2026-12-16T23:51:24.706Z",
+    "interval": {
+      "n": 11,
+      "mean": 1774.47,
+      "median": 1706.8,
+      "max": 2126.1
+    },
+    "callback": {
+      "n": 11,
+      "mean": 39.4,
+      "median": 38.6,
+      "max": 66.9
+    },
+    "render": {
+      "n": 11,
+      "mean": 36.48,
+      "median": 35.4,
+      "max": 62.1
+    },
+    "gap": {
+      "n": 11,
+      "mean": 1735.07,
+      "median": 1669.5,
+      "max": 2084
+    },
+    "flush": {
+      "n": 12,
+      "mean": 0.04,
+      "median": 0,
+      "max": 0.2
+    },
+    "observedWithin": {
+      "n": 12,
+      "mean": 5314.83,
+      "median": 5094.2,
+      "max": 6110
+    },
+    "statuses": {
+      "available": 12
+    },
+    "query": {
+      "n": 12,
+      "mean": 1755.46,
+      "median": 1701.57,
+      "max": 2037.05
+    }
+  },
+  {
+    "lagMAE": [
+      320.67,
+      13.67,
+      342.85
+    ],
+    "sha": "421623caa0c93f746208163d5a814ff790c0f7bf",
+    "utc": "2026-12-16T23:53:17.295Z",
+    "interval": {
+      "n": 11,
+      "mean": 1904.62,
+      "median": 1609.9,
+      "max": 3386.6
+    },
+    "callback": {
+      "n": 11,
+      "mean": 48.99,
+      "median": 34.9,
+      "max": 171
+    },
+    "render": {
+      "n": 11,
+      "mean": 44.51,
+      "median": 31.7,
+      "max": 156.5
+    },
+    "gap": {
+      "n": 11,
+      "mean": 1855.63,
+      "median": 1571.5,
+      "max": 3215.6
+    },
+    "flush": {
+      "n": 12,
+      "mean": 0.02,
+      "median": 0,
+      "max": 0.2
+    },
+    "observedWithin": {
+      "n": 12,
+      "mean": 3660.27,
+      "median": 3465.65,
+      "max": 5452
+    },
+    "statuses": {
+      "available": 12
+    },
+    "query": {
+      "n": 12,
+      "mean": 1747.85,
+      "median": 1584.67,
+      "max": 2610.46
+    }
+  },
+  {
+    "lagMAE": [
+      74.14,
+      11.5,
+      67.34
+    ],
+    "sha": "21b75f7f6dc76e8db6d8c2a29720272bfa01f92e",
+    "utc": "2026-12-17T03:44:44.373Z",
+    "interval": {
+      "n": 11,
+      "mean": 1664.34,
+      "median": 1646.9,
+      "max": 1811.6
+    },
+    "callback": {
+      "n": 11,
+      "mean": 42.88,
+      "median": 40.2,
+      "max": 54.9
+    },
+    "render": {
+      "n": 11,
+      "mean": 39.84,
+      "median": 37.8,
+      "max": 50.6
+    },
+    "gap": {
+      "n": 11,
+      "mean": 1621.45,
+      "median": 1606.7,
+      "max": 1775.9
+    },
+    "flush": {
+      "n": 12,
+      "mean": 0.01,
+      "median": 0,
+      "max": 0.1
+    },
+    "observedWithin": {
+      "n": 12,
+      "mean": 3331.27,
+      "median": 3306.45,
+      "max": 3560.9
+    },
+    "statuses": {
+      "available": 12
+    },
+    "query": {
+      "n": 12,
+      "mean": 1653.56,
+      "median": 1634.11,
+      "max": 1791.56
+    }
+  }
+]

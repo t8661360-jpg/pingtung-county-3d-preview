@@ -1,0 +1,853 @@
+{
+  "sha": "21b75f7f6dc76e8db6d8c2a29720272bfa01f92e",
+  "browser": "156.0.8078.79",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "utc": "2026-12-17T03:44:44.373Z",
+  "cost": {
+    "available": true,
+    "diagnosticOnly": true,
+    "capabilities": {
+      "webgl2": true,
+      "gpuTimer": true,
+      "renderer": "WebKit WebGL"
+    },
+    "frames": [
+      {
+        "cpuRenderMs": 50.400000005960464,
+        "batchOnBeforeRenderCpuMs": 7.700000047683716,
+        "threeBatchPrepareCpuMs": 4.900000065565109,
+        "customBatchCullEstimatedCpuMs": 2.7999999821186066,
+        "batchCallbacks": 308,
+        "gpuElapsedMs": 1688.082126,
+        "gpuStatus": "available",
+        "nativeMain": {
+          "calls": 1511,
+          "triangles": 1320390
+        }
+      },
+      {
+        "cpuRenderMs": 34.20000000298023,
+        "batchOnBeforeRenderCpuMs": 5.399999961256981,
+        "threeBatchPrepareCpuMs": 2.7999999821186066,
+        "customBatchCullEstimatedCpuMs": 2.5999999791383743,
+        "batchCallbacks": 308,
+        "gpuElapsedMs": 1626.056829,
+        "gpuStatus": "available",
+        "nativeMain": {
+          "calls": 1511,
+          "triangles": 1320390
+        }
+      },
+      {
+        "cpuRenderMs": 47.1000000089407,
+        "batchOnBeforeRenderCpuMs": 3.6000000834465027,
+        "threeBatchPrepareCpuMs": 2.100000038743019,
+        "customBatchCullEstimatedCpuMs": 1.5000000447034836,
+        "batchCallbacks": 308,
+        "gpuElapsedMs": 1599.079303,
+        "gpuStatus": "available",
+        "nativeMain": {
+          "calls": 1511,
+          "triangles": 1320390
+        }
+      },
+      {
+        "cpuRenderMs": 40.599999994039536,
+        "batchOnBeforeRenderCpuMs": 9.099999979138374,
+        "threeBatchPrepareCpuMs": 7.499999970197678,
+        "customBatchCullEstimatedCpuMs": 1.6000000089406967,
+        "batchCallbacks": 308,
+        "gpuElapsedMs": 1678.653256,
+        "gpuStatus": "available",
+        "nativeMain": {
+          "calls": 1511,
+          "triangles": 1320390
+        }
+      },
+      {
+        "cpuRenderMs": 46,
+        "batchOnBeforeRenderCpuMs": 7.499999985098839,
+        "threeBatchPrepareCpuMs": 5.4000000059604645,
+        "customBatchCullEstimatedCpuMs": 2.0999999791383743,
+        "batchCallbacks": 308,
+        "gpuElapsedMs": 1637.818223,
+        "gpuStatus": "available",
+        "nativeMain": {
+          "calls": 1511,
+          "triangles": 1320390
+        }
+      },
+      {
+        "cpuRenderMs": 37.79999999701977,
+        "batchOnBeforeRenderCpuMs": 4.600000008940697,
+        "threeBatchPrepareCpuMs": 2.399999976158142,
+        "customBatchCullEstimatedCpuMs": 2.2000000327825546,
+        "batchCallbacks": 308,
+        "gpuElapsedMs": 1589.211518,
+        "gpuStatus": "available",
+        "nativeMain": {
+          "calls": 1511,
+          "triangles": 1320390
+        }
+      },
+      {
+        "cpuRenderMs": 29.299999997019768,
+        "batchOnBeforeRenderCpuMs": 5.100000038743019,
+        "threeBatchPrepareCpuMs": 2.9000000208616257,
+        "customBatchCullEstimatedCpuMs": 2.2000000178813934,
+        "batchCallbacks": 308,
+        "gpuElapsedMs": 1630.393559,
+        "gpuStatus": "available",
+        "nativeMain": {
+          "calls": 1511,
+          "triangles": 1320390
+        }
+      },
+      {
+        "cpuRenderMs": 36.400000005960464,
+        "batchOnBeforeRenderCpuMs": 5.399999991059303,
+        "threeBatchPrepareCpuMs": 2.0999999940395355,
+        "customBatchCullEstimatedCpuMs": 3.2999999970197678,
+        "batchCallbacks": 308,
+        "gpuElapsedMs": 1599.574836,
+        "gpuStatus": "available",
+        "nativeMain": {
+          "calls": 1511,
+          "triangles": 1320390
+        }
+      },
+      {
+        "cpuRenderMs": 50.599999994039536,
+        "batchOnBeforeRenderCpuMs": 5.900000035762787,
+        "threeBatchPrepareCpuMs": 3.399999976158142,
+        "customBatchCullEstimatedCpuMs": 2.5000000596046448,
+        "batchCallbacks": 308,
+        "gpuElapsedMs": 1791.560437,
+        "gpuStatus": "available",
+        "nativeMain": {
+          "calls": 1511,
+          "triangles": 1320390
+        }
+      },
+      {
+        "cpuRenderMs": 32.599999994039536,
+        "batchOnBeforeRenderCpuMs": 4.700000017881393,
+        "threeBatchPrepareCpuMs": 3.0999999940395355,
+        "customBatchCullEstimatedCpuMs": 1.600000023841858,
+        "batchCallbacks": 308,
+        "gpuElapsedMs": 1681.568639,
+        "gpuStatus": "available",
+        "nativeMain": {
+          "calls": 1511,
+          "triangles": 1320390
+        }
+      },
+      {
+        "cpuRenderMs": 33.20000000298023,
+        "batchOnBeforeRenderCpuMs": 4.000000044703484,
+        "threeBatchPrepareCpuMs": 2.2000000178813934,
+        "customBatchCullEstimatedCpuMs": 1.8000000268220901,
+        "batchCallbacks": 308,
+        "gpuElapsedMs": 1762.715871,
+        "gpuStatus": "available",
+        "nativeMain": {
+          "calls": 1511,
+          "triangles": 1320390
+        }
+      },
+      {
+        "cpuRenderMs": 83.1000000089407,
+        "batchOnBeforeRenderCpuMs": 23.399999976158142,
+        "threeBatchPrepareCpuMs": 21.899999991059303,
+        "customBatchCullEstimatedCpuMs": 1.4999999850988388,
+        "batchCallbacks": 308,
+        "gpuElapsedMs": 1558.030178,
+        "gpuStatus": "available",
+        "nativeMain": {
+          "calls": 1511,
+          "triangles": 1320390
+        }
+      }
+    ],
+    "note": "CPU spans include profiler overhead and nested batch timers. customBatchCullEstimatedCpuMs is inclusive batch callbacks minus Three preparation, not an independent production timer. GPU elapsed may include idle gaps between submitted commands; unavailable or disjoint queries are not converted to CPU estimates."
+  },
+  "rows": [
+    {
+      "index": 0,
+      "start": 65102.69999998808,
+      "end": 65157.19999998808,
+      "callbackMs": 54.5,
+      "gapMs": null,
+      "flushMs": 0,
+      "status": "signaled",
+      "polls": 193,
+      "observedWithinMs": 3367.7999999970198
+    },
+    {
+      "index": 1,
+      "start": 66773.39999999106,
+      "end": 66809.79999999702,
+      "callbackMs": 36.400000005960464,
+      "gapMs": 1616.2000000029802,
+      "flushMs": 0,
+      "status": "signaled",
+      "polls": 192,
+      "observedWithinMs": 3345
+    },
+    {
+      "index": 2,
+      "start": 68473,
+      "end": 68524.19999998808,
+      "callbackMs": 51.19999998807907,
+      "gapMs": 1663.2000000029802,
+      "flushMs": 0.10000000894069672,
+      "status": "signaled",
+      "polls": 189,
+      "observedWithinMs": 3245
+    },
+    {
+      "index": 3,
+      "start": 70111,
+      "end": 70154.09999999404,
+      "callbackMs": 43.099999994039536,
+      "gapMs": 1586.800000011921,
+      "flushMs": 0,
+      "status": "signaled",
+      "polls": 192,
+      "observedWithinMs": 3294.4000000059605
+    },
+    {
+      "index": 4,
+      "start": 71719.69999998808,
+      "end": 71768.39999999106,
+      "callbackMs": 48.70000000298023,
+      "gapMs": 1565.5999999940395,
+      "flushMs": 0,
+      "status": "signaled",
+      "polls": 194,
+      "observedWithinMs": 3318.5
+    },
+    {
+      "index": 5,
+      "start": 73407.19999998808,
+      "end": 73447.39999999106,
+      "callbackMs": 40.20000000298023,
+      "gapMs": 1638.7999999970198,
+      "flushMs": 0,
+      "status": "signaled",
+      "polls": 191,
+      "observedWithinMs": 3250
+    },
+    {
+      "index": 6,
+      "start": 75054.09999999404,
+      "end": 75086,
+      "callbackMs": 31.900000005960464,
+      "gapMs": 1606.7000000029802,
+      "flushMs": 0,
+      "status": "signaled",
+      "polls": 189,
+      "observedWithinMs": 3209.5
+    },
+    {
+      "index": 7,
+      "start": 76656.59999999404,
+      "end": 76696.39999999106,
+      "callbackMs": 39.79999999701977,
+      "gapMs": 1570.5999999940395,
+      "flushMs": 0,
+      "status": "signaled",
+      "polls": 189,
+      "observedWithinMs": 3246.199999988079
+    },
+    {
+      "index": 8,
+      "start": 78296.89999999106,
+      "end": 78351.79999999702,
+      "callbackMs": 54.900000005960464,
+      "gapMs": 1600.5,
+      "flushMs": 0,
+      "status": "signaled",
+      "polls": 199,
+      "observedWithinMs": 3401.5999999940395
+    },
+    {
+      "index": 9,
+      "start": 79905.89999999106,
+      "end": 79941.59999999404,
+      "callbackMs": 35.70000000298023,
+      "gapMs": 1554.0999999940395,
+      "flushMs": 0,
+      "status": "signaled",
+      "polls": 204,
+      "observedWithinMs": 3560.9000000059605
+    },
+    {
+      "index": 10,
+      "start": 81717.5,
+      "end": 81752.79999999702,
+      "callbackMs": 35.29999999701977,
+      "gapMs": 1775.9000000059605,
+      "flushMs": 0,
+      "status": "signaled",
+      "polls": 201,
+      "observedWithinMs": 3458.2000000029802
+    },
+    {
+      "index": 11,
+      "start": 83410.39999999106,
+      "end": 83500.79999999702,
+      "callbackMs": 90.40000000596046,
+      "gapMs": 1657.5999999940395,
+      "flushMs": 0,
+      "status": "signaled",
+      "polls": 196,
+      "observedWithinMs": 3278.2000000029802
+    }
+  ],
+  "size": [
+    273,
+    590
+  ],
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "camera": "72.95,681.48,340.54",
+  "perf": {
+    "mode": "actual-render-frame-wall-clock",
+    "fps": 0.5905240572940333,
+    "frameMs": 1567.0999999940395,
+    "averageFrameMs": 1693.4111111108903,
+    "p95FrameMs": 2185.5999999940395,
+    "samples": 27,
+    "tier": "LOW_MOBILE",
+    "drawCallTarget": 45,
+    "drawCalls": 1511,
+    "triangles": 1320390,
+    "textures": 863,
+    "geometries": 1090,
+    "overDrawTarget": true,
+    "manual": true,
+    "reason": "qa-manual",
+    "transitions": 1,
+    "adaptation": "dpr-only; actual geometry retained",
+    "viewportDpr": 0.7,
+    "scene": "county",
+    "context": "active"
+  },
+  "profile": {
+    "main": {
+      "Mesh": {
+        "calls": 185,
+        "triangles": 175884
+      },
+      "加祿與內獅山坡": {
+        "calls": 1,
+        "triangles": 3343
+      },
+      "加祿至內獅山腰連續路基": {
+        "calls": 1,
+        "triangles": 0
+      },
+      "枋寮漁港：與外海連續的水面": {
+        "calls": 1,
+        "triangles": 1656
+      },
+      "大鵬灣主地圖：單口潟湖與跨海橋": {
+        "calls": 18,
+        "triangles": 1288
+      },
+      "跨海大橋來源平面輪廓（橋高示意）": {
+        "calls": 1,
+        "triangles": 28
+      },
+      "來源橋面輪廓側緣縮景": {
+        "calls": 1,
+        "triangles": 60
+      },
+      "東港溪下游": {
+        "calls": 1,
+        "triangles": 48
+      },
+      "潟湖未核岸段保留外緣": {
+        "calls": 1,
+        "triangles": 34
+      },
+      "雙港海岸外緣": {
+        "calls": 1,
+        "triangles": 336
+      },
+      "碼頭原位可見水線側壁（非基樁）": {
+        "calls": 2,
+        "triangles": 24
+      },
+      "東港溪外緣": {
+        "calls": 1,
+        "triangles": 98
+      },
+      "大鵬灣來源岸線淺坡（高程示意）": {
+        "calls": 1,
+        "triangles": 352
+      },
+      "雙港防波堤合併網格": {
+        "calls": 1,
+        "triangles": 60
+      },
+      "碼頭來源輪廓": {
+        "calls": 2,
+        "triangles": 8
+      },
+      "進德大橋來源橋面輪廓（高程示意）": {
+        "calls": 1,
+        "triangles": 5
+      },
+      "來源橋面接續合併網格": {
+        "calls": 1,
+        "triangles": 72
+      },
+      "東港大橋來源橋面輪廓（高程示意）": {
+        "calls": 1,
+        "triangles": 20
+      },
+      "進德大橋吊桿合併網格": {
+        "calls": 1,
+        "triangles": 312
+      },
+      "進德大橋紅色鋼構合併網格": {
+        "calls": 1,
+        "triangles": 336
+      },
+      "華僑市場來源建築輪廓（兩層立面色帶縮景）": {
+        "calls": 1,
+        "triangles": 572
+      },
+      "華僑市場雙坡屋頂（美術示意，來源輪廓內）": {
+        "calls": 1,
+        "triangles": 17
+      },
+      "華僑市場山牆（美術示意）": {
+        "calls": 1,
+        "triangles": 20
+      },
+      "枋寮漁港：港池、防波堤與漁船": {
+        "calls": 83,
+        "triangles": 1532
+      },
+      "gaoping-crossing": {
+        "calls": 9,
+        "triangles": 12533
+      },
+      "道路連續表面-shoulder": {
+        "calls": 2,
+        "triangles": 9238
+      },
+      "道路連續表面-asphalt": {
+        "calls": 2,
+        "triangles": 9238
+      },
+      "道路連續表面-edges": {
+        "calls": 2,
+        "triangles": 11132
+      },
+      "道路連續表面-center": {
+        "calls": 2,
+        "triangles": 3118
+      },
+      "道路連續表面-bridgeStructure": {
+        "calls": 1,
+        "triangles": 450
+      },
+      "道路連續表面-bridgeGuards": {
+        "calls": 1,
+        "triangles": 900
+      },
+      "linbian-road-bridge": {
+        "calls": 3,
+        "triangles": 168
+      },
+      "donggang-road-bridge": {
+        "calls": 3,
+        "triangles": 60
+      },
+      "枋山以東南迴線入山口（遊戲縮景）": {
+        "calls": 2,
+        "triangles": 27
+      },
+      "枋山隧道連續內襯（微縮示意）": {
+        "calls": 1,
+        "triangles": 984
+      },
+      "枋山隧道混凝土拱圈（微縮示意）": {
+        "calls": 1,
+        "triangles": 656
+      },
+      "枋山一號隧道｜雙洞口與山體示意": {
+        "calls": 1,
+        "triangles": 3232
+      },
+      "連續固定鐵道-ballast": {
+        "calls": 1,
+        "triangles": 20064
+      },
+      "連續固定鐵道-leftRail": {
+        "calls": 1,
+        "triangles": 16672
+      },
+      "連續固定鐵道-rightRail": {
+        "calls": 1,
+        "triangles": 16672
+      },
+      "連續固定鐵道-deck": {
+        "calls": 1,
+        "triangles": 7808
+      },
+      "連續固定鐵道-leftGuard": {
+        "calls": 1,
+        "triangles": 6608
+      },
+      "連續固定鐵道-rightGuard": {
+        "calls": 1,
+        "triangles": 6608
+      },
+      "青洲灣：乾沙、濕沙與浪花": {
+        "calls": 5,
+        "triangles": 1624
+      },
+      "東港溪高架橋下河景": {
+        "calls": 4,
+        "triangles": 3424
+      },
+      "東港溪彎內礫灘": {
+        "calls": 1,
+        "triangles": 84
+      },
+      "南勢湖溪至海岸": {
+        "calls": 2,
+        "triangles": 17688
+      },
+      "低矮砂礫": {
+        "calls": 1,
+        "triangles": 1460
+      },
+      "枋山溪下游｜淺灘及入海坡面示意": {
+        "calls": 1,
+        "triangles": 4576
+      },
+      "枋山溪台1線橋台示意": {
+        "calls": 1,
+        "triangles": 24
+      },
+      "港口溪連續中下游與上游可辨段": {
+        "calls": 1,
+        "triangles": 7380
+      },
+      "eluanbi-source-tower": {
+        "calls": 17,
+        "triangles": 712
+      },
+      "鵝鑾鼻遊戲示意步道（非實地路線）": {
+        "calls": 1,
+        "triangles": 8
+      },
+      "rail-piers": {
+        "calls": 1,
+        "triangles": 1248
+      },
+      "月台 1（高度及側移示意）": {
+        "calls": 4,
+        "triangles": 48
+      },
+      "崁頂站房（高度及側移示意）": {
+        "calls": 2,
+        "triangles": 24
+      },
+      "窗帶示意": {
+        "calls": 4,
+        "triangles": 136
+      },
+      "第一月台（高度及側移示意）": {
+        "calls": 6,
+        "triangles": 96
+      },
+      "第二月台（高度及側移示意）": {
+        "calls": 6,
+        "triangles": 96
+      },
+      "東側月台（高度及側移示意）": {
+        "calls": 2,
+        "triangles": 24
+      },
+      "西側月台（高度及側移示意）": {
+        "calls": 2,
+        "triangles": 24
+      },
+      "月台 2（高度及側移示意）": {
+        "calls": 2,
+        "triangles": 24
+      },
+      "佳冬車站（高度及側移示意）": {
+        "calls": 2,
+        "triangles": 24
+      },
+      "加祿站房（高度及側移示意）": {
+        "calls": 2,
+        "triangles": 88
+      },
+      "ground-stations": {
+        "calls": 5,
+        "triangles": 224
+      },
+      "枋山車站（高度及側移示意）": {
+        "calls": 2,
+        "triangles": 88
+      },
+      "車站地面支撐與月台原位地基": {
+        "calls": 1,
+        "triangles": 576
+      },
+      "fangliao-station": {
+        "calls": 11,
+        "triangles": 2130
+      },
+      "zhutian-heritage": {
+        "calls": 3,
+        "triangles": 888
+      },
+      "縣圖五節列車": {
+        "calls": 32,
+        "triangles": 1104
+      },
+      "train-body-static-box-batch": {
+        "calls": 24,
+        "triangles": 1644
+      },
+      "source-harbor-buildings": {
+        "calls": 44,
+        "triangles": 2870
+      },
+      "東隆宮黃金牌樓（來源點位、造型示意）": {
+        "calls": 30,
+        "triangles": 504
+      },
+      "dajian-deck": {
+        "calls": 28,
+        "triangles": 362
+      },
+      "county-park": {
+        "calls": 21,
+        "triangles": 360
+      },
+      "nmmba": {
+        "calls": 30,
+        "triangles": 1876
+      },
+      "south-gate": {
+        "calls": 22,
+        "triangles": 750
+      },
+      "fuan": {
+        "calls": 39,
+        "triangles": 2078
+      },
+      "gateway-ligang": {
+        "calls": 11,
+        "triangles": 112
+      },
+      "gateway-gaoping-cable": {
+        "calls": 11,
+        "triangles": 112
+      },
+      "gateway-gaoping-highway": {
+        "calls": 11,
+        "triangles": 112
+      },
+      "gateway-shuangyuan": {
+        "calls": 11,
+        "triangles": 112
+      },
+      "鳥瞰綠帶樹幹": {
+        "calls": 18,
+        "triangles": 9800
+      },
+      "decorative-town": {
+        "calls": 394,
+        "triangles": 168524
+      },
+      "venue-building": {
+        "calls": 201,
+        "triangles": 12548
+      },
+      "原創建物底座貼地補面": {
+        "calls": 1,
+        "triangles": 4242
+      },
+      "屏東市起點附近街景": {
+        "calls": 73,
+        "triangles": 2644
+      },
+      "來源道路平面縮景（橋隧及高程待核）": {
+        "calls": 3,
+        "triangles": 54632
+      },
+      "來源道路貼地側緣（美術示意）": {
+        "calls": 3,
+        "triangles": 48992
+      },
+      "已通過貼地道路之邊線縮景": {
+        "calls": 3,
+        "triangles": 105958
+      },
+      "鵬灣大道六段｜橋下水域 OSM 1273953910": {
+        "calls": 1,
+        "triangles": 38
+      },
+      "映霞橋亭與林邊抽水站": {
+        "calls": 1,
+        "triangles": 1582
+      },
+      "鵬灣大道｜三孔橋及東側橋梁": {
+        "calls": 2,
+        "triangles": 2032
+      },
+      "青洲遊客中心｜OSM 641918269 輪廓，立面與高度示意": {
+        "calls": 3,
+        "triangles": 180
+      },
+      "鵬灣跨海大橋｜雙向引坡與橋面標線（示意）": {
+        "calls": 1,
+        "triangles": 864
+      },
+      "屏75雙橋下無名溪流、九如橋下武洛溪、冷水坑橋下排水路、劉厝橋下殺蛇溪局部、萬年橋下萬年溪局部｜寬度與淺灘示意": {
+        "calls": 1,
+        "triangles": 702
+      },
+      "國3、國10、台88及匝道｜OSM 線形，橋高示意": {
+        "calls": 1,
+        "triangles": 82520
+      },
+      "高架道路示意橋墩": {
+        "calls": 1,
+        "triangles": 24352
+      },
+      "OSM 養殖池來源輪廓縮景（非實測高程）": {
+        "calls": 1,
+        "triangles": 3579
+      },
+      "養殖池來源邊緣": {
+        "calls": 1,
+        "triangles": 0
+      },
+      "landcover-scenery": {
+        "calls": 12,
+        "triangles": 334968
+      },
+      "分類水域示意堤埂": {
+        "calls": 1,
+        "triangles": 7056
+      },
+      "分類水域藍綠水面": {
+        "calls": 1,
+        "triangles": 1764
+      },
+      "分類水域水光": {
+        "calls": 1,
+        "triangles": 3528
+      },
+      "fangliao-overpass": {
+        "calls": 1,
+        "triangles": 48
+      },
+      "northern-stations": {
+        "calls": 11,
+        "triangles": 1334
+      },
+      "linbian-station": {
+        "calls": 4,
+        "triangles": 1234
+      },
+      "林邊溪｜來社溪支流": {
+        "calls": 2,
+        "triangles": 13888
+      },
+      "林邊溪河口與瓦魯斯溪": {
+        "calls": 2,
+        "triangles": 37296
+      },
+      "Sprite": {
+        "calls": 5,
+        "triangles": 10
+      },
+      "東港溪及雙港來源水岸": {
+        "calls": 3,
+        "triangles": 6
+      },
+      "無縫山坡接入隧道": {
+        "calls": 1,
+        "triangles": 18850
+      },
+      "沿岸線砂灘縮景（非實測）": {
+        "calls": 2,
+        "triangles": 440
+      },
+      "南灣沿岸砂灘縮景（非實測潮線）": {
+        "calls": 2,
+        "triangles": 1368
+      },
+      "東港溪流向細紋": {
+        "calls": 2,
+        "triangles": 664
+      },
+      "屏南砂礫岸坡與白浪": {
+        "calls": 2,
+        "triangles": 5488
+      },
+      "佳樂水砂岩層與拍岸白沫": {
+        "calls": 2,
+        "triangles": 2272
+      }
+    },
+    "other": {
+      "枋寮漁港：港池、防波堤與漁船": {
+        "calls": 69,
+        "triangles": 1028
+      },
+      "Mesh": {
+        "calls": 1,
+        "triangles": 27876
+      },
+      "rail-piers": {
+        "calls": 1,
+        "triangles": 1248
+      },
+      "source-harbor-buildings": {
+        "calls": 2,
+        "triangles": 120
+      },
+      "venue-building": {
+        "calls": 16,
+        "triangles": 780
+      },
+      "decorative-town": {
+        "calls": 65,
+        "triangles": 19632
+      },
+      "fangliao-overpass": {
+        "calls": 1,
+        "triangles": 48
+      },
+      "ground-stations": {
+        "calls": 2,
+        "triangles": 192
+      }
+    }
+  },
+  "trunks": {
+    "enabled": true,
+    "groups": 18,
+    "tiles": 82,
+    "instances": 350,
+    "maxError": 0.0000013486991523486091,
+    "saved": 64
+  }
+}
