@@ -7,10 +7,16 @@ With WEBGL_multi_draw removed, `perfPortableBatch=1` built 2 instance sets (35 o
 ## Changes
 - Level 1 (`perfPortableBatch=1`): instancing keyed by byte-identical geometry (any type, indexed or not; FNV hash then full compare) instead of BoxGeometry params. Shadow casters allowed (flags inherited). Vertex-coloured and plain parts never share a set. The y<0 exclusion is removed.
 - Level 2 (`perfPortableBatch=2`): per cell and render state, shape sets of 8 or more are instanced; the rest are baked into one mesh. Positions and normals are transformed in double precision and checked after Float32 storage (2e-6); vertex colour = source vertex colour x linear diffuse. Triangle counts are checked. Culling becomes per cell.
-- `perfPortableCell=N` QA parameter (default 8).
+- `perfPortableCell=N` QA parameter (default 8 at level 1, 16 at level 2).
 - The Pingtung City starting streetscape (`civic-streetscape`) is now enrolled in the static plan. This also lowers the multi-draw path.
 
-## Local measurements (headless Chrome 1280x800 / 390x780, SwiftShader, county start view; sampled, not certified)
+## Round 2 (same day)
+- Enrolled the Victory Village courtyard block (`victory-village`, 24 parts) and each placed V541 landmark model (`v541-landmark`). Each landmark keeps its own group as the batch parent, so LOD labels, picking and measured bounds are unchanged; the animated fountain jets are marked `staticRenderSkip`. The v541 module query was bumped so browsers refetch it.
+- Multi-draw path now 246 main / 215 shadow; level 2 276 main / 295 shadow (1280x800).
+- Deterministic frame vs unbatched: 155 px (multi-draw), 98 px (level 1), 149 px (level 2), isolated edge pixels.
+- Still outside the plan: venue buildings (per-building groups with highlights, ~60), player avatar (animated, ~30), train cars (moving, wheel contact audit, 56).
+
+## Local measurements, round 1 (headless Chrome 1280x800 / 390x780, SwiftShader, county start view; sampled, not certified)
 | path | main | shadow |
 |---|---|---|
 | multi-draw, cce2321 | 340 | 268 |

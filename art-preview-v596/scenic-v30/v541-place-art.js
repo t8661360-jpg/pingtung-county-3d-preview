@@ -59,7 +59,7 @@ function buildModel(kind,g){
    const tail=mesh(new T.SphereGeometry(.17,10,6),x,.24,z-.35*s,'#536a70');tail.scale.set(1.65*s,.19,.68*s);
    for(const k of [-1,1]){const fin=mesh(new T.SphereGeometry(.12,8,6),x+k*.20*s,.24,z,'#536a70');fin.scale.set(1.7*s,.25,.58*s)}
   }
-  for(const x of [-.67,.08,.66]){const jet=mesh(new T.CylinderGeometry(.018,.045,.34,8),x,.30,.77,'#d8f1ef');anim.push(t=>{const h=.15+.17*Math.abs(Math.sin(t*2.8+x*4));jet.scale.y=h/.34;jet.position.y=.17+h/2;});}
+  for(const x of [-.67,.08,.66]){const jet=mesh(new T.CylinderGeometry(.018,.045,.34,8),x,.30,.77,'#d8f1ef');jet.userData.staticRenderSkip=true;anim.push(t=>{const h=.15+.17*Math.abs(Math.sin(t*2.8+x*4));jet.scale.y=h/.34;jet.position.y=.17+h/2;});}
  }else if(kind==='oldgate'){
   const w=1.85,h=.96,rad=.39,s=.39;const shape=new T.Shape();
   shape.moveTo(-w/2,0);shape.lineTo(-rad,0);shape.lineTo(-rad,s);shape.absarc(0,s,rad,Math.PI,0,true);shape.lineTo(rad,0);shape.lineTo(w/2,0);shape.lineTo(w/2,h);shape.lineTo(-w/2,h);shape.closePath();
@@ -80,7 +80,7 @@ function buildModel(kind,g){
 }
 export function mountV541Places(scene,{geo,townAt,landAt,heightAt,clear,clearFixed=clear,reserved,existing,shore,nearWater,reduceMotion}){
  const group=new T.Group();group.name='V541地標與原創迎賓設施';scene.add(group);
- const entries=[],animations=[],footprints=[],foundationBuffer={positions:[],indices:[]},fixedAudit=[];
+ const entries=[],animations=[],footprints=[],staticTargets=[],foundationBuffer={positions:[],indices:[]},fixedAudit=[];
  for(const spec of PLACES){
   const p=placeMiniature(spec,{geo,townAt,landAt,heightAt,clear:(x,z,r)=>(fixedSitePolicy(spec)?clearFixed:clear)(x,z,r)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
   const fixed=fixedSitePolicy(spec),anchor=geo(...spec.at);
@@ -99,7 +99,7 @@ export function mountV541Places(scene,{geo,townAt,landAt,heightAt,clear,clearFix
    for(const plan of plans)appendSkirt(foundationBuffer,plan);
    fixedAudit.push({id:spec.id,anchor,point:p.point,offset:0,placed:true,scale:p.scale,lift,foundationParts:plans.length,foundationSamples:plans.reduce((n,q)=>n+q.samples,0),maxOriginalGap:Math.max(...initial.map(q=>q.maxGap))});
   }
-  animations.push(...modelAnimations);const entry={...spec,...p,y:target.position.y,placed:true,target};entries.push(entry);reserved.push({point:p.point,radius:p.radius});footprints.push({x:p.point[0],z:p.point[1],radius:p.radius});
+  animations.push(...modelAnimations);staticTargets.push(target);const entry={...spec,...p,y:target.position.y,placed:true,target};entries.push(entry);reserved.push({point:p.point,radius:p.radius});footprints.push({x:p.point[0],z:p.point[1],radius:p.radius});
  }
  mountSkirts(group,foundationBuffer,new T.MeshStandardMaterial({color:'#c4b79c',roughness:.96,side:T.DoubleSide}),'真實景點原位地基補面');
  for(const e of existing){if(e.point)entries.push({...e,placed:Boolean(e.target)});}
@@ -108,5 +108,5 @@ export function mountV541Places(scene,{geo,townAt,landAt,heightAt,clear,clearFix
  const coords=segments.flatMap(pair=>pair.map(p=>new T.Vector3(p[0],Math.max(0,heightAt(...p))+.10,p[1])));
  if(coords.length)border.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(coords),new T.LineBasicMaterial({color:0xf0cc76,depthWrite:false})));
  const lod=new LandmarkLODManager(scene,entries,{heightAt});
- return {entries:lod.entries,footprints,fixedAudit,border,segments:segments.length,lod,pick:ray=>lod.pick(ray),update(clock,camera,canvas,activeId){if(!reduceMotion())for(const a of animations)a(clock);lod.update(camera,canvas,activeId);}};
+ return {entries:lod.entries,staticTargets,footprints,fixedAudit,border,segments:segments.length,lod,pick:ray=>lod.pick(ray),update(clock,camera,canvas,activeId){if(!reduceMotion())for(const a of animations)a(clock);lod.update(camera,canvas,activeId);}};
 }

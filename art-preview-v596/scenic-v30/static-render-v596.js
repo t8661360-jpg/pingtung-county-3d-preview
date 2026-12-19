@@ -2,7 +2,7 @@
 // boundary for both colour and shadow passes; never split an existing draw.
 import * as T from './vendor/three/build/three.module.min.js';
 
-const EPS=2e-6,CELL=32,MAX_VERTICES=120000,PORTABLE_CELL=8,PORTABLE_MIN_PARTS=2,PORTABLE_MERGE_INSTANCE_MIN=8;
+const EPS=2e-6,CELL=32,MAX_VERTICES=120000,PORTABLE_CELL=8,PORTABLE_MERGE_CELL=16,PORTABLE_MIN_PARTS=2,PORTABLE_MERGE_INSTANCE_MIN=8;
 const defaults=new T.MeshStandardMaterial();
 const materialKeys=new WeakMap();
 const triangleCount=g=>(g.index?.count??g.attributes.position.count)/3;
@@ -225,7 +225,7 @@ function buildPortableMerge(parts,anchor){
  const mesh=inherit(new T.Mesh(geometry,material),parts[0].mesh);mesh.position.copy(anchor);
  return {mesh,error,normalError,colorError,triangles,uniqueGeometries:0,merged:true};
 }
-export function createStaticRenderPlan(scene,{enabled=false,profile=false,portableFallback=false,portableMerge=false,portableCell=PORTABLE_CELL}={}){
+export function createStaticRenderPlan(scene,{enabled=false,profile=false,portableFallback=false,portableMerge=false,portableCell=portableMerge?PORTABLE_MERGE_CELL:PORTABLE_CELL}={}){
  const scopes=[],labels=new WeakMap(),seen=new Set();let finished=false;
  const receipt={enabled,mode:'source-culled-color-batches-v596',cell:CELL,enrolled:0,eligible:0,batchedParts:0,mergedParts:0,instanceParts:0,removedDrawObjects:0,batches:0,colorBatches:0,batchSizeHistogram:{},unchangedTriangles:0,inputTriangles:0,outputTriangles:0,maxVertexError:0,maxNormalError:0,maxColorError:0,portableFallback,portableMerge,portableCell,portableBatches:0,portableMergedBatches:0,partitionedSets:0,partitionedInstances:0,lodSets:0,retained:0,retainedInstanced:0,uniqueGeometries:0,multiDrawSupported:null,scopes:{}};
  function addRoots(label,roots,parent=scene){

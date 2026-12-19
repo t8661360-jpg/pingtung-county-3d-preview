@@ -41,7 +41,7 @@ import {ELUANBI_REFERENCE,planLighthouseAtAnchor,inspectLighthousePlinth} from '
 import {foundationSkirt,triangleSupportIndex} from './ground-contact-v560.js?v=v562';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v593-chair';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
-import {mountV541Places} from './v541-place-art.js?v=v571';
+import {mountV541Places} from './v541-place-art.js?v=v596-static';
 import {populateLandmarkMenu,fitLandmarkFront} from './LandmarkMenuAndLODSync.js?v=v542';
 import {mountAuditPanel} from './audit-inspector-panel.js?v=v569';
 import {AuditPins3DManager} from './AuditPins3D.js?v=v540';
@@ -452,6 +452,7 @@ try{
    village.point=villagePos;
    const block=villageModel(T,mat,villagePos);
    sc.add(block);
+   staticRender.addRoots('victory-village',[block]);
    // Enclose the complete rendered base, roofs and fences, plus walking space.
    const {min,max}=new T.Box3().setFromObject(block,true);
    villageRoadRadius=Math.hypot(Math.max(max.x-villagePos[0],villagePos[0]-min.x),Math.max(max.z-villagePos[1],villagePos[1]-min.z))+.12;
@@ -1082,6 +1083,8 @@ try{
   existing:[{id:'eluanbi',name:'鵝鑾鼻燈塔',town:'T04',point:towerAnchor,anchor:towerAnchor,offset:0,scale:towerPlacement.scale,placementMode:towerPlacement.mode,reason:towerPlacement.reason,referenceLabel:!modelOnGround,source:ELUANBI_REFERENCE.source,target:towerTarget,yaw:0},{id:'donglong',name:'東港東隆宮黃金牌樓',town:'T03',point:gatePos??gateAnchor,anchor:gateAnchor,offset:gateGround?0:undefined,scale:gatePlacement.scale,placementMode:gateGround?'fixed-source-anchor':'source-reference-only',reason:gatePlacement.reason,referenceLabel:!gateGround,target:gateTarget,yaw:0},{id:'vase-rock',name:'小琉球花瓶岩',town:'T22',point:vase??vaseRef,target:vaseTarget,yaw:.23,offshore:true},{id:'dajian-peak',name:'墾丁大尖山（岩峰參考）',town:'T04',point:geo(120.8065,21.9565),referenceLabel:true,source:'V5.40 QA M-05a'}]});
  host.dataset.v541Places=JSON.stringify(placesV541.entries.map(({id,name,placed,point,anchor,offset,scale,placementMode,reason})=>({id,name,placed,point,anchor,offset,scale,placementMode,reason})));host.dataset.fixedLandmarkAudit=JSON.stringify(placesV541.fixedAudit);
  host.dataset.v541BoundaryEdges=String(placesV541.segments);
+ // Each landmark keeps its own group, so LOD labels, picking and bounds stay unchanged.
+ for(const target of placesV541.staticTargets)staticRender.addRoots('v541-landmark',[target],target);
  host.dataset.landmarkLodAudit=JSON.stringify(placesV541.lod.audit());
  const decorativeGuard=decorativeRoadGuard([...localStreets,...expresswayPaths,...bayRoads,...referencePaths,...hengchunSurfaces,...nationalSelection.paths]);
  const expresswayClear=makeRouteClearance([...expresswayPaths,...localStreets]);
