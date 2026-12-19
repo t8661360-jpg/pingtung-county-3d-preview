@@ -174,7 +174,7 @@ const session=createCountySession(new URLSearchParams(location.search).get('mode
 const perfParams=new URLSearchParams(location.search);
 try{
  const sc=new T.Scene();sc.background=new T.Color('#c0dcd7');sc.fog=new T.FogExp2('#c0dcd7',.00115);
- const staticRender=createStaticRenderPlan(sc,{enabled:perfParams.get('perfOptimize')!=='0',profile:perfParams.get('perfProfile')==='1'});
+ const staticRender=createStaticRenderPlan(sc,{enabled:perfParams.get('perfOptimize')!=='0',profile:perfParams.get('perfProfile')==='1',portableFallback:perfParams.get('perfPortableBatch')==='1'});
  const r=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});
  staticRender.attach(r);
  const instanceCull=createStaticInstanceCullPlan(sc,{enabled:perfParams.get('perfInstanceCull')!=='0',diagnostics:perfParams.get('perfProfile')==='1'});

@@ -129,9 +129,49 @@ function buildBatch(parts,anchor){
  return {mesh:batch,error,normalError,colorError,triangles,uniqueGeometries:[...geometries.values()].reduce((n,m)=>n+m.size,0)};
 }
 
-export function createStaticRenderPlan(scene,{enabled=false,profile=false}={}){
+// Optional portable fallback: only exact, opaque repeated box meshes, without
+// vertex colours or cast shadows. In each small spatial cell retain original
+// positions, linear diffuse colours and materials. No geometry/LOD edits.
+function portableBoxKey(mesh){
+ const g=mesh.geometry,p=g.parameters;
+ if(g.type!=='BoxGeometry'||!p||mesh.castShadow||mesh.material.vertexColors||g.attributes.color||!g.index)return null;
+ const k=[p.width,p.height,p.depth,p.widthSegments,p.heightSegments,p.depthSegments];
+ return k.every(Number.isFinite)?k.join(','):null;
+}
+function sameBox(a,b){
+ const same=(x,y)=>x.constructor===y.constructor&&x.length===y.length&&x.every((v,i)=>Object.is(v,y[i]));
+ const keys=Object.keys(a.attributes);
+ return keys.length===Object.keys(b.attributes).length&&same(a.index.array,b.index.array)&&keys.every(k=>b.attributes[k]&&a.attributes[k].itemSize===b.attributes[k].itemSize&&same(a.attributes[k].array,b.attributes[k].array));
+}
+function buildPortableBoxes(parts,anchor){
+ const first=parts[0].mesh;
+ if(parts.length<3||parts.some(p=>!sameBox(first.geometry,p.mesh.geometry)))return null;
+ const material=first.material.clone();material.color.setRGB(1,1,1);
+ const batch=inherit(new T.InstancedMesh(first.geometry,material,parts.length),first);
+ batch.position.copy(anchor);
+ const decoded=new T.Matrix4(),readColor=new T.Color(),v=new T.Vector3(),w=new T.Vector3(),n=new T.Vector3(),rn=new T.Vector3();
+ if(!first.geometry.boundingBox)first.geometry.computeBoundingBox();
+ const {min,max}=first.geometry.boundingBox;
+ let error=0,normalError=0,colorError=0;
+ for(const [i,{mesh,local}] of parts.entries()){
+  const matrix=local.clone();matrix.setPosition(new T.Vector3().setFromMatrixPosition(local).sub(anchor));
+  batch.setMatrixAt(i,matrix);batch.setColorAt(i,mesh.material.color);batch.getMatrixAt(i,decoded);batch.getColorAt(i,readColor);
+  colorError=Math.max(colorError,...['r','g','b'].map(k=>Math.abs(mesh.material.color[k]-readColor[k])));
+  for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z]){
+   v.set(x,y,z).applyMatrix4(local);w.set(x,y,z).applyMatrix4(decoded).add(anchor);error=Math.max(error,v.distanceTo(w));
+  }
+  const a=new T.Matrix3().getNormalMatrix(matrix),b=new T.Matrix3().getNormalMatrix(decoded);
+  for(let j=0;j<mesh.geometry.attributes.normal.count;j++){
+   n.fromBufferAttribute(mesh.geometry.attributes.normal,j);rn.copy(n).applyNormalMatrix(b);normalError=Math.max(normalError,n.applyNormalMatrix(a).distanceTo(rn));
+  }
+ }
+ if(!Number.isFinite(error+normalError+colorError)||Math.max(error,normalError,colorError)>EPS){batch.dispose();material.dispose();return null;}
+ batch.instanceMatrix.needsUpdate=true;batch.instanceColor.needsUpdate=true;batch.computeBoundingSphere();
+ return {mesh:batch,error,normalError,colorError,triangles:parts.length*triangleCount(first.geometry),uniqueGeometries:1};
+}
+export function createStaticRenderPlan(scene,{enabled=false,profile=false,portableFallback=false}={}){
  const scopes=[],labels=new WeakMap(),seen=new Set();let finished=false;
- const receipt={enabled,mode:'source-culled-color-batches-v596',cell:CELL,enrolled:0,eligible:0,batchedParts:0,mergedParts:0,instanceParts:0,removedDrawObjects:0,batches:0,colorBatches:0,batchSizeHistogram:{},unchangedTriangles:0,inputTriangles:0,outputTriangles:0,maxVertexError:0,maxNormalError:0,maxColorError:0,partitionedSets:0,partitionedInstances:0,lodSets:0,retained:0,retainedInstanced:0,uniqueGeometries:0,multiDrawSupported:null,scopes:{}};
+ const receipt={enabled,mode:'source-culled-color-batches-v596',cell:CELL,enrolled:0,eligible:0,batchedParts:0,mergedParts:0,instanceParts:0,removedDrawObjects:0,batches:0,colorBatches:0,batchSizeHistogram:{},unchangedTriangles:0,inputTriangles:0,outputTriangles:0,maxVertexError:0,maxNormalError:0,maxColorError:0,portableFallback,portableBatches:0,partitionedSets:0,partitionedInstances:0,lodSets:0,retained:0,retainedInstanced:0,uniqueGeometries:0,multiDrawSupported:null,scopes:{}};
  function addRoots(label,roots,parent=scene){
   if(finished)throw Error('static enrollment already finalized');
   scopes.push({label,roots:[...roots],parent});for(const root of roots)root.traverse(o=>labels.set(o,label));
@@ -143,7 +183,8 @@ export function createStaticRenderPlan(scene,{enabled=false,profile=false}={}){
   // is absent. Keep the original objects instead of paying texture/culling
   // overhead with no draw-call reduction on those browsers. A null capability
   // is reserved for geometry-only tests; the player attaches its renderer first.
-  if(receipt.multiDrawSupported===false){receipt.enabled=false;receipt.skipReason='webgl-multi-draw-unavailable';return receipt;}
+  const portable=receipt.multiDrawSupported===false&&portableFallback;
+  if(receipt.multiDrawSupported===false&&!portable){receipt.enabled=false;receipt.skipReason='webgl-multi-draw-unavailable';return receipt;}
   for(const {label,roots,parent} of scopes){
    const groups=new Map();parent.updateWorldMatrix(true,false);const inv=parent.matrixWorld.clone().invert();
    const stat=receipt.scopes[label]??(receipt.scopes[label]={eligible:0,removed:0,batches:0});
@@ -158,19 +199,20 @@ export function createStaticRenderPlan(scene,{enabled=false,profile=false}={}){
     if(p!==parent||unsupportedOrder){receipt.retained++;return;}
     const local=inv.clone().multiply(m.matrixWorld),position=new T.Vector3().setFromMatrixPosition(local);
     if(!local.elements.every(Number.isFinite)||!trs(local)){receipt.retained++;return;}
-    const x=Math.floor(position.x/CELL),z=Math.floor(position.z/CELL),key=state(m)+'|'+x+','+z;
-    if(!groups.has(key))groups.set(key,{parts:[],anchor:new T.Vector3((x+.5)*CELL,0,(z+.5)*CELL)});
+    const boxKey=portable?portableBoxKey(m):'';if(portable){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();if(!boxKey||m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld).min.y<0){receipt.retained++;return;}}
+    const cell=portable?8:CELL,x=Math.floor(position.x/cell),z=Math.floor(position.z/cell),key=state(m)+'|'+x+','+z+'|'+boxKey;
+    if(!groups.has(key))groups.set(key,{parts:[],anchor:new T.Vector3((x+.5)*cell,0,(z+.5)*cell)});
     groups.get(key).parts.push({mesh:m,local});receipt.eligible++;stat.eligible++;
    });}
    const install=(parts,anchor)=>{
     if(parts.length<2){receipt.retained+=parts.length;return;}
-    const data=buildBatch(parts,anchor);
+    const data=portable?buildPortableBoxes(parts,anchor):buildBatch(parts,anchor);
     if(!data){receipt.retained+=parts.length;return;}
     const sum=parts.reduce((n,p)=>n+triangleCount(p.mesh.geometry),0);
     if(data.triangles!==sum){data.mesh.dispose();data.mesh.material.dispose();receipt.retained+=parts.length;return;}
     const batch=data.mesh;batch.name='static batch '+label;parent.add(batch);batch.updateWorldMatrix(true,false);labels.set(batch,label);
     for(const p of parts)p.mesh.removeFromParent();
-    receipt.batchedParts+=parts.length;receipt.removedDrawObjects+=parts.length-1;receipt.batches++;receipt.colorBatches++;receipt.uniqueGeometries+=data.uniqueGeometries;
+    receipt.batchedParts+=parts.length;receipt.removedDrawObjects+=parts.length-1;receipt.batches++;receipt.colorBatches++;if(portable){receipt.portableBatches++;receipt.instanceParts+=parts.length;}receipt.uniqueGeometries+=data.uniqueGeometries;
     receipt.batchSizeHistogram[parts.length]=(receipt.batchSizeHistogram[parts.length]??0)+1;
     receipt.unchangedTriangles+=sum;receipt.inputTriangles+=sum;receipt.outputTriangles+=data.triangles;
     receipt.maxVertexError=Math.max(receipt.maxVertexError,data.error);receipt.maxNormalError=Math.max(receipt.maxNormalError,data.normalError);receipt.maxColorError=Math.max(receipt.maxColorError,data.colorError);
