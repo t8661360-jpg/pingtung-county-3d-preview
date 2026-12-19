@@ -58,9 +58,28 @@ export function plantRailSection(scene,route,profile,mayPlacePier){
  const railTop=triangleSupportIndex(railTriangles,1);
  return {width:continuous.width,ties:ties.length,pierCandidates,railTop,railTriangleCount:railTriangles.length,railEnvelope:railFootprintIndex(nodes),deck:continuous.deck};
 }
+// Art only: the miniature viaduct is far taller than the cartographic track is
+// wide, so a straight shaft reads as a needle. Each shaft keeps its checked
+// position, top and heading, and flares toward the ground like a pylon; the
+// foot is buried slightly so the wider base never floats on a slope.
+function taperedShafts(shafts,material){
+ if(!shafts.length)return null;
+ const pos=[];
+ for(const {at:[x,y,z],scale:[w,h,d],yaw} of shafts){
+  const c=Math.cos(yaw),s=Math.sin(yaw),y1=y+h/2,y0=y-h/2-.04,H=y1-y0;
+  const tu=w*.72,tv=d*.5,bu=tu+H*.058,bv=tv+H*.02;
+  const P=(u,v,yy)=>[x+u*c+v*s,yy,z-u*s+v*c];
+  const ring=(u,v,yy)=>[P(-u,-v,yy),P(u,-v,yy),P(u,v,yy),P(-u,v,yy)];
+  const b=ring(bu,bv,y0),t=ring(tu,tv,y1);
+  for(let i=0;i<4;i++){const j=(i+1)%4;pos.push(...b[i],...t[j],...b[j],...b[i],...t[i],...t[j]);}
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+ const mesh=new T.Mesh(g,material);material.side=T.DoubleSide;mesh.castShadow=true;mesh.receiveShadow=true;return mesh;
+}
 export function mountRailPierSupports(scene,candidates,supportAt){
- const pieces=[],entries=[];for(const p of candidates){const r=pierPlan(p,supportAt);const {shaft,cap,...evidence}=r;entries.push({at:p.at,point:[p.x,p.z],linbian:p.linbian,...evidence});if(shaft&&cap)pieces.push(shaft,cap);}
+ const pieces=[],shafts=[],entries=[];for(const p of candidates){const r=pierPlan(p,supportAt);const {shaft,cap,...evidence}=r;entries.push({at:p.at,point:[p.x,p.z],linbian:p.linbian,...evidence});if(shaft&&cap){pieces.push(cap);shafts.push(shaft);}}
  const mesh=batched(scene,pieces,std('#aaa692'));if(mesh)mesh.name='鐵路既有橋墩位置貼地支撐（高程示意）';
+ const pylons=taperedShafts(shafts,std('#aaa692'));if(pylons){pylons.name='鐵路橋墩錐形墩身（造型示意，位置同上）';scene.add(pylons);}
  const installed=entries.filter(e=>e.status!=='unresolved');return {mode:'existing-pier-anchor-natural-ground-or-visible-waterline',checked:entries.length,installed:installed.length,ground:installed.filter(e=>e.status==='ground-fitted').length,waterline:installed.filter(e=>e.status==='waterline-illustration').length,unresolved:entries.length-installed.length,linbianPiers:installed.filter(e=>e.linbian).length,otherPiers:installed.filter(e=>!e.linbian).length,entries,coveragePending:['actual pier locations and engineering foundations','river bed/bathymetry','bridge structural verification and other road bridges']};
 }
 export function addLinbianStation(scene,profile){

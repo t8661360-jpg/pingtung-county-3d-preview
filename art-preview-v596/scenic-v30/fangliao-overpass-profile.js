@@ -1,6 +1,8 @@
-// Game-scale clearance: locomotive geometry reaches about 2.35 above the track datum.
-export const OVERPASS_DECK_RISE=2.74;
-export const OVERPASS_RAMP=4.85;
+// Game-scale clearance. The county train is drawn at the cartographic rail
+// scale (0.10), so its roof reaches about 0.24 above the track datum; the
+// former 2.74 rise dated from the full-size locomotive and towered over town.
+export const OVERPASS_DECK_RISE=.62;
+export const OVERPASS_RAMP=2.6;
 export function makeFangliaoOverpass(span,road=span) {
  const a=span[0],b=span.at(-1),x=b[0]-a[0],z=b[1]-a[1],length=Math.hypot(x,z);
  const u=[x/length,z/length],n=[-u[1],u[0]];

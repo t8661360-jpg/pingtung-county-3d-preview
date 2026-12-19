@@ -19,7 +19,7 @@ import {deckClearance,bayContactPaths} from './underpass-v596.js';
 import {streetContacts} from './ramp-contact-v596.js';
 import {deckTie,bridgeBands,bayContactHeight} from './bay-deck-ties-v596.js';
 import {expressways,junctionStreets,elevatedPlan} from './expressway-model-v596.js';
-import {mountExpressways,addJunctionMenu} from './expressway-art-v596.js';
+import {mountExpressways,addJunctionMenu} from './expressway-art-v596.js?v=v596-pier';
 import {bayApproachGuard,visitorLL,visitorPlan} from './bay-approach-v596.js';
 import {addVisitorCenter} from './bay-visitor-art-v596.js';
 import {bayRoadPaths,mountComparison} from './county-comparison-v596.js';
@@ -81,8 +81,8 @@ import {makeFangshanRelief} from './fangshan-relief-model.js?v=20261205-fangshan
 import {mountRidgeForest} from './ridge-forest-pilot.js?v=v574';
 import {mountLandscapeMosaic} from './county-landscape-mosaic.js?v=art-v4';
 import {pilotSurface} from './mainland-ridge-pilot.js?v=v536';
-import {makeFangliaoOverpass} from './fangliao-overpass-profile.js';
-import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=v537';
+import {makeFangliaoOverpass} from './fangliao-overpass-profile.js?v=v596-rise';
+import {mountFangliaoOverpass} from './fangliao-overpass-art.js?v=v596-rise';
 import {FANG_LIAO_STATION,fangliaoFrontage} from './fangliao-station-layout.js';
 import {addFangliaoStation} from './fangliao-station-art.js?v=v578';
 import {fangliaoFoundationSpec} from './fangliao-foundation-v578.js?v=v578';
@@ -102,7 +102,7 @@ import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=20261204-
 import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v565';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
-import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v566';
+import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-pylon';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v596-cover';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {continuousRoadRibbon,renderRoadLine} from './road-ribbon-topology.js?v=v537';
 import {ribbonWidthAudit} from './unified-transport-scale.js?v=v537';
-import {overpassShellSection} from './fangliao-overpass-profile.js?v=v526';
+import {overpassShellSection} from './fangliao-overpass-profile.js?v=v596-rise';
 import {patchWaterRipple} from './water-ripple-v592.js?v=v592';
 import {patchCoverSurfaceDetail} from './cover-surface-detail-v596.js?v=v596';
 

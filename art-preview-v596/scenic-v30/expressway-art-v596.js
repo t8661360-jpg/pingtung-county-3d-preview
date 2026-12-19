@@ -113,7 +113,8 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
  const transform=new T.Object3D();
  piers.forEach(({x,z,base,top,radius},i)=>{
   transform.position.set(x,(base+top)/2,z);
-  transform.scale.set(radius,top-base,radius);
+  // Drawn thicker than the clearance radius so columns do not read as needles (art only).
+  transform.scale.set(radius*1.7,top-base,radius*1.7);
   transform.updateMatrix();pillars.setMatrixAt(i,transform.matrix);
  });
  pillars.name='高架道路示意橋墩';scene.add(pillars);
