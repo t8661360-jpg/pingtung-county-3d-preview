@@ -19,11 +19,11 @@ import {deckClearance,bayContactPaths} from './underpass-v596.js';
 import {streetContacts} from './ramp-contact-v596.js';
 import {deckTie,bridgeBands,bayContactHeight} from './bay-deck-ties-v596.js';
 import {expressways,junctionStreets,elevatedPlan} from './expressway-model-v596.js';
-import {mountExpressways,addJunctionMenu} from './expressway-art-v596.js?v=v596-pier';
+import {mountExpressways,addJunctionMenu} from './expressway-art-v596.js?v=v596-link';
 import {bayApproachGuard,visitorLL,visitorPlan} from './bay-approach-v596.js';
 import {addVisitorCenter} from './bay-visitor-art-v596.js';
 import {bayRoadPaths,mountComparison} from './county-comparison-v596.js';
-import {mountCoastalWaterArt} from './v549-coastal-water-art.js?v=v551';
+import {mountCoastalWaterArt} from './v549-coastal-water-art.js?v=v596-pond';
 import {mountTransportOverview} from './v548-transport-overview.js?v=v567';
 import {NATIONAL3_EDGES,NATIONAL3_RECEIPT} from './national3-source-v552.js?v=v552';
 import {viewportPixelRatio,cameraNear} from './v548-map-visibility-model.js?v=v548';
@@ -59,7 +59,7 @@ import {makeRouteClearance} from './route-clearance-index.js?v=v531';
 import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v596-cover';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
-import {mountSourceRoads} from './source-road-v530-art.js?v=v594';
+import {mountSourceRoads} from './source-road-v530-art.js?v=v596-bridge';
 import {sourceBuildingRoadClearance,roadGapLedger as geographicRoadGapLedger} from './road-clearance-ledger-v594.js?v=v594';
 import {roadGapLedger} from './continuity-v563.js?v=v563';
 import {selectNationalSurfacePaths,summarizeNationalGround} from './national3-ground-v553.js?v=v556';
@@ -90,7 +90,7 @@ import {QINGZHOU_MAIN,qingzhouShore} from './qingzhou-main-beach-layout.js';
 import {mountQingzhouMainBeach} from './qingzhou-main-beach.js';
 import {southFoothillSurface} from './south-foothill-surface.js?v=20261205-fangshan-shared-ridge';
 import {LEGACY_PLATFORM_NAMES,stationPlatformLayout} from './county-station-clearance.js';
-import {addClearStation} from './county-station-clearance-art.js?v=20261205-station-foundation';
+import {addClearStation,addStationTag} from './county-station-clearance-art.js?v=v596-tag';
 import {fitCountyPlatform} from './county-platform-foundation.js';
 import {stationPad,planStationPad} from './station-support-v565.js?v=v566';
 import {inRing,segmentRingDistance,exactCellCover,footprintConflict,routeFootprintIndex,ringDistance,pointRingDistance} from './footprint-support-v566.js?v=v566';
@@ -739,10 +739,14 @@ try{
      const mesh=new T.Mesh(new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false}),new T.MeshStandardMaterial({color,roughness:.86}));
      mesh.rotation.x=-Math.PI/2;mesh.position.y=y;mesh.name=part.name+'（高度及側移示意）';sc.add(mesh);
     }
-    layer(bottom,top-bottom,kind==='building'?'#ddcfa9':'#b4a083');
-    if(kind==='building')civicWindows(sc,ring,bottom,top-bottom,1);
-    layer(top,.003,kind==='building'?'#598486':'#ebd8a6');
+    // Visual height only: source outlines at map scale are a few pixels wide, so
+    // the drawn body is taller than the checked pad (pad evidence is unchanged).
+    const body=kind==='building'?.16:.035;
+    layer(bottom,body,kind==='building'?'#ddcfa9':'#b4a083');
+    if(kind==='building')civicWindows(sc,ring,bottom,body,1);
+    layer(bottom+body,kind==='building'?.022:.004,kind==='building'?'#598486':'#ebd8a6');
    }
+   if(receipts.some(r=>r.placed))addStationTag(sc,d.name,d.position,Math.max(0,stationGround(...d.position)));
    if(d.name==='枋山')host.dataset.fangshanModels=JSON.stringify(receipts);
    else stationModels.push({name:d.name,parts:receipts,point:d.position,span:2*d.radius,normal:d.normal});
    continue;
@@ -1400,11 +1404,34 @@ try{
  host.dataset.crossingWater=JSON.stringify(crossingReceipts);
  const ringLink=streetStats.find(s=>s.name===junction?.path.name);
  host.dataset.bayJunction=JSON.stringify(junction?{...junction.receipt,shown:ringLink.shownLength,pending:ringLink.pendingLength}:null);
- host.dataset.junctionStreets=JSON.stringify(streetStats.map(({name,shown,sourceLength,shownLength,pendingLength})=>({name,shown,sourceLength,shownLength,pendingLength})));
+ host.dataset.junctionStreets=JSON.stringify(streetStats.map(({name,shown,sourceLength,shownLength,pendingLength,bridgedGaps,bridgedLength})=>({name,shown,sourceLength,shownLength,pendingLength,bridgedGaps,bridgedLength})));
  const streetClear=makeRouteClearance(localStreets);
+ // Art continuity: a source street whose end stops short of the network (for
+ // example beside an interchange) is led by a short low slab to the nearest
+ // other drawn road. Source geometry and ledgers are unchanged; links are listed.
+ {
+  const all=[...localStreets,...bayRoads,...referencePaths,...hengchunSurfaces,...expresswayPaths,...roads];
+  const nearest=(p,skip)=>{let best=null;for(const w of all){if(w===skip)continue;const line=w.points;for(let k=1;k<line.length;k++){const a=line[k-1],b=line[k],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l)):0,q=[a[0]+dx*t,a[1]+dz*t],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!best||d<best.distance)best={point:q,distance:d,way:w};}}return best;};
+  const pos=[],links=[];
+  for(const w of localStreets)for(const end of [w.points[0],w.points.at(-1)]){
+   const hit=nearest(end,w);if(!hit||hit.distance<.06||hit.distance>1.8||hit.way.route&&hit.way.route!=='ramp'&&expresswayPaths.includes(hit.way))continue;
+   const ya=heightAt(...end),yb=heightAt(...hit.point);if(!Number.isFinite(ya)||!Number.isFinite(yb))continue;
+   const dx=(hit.point[0]-end[0])/hit.distance,dz=(hit.point[1]-end[1])/hit.distance,hw=(w.halfWidth??.016)*1.1,n=Math.max(1,Math.ceil(hit.distance/.08));
+   for(let k=0;k<n;k++){
+    const t0=k/n,t1=(k+1)/n,P=t=>[end[0]+(hit.point[0]-end[0])*t,end[1]+(hit.point[1]-end[1])*t],a=P(t0),b=P(t1),ha=Math.max(0,heightAt(...a))+.05,hb=Math.max(0,heightAt(...b))+.05;
+    const A=s=>[a[0]-dz*hw*s,ha,a[1]+dx*hw*s],B=s=>[b[0]-dz*hw*s,hb,b[1]+dx*hw*s];
+    pos.push(...A(-1),...B(-1),...A(1),...A(1),...B(-1),...B(1));
+   }
+   links.push({street:w.name,length:+hit.distance.toFixed(3)});
+  }
+  if(pos.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:'#817f70',roughness:.96,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));m.name='地方道路斷頭銜接（美術示意，非來源線形）';m.receiveShadow=true;sc.add(m);}
+  host.dataset.streetEndLinks=JSON.stringify(links);
+ }
+ const drawnRoadLines=[...localStreets,...bayRoads,...referencePaths,...hengchunSurfaces,...roads].map(w=>w.points);
+ const nearestDrawnRoad=p=>{let best=null;for(const line of drawnRoadLines)for(let k=1;k<line.length;k++){const a=line[k-1],b=line[k],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l)):0,q=[a[0]+dx*t,a[1]+dz*t],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!best||d<best.distance)best={point:q,distance:d};}return best;};
  host.dataset.expressways=JSON.stringify(mountExpressways(sc,expresswayPaths,heightAt,(x,z,r)=>
   allDecks.every(d=>d.rows.every(row=>Math.hypot(row[1][0]-x,row[1][2]-z)>r+.024))&&
-  streetClear([x,z],r)&&sourceClear(x,z,r)&&provincialClear([x,z],r)&&bayClear([x,z],r)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors),streetContacts([...localStreets,...bayContacts],[...streetPlans,...roadPlans.filter(p=>bayContacts.some(b=>b.name===p.name))]),deckPlan));
+  streetClear([x,z],r)&&sourceClear(x,z,r)&&provincialClear([x,z],r)&&bayClear([x,z],r)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors),streetContacts([...localStreets,...bayContacts],[...streetPlans,...roadPlans.filter(p=>bayContacts.some(b=>b.name===p.name))]),deckPlan,nearestDrawnRoad));
  host.dataset.sourceBuildingRoadClearance=JSON.stringify(buildingRoadClearance.audit());host.dataset.sourceRoadGapLedger=JSON.stringify(geographicRoadGapLedger(roadPlans,geo));
  host.dataset.sourceRoadSurfaceDetail=JSON.stringify({mode:'source-strip-midpoint-drape-and-clearance-ledger',routes:[...sourceRoadStats,...nationalGround,...bayStats].map(({name,shown,pendingLength,drape,obstructions,turnSupport})=>({name,shown,pendingLength,drape,obstructions,turnSupport}))});
  const coverRoadPaths=[...protection,...localStreets,...expresswayPaths,...acceptedNational,...bayRoads,...[...referencePaths,...hengchunSurfaces].map(p=>({points:p.points,halfWidth:.14,buffer:.14}))];

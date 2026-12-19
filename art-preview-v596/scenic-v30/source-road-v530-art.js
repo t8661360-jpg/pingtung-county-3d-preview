@@ -2,6 +2,24 @@ import * as T from 'three';
 import {planSourceRoad,sourceRoadJoins} from './source-road-v530.js?v=v594';
 import {drapeRoadJoin} from './road-turn-v573.js?v=v573';
 import {drapeRoadSpan,clearanceReason} from './surface-detail-v565.js?v=v565b';
+// Art continuity (V5.96 visual pass). A road that passes the support checks on
+// both sides of a short rejected run used to stop and restart, which reads as
+// a broken road or a half-built bridge. Such runs are drawn as a plain low
+// slab between the two accepted ends; short rejected tails are completed the
+// same way. Checks, ledgers and accepted segments are unchanged, and the
+// bridged length is reported separately. Long or isolated runs stay hidden.
+const GAP_MAX=6,TAIL_MAX=.7;
+const pointKey=p=>p[0].toFixed(6)+','+p[1].toFixed(6);
+function bridgedRuns(result){
+ const starts=new Set(result.segments.map(s=>pointKey(s.p))),ends=new Set(result.segments.map(s=>pointKey(s.q)));
+ const runs=[];let run=null;
+ for(const s of result.unresolved){
+  if(!(Math.hypot(s.q[0]-s.p[0],s.q[1]-s.p[1])>1e-9))continue;
+  if(run&&pointKey(run.at(-1).q)===pointKey(s.p))run.push(s);else runs.push(run=[s]);
+ }
+ return runs.map(pieces=>({pieces,length:pieces.reduce((n,s)=>n+Math.hypot(s.q[0]-s.p[0],s.q[1]-s.p[1]),0),from:ends.has(pointKey(pieces[0].p)),to:starts.has(pointKey(pieces.at(-1).q))}))
+  .filter(r=>(r.from&&r.to&&r.length<=GAP_MAX)||((r.from||r.to)&&r.length<=TAIL_MAX));
+}
 export function mountSourceRoads(scene,paths,defaults){
  const vertices=[],indices=[],paint=[],paintIndices=[],edge=[],edgeIndices=[],stats=[];
  const addFaces=(dest,ix,faces)=>{for(const face of faces){const o=dest.length/3;dest.push(...face.flat());ix.push(o,o+1,o+2);}};
@@ -57,12 +75,30 @@ export function mountSourceRoads(scene,paths,defaults){
    }else addFaces(edge,edgeIndices,patch.skirts);
    draped++;topFaces+=patch.triangles.length;paintFaces+=patch.markings.length;edgeFaces+=(bridge||s.bridge)?patch.triangles.length+8:patch.skirts.length;maxMidpointAdjustment=Math.max(maxMidpointAdjustment,patch.maxMidpointAdjustment);
   }
+  let bridgedGaps=0,bridgedLength=0;const bridged=[];
+  if(opts.bridgeGaps!==false&&result.segments.length)for(const run of bridgedRuns(result)){
+   const first=run.pieces[0].p,last=run.pieces.at(-1).q,top=q=>pavement(...q)+.052;
+   let y0=run.from?top(first):NaN,y1=run.to?top(last):NaN;
+   if(!Number.isFinite(y0))y0=y1;if(!Number.isFinite(y1))y1=y0;if(!Number.isFinite(y0))continue;
+   let travelled=0;
+   const level=(q,d)=>{const g=opts.heightAt(...q),y=y0+(y1-y0)*(d/run.length);return Number.isFinite(g)?Math.max(y,g+.052):y;};
+   for(const piece of run.pieces){
+    const dx=piece.q[0]-piece.p[0],dz=piece.q[1]-piece.p[1],len=Math.hypot(dx,dz),nx=-dz/len*halfWidth,nz=dx/len*halfWidth;
+    const ya=level(piece.p,travelled),yb=level(piece.q,travelled+=len);
+    const a=[[piece.p[0]+nx,ya,piece.p[1]+nz],[piece.p[0]-nx,ya,piece.p[1]-nz]],b=[[piece.q[0]+nx,yb,piece.q[1]+nz],[piece.q[0]-nx,yb,piece.q[1]-nz]];
+    addFaces(vertices,indices,[[a[0],b[0],a[1]],[b[0],b[1],a[1]]]);
+    const low=([x,y,z])=>[x,y-.014,z];
+    addFaces(edge,edgeIndices,[[low(a[0]),low(a[1]),low(b[0])],[low(b[0]),low(a[1]),low(b[1])]]);
+    for(const j of [0,1])addFaces(edge,edgeIndices,[[a[j],low(a[j]),b[j]],[b[j],low(a[j]),low(b[j])]]);
+   }
+   bridgedGaps++;bridgedLength+=run.length;bridged.push([+first[0].toFixed(2),+first[1].toFixed(2),+run.length.toFixed(2)]);
+  }
   const join=sourceRoadJoins(result.segments,opts.clear,opts.clearPolygon);
   let fittedJoins=0,joinFaces=0,joinPaintFaces=0,unknownJoins=0,maxJoinMidpointAdjustment=0;
   for(const face of join.joins){const patch=drapeRoadJoin(face,pavement);if(!patch){unknownJoins++;continue;}const o=vertices.length/3;vertices.push(...patch.vertices.flat());indices.push(...patch.triangles.flat().map(i=>i+o));if(opts.paintFilter)patch.markings=patch.markings.filter(opts.paintFilter);addFaces(paint,paintIndices,patch.markings);fittedJoins++;joinFaces+=patch.triangles.length;joinPaintFaces+=patch.markings.length;maxJoinMidpointAdjustment=Math.max(maxJoinMidpointAdjustment,patch.midpointError);}
   const reasons={},obstructionLengths={};let clearancePendingLength=0;
   for(const s of result.unresolved){reasons[s.reason]=(reasons[s.reason]??0)+1;if(s.reason!=='water-or-clearance'||!opts.classifyClearance)continue;const dx=s.q[0]-s.p[0],dz=s.q[1]-s.p[1],l=Math.hypot(dx,dz);if(!(l>0))continue;const samples=[0,.5,1].flatMap(t=>[-1,0,1].map(f=>[s.p[0]+dx*t-dz/l*halfWidth*f,s.p[1]+dz*t+dx/l*halfWidth*f,.025]));const classes=clearanceReason(samples,opts.classifyClearance),polygon=[samples[2].slice(0,2),samples[8].slice(0,2),samples[6].slice(0,2),samples[0].slice(0,2)];for(const hit of opts.classifyPolygon?.(polygon)??[]){const kind=hit.startsWith('reserved-site:')?'reserved-site':'existing-object';if(!classes.includes(kind))classes.push(kind);}classes.sort();const key=classes.length?classes.join('+'):'undetermined';obstructionLengths[key]=(obstructionLengths[key]??0)+l;clearancePendingLength+=l;}
-  stats.push({name,halfWidth,shown:result.shown,pending:result.pending,joins:fittedJoins,rejectedJoins:join.rejected+unknownJoins,turnSupport:{mode:'exterior-only-shared-cross-section',fittedJoins,joinFaces,joinPaintFaces,unknownJoins,maxJoinMidpointAdjustment},reasons,baseShown:result.baseShown,basePending:result.basePending,baseReasons:result.baseReasons,sourceLength:result.sourceLength,shownLength:result.shownLength,pendingLength:result.pendingLength,recoveredLength:result.recoveredLength,drape:{mode:'nine-sample-accepted-source-strip',spans:draped,topFaces,paintFaces,edgeFaces,maxMidpointAdjustment},obstructions:{clearancePendingLength,byCombinedClass:obstructionLengths},mode:'horizontal-source-surface-approximation'});
+  stats.push({name,halfWidth,bridgedGaps,bridgedLength,bridged,shown:result.shown,pending:result.pending,joins:fittedJoins,rejectedJoins:join.rejected+unknownJoins,turnSupport:{mode:'exterior-only-shared-cross-section',fittedJoins,joinFaces,joinPaintFaces,unknownJoins,maxJoinMidpointAdjustment},reasons,baseShown:result.baseShown,basePending:result.basePending,baseReasons:result.baseReasons,sourceLength:result.sourceLength,shownLength:result.shownLength,pendingLength:result.pendingLength,recoveredLength:result.recoveredLength,drape:{mode:'nine-sample-accepted-source-strip',spans:draped,topFaces,paintFaces,edgeFaces,maxMidpointAdjustment},obstructions:{clearancePendingLength,byCombinedClass:obstructionLengths},mode:'horizontal-source-surface-approximation'});
  }
  if(defaults.analysisOnly)return stats;
  if(indices.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:defaults.color??'#817f70',roughness:.96,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));m.name=defaults.meshName??'來源道路平面縮景（橋隧及高程待核）';scene.add(m);}

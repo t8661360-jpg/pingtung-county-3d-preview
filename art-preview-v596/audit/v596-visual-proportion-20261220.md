@@ -13,6 +13,14 @@ Only fangliaoOverpassPosts (4 -> 1), road triangle count (34076 -> 33608), coast
 ## Reviewed, not changed
 Stations, Gaoping truss bridge, Jinde bridge, Dapeng lagoon and cross-bay bridge, fish ponds, coast and beaches, rivers, terrain, Fangshan portal, Eluanbi, South Gate, Xiaoliuqiu, turtle model: consistent with the miniature style.
 
+## Round 2 (user report: tiny stations, broken roads and bridges, interchange stubs, fish ponds)
+- Source-outline stations (崁頂, 佳冬, 加祿, 枋山, 鎮安 etc.) drawn 0.16 tall instead of 0.034 and given a name board on a post. Pad checks and receipts unchanged.
+- Source roads: a rejected run between two accepted ends (<= 6 units) or a short rejected tail (<= 0.7) is drawn as a plain low slab instead of a gap. Reported per road as bridgedGaps/bridgedLength/bridged. 台24線 23 gaps (15.7), 台27線 6 (8.0), 台26線 13, local streets 21.
+- Local streets ending 0.06-1.8 from another drawn road get a short link slab (streetEndLinks: 保香路, 泉順街, 社皮路, 交流道聯絡道 x2).
+- Ramp ends: all 41 already seated; optional illustrative link added but not triggered (illustrativeRampLinks []).
+- Coastal fish ponds (新園-枋寮): same planned cells; drawn as an earthen pad with 1-3 ponds of varied width and tone, turned up to +-8 degrees, with paddle-aerator foam on about half.
+- Still open: 里港 and 竹田 interchange ramp tails end where the seated street is hidden under a provincial road; 大潭路, 中興路, 中山路 remain undrawn (they overlap provincial roads).
+
 ## Open proportion issues (need a design decision)
 - Train (0.9 long, 0.1 tall for five cars) versus stations (platform models 2-3 long, 1-2 tall). Enlarging the train touches gauge fit, platform edges, the Fangshan bore and the truss bridge.
 - North elevated rail rise 1.24 is about five train heights; lowering it touches station levels and N3/road crossings.

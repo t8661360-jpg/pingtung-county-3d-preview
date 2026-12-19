@@ -39,3 +39,16 @@ export function addClearStation(scene,name,d,base=0,foundation=null){
  tag.position.set(-track*w*.4,.85,0);tag.scale.set(Math.min(1.22,len*.58),.31,1);g.add(tag);
  return g;
 }
+
+// Name board on a slim post for stations drawn only as map-scale source
+// outlines, which are otherwise too small to find on the county map.
+export function addStationTag(scene,name,[x,z],base=0){
+ const g=new T.Group();g.name=name+'站名牌（位置示意）';g.position.set(x,base,z);scene.add(g);
+ const post=new T.Mesh(new T.CylinderGeometry(.014,.02,.62,6),new T.MeshStandardMaterial({color:'#4d625a',roughness:.8}));post.position.y=.31;post.castShadow=true;g.add(post);
+ const canvas=document.createElement('canvas');canvas.width=256;canvas.height=72;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#2d5c55';ctx.fillRect(0,0,256,72);ctx.strokeStyle='#f1d28a';ctx.lineWidth=6;ctx.strokeRect(3,3,250,66);ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillStyle='#fff1d0';ctx.font='700 43px sans-serif';ctx.fillText(name+'站',128,37);
+ const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+ const tag=new T.Sprite(new T.SpriteMaterial({map:texture,depthWrite:false}));tag.position.y=.78;tag.scale.set(1.05,.3,1);g.add(tag);
+ return g;
+}

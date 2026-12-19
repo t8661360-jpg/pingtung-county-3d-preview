@@ -4,7 +4,7 @@ import * as T from 'three';
 import {elevatedPlan,junctions} from './expressway-model-v596.js';
 import {pointSegmentDistance} from './footprint-support-v566.js';
 
-export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map(),plan=elevatedPlan(paths,heightAt)){
+export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map(),plan=elevatedPlan(paths,heightAt),nearestRoad=null){
  const {roads,crossings,nodes,exits}=plan;
  const positions=[],colors=[],indices=[],piers=[],bins=new Map();
  const palette=['#505b63','#6c747a','#faf0ca','#d3c8ad','#aaa38e','#dcac54'].map(c=>new T.Color(c).toArray());
@@ -23,7 +23,7 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
   return [dx/d,dz/d];
  };
  const seams=deckSeams(roads);
- const seats=[],exitSet=new Set(exits);
+ const seats=[],links=[],exitSet=new Set(exits);
  let rejected=0,spans=0;
  for(const {w,line} of roads){
   const ramp=w.route==='ramp',width=w.halfWidth;
@@ -57,6 +57,18 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
    const fit=rampSeat(line[i],id,contacts,sections[i],heightAt);
    seats.push({id,way:w.id,name:w.name,street:contacts.get(id)?.ways??[],delta:fit?.delta??null});
    if(fit){sections[i]=fit.section;joined.add(i);}
+   else if(nearestRoad){
+    // Art continuity: an off-ramp whose street is not modelled used to stop in
+    // a field. Lead it by a short illustrative link to the nearest drawn road.
+    const end=line[i],hit=nearestRoad(end.p),ground=hit&&heightAt(...hit.point);
+    if(hit&&hit.distance>.02&&hit.distance<=1.8&&Number.isFinite(ground)){
+     const dx=(hit.point[0]-end.p[0])/hit.distance,dz=(hit.point[1]-end.p[1])/hit.distance,hw=width*1.15,ty=ground+.052;
+     const A=k=>[end.p[0]-dz*hw*k,end.y,end.p[1]+dx*hw*k],B=k=>[hit.point[0]-dz*hw*k,ty,hit.point[1]+dx*hw*k];
+     quad(A(-1),B(-1),B(1),A(1),1);
+     for(const side of [-1,1])quad(A(side),B(side),B(side).map((v,k)=>k===1?v-.032:v),A(side).map((v,k)=>k===1?v-.032:v),3);
+     links.push({id,way:w.id,name:w.name,length:hit.distance});
+    }
+   }
   }
   let run=0;
   for(let i=1;i<line.length;i++){
@@ -122,7 +134,7 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
   ramps:paths.filter(w=>w.route==='ramp').length,taggedBridges:paths.filter(w=>w.bridge).length,
   bayTerminals:plan.terminals.map(n=>({id:n.terminal,lift:n.y-n.ground})),
   deckSeams:seams.joins,closedApproaches:seats.filter(s=>s.provincial?.run>0).length,
-  seats,openRampEnds:exits.length,unmatchedGrade:exits.filter(n=>Math.abs(n.y-(n.seat?.y??(n.ground+.052)))>1e-6).length,
+  seats,illustrativeRampLinks:links,openRampEnds:exits.length,unmatchedGrade:exits.filter(n=>Math.abs(n.y-(n.seat?.y??(n.ground+.052)))>1e-6).length,
   crossings:crossings.length,minDeckGap:Math.min(...crossings.map(c=>c.upper.y-c.lower.y))-.032,
   maxLift:Math.max(...nodes.map(n=>n.y-n.ground)),piers:piers.length,rejectedPierSamples:rejected,spans};
 }
