@@ -2,7 +2,7 @@
 // boundary for both colour and shadow passes; never split an existing draw.
 import * as T from './vendor/three/build/three.module.min.js';
 
-const EPS=2e-6,CELL=32,MAX_VERTICES=120000;
+const EPS=2e-6,CELL=32,MAX_VERTICES=120000,PORTABLE_CELL=8,PORTABLE_MIN_PARTS=2,PORTABLE_MERGE_INSTANCE_MIN=8;
 const defaults=new T.MeshStandardMaterial();
 const materialKeys=new WeakMap();
 const triangleCount=g=>(g.index?.count??g.attributes.position.count)/3;
@@ -129,49 +129,105 @@ function buildBatch(parts,anchor){
  return {mesh:batch,error,normalError,colorError,triangles,uniqueGeometries:[...geometries.values()].reduce((n,m)=>n+m.size,0)};
 }
 
-// Optional portable fallback: only exact, opaque repeated box meshes, without
-// vertex colours or cast shadows. In each small spatial cell retain original
-// positions, linear diffuse colours and materials. No geometry/LOD edits.
-function portableBoxKey(mesh){
- const g=mesh.geometry,p=g.parameters;
- if(g.type!=='BoxGeometry'||!p||mesh.castShadow||mesh.material.vertexColors||g.attributes.color||!g.index)return null;
- const k=[p.width,p.height,p.depth,p.widthSegments,p.heightSegments,p.depthSegments];
- return k.every(Number.isFinite)?k.join(','):null;
+// Optional portable fallback for browsers without WEBGL_multi_draw: one
+// InstancedMesh per small spatial cell, render state and byte-identical source
+// geometry. Original matrices, linear diffuse colours, vertex colours, shadow
+// flags and materials are retained; no geometry, LOD or culling-shape edits.
+const geometryKeys=new WeakMap();
+function hashArray(h,arr){
+ const u=new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength);
+ for(let i=0;i<u.length;i++){h^=u[i];h=Math.imul(h,16777619);}
+ return h>>>0;
 }
-function sameBox(a,b){
+function portableGeometryKey(mesh){
+ const g=mesh.geometry;
+ // Geometry groups are ignored for single-material meshes.
+ let key=geometryKeys.get(g);
+ if(key===undefined){
+  const names=Object.keys(g.attributes).sort();let h=2166136261;
+  for(const k of names)h=hashArray(h,g.attributes[k].array);
+  if(g.index)h=hashArray(h,g.index.array);
+  key=[names.join('+'),g.attributes.position.count,g.index?.count??'-',g.index?.array.constructor.name??'-',h.toString(36)].join(':');
+  geometryKeys.set(g,key);
+ }
+ return key+'|vc'+Number(Boolean(mesh.material.vertexColors));
+}
+function sameGeometry(a,b){
+ if(a===b)return true;
  const same=(x,y)=>x.constructor===y.constructor&&x.length===y.length&&x.every((v,i)=>Object.is(v,y[i]));
  const keys=Object.keys(a.attributes);
- return keys.length===Object.keys(b.attributes).length&&same(a.index.array,b.index.array)&&keys.every(k=>b.attributes[k]&&a.attributes[k].itemSize===b.attributes[k].itemSize&&same(a.attributes[k].array,b.attributes[k].array));
+ return keys.length===Object.keys(b.attributes).length&&Boolean(a.index)===Boolean(b.index)&&(!a.index||same(a.index.array,b.index.array))&&keys.every(k=>b.attributes[k]&&a.attributes[k].itemSize===b.attributes[k].itemSize&&same(a.attributes[k].array,b.attributes[k].array));
 }
-function buildPortableBoxes(parts,anchor){
+function buildPortableInstances(parts,anchor){
  const first=parts[0].mesh;
- if(parts.length<3||parts.some(p=>!sameBox(first.geometry,p.mesh.geometry)))return null;
+ if(parts.length<PORTABLE_MIN_PARTS||parts.some(p=>Boolean(p.mesh.material.vertexColors)!==Boolean(first.material.vertexColors)||!sameGeometry(first.geometry,p.mesh.geometry)))return null;
  const material=first.material.clone();material.color.setRGB(1,1,1);
  const batch=inherit(new T.InstancedMesh(first.geometry,material,parts.length),first);
  batch.position.copy(anchor);
- const decoded=new T.Matrix4(),readColor=new T.Color(),v=new T.Vector3(),w=new T.Vector3(),n=new T.Vector3(),rn=new T.Vector3();
+ const decoded=new T.Matrix4(),readColor=new T.Color(),v=new T.Vector3(),w=new T.Vector3(),n=new T.Vector3(),rn=new T.Vector3(),a=new T.Matrix3(),b=new T.Matrix3();
  if(!first.geometry.boundingBox)first.geometry.computeBoundingBox();
- const {min,max}=first.geometry.boundingBox;
+ const {min,max}=first.geometry.boundingBox,normals=first.geometry.attributes.normal;
  let error=0,normalError=0,colorError=0;
  for(const [i,{mesh,local}] of parts.entries()){
-  const matrix=local.clone();matrix.setPosition(new T.Vector3().setFromMatrixPosition(local).sub(anchor));
+  const matrix=local.clone();matrix.elements[12]-=anchor.x;matrix.elements[13]-=anchor.y;matrix.elements[14]-=anchor.z;
   batch.setMatrixAt(i,matrix);batch.setColorAt(i,mesh.material.color);batch.getMatrixAt(i,decoded);batch.getColorAt(i,readColor);
-  colorError=Math.max(colorError,...['r','g','b'].map(k=>Math.abs(mesh.material.color[k]-readColor[k])));
+  colorError=Math.max(colorError,Math.abs(mesh.material.color.r-readColor.r),Math.abs(mesh.material.color.g-readColor.g),Math.abs(mesh.material.color.b-readColor.b));
   for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z]){
    v.set(x,y,z).applyMatrix4(local);w.set(x,y,z).applyMatrix4(decoded).add(anchor);error=Math.max(error,v.distanceTo(w));
   }
-  const a=new T.Matrix3().getNormalMatrix(matrix),b=new T.Matrix3().getNormalMatrix(decoded);
-  for(let j=0;j<mesh.geometry.attributes.normal.count;j++){
-   n.fromBufferAttribute(mesh.geometry.attributes.normal,j);rn.copy(n).applyNormalMatrix(b);normalError=Math.max(normalError,n.applyNormalMatrix(a).distanceTo(rn));
+  a.getNormalMatrix(matrix);b.getNormalMatrix(decoded);
+  for(let j=0;j<normals.count;j++){
+   n.fromBufferAttribute(normals,j);rn.copy(n).applyNormalMatrix(b);normalError=Math.max(normalError,n.applyNormalMatrix(a).distanceTo(rn));
   }
  }
  if(!Number.isFinite(error+normalError+colorError)||Math.max(error,normalError,colorError)>EPS){batch.dispose();material.dispose();return null;}
  batch.instanceMatrix.needsUpdate=true;batch.instanceColor.needsUpdate=true;batch.computeBoundingSphere();
  return {mesh:batch,error,normalError,colorError,triangles:parts.length*triangleCount(first.geometry),uniqueGeometries:1};
 }
-export function createStaticRenderPlan(scene,{enabled=false,profile=false,portableFallback=false}={}){
+// Second opt-in level: the parts that remain single in a cell (unique shapes)
+// are baked into one mesh per cell and render state. Positions and normals are
+// transformed in double precision and checked after Float32 storage; vertex
+// colour becomes source vertex colour x linear diffuse colour. Triangles,
+// winding and material settings are unchanged. Culling becomes per cell.
+function buildPortableMerge(parts,anchor){
+ if(parts.length<2)return null;
+ let vertices=0,indices=0;
+ for(const {mesh} of parts){const g=mesh.geometry;vertices+=g.attributes.position.count;indices+=g.index?.count??g.attributes.position.count;}
+ if(vertices>MAX_VERTICES)return null;
+ const position=new Float32Array(vertices*3),normal=new Float32Array(vertices*3),uv=new Float32Array(vertices*2),color=new Float32Array(vertices*3),index=new Uint32Array(indices);
+ const v=new T.Vector3(),nm=new T.Matrix3(),c=new T.Color();
+ let vo=0,io=0,error=0,normalError=0,colorError=0,triangles=0;
+ for(const {mesh,local} of parts){
+  const g=mesh.geometry,P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,C=mesh.material.vertexColors?g.attributes.color:null,n=P.count;
+  const matrix=local.clone();matrix.elements[12]-=anchor.x;matrix.elements[13]-=anchor.y;matrix.elements[14]-=anchor.z;
+  nm.getNormalMatrix(matrix);const diffuse=mesh.material.color;
+  for(let i=0;i<n;i++){
+   const o=(vo+i)*3;
+   v.fromBufferAttribute(P,i).applyMatrix4(matrix);position[o]=v.x;position[o+1]=v.y;position[o+2]=v.z;
+   error=Math.max(error,Math.abs(position[o]-v.x),Math.abs(position[o+1]-v.y),Math.abs(position[o+2]-v.z));
+   v.fromBufferAttribute(N,i).applyNormalMatrix(nm);normal[o]=v.x;normal[o+1]=v.y;normal[o+2]=v.z;
+   normalError=Math.max(normalError,Math.abs(normal[o]-v.x),Math.abs(normal[o+1]-v.y),Math.abs(normal[o+2]-v.z));
+   if(U){uv[(vo+i)*2]=U.getX(i);uv[(vo+i)*2+1]=U.getY(i);}
+   if(C)c.setRGB(C.getX(i),C.getY(i),C.getZ(i));else c.setRGB(1,1,1);
+   const r=c.r*diffuse.r,gg=c.g*diffuse.g,b=c.b*diffuse.b;color[o]=r;color[o+1]=gg;color[o+2]=b;
+   colorError=Math.max(colorError,Math.abs(color[o]-r),Math.abs(color[o+1]-gg),Math.abs(color[o+2]-b));
+  }
+  if(g.index)for(let i=0;i<g.index.count;i++)index[io+i]=g.index.getX(i)+vo;
+  else for(let i=0;i<n;i++)index[io+i]=vo+i;
+  io+=g.index?.count??n;vo+=n;triangles+=triangleCount(g);
+ }
+ if(!Number.isFinite(error+normalError+colorError)||Math.max(error,normalError,colorError)>EPS)return null;
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.BufferAttribute(position,3));geometry.setAttribute('normal',new T.BufferAttribute(normal,3));
+ geometry.setAttribute('uv',new T.BufferAttribute(uv,2));geometry.setAttribute('color',new T.BufferAttribute(color,3));geometry.setIndex(new T.BufferAttribute(index,1));
+ geometry.computeBoundingBox();geometry.computeBoundingSphere();
+ const material=parts[0].mesh.material.clone();material.color.setRGB(1,1,1);material.vertexColors=true;
+ const mesh=inherit(new T.Mesh(geometry,material),parts[0].mesh);mesh.position.copy(anchor);
+ return {mesh,error,normalError,colorError,triangles,uniqueGeometries:0,merged:true};
+}
+export function createStaticRenderPlan(scene,{enabled=false,profile=false,portableFallback=false,portableMerge=false,portableCell=PORTABLE_CELL}={}){
  const scopes=[],labels=new WeakMap(),seen=new Set();let finished=false;
- const receipt={enabled,mode:'source-culled-color-batches-v596',cell:CELL,enrolled:0,eligible:0,batchedParts:0,mergedParts:0,instanceParts:0,removedDrawObjects:0,batches:0,colorBatches:0,batchSizeHistogram:{},unchangedTriangles:0,inputTriangles:0,outputTriangles:0,maxVertexError:0,maxNormalError:0,maxColorError:0,portableFallback,portableBatches:0,partitionedSets:0,partitionedInstances:0,lodSets:0,retained:0,retainedInstanced:0,uniqueGeometries:0,multiDrawSupported:null,scopes:{}};
+ const receipt={enabled,mode:'source-culled-color-batches-v596',cell:CELL,enrolled:0,eligible:0,batchedParts:0,mergedParts:0,instanceParts:0,removedDrawObjects:0,batches:0,colorBatches:0,batchSizeHistogram:{},unchangedTriangles:0,inputTriangles:0,outputTriangles:0,maxVertexError:0,maxNormalError:0,maxColorError:0,portableFallback,portableMerge,portableCell,portableBatches:0,portableMergedBatches:0,partitionedSets:0,partitionedInstances:0,lodSets:0,retained:0,retainedInstanced:0,uniqueGeometries:0,multiDrawSupported:null,scopes:{}};
  function addRoots(label,roots,parent=scene){
   if(finished)throw Error('static enrollment already finalized');
   scopes.push({label,roots:[...roots],parent});for(const root of roots)root.traverse(o=>labels.set(o,label));
@@ -199,30 +255,43 @@ export function createStaticRenderPlan(scene,{enabled=false,profile=false,portab
     if(p!==parent||unsupportedOrder){receipt.retained++;return;}
     const local=inv.clone().multiply(m.matrixWorld),position=new T.Vector3().setFromMatrixPosition(local);
     if(!local.elements.every(Number.isFinite)||!trs(local)){receipt.retained++;return;}
-    const boxKey=portable?portableBoxKey(m):'';if(portable){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();if(!boxKey||m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld).min.y<0){receipt.retained++;return;}}
-    const cell=portable?8:CELL,x=Math.floor(position.x/cell),z=Math.floor(position.z/cell),key=state(m)+'|'+x+','+z+'|'+boxKey;
+    const cell=portable?portableCell:CELL,x=Math.floor(position.x/cell),z=Math.floor(position.z/cell),key=state(m)+'|'+x+','+z;
     if(!groups.has(key))groups.set(key,{parts:[],anchor:new T.Vector3((x+.5)*cell,0,(z+.5)*cell)});
-    groups.get(key).parts.push({mesh:m,local});receipt.eligible++;stat.eligible++;
+    groups.get(key).parts.push({mesh:m,local,geometryKey:portable?portableGeometryKey(m):''});receipt.eligible++;stat.eligible++;
    });}
-   const install=(parts,anchor)=>{
-    if(parts.length<2){receipt.retained+=parts.length;return;}
-    const data=portable?buildPortableBoxes(parts,anchor):buildBatch(parts,anchor);
-    if(!data){receipt.retained+=parts.length;return;}
+   // Returns false when the parts stay as their original objects.
+   const install=(parts,anchor,build)=>{
+    if(parts.length<2){receipt.retained+=parts.length;return false;}
+    const data=build(parts,anchor);
+    if(!data){receipt.retained+=parts.length;return false;}
     const sum=parts.reduce((n,p)=>n+triangleCount(p.mesh.geometry),0);
-    if(data.triangles!==sum){data.mesh.dispose();data.mesh.material.dispose();receipt.retained+=parts.length;return;}
+    if(data.triangles!==sum){data.mesh.geometry.dispose();data.mesh.material.dispose();data.mesh.dispose?.();receipt.retained+=parts.length;return false;}
     const batch=data.mesh;batch.name='static batch '+label;parent.add(batch);batch.updateWorldMatrix(true,false);labels.set(batch,label);
     for(const p of parts)p.mesh.removeFromParent();
-    receipt.batchedParts+=parts.length;receipt.removedDrawObjects+=parts.length-1;receipt.batches++;receipt.colorBatches++;if(portable){receipt.portableBatches++;receipt.instanceParts+=parts.length;}receipt.uniqueGeometries+=data.uniqueGeometries;
+    receipt.batchedParts+=parts.length;receipt.removedDrawObjects+=parts.length-1;receipt.batches++;receipt.colorBatches++;if(data.merged){receipt.portableMergedBatches++;receipt.mergedParts+=parts.length;}else if(portable){receipt.portableBatches++;receipt.instanceParts+=parts.length;}receipt.uniqueGeometries+=data.uniqueGeometries;
     receipt.batchSizeHistogram[parts.length]=(receipt.batchSizeHistogram[parts.length]??0)+1;
     receipt.unchangedTriangles+=sum;receipt.inputTriangles+=sum;receipt.outputTriangles+=data.triangles;
     receipt.maxVertexError=Math.max(receipt.maxVertexError,data.error);receipt.maxNormalError=Math.max(receipt.maxNormalError,data.normalError);receipt.maxColorError=Math.max(receipt.maxColorError,data.colorError);
-    stat.removed+=parts.length-1;stat.batches++;
+    stat.removed+=parts.length-1;stat.batches++;return true;
+   };
+   // Conservative allocation limit; buildBatch also deduplicates geometries.
+   const installBuckets=(parts,anchor,build)=>{
+    let bucket=[],vertices=0;
+    for(const p of parts){const n=p.mesh.geometry.attributes.position.count;if(bucket.length&&vertices+n>MAX_VERTICES){install(bucket,anchor,build);bucket=[];vertices=0;}bucket.push(p);vertices+=n;}
+    install(bucket,anchor,build);
    };
    for(const {parts,anchor} of groups.values()){
-    let bucket=[],vertices=0;
-    // Conservative allocation limit; buildBatch also deduplicates geometries.
-    for(const p of parts){const n=p.mesh.geometry.attributes.position.count;if(vertices+n>MAX_VERTICES){install(bucket,anchor);bucket=[];vertices=0;}bucket.push(p);vertices+=n;}
-    install(bucket,anchor);
+    if(!portable){installBuckets(parts,anchor,buildBatch);continue;}
+    const shapes=new Map(),singles=[];
+    for(const p of parts){if(!shapes.has(p.geometryKey))shapes.set(p.geometryKey,[]);shapes.get(p.geometryKey).push(p);}
+    for(const same of shapes.values()){
+     if(same.length>=(portableMerge?PORTABLE_MERGE_INSTANCE_MIN:PORTABLE_MIN_PARTS)){
+      // install counts failures as retained; undo that when merging retries them.
+      const before=receipt.retained;
+      if(!install(same,anchor,buildPortableInstances)){receipt.retained=before;singles.push(...same);}
+     }else singles.push(...same);
+    }
+    if(portableMerge)installBuckets(singles,anchor,buildPortableMerge);else receipt.retained+=singles.length;
    }
   }
   return receipt;

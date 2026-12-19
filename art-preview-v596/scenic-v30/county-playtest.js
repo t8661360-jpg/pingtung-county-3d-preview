@@ -174,7 +174,7 @@ const session=createCountySession(new URLSearchParams(location.search).get('mode
 const perfParams=new URLSearchParams(location.search);
 try{
  const sc=new T.Scene();sc.background=new T.Color('#c0dcd7');sc.fog=new T.FogExp2('#c0dcd7',.00115);
- const staticRender=createStaticRenderPlan(sc,{enabled:perfParams.get('perfOptimize')!=='0',profile:perfParams.get('perfProfile')==='1',portableFallback:perfParams.get('perfPortableBatch')==='1'});
+ const staticRender=createStaticRenderPlan(sc,{enabled:perfParams.get('perfOptimize')!=='0',profile:perfParams.get('perfProfile')==='1',portableFallback:['1','2'].includes(perfParams.get('perfPortableBatch')),portableMerge:perfParams.get('perfPortableBatch')==='2',portableCell:Number(perfParams.get('perfPortableCell'))||undefined});
  const r=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});
  staticRender.attach(r);
  const instanceCull=createStaticInstanceCullPlan(sc,{enabled:perfParams.get('perfInstanceCull')!=='0',diagnostics:perfParams.get('perfProfile')==='1'});
@@ -1116,11 +1116,11 @@ try{
  const playtestStart=null;
  const nearBayStart=playtestStart==='bay';
  const civicStart=originalArt.siteSpots.find(v=>v.region==='pingtung')?.point;
- const streetscape=buildCivicStreetscape(sc,civicStart,heightAt,(x,z,r)=>
+ const streetscape=staticRender.capture('civic-streetscape',()=>buildCivicStreetscape(sc,civicStart,heightAt,(x,z,r)=>
   Math.hypot(x-northStation.x,z-northStation.z)>r+3.7&&hasClearFootprint([x,z],r+.30,routes)&&[...Array.from({length:14},(_,i)=>[Math.cos(i*Math.PI/7)*r,Math.sin(i*Math.PI/7)*r]),[0,0]].every(([u,v])=>landAt(x+u,z+v)==='main'&&heightAt(x+u,z+v)<.14)&&
   plotClear(x,z,r)&&reserved.every(a=>Math.hypot(x-a.point[0],z-a.point[1])>r+a.radius+.40)&&
   originalArt.footprints.every(a=>Math.hypot(x-a.x,z-a.z)>r+a.radius+.65)&&
-  Math.hypot(x-civicStart[0],z-civicStart[1]-4.2)>r+1.45);
+  Math.hypot(x-civicStart[0],z-civicStart[1]-4.2)>r+1.45));
  originalArt.footprints.push(...streetscape.footprints);
  if(zhOld)originalArt.footprints.push({x:zhOld.x,z:zhOld.z,radius:1.08});
  host.dataset.civicStreetscape=streetscape.plots.map(d=>d.kind).join(',');
