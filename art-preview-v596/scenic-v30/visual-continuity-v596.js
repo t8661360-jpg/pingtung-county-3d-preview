@@ -61,23 +61,42 @@ function mesh(scene,pos,col,name,material){
 export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=inWater,omitWay=()=>false,sea=null,mouths=null,noMouth=()=>false}){
  const stats={ways:0,major:0,runs:0,vertices:0},lift=.03;
  const W={pos:[],col:[],idx:[]},B={pos:[],col:[],idx:[]};
- const strip=(G,pts,ys,half,color,drop)=>{
+ // V5.96 hourly: fold-free ribbons. Normals come from a wider tangent window and
+ // the half-width stays under the local bend radius, so tight OSM bends no longer
+ // fold the strip into dark fans; banks are two side ribbons that never cross the
+ // water (one wide bank strip lay over the channel in V-shaped valleys).
+ const frame=(pts,half)=>{
+  const n=pts.length,tan=[],hw=[];
+  for(let i=0;i<n;i++){const a=pts[Math.max(0,i-2)],b=pts[Math.min(n-1,i+2)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;tan.push([dx/l,dz/l]);}
+  for(let i=0;i<n;i++){
+   const h0=Array.isArray(half)?half[i]:half,p=Math.max(0,i-1),q=Math.min(n-1,i+1),c=tan[p][0]*tan[q][0]+tan[p][1]*tan[q][1],turn=Math.acos(Math.max(-1,Math.min(1,c))),len=Math.hypot(pts[q][0]-pts[p][0],pts[q][1]-pts[p][1]);
+   hw.push(turn>1e-4?Math.max(.03,Math.min(h0,.8*len/turn)):h0);
+  }
+  const lo=hw.map((_,i)=>Math.min(...hw.slice(Math.max(0,i-3),i+4)));
+  return {tan,hw:lo.map((_,i)=>{const k=lo.slice(Math.max(0,i-2),i+3);return k.reduce((a,b)=>a+b,0)/k.length;})};
+ };
+ const band=(G,pts,ys,fr,off0,off1,color,drop)=>{
   const base=G.pos.length/3,c=new T.Color(color),n=pts.length;
   for(let i=0;i<n;i++){
-   const hw=Array.isArray(half)?half[i]:half,a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l*hw,nz=dx/l*hw,y=ys[i]-drop;
-   const yl=Math.max(y,(groundAt(pts[i][0]+nx,pts[i][1]+nz)||0)+lift-drop),yr=Math.max(y,(groundAt(pts[i][0]-nx,pts[i][1]-nz)||0)+lift-drop);
-   G.pos.push(pts[i][0]+nx,yl,pts[i][1]+nz,pts[i][0]-nx,yr,pts[i][1]-nz);G.col.push(c.r,c.g,c.b,c.r*.92,c.g*.96,c.b*.98);
+   const nx=-fr.tan[i][1],nz=fr.tan[i][0],y=ys[i]-drop;
+   for(const o of [off0(i),off1(i)]){const x=pts[i][0]+nx*o,z=pts[i][1]+nz*o;G.pos.push(x,Math.max(y,(groundAt(x,z)||0)+lift-drop),z);}
+   G.col.push(c.r,c.g,c.b,c.r*.92,c.g*.96,c.b*.98);
    if(i)G.idx.push(base+2*i-2,base+2*i-1,base+2*i,base+2*i-1,base+2*i+1,base+2*i);
   }
  };
  for(const w of sourceLayers.river){
-  if(w.kind==='tunnel'||w.points.length<2)continue;
+  if(w.points.length<2)continue;
+  // V5.96 hourly: short culverts under roads and rails are drawn, so the river
+  // passes under the crossing instead of stopping on both sides of it.
+  if(w.kind==='tunnel'){let len=0;for(let k=1;k<w.points.length;k++){const a=geo(...w.points[k-1]),b=geo(...w.points[k]);len+=Math.hypot(b[0]-a[0],b[1]-a[1]);}if(len>.8)continue;stats.culverts=(stats.culverts||0)+1;}
   // V5.96 hourly: a way already drawn in full by a dedicated channel mesh is not drawn twice.
   if(omitWay(w))stats.omitted=(stats.omitted||0)+1;if(omitWay(w))continue;
   const major=MAJOR.has(w.name),half=major?.18:.08;
   // resample at .07
   const src=smoothPolyline(w.points.map(p=>geo(...p))),pts=[src[0]];
   for(let i=1;i<src.length;i++){const a=src[i-1],b=src[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.max(1,Math.ceil(l/.07));for(let j=1;j<=k;j++)pts.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k]);}
+  // V5.96 hourly: round tight surveyed bends a little more (ends stay fixed).
+  for(let pass=0;pass<2;pass++){const q=pts.map((p,i)=>{if(i<3||i>pts.length-4)return p;let x=0,z=0;for(let k=-3;k<=3;k++){x+=pts[i+k][0];z+=pts[i+k][1];}return [x/7,z/7];});pts.splice(0,pts.length,...q);}
   const ok=pts.map(p=>{const g=groundAt(...p);return Number.isFinite(g)&&!skip(...p)&&!inWater(...p)&&g>-.03;});
   let i=0;
   while(i<pts.length){
@@ -87,7 +106,9 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
    let from=i,to=j;
    if(from>0&&inWater(...pts[from-1])){let k=from-1;while(k>0&&from-k<7&&!wetCore(...pts[k])&&!skip(...pts[k]))k--;from=k;}else from=Math.max(0,i-1);
    if(to<pts.length&&inWater(...pts[to])){let k=to;while(k<pts.length-1&&k-to<7&&!wetCore(...pts[k])&&!skip(...pts[k]))k++;to=k+1;}else to=Math.min(pts.length,j+1);
-   if(to-from>=3){
+   // V5.96 hourly: crumbs shorter than ~.35 beside a modelled channel read as a dashed line; whole short ways (culverts) stay.
+   if(to-from>=3&&to-from<6&&!(from===0&&to===pts.length)){stats.crumbs=(stats.crumbs||0)+1;i=j;continue;}
+   if(to-from>=3||to-from===2&&from===0&&to===pts.length){
     let run=pts.slice(from,to),bankN=run.length;
     // V5.96 hourly: a river whose surveyed line stops on the beach just short of
     // the open sea (楓港溪) is led straight on along its last reach into the sea,
@@ -102,8 +123,10 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
     const lo=raw.map((_,k)=>Math.min(...raw.slice(Math.max(0,k-2),k+3)));
     const ys=lo.map((_,k)=>{const s=lo.slice(Math.max(0,k-2),k+3);return Math.max(raw[k],s.reduce((a,b)=>a+b,0)/s.length)+lift;});
     const widen=mouth?run.map((_,k)=>half*(1+.5*Math.max(0,Math.min(1,(k-(bankN-4))/(run.length-bankN+4))))):half;
-    strip(B,run.slice(0,bankN),ys.slice(0,bankN),half+.06,'#cdbf98',.008);
-    strip(W,run,ys,widen,'#43a0ad',0);
+    const fr=frame(run,widen),bf={tan:fr.tan.slice(0,bankN),hw:fr.hw.slice(0,bankN)},bankRun=run.slice(0,bankN),bankYs=ys.slice(0,bankN);
+    band(B,bankRun,bankYs,bf,k=>bf.hw[k]+.06,k=>bf.hw[k],'#cdbf98',.008);
+    band(B,bankRun,bankYs,bf,k=>-bf.hw[k],k=>-bf.hw[k]-.06,'#cdbf98',.008);
+    band(W,run,ys,fr,k=>fr.hw[k],k=>-fr.hw[k],'#43a0ad',0);
     stats.runs++;stats.vertices+=run.length*2;
    }
    i=j;

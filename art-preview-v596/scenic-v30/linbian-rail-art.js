@@ -202,7 +202,7 @@ export function addBridgeWaterStudy(scene,profile,onLand,clearBank=()=>true,road
 }
 
 // The verified short provincial-road bridge is a distinct structure from the railway.
-export function addLinbianRoadBridge(scene,span,fit=1){
+export function addLinbianRoadBridge(scene,span,fit=1,top=.575){
  const kerbs=[],spans=[],posts=[];
  for(let i=1;i<span.length;i++){
   const a=span[i-1],b=span[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
@@ -210,8 +210,10 @@ export function addLinbianRoadBridge(scene,span,fit=1){
   const u=-dz/l,v=dx/l,x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
   // V5.96 proportion pass: slim deck and low railings (were a .23 slab with
   // .13 walls, which read as a box rather than a bridge). Deck top unchanged.
-  spans.push({at:[x,.535,z],scale:[.56*fit,.08,l+.018],dir:[dx,0,dz]});
-  for(const side of [-1,1])kerbs.push({at:[x+side*u*.27*fit,.6,z+side*v*.27*fit],scale:[.03*fit,.05,l+.025],dir:[dx,0,dz]});
+  // V5.96 hourly: the deck sits just under the road surface (top .49 on the
+  // river spans) so the asphalt runs over it; the box used to cover the road.
+  spans.push({at:[x,top-.04,z],scale:[.56*fit,.08,l+.018],dir:[dx,0,dz]});
+  for(const side of [-1,1])kerbs.push({at:[x+side*u*.27*fit,top+.025,z+side*v*.27*fit],scale:[.03*fit,.05,l+.025],dir:[dx,0,dz]});
  }
  const a=span[0],b=span.at(-1),angle=Math.atan2(b[0]-a[0],b[1]-a[1]);
  for(const k of [.11,.89]){

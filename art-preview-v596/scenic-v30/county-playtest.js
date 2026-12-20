@@ -1,5 +1,6 @@
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
-import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=12';
+import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=13';
+import {networkTipLinks} from './network-tips-v596.js?v=2';
 import {GAOPING_REGION_BANKS,GAOPING_ESTUARY} from './gaoping-river-trace.js';
 import {liucuo,shashe} from './liucuo-v596.js';
 import {createStaticRenderPlan} from './static-render-v596.js';
@@ -104,7 +105,7 @@ import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=v596-low'
 import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v596-st5';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js?v=v596-low';
-import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-st4';
+import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-st5';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v596-relief3';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
@@ -329,6 +330,9 @@ try{
  const groundBridgeRise=(x,z)=>Math.max(mouth596.rise(x,z),northRoadHeight(x,z),fangliaoOverpass.height([x,z]),approachOnly([x,z],LINBIAN_ROAD_BRIDGE),approachOnly([x,z],DONGGANG_PROVINCE1_BRIDGE));
  const riverDeckAt=p=>Math.max(projectedBridgeElevation(p,LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation(p,DONGGANG_PROVINCE1_BRIDGE,.57));
  const finishedRoads=roads.map(r=>densifyRoute(r.points));
+ // V5.96 hourly: the river road bridges are straight structures; the rounded
+ // route bowed between the two abutments (東港溪 台1線), so deck and road parted.
+ let straightenedSpans=0;for(const span of [LINBIAN_ROAD_BRIDGE,DONGGANG_PROVINCE1_BRIDGE])for(const line of finishedRoads){const near=p=>{let k=-1,best=.08;line.forEach((q,i)=>{const e=Math.hypot(q[0]-p[0],q[1]-p[1]);if(e<best){best=e;k=i;}});return k;};const i=near(span[0]),j=near(span.at(-1));if(i<0||j<0||Math.abs(j-i)<2)continue;const lo=Math.min(i,j),hi=Math.max(i,j),A=line[lo],B=line[hi];for(let k=lo+1;k<hi;k++){const t=(k-lo)/(hi-lo);line[k]=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];}straightenedSpans++;}
  // Width is a cartographic convention, not dependent on bridge, station,
  // latitude, rail proximity or camera; preserve original source centerlines.
  const roadVisual=TRANSPORT_STYLE.roadScale;
@@ -350,9 +354,9 @@ try{
  host.dataset.roadVisualScale=String(roadVisual);
  const overpassArt=staticRender.capture('fangliao-overpass',()=>mountFangliaoOverpass(sc,fangliaoOverpass,(p,r)=>hasClearFootprint(p,r,routes.slice(0,1)),roadVisual));
  host.dataset.fangliaoOverpassPosts=String(overpassArt.posts);
- host.dataset.linbianRoadBridge=String(staticRender.capture('linbian-road-bridge',()=>addLinbianRoadBridge(sc,LINBIAN_ROAD_BRIDGE,roadVisual)));
- host.dataset.donggangRoadBridge=String(staticRender.capture('donggang-road-bridge',()=>addLinbianRoadBridge(sc,DONGGANG_PROVINCE1_BRIDGE,roadVisual)));
- host.dataset.dryCapeRoad=String(dryEnd.length);
+ host.dataset.linbianRoadBridge=String(staticRender.capture('linbian-road-bridge',()=>addLinbianRoadBridge(sc,LINBIAN_ROAD_BRIDGE,roadVisual,.49)));
+ host.dataset.donggangRoadBridge=String(staticRender.capture('donggang-road-bridge',()=>addLinbianRoadBridge(sc,DONGGANG_PROVINCE1_BRIDGE,roadVisual,.49)));
+ host.dataset.dryCapeRoad=String(dryEnd.length);host.dataset.straightenedBridgeSpans=String(straightenedSpans);
  const rail=measureRoute(railwayPoints),linbian=buildLinbianRailProfile(rail,LINBIAN_TRACK),neishiBridge=makeNeishiRailBridge(geo,rail,creekModel);
  host.dataset.neishiRailBridge=JSON.stringify({active:neishiBridge.active,sourceGap:neishiBridge.sourceGap,waterGap:neishiBridge.waterGap,rise:neishiBridge.rise??0});
  const portalIndex=rail.points.findIndex(p=>Math.hypot(p[0]-FANGSHAN_PORTAL_WORLD[0],p[1]-FANGSHAN_PORTAL_WORLD[1])<1e-8);
@@ -789,8 +793,12 @@ try{
   const across=d.across&&d.anchor?(d.position[0]-d.anchor[0])*d.across[0]+(d.position[1]-d.anchor[1])*d.across[1]:0;
   const hug=across?Math.sign(across)*(Math.min(d.width,.3)/2+.07)-across:0;
   const drawn=hug?{...d,position:[d.position[0]+d.across[0]*hug,d.position[1]+d.across[1]*hug]}:d;
-  const drawnTop=hug?Math.max(heightAt(...drawn.position),illustrativeArt?hillside.grade(...d.anchor):0,footing?top-.05:0):top;
-  staticRender.capture('ground-stations',()=>addClearStation(sc,d.name,drawn,drawnTop,footing?.ring));
+  // V5.96 hourly: hug the drawn (smoothed) track section and turn to its local
+  // tangent; the source heading followed the raw polyline, so one end of the
+  // platform stood off the curve (內獅).
+  const onTrack=(()=>{if(!hug||!d.anchor)return drawn;const at=v=>{const q=combined.section(Math.max(0,Math.min(rail.length,v)));return q?[q.x,q.z]:null;};let s0=-1,bd=Infinity;for(let v=0;v<=rail.length;v+=.05){const q=at(v);if(!q)continue;const e=Math.hypot(q[0]-d.anchor[0],q[1]-d.anchor[1]);if(e<bd){bd=e;s0=v;}}if(s0<0||bd>.6)return drawn;const q=at(s0),pa=at(s0-.3)??q,pb=at(s0+.3)??q,tx=pb[0]-pa[0],tz=pb[1]-pa[1],tl=Math.hypot(tx,tz);if(!(tl>0))return drawn;const n=[-tz/tl,tx/tl],side=Math.sign((d.position[0]-q[0])*n[0]+(d.position[1]-q[1])*n[1])||1,off=Math.min(d.width,.3)/2+.07;return {...d,position:[q[0]+n[0]*side*off,q[1]+n[1]*side*off],heading:Math.atan2(tx,tz),side};})();
+  const drawnTop=hug?Math.max(heightAt(...onTrack.position),illustrativeArt?hillside.grade(...d.anchor):0,footing?top-.05:0):top;
+  staticRender.capture('ground-stations',()=>addClearStation(sc,d.name,onTrack,drawnTop,footing?.ring));
   if(footing)host.dataset.neishiFoundation='terrain-fitted';
  }
  host.dataset.stationModels=JSON.stringify(stationModels);
@@ -1500,6 +1508,8 @@ try{
   }
   if(paths.length){const st=mountSourceRoads(sc,paths,{heightAt,clear:(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#817f70',meshName:'地方道路斷頭銜接（美術示意，非來源線形）'});links.forEach((l,k)=>{l.shown=+st[k].shownLength.toFixed(2);});}
   host.dataset.streetEndLinks=JSON.stringify(links);
+  // V5.96 hourly: carriageways that close into a V and stop in the fields (南州交流道聯絡道 / 勝利路) are led on to the nearest drawn road ahead.
+  {const tipClear=(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),tips=networkTipLinks([...localStreets,...referencePaths,...hengchunSurfaces],all.filter(w=>!expresswayPaths.includes(w)||w.route==='ramp'),{clear:tipClear});if(tips.length)mountSourceRoads(sc,tips,{heightAt,clear:tipClear,maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#817f70',meshName:'地方道路網端銜接（美術示意，非來源線形）'});host.dataset.networkTipLinks=JSON.stringify(tips.map(({points,...t})=>t));}
  }
 
 
