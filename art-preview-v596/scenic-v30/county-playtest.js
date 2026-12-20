@@ -1,5 +1,5 @@
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
-import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=11';
+import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=12';
 import {GAOPING_REGION_BANKS,GAOPING_ESTUARY} from './gaoping-river-trace.js';
 import {liucuo,shashe} from './liucuo-v596.js';
 import {createStaticRenderPlan} from './static-render-v596.js';
@@ -808,15 +808,29 @@ try{
    let best=null;for(let k=1;k<railwayPoints.length;k++){const A=railwayPoints[k-1],B=railwayPoints[k],dx=B[0]-A[0],dz=B[1]-A[1],L=dx*dx+dz*dz;if(!(L>0))continue;const t=Math.max(0,Math.min(1,((fangliao.pos[0]-A[0])*dx+(fangliao.pos[1]-A[1])*dz)/L)),q=[A[0]+dx*t,A[1]+dz*t],dist=Math.hypot(q[0]-fangliao.pos[0],q[1]-fangliao.pos[1]);if(!best||dist<best.dist)best={dist,q,v:[dx/Math.sqrt(L),dz/Math.sqrt(L)]};}
    if(best&&best.dist<2){
     const n=[-best.v[1],best.v[0]],side=Math.sign((fangliao.pos[0]-best.q[0])*n[0]+(fangliao.pos[1]-best.q[1])*n[1])||1;
-    const reach=Math.max(.3,Math.min(.62,best.dist-.25)),mid=.07+reach/2,c=[best.q[0]+n[0]*side*mid,best.q[1]+n[1]*side*mid];
-    const base=Math.max(heightAt(...c),heightAt(...best.q)),pg=new T.Group();pg.name='枋寮車站側式月台（美術示意）';
-    pg.position.set(c[0],base,c[1]);pg.rotation.y=Math.atan2(best.v[0],best.v[1]);
-    const pm=c=>new T.MeshStandardMaterial({color:c,roughness:.85}),pb=(x,y,z,w,h,l,m)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,l),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;pg.add(b);};
-    const toward=-side;/* local +x is -n */
-    pb(0,.05,0,reach,.1,1.05,pm('#cbbea0'));pb(0,.104,0,reach*.96,.012,1.02,pm('#e7dfc6'));
-    pb(toward*(reach/2-.025),.112,0,.025,.006,.98,pm('#f1d28a'));const cx=toward*(reach/2-.17);
-    for(const z of [-.32,0,.32])pb(cx,.22,z,.025,.22,.025,pm('#264c64'));
-    const roof=new T.Mesh(new T.BoxGeometry(.24,.02,.82),pm('#5f8f9c'));roof.position.set(cx,.34,0);roof.rotation.z=.05*toward;roof.castShadow=true;pg.add(roof);
+    const reach=Math.max(.3,Math.min(.62,best.dist-.25)),mid=.07+reach/2;
+    // V5.96 hourly: the line curves here, so one straight slab touched the track
+    // at one end only and opened a grass gap at the other. The platform is now
+    // three short pieces, each set on the local tangent of the line, with the
+    // yellow edge line on the track side (it was on the house side).
+    // Positions come from the drawn track section (the smoothed line), not the raw polyline.
+    const at=d=>{const q=combined.section(Math.max(0,Math.min(rail.length,d)));return q?[q.x,q.z]:null;};
+    let s0=0;{let bd=Infinity;for(let d=0;d<=rail.length;d+=.05){const q=at(d);if(!q)continue;const e=Math.hypot(q[0]-best.q[0],q[1]-best.q[1]);if(e<bd){bd=e;s0=d;}}}
+    const pg=new T.Group();pg.name='枋寮車站側式月台（美術示意）';
+    const pm=c=>new T.MeshStandardMaterial({color:c,roughness:.85}),mats={slab:pm('#cbbea0'),top:pm('#e7dfc6'),edge:pm('#f1d28a'),post:pm('#264c64'),roof:pm('#5f8f9c')};
+    const segLen=.37;
+    for(const off of [-segLen,0,segLen]){
+     const p=at(s0+off)??best.q,pa=at(s0+off-.12)??p,pb2=at(s0+off+.12)??p,dx=pb2[0]-pa[0],dz=pb2[1]-pa[1],dl=Math.hypot(dx,dz)||1,v=[dx/dl,dz/dl],nn=[-v[1],v[0]],sd=Math.sign(nn[0]*n[0]+nn[1]*n[1])||1;
+     const c=[p[0]+nn[0]*sd*side*mid,p[1]+nn[1]*sd*side*mid],seg=new T.Group();
+     seg.position.set(c[0],Math.max(heightAt(...c),heightAt(...p)),c[1]);seg.rotation.y=Math.atan2(v[0],v[1]);pg.add(seg);
+     const house=-side*sd;/* local +x is -nn */
+     const pb=(x,y,z,w,h,l,m)=>{const bx=new T.Mesh(new T.BoxGeometry(w,h,l),m);bx.position.set(x,y,z);bx.castShadow=bx.receiveShadow=true;seg.add(bx);};
+     const len=segLen+.02;
+     pb(0,.05,0,reach,.1,len,mats.slab);pb(0,.104,0,reach*.96,.012,len,mats.top);
+     pb(-house*(reach/2-.025),.112,0,.025,.006,len,mats.edge);
+     const cx=house*(reach/2-.17);pb(cx,.22,0,.025,.22,.025,mats.post);
+     const roof=new T.Mesh(new T.BoxGeometry(.24,.02,len),mats.roof);roof.position.set(cx,.34,0);roof.rotation.z=.05*house;roof.castShadow=true;seg.add(roof);
+    }
     staticRender.capture('fangliao-station',()=>sc.add(pg));
     host.dataset.fangliaoSidePlatform=JSON.stringify({gap:+best.dist.toFixed(3),reach:+reach.toFixed(3)});
    }
@@ -1475,7 +1489,12 @@ try{
    const dir=[end[0]-prev[0],end[1]-prev[1]],dl=Math.hypot(...dir)||1,toHit=[(hit.point[0]-end[0])/hit.distance,(hit.point[1]-end[1])/hit.distance];
    const ahead=(dir[0]*toHit[0]+dir[1]*toHit[1])/dl,reach=ahead>.5?Math.min(hit.distance*.35*ahead,1.2):0;
    const ctrl=reach?[end[0]+dir[0]/dl*reach,end[1]+dir[1]/dl*reach]:[(end[0]+hit.point[0])/2,(end[1]+hit.point[1])/2];
-   const curve=new T.QuadraticBezierCurve3(new T.Vector3(end[0],0,end[1]),new T.Vector3(ctrl[0],0,ctrl[1]),new T.Vector3(hit.point[0],0,hit.point[1]));
+   // V5.96 hourly: a straight link leaving the street end sideways drew a hard
+   // right-angle corner (保香路 at 萬丹交流道). It now starts a little back on the
+   // street and bends through the old end, so the corner is rounded.
+   let start=end,bendAt=ctrl;
+   if(!reach&&ahead>-.3&&ahead<.75){const line=end===w.points[0]?w.points:w.points.slice().reverse(),want=Math.min(.28,hit.distance*.9);let k=1,acc=0,bk=line[0];while(k<line.length){const sl=Math.hypot(line[k][0]-line[k-1][0],line[k][1]-line[k-1][1]);if(acc+sl>=want){const t=(want-acc)/(sl||1);bk=[line[k-1][0]+(line[k][0]-line[k-1][0])*t,line[k-1][1]+(line[k][1]-line[k-1][1])*t];break;}acc+=sl;bk=line[k];k++;}if(Math.hypot(bk[0]-end[0],bk[1]-end[1])>.08){start=bk;bendAt=end;}}
+   const curve=new T.QuadraticBezierCurve3(new T.Vector3(start[0],0,start[1]),new T.Vector3(bendAt[0],0,bendAt[1]),new T.Vector3(hit.point[0],0,hit.point[1]));
    paths.push({name:w.name+'｜銜接（示意）',halfWidth:.016,drawHalfWidth:local?(w.drawHalfWidth??.034):Math.min(.06,w.drawHalfWidth??w.halfWidth??.04),points:curve.getSpacedPoints(Math.max(4,Math.ceil(hit.distance/.1))).map(v=>[v.x,v.z])});
    links.push({street:w.name,length:+hit.distance.toFixed(3)});
   }
@@ -2024,14 +2043,15 @@ try{
  }
  const continuity=roadGapLedger(roadPlans,[...finishedRoads,dryTail],roadSupport.at,heightAt);host.dataset.roadContinuityAudit=JSON.stringify({mode:'remaining-gaps-and-aligned-existing-surface-candidates',routes:continuity,unknownNational:93,note:'Model lengths; aligned pavement is not confirmation of road identity, survey grade or route connectivity. Unknown bridge/tunnel segments remain unresolved.'});
  host.dataset.groundFoundationAudit=JSON.stringify({mode:'analytic-model-terrain',original:originalArt.foundationAudit,classified:coverArt.foundationAudit,treeRoots:coverArt.rootAudit,fixedLandmarks:placesV541.fixedAudit,stationGround:JSON.parse(host.dataset.stationGroundAudit),railPierSupport:JSON.parse(host.dataset.railPierSupport),railTopTriangles:built.railTriangleCount,roadTriangles:roadSupport.triangles,coveragePending:['individual landmarks and station foundations','all bridge piers and port structures','actual rendered terrain triangulation and all moving NPCs']});
+ const riverMouths=[];/* V5.96 hourly: OSM river mouths at the open sea (filled below, read by the beach strip) */
  {const bare=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),fillBed(x,z),candidate?candidate.heightAt(x,z):0),groundAt=(x,z)=>{const h=heightAt(x,z),d=Math.max(bridgeRise(x,z),bayLand.deckY(x,z),waterfront.bridgeY(x,z));return d>0&&d>=h-1e-6?bare(x,z):h;};/* rendered ground, bridge decks removed */
  /* V5.96 hourly: 林邊溪 / 來社溪 already have a dedicated channel mesh; the OSM ribbon ran beside it as a second, offset river */const dedicatedChannel=[linbianWaterModel,laisheModel].map(m=>{const r=m.route.filter(p=>p.w>0);const xs=r.map(p=>p.x),zs=r.map(p=>p.z),pad=Math.max(...r.map(p=>p.w*(p.tail??1)));return {r,b:[Math.min(...xs)-pad,Math.min(...zs)-pad,Math.max(...xs)+pad,Math.max(...zs)+pad]};}),coveredByDedicated=w=>w.points.every(q=>{const [x,z]=geo(...q);return dedicatedChannel.some(({r})=>r.some(p=>Math.hypot(p.x-x,p.z-z)<Math.max(.5,p.w*(p.tail??1)*2.6)));}),inDedicatedChannel=(x,z)=>dedicatedChannel.some(({r,b})=>x>=b[0]&&z>=b[1]&&x<=b[2]&&z<=b[3]&&r.some(p=>{const w=p.w*(p.tail??1)*.95;return Math.abs(p.x-x)<w&&Math.abs(p.z-z)<w&&Math.hypot(p.x-x,p.z-z)<w;}));
- host.dataset.riverContinuity=JSON.stringify(mountRivers(sc,{geo,groundAt,omitWay:coveredByDedicated,skip:(x,z)=>!landAt(x,z)&&[[.4,0],[-.4,0],[0,.4],[0,-.4]].filter(([a,b])=>!landAt(x+a,z+b)).length>=3,/* small mask holes inland no longer cut a river */inWater:(x,z)=>{const wet=(a,b)=>gaoping.inWater(a,b)||waterfront.water(a,b)||bayLand.water(a,b)||harbor.water(a,b);if(donggangMid.sample(x,z,.28)||wet(x,z)||inDedicatedChannel(x,z))return true;for(const [dx,dz] of [[.25,0],[-.25,0],[0,.25],[0,-.25]])if(wet(x+dx,z+dz))return true;return false;},wetCore:(x,z)=>Boolean(donggangMid.sample(x,z))||inDedicatedChannel(x,z)||gaoping.inWater(x,z)||waterfront.water(x,z)||bayLand.water(x,z)||harbor.water(x,z)}));}
+ const riverSeaZ=geo(120.42,GAOPING_ESTUARY[0])[1]-1;/* V5.96 hourly: open sea for river mouths (not lagoon, harbour, Gaoping, or the inland county edge) */host.dataset.riverContinuity=JSON.stringify(mountRivers(sc,{geo,groundAt,omitWay:coveredByDedicated,mouths:riverMouths,noMouth:w=>w.name==='港口溪'/* has its own estuary mesh */,sea:(x,z)=>!landAt(x,z)&&z>riverSeaZ&&!(creekView.mouth&&Math.hypot(x-creekView.mouth[0],z-creekView.mouth[1])<1)&&Math.hypot(x-mouth596.edge.q[0],z-mouth596.edge.q[1])>1&&/* 南勢湖溪 and 枋山溪 have their own mouth art */heightAt(x,z)<.01&&!gaoping.inWater(x,z)&&!waterfront.water(x,z)&&!bayLand.water(x,z)&&!harbor.water(x,z),skip:(x,z)=>!landAt(x,z)&&[[.4,0],[-.4,0],[0,.4],[0,-.4]].filter(([a,b])=>!landAt(x+a,z+b)).length>=3,/* small mask holes inland no longer cut a river */inWater:(x,z)=>{const wet=(a,b)=>gaoping.inWater(a,b)||waterfront.water(a,b)||bayLand.water(a,b)||harbor.water(a,b);if(donggangMid.sample(x,z,.28)||wet(x,z)||inDedicatedChannel(x,z))return true;for(const [dx,dz] of [[.25,0],[-.25,0],[0,.25],[0,-.25]])if(wet(x+dx,z+dz))return true;return false;},wetCore:(x,z)=>Boolean(donggangMid.sample(x,z))||inDedicatedChannel(x,z)||gaoping.inWater(x,z)||waterfront.water(x,z)||bayLand.water(x,z)||harbor.water(x,z)}));}
  // V5.96 hourly: the Gaoping channel between its digitized banks is river, not open sea.
  const gaopingRiverRing=[...GAOPING_REGION_BANKS[0],...GAOPING_REGION_BANKS[1].slice().reverse()].map(p=>geo(...p)),insideRing=(ring,x,z)=>{let o=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,zi]=ring[i],[xj,zj]=ring[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)o=!o;}return o;};
  // Drawn channel is wider than the digitized banks; above the estuary blend a bank within 1.6 also counts.
  const gaopingSeaZ=geo(120.42,GAOPING_ESTUARY[0])[1],gaopingBanks=GAOPING_REGION_BANKS.map(b=>b.map(p=>geo(...p))),nearBank=(x,z)=>gaopingBanks.some(b=>b.some((p,k)=>{if(!k)return false;const a=b[k-1],dx=p[0]-a[0],dz=p[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l)):0;return Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<1.6;}));
- host.dataset.beachContinuity=JSON.stringify(mountBeaches(sc,COUNTY_SHORES.map(r=>(r===COUNTY_SHORES[0]?mainlandShore:r).map(p=>mapToWorld(...p))),{heightAt,landAt,avoid:(x,z)=>gaoping.inWater(x,z)||Math.hypot(x-harbor.center[0],z-harbor.center[1])<2.4||!!creekView.mouth&&Math.hypot(x-creekView.mouth[0],z-creekView.mouth[1])<.36/* V5.96 hourly: open the beach where 南勢湖溪 reaches the sea */||Math.hypot(x-mouth596.edge.q[0],z-mouth596.edge.q[1])<.42/* V5.96 hourly: open the beach where 枋山溪 reaches the sea */,riverWater:(x,z)=>gaoping.inWater(x,z)||insideRing(gaopingRiverRing,x,z)||z<gaopingSeaZ&&nearBank(x,z)||z<gaopingSeaZ-1}));/* V5.96 hourly: north of the estuary the county edge is the Gaoping river / Kaohsiung boundary, never a sea coast */
+ host.dataset.beachContinuity=JSON.stringify(mountBeaches(sc,COUNTY_SHORES.map(r=>(r===COUNTY_SHORES[0]?mainlandShore:r).map(p=>mapToWorld(...p))),{heightAt,landAt,avoid:(x,z)=>gaoping.inWater(x,z)||Math.hypot(x-harbor.center[0],z-harbor.center[1])<2.4||!!creekView.mouth&&Math.hypot(x-creekView.mouth[0],z-creekView.mouth[1])<.36/* V5.96 hourly: open the beach where 南勢湖溪 reaches the sea */||Math.hypot(x-mouth596.edge.q[0],z-mouth596.edge.q[1])<.42/* V5.96 hourly: open the beach where 枋山溪 reaches the sea */||riverMouths.some(m=>Math.hypot(x-m[0],z-m[1])<.4)/* V5.96 hourly: open the beach where an OSM river reaches the sea */,riverWater:(x,z)=>gaoping.inWater(x,z)||insideRing(gaopingRiverRing,x,z)||z<gaopingSeaZ&&nearBank(x,z)||z<gaopingSeaZ-1}));/* V5.96 hourly: north of the estuary the county edge is the Gaoping river / Kaohsiung boundary, never a sea coast */
  host.dataset.staticRenderReceipt=JSON.stringify(staticRender.finish());
  const coastalDisplay=mountCoastalDisplayDatum(sc,{sunDirection:countyAirSunDirection});host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  host.dataset.instanceCullReceipt=JSON.stringify(instanceCull.receipt);

@@ -58,13 +58,13 @@ function mesh(scene,pos,col,name,material){
 // it cannot climb onto a bridge. A run stops where the river enters a water
 // body that is already modelled (Gaoping, carved channels, sea) after reaching
 // one sample into it, so tributaries join instead of ending short.
-export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=inWater,omitWay=()=>false}){
+export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=inWater,omitWay=()=>false,sea=null,mouths=null,noMouth=()=>false}){
  const stats={ways:0,major:0,runs:0,vertices:0},lift=.03;
  const W={pos:[],col:[],idx:[]},B={pos:[],col:[],idx:[]};
  const strip=(G,pts,ys,half,color,drop)=>{
   const base=G.pos.length/3,c=new T.Color(color),n=pts.length;
   for(let i=0;i<n;i++){
-   const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l*half,nz=dx/l*half,y=ys[i]-drop;
+   const hw=Array.isArray(half)?half[i]:half,a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l*hw,nz=dx/l*hw,y=ys[i]-drop;
    const yl=Math.max(y,(groundAt(pts[i][0]+nx,pts[i][1]+nz)||0)+lift-drop),yr=Math.max(y,(groundAt(pts[i][0]-nx,pts[i][1]-nz)||0)+lift-drop);
    G.pos.push(pts[i][0]+nx,yl,pts[i][1]+nz,pts[i][0]-nx,yr,pts[i][1]-nz);G.col.push(c.r,c.g,c.b,c.r*.92,c.g*.96,c.b*.98);
    if(i)G.idx.push(base+2*i-2,base+2*i-1,base+2*i,base+2*i-1,base+2*i+1,base+2*i);
@@ -88,11 +88,22 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
    if(from>0&&inWater(...pts[from-1])){let k=from-1;while(k>0&&from-k<7&&!wetCore(...pts[k])&&!skip(...pts[k]))k--;from=k;}else from=Math.max(0,i-1);
    if(to<pts.length&&inWater(...pts[to])){let k=to;while(k<pts.length-1&&k-to<7&&!wetCore(...pts[k])&&!skip(...pts[k]))k++;to=k+1;}else to=Math.min(pts.length,j+1);
    if(to-from>=3){
-    const run=pts.slice(from,to),raw=run.map(p=>Math.max(0,groundAt(...p)||0));
+    let run=pts.slice(from,to),bankN=run.length;
+    // V5.96 hourly: a river whose surveyed line stops on the beach just short of
+    // the open sea (楓港溪) is led straight on along its last reach into the sea,
+    // widening a little, with the sand bank stopping at the shore.
+    const seaward=(end,dirFrom)=>{if(!sea||noMouth(w))return null;const e=run[end];if(!((groundAt(...e)||0)<.08))return null;const b=run[dirFrom],dx=e[0]-b[0],dz=e[1]-b[1],l=Math.hypot(dx,dz);if(l<.15)return null;const ux=dx/l,uz=dz/l;let r=.07;while(r<=.9&&!sea(e[0]+ux*r,e[1]+uz*r))r+=.07;if(r>.9||!sea(e[0]+ux*(r+.5),e[1]+uz*(r+.5))||!sea(e[0]+ux*(r+1),e[1]+uz*(r+1)))return null;/* open sea beyond, not a pond or lake hole */const ext=[];for(let q=.07;q<=r+.25;q+=.07)ext.push([e[0]+ux*q,e[1]+uz*q]);return {ext,shore:Math.round(r/.07)};};
+    const back=k=>{let d=0,m=k;while(m>0&&d<.45){d+=Math.hypot(run[m][0]-run[m-1][0],run[m][1]-run[m-1][1]);m--;}return m;};
+    let mouth=null;
+    if(to>=pts.length-14&&!(to<pts.length&&inWater(...pts[to]))&&run.length>8){const m=seaward(run.length-1,back(run.length-1));if(m){run=run.concat(m.ext);bankN=run.length-m.ext.length+m.shore;mouth=run[run.length-m.ext.length-1+m.shore];}}
+    if(!mouth&&from<=14&&!(from>0&&inWater(...pts[from-1]))&&run.length>8){run=run.slice().reverse();const m=seaward(run.length-1,back(run.length-1));if(m){run=run.concat(m.ext);bankN=run.length-m.ext.length+m.shore;mouth=run[run.length-m.ext.length-1+m.shore];}else run.reverse();}
+    if(mouth){stats.seaMouths=(stats.seaMouths||0)+1;if(mouths)mouths.push(mouth);}
+    const raw=run.map(p=>Math.max(0,groundAt(...p)||0));
     const lo=raw.map((_,k)=>Math.min(...raw.slice(Math.max(0,k-2),k+3)));
     const ys=lo.map((_,k)=>{const s=lo.slice(Math.max(0,k-2),k+3);return Math.max(raw[k],s.reduce((a,b)=>a+b,0)/s.length)+lift;});
-    strip(B,run,ys,half+.06,'#cdbf98',.008);
-    strip(W,run,ys,half,'#43a0ad',0);
+    const widen=mouth?run.map((_,k)=>half*(1+.5*Math.max(0,Math.min(1,(k-(bankN-4))/(run.length-bankN+4))))):half;
+    strip(B,run.slice(0,bankN),ys.slice(0,bankN),half+.06,'#cdbf98',.008);
+    strip(W,run,ys,widen,'#43a0ad',0);
     stats.runs++;stats.vertices+=run.length*2;
    }
    i=j;
