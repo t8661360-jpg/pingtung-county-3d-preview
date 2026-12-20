@@ -90,7 +90,7 @@ export function addLinbianStation(scene,profile){
  // V5.96: footprint drawn at SX x SZ (was about 3.2 long, 1.8 wide); pads follow.
  // V5.96 hourly: the hall/stair side (local x<0) is drawn narrower (SXH) about its
  // inner edge, so the track-side platform keeps its place; length SZ .42 -> .32.
- const SX=.5,SXH=.36,SZ=.32,EDGE=.365,fx=x=>x<0?x*SXH+EDGE*(SXH-SX):x*SX,sx=x=>x<0?SXH:SX;
+ const SX=.5,SXH=.3,SZ=.27,EDGE=.365,fx=x=>x<0?x*SXH+EDGE*(SXH-SX):x*SX,sx=x=>x<0?SXH:SX;
  const support=(kind,x,y,z,w,h,l,c)=>{const m=block(x,y,z,w,h,l,c);supportPads.push(stationPad({name:'林邊',kind,origin:[a.x,a.z],heading:a.heading,x:fx(x),z:z*SZ,width:w*sx(x),length:l*SZ,bottom:y-h/2,top:y+h/2}));return m;};
  support('ground-foyer',-1.02,.13,.01,1.45,.25,2.81,'#c0b39b');
  block(-1.03,.67*k,.02,1.33,.89*k,2.60,'#ddd4bd');
@@ -102,16 +102,16 @@ export function addLinbianStation(scene,profile){
   const along=-1.65+j*.255,crown=.15*Math.sin(Math.PI*j/12),xyz=[],idx=[];
   for(let k=0;k<=10;k++){
    const x=-1.84+k*.142,arch=.36*Math.sin(Math.PI*k/10),bow=.093*Math.sin(Math.PI*k/10);
-   xyz.push(x,rise+.34+crown*.28+arch*.24,along+bow,x,rise+.34+crown*.28+arch*.24,along+bow+.271);
+   xyz.push(x,rise+.27+crown*.12+arch*.13,along+bow,x,rise+.27+crown*.12+arch*.13,along+bow+.271);/* V5.96 manual: lower, flatter vault */
    if(k){const a=k*2;idx.push(a-2,a,a-1,a-1,a,a+1);}
   }
   const g0=new T.BufferGeometry();g0.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g0.setIndex(idx);g0.computeVertexNormals();
   const tile=new T.Mesh(g0,roofPaint[j%3]);tile.castShadow=true;tile.receiveShadow=true;g.add(tile);
  }
- for(let k=0;k<10;k++){
-  const height=.09+k*(rise+.12)/10;
-  support('ground-stair',-2.29+(k*.076),height/2,.34,.27,height,.83,'#b8af98');
- }
+ // V5.96 manual: one enclosed stair tower instead of ten stacked steps (read
+ // as a pile of boxes beside the line).
+ support('ground-stair',-2.02,(rise+.08)/2,.34,.34,rise+.08,.62,'#c9bfa7');
+ block(-2.02,rise+.1,.34,.4,.04,.7,'#659493');
  for(const z of [-1.62,1.63]){
   block(-1.83,rise+.3,z,.035,.2,.20,'#527f79');
   block(-.53,rise+.3,z,.035,.2,.20,'#527f79');
@@ -121,11 +121,7 @@ export function addLinbianStation(scene,profile){
  block(.89,rise+.47,0,.89,.04,2.68,'#659493');
  for(const z of [-1.09,-.35,.35,1.09])block(-1.06,rise+.3,z,.08,.24,.06,'#878d7f');
  // Alternating shallow metal tiles echo, rather than reproduce, the documented fish-scale cladding.
- const tile=new T.CylinderGeometry(.14,.14,.045,6);
- for(let row=0;row<3;row++)for(let k=0;k<9;k++){
-  const m=new T.Mesh(tile,std(['#76a39d','#90b0a5','#c9bd96'][(row+k)%3]));
-  m.rotation.z=Math.PI/2;m.position.set(-1.70,(.46+row*.195)*Math.min(1,rise/1.38),-1.1+k*.248+(row%2)*.095);g.add(m);
- }
+ // V5.96 manual: the fish-scale tile rows are left out at this scale (busy, read as clutter).
  block(-1.76,.34*k,1.20,.075,.51*k,.50,'#668d88');
  const ink=document.createElement('canvas');ink.width=384;ink.height=144;const c=ink.getContext('2d');
  c.fillStyle='#265957';c.fillRect(0,0,384,144);c.fillStyle='#fff4d5';c.font='700 62px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('林邊站',192,72);

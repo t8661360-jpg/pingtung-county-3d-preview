@@ -52,90 +52,182 @@ function mesh(scene,pos,col,name,material){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
  const m=new T.Mesh(g,material);m.name=name;m.receiveShadow=true;scene.add(m);return m;
 }
-// Continuous river strips (V5.96 river rewrite). Shared vertices along the
-// whole run, so bends no longer split into teeth. The water level follows a
-// smoothed local minimum of the bare ground (never bridge decks or ramps), so
-// it cannot climb onto a bridge. A run stops where the river enters a water
-// body that is already modelled (Gaoping, carved channels, sea) after reaching
-// one sample into it, so tributaries join instead of ending short.
-export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=inWater,omitWay=()=>false,sea=null,mouths=null,noMouth=()=>false}){
- const stats={ways:0,major:0,runs:0,vertices:0},lift=.03;
- const W={pos:[],col:[],idx:[]},B={pos:[],col:[],idx:[]};
- // V5.96 hourly: fold-free ribbons. Normals come from a wider tangent window and
- // the half-width stays under the local bend radius, so tight OSM bends no longer
- // fold the strip into dark fans; banks are two side ribbons that never cross the
- // water (one wide bank strip lay over the channel in V-shaped valleys).
- const frame=(pts,half)=>{
-  const n=pts.length,tan=[],hw=[];
-  for(let i=0;i<n;i++){const a=pts[Math.max(0,i-2)],b=pts[Math.min(n-1,i+2)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;tan.push([dx/l,dz/l]);}
-  for(let i=0;i<n;i++){
-   const h0=Array.isArray(half)?half[i]:half,p=Math.max(0,i-1),q=Math.min(n-1,i+1),c=tan[p][0]*tan[q][0]+tan[p][1]*tan[q][1],turn=Math.acos(Math.max(-1,Math.min(1,c))),len=Math.hypot(pts[q][0]-pts[p][0],pts[q][1]-pts[p][1]);
-   hw.push(turn>1e-4?Math.max(.03,Math.min(h0,.8*len/turn)):h0);
-  }
-  const lo=hw.map((_,i)=>Math.min(...hw.slice(Math.max(0,i-3),i+4)));
-  return {tan,hw:lo.map((_,i)=>{const k=lo.slice(Math.max(0,i-2),i+3);return k.reduce((a,b)=>a+b,0)/k.length;})};
- };
- const band=(G,pts,ys,fr,off0,off1,color,drop)=>{
-  const base=G.pos.length/3,c=new T.Color(color),n=pts.length;
-  for(let i=0;i<n;i++){
-   const nx=-fr.tan[i][1],nz=fr.tan[i][0],y=ys[i]-drop;
-   for(const o of [off0(i),off1(i)]){const x=pts[i][0]+nx*o,z=pts[i][1]+nz*o;G.pos.push(x,Math.max(y,(groundAt(x,z)||0)+lift-drop),z);}
-   G.col.push(c.r,c.g,c.b,c.r*.92,c.g*.96,c.b*.98);
-   if(i)G.idx.push(base+2*i-2,base+2*i-1,base+2*i,base+2*i-1,base+2*i+1,base+2*i);
-  }
- };
+// V5.96 river pass 3 (manual, 2026-12-21).
+//  - Ways of the same river that meet end to end are chained into one line, so
+//    the joints no longer show as dark seams; a tributary end that stops just
+//    short of another river is led into it (confluence), and the overlapping
+//    tip sits a little lower so the two surfaces do not flicker.
+//  - Each reach is one cross-section mesh: sand bank | water | sand bank, with
+//    the bank's inner edge on the water edge. The bank can no longer show
+//    through the water (sand patches) and inner bends cannot fold over (dark
+//    cracks, white triangles): an offset point that would run backwards is
+//    held on the previous one.
+//  - Levels follow the bare ground along the river, but narrow bumps (road
+//    aprons, embankments) are opened out, so the water passes under roads
+//    instead of climbing over them. Where a drawn road crosses, the water dips
+//    below the road surface and low railings mark a small bridge.
+//  - A reach that ends in a field (not at another river, a modelled channel
+//    or the sea) tapers to a point instead of a square cut.
+export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=inWater,omitWay=()=>false,sea=null,mouths=null,noMouth=()=>false,roads=[]}){
+ const STEP=.07,lift=.03,BANK=.06;
+ const stats={ways:0,major:0,chains:0,joined:0,confluences:0,runs:0,vertices:0,tapered:0,crossings:0,rails:0,rejected:{skip:0,water:0,low:0}};
+ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ // 1. Ways in world space.
+ let ways=[];
  for(const w of sourceLayers.river){
   if(w.points.length<2)continue;
-  // V5.96 hourly: short culverts under roads and rails are drawn, so the river
-  // passes under the crossing instead of stopping on both sides of it.
+  // V5.96 hourly (kept): short culverts under roads and rails are drawn, so the
+  // river passes under the crossing instead of stopping on both sides of it.
   if(w.kind==='tunnel'){let len=0;for(let k=1;k<w.points.length;k++){const a=geo(...w.points[k-1]),b=geo(...w.points[k]);len+=Math.hypot(b[0]-a[0],b[1]-a[1]);}if(len>.8)continue;stats.culverts=(stats.culverts||0)+1;}
   // V5.96 hourly: a way already drawn in full by a dedicated channel mesh is not drawn twice.
-  if(omitWay(w))stats.omitted=(stats.omitted||0)+1;if(omitWay(w))continue;
-  const major=MAJOR.has(w.name),half=major?.18:.08;
-  // resample at .07
-  const src=smoothPolyline(w.points.map(p=>geo(...p))),pts=[src[0]];
-  for(let i=1;i<src.length;i++){const a=src[i-1],b=src[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.max(1,Math.ceil(l/.07));for(let j=1;j<=k;j++)pts.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k]);}
-  // V5.96 hourly: round tight surveyed bends a little more (ends stay fixed).
-  for(let pass=0;pass<2;pass++){const q=pts.map((p,i)=>{if(i<3||i>pts.length-4)return p;let x=0,z=0;for(let k=-3;k<=3;k++){x+=pts[i+k][0];z+=pts[i+k][1];}return [x/7,z/7];});pts.splice(0,pts.length,...q);}
-  const ok=pts.map(p=>{const g=groundAt(...p);return Number.isFinite(g)&&!skip(...p)&&!inWater(...p)&&g>-.03;});
+  if(omitWay(w)){stats.omitted=(stats.omitted||0)+1;continue;}
+  ways.push({name:w.name||'',major:MAJOR.has(w.name),noMouth:noMouth(w),pts:w.points.map(p=>geo(...p))});
+  stats.ways++;if(MAJOR.has(w.name))stats.major++;
+ }
+ // 2. Chain ways of the same river meeting end to end (only where exactly two
+ //    way ends meet, so a fork stays a fork).
+ const endsNear=p=>ways.reduce((n,w)=>n+(dist(w.pts[0],p)<.04)+(dist(w.pts.at(-1),p)<.04),0);
+ for(let changed=true;changed;){
+  changed=false;
+  for(let i=0;i<ways.length&&!changed;i++)for(let j=0;j<ways.length&&!changed;j++){
+   if(i===j)continue;const A=ways[i],B=ways[j];if((A.name!==B.name&&A.name&&B.name)||A.major!==B.major&&A.name&&B.name)continue;
+   const a=A.pts,b=B.pts;let joined=null;
+   if(dist(a.at(-1),b[0])<.04&&endsNear(b[0])===2)joined=a.concat(b.slice(1));
+   else if(dist(a.at(-1),b.at(-1))<.04&&endsNear(b.at(-1))===2)joined=a.concat(b.slice(0,-1).reverse());
+   if(joined){A.pts=joined;A.noMouth=A.noMouth||B.noMouth;A.major=A.major||B.major;A.name=A.name||B.name;ways.splice(j,1);stats.joined++;changed=true;}
+  }
+ }
+ stats.chains=ways.length;
+ // 3. Smooth, resample evenly and relax tight wiggles a little.
+ const resample=src=>{
+  const out=[src[0]];let carry=0;
+  for(let i=1;i<src.length;i++){
+   const a=src[i-1],b=src[i],l=dist(a,b);if(!(l>1e-9))continue;
+   let t=STEP-carry;
+   while(t<=l){out.push([a[0]+(b[0]-a[0])*t/l,a[1]+(b[1]-a[1])*t/l]);t+=STEP;}
+   carry=l-(t-STEP);
+  }
+  if(dist(out.at(-1),src.at(-1))>STEP*.35)out.push(src.at(-1));else out[out.length-1]=src.at(-1);
+  return out;
+ };
+ for(const w of ways){
+  let p=resample(smoothPolyline(w.pts));
+  for(let it=0;it<3;it++)p=p.map((q,k)=>k===0||k===p.length-1?q:[q[0]+.5*((p[k-1][0]+p[k+1][0])/2-q[0]),q[1]+.5*((p[k-1][1]+p[k+1][1])/2-q[1])]);
+  w.line=p;w.half=w.major?.18:.08;
+ }
+ // 4. Confluences: an end within .35 of another river is led onto it.
+ const nearestOn=(p,self)=>{let best=null;for(const w of ways){if(w===self)continue;const l=w.line;for(let k=1;k<l.length;k++){const a=l[k-1],b=l[k],dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/L)),q=[a[0]+dx*t,a[1]+dz*t],d=dist(p,q);if(!best||d<best.d)best={d,q,w};}}return best;};
+ for(const w of ways){
+  w.joinStart=0;w.joinEnd=0;w.linkStart=false;w.linkEnd=false;
+  for(const atEnd of [false,true]){
+   const p=atEnd?w.line.at(-1):w.line[0],hit=nearestOn(p,w);
+   if(!hit||hit.d>.35)continue;
+   if(atEnd)w.linkEnd=true;else w.linkStart=true;
+   if(hit.d<STEP*.5)continue;
+   const n=Math.max(1,Math.ceil(hit.d/STEP)),ext=[];for(let k=1;k<=n;k++)ext.push([p[0]+(hit.q[0]-p[0])*k/n,p[1]+(hit.q[1]-p[1])*k/n]);
+   if(atEnd){w.line=w.line.concat(ext);w.joinEnd=ext.length;}else{w.line=ext.reverse().concat(w.line);w.joinStart=ext.length;}
+   stats.confluences++;
+  }
+ }
+ // 5. Road segments for crossings (drawn source roads only).
+ const CELL=1,grid=new Map(),key=(i,j)=>i+','+j;
+ for(const r of roads){const l=r.points;if(!l||l.length<2)continue;for(let k=1;k<l.length;k++){const a=l[k-1],b=l[k],seg={a,b,half:r.half??.03};for(let i=Math.floor(Math.min(a[0],b[0])/CELL);i<=Math.floor(Math.max(a[0],b[0])/CELL);i++)for(let j=Math.floor(Math.min(a[1],b[1])/CELL);j<=Math.floor(Math.max(a[1],b[1])/CELL);j++){const kk=key(i,j);if(!grid.has(kk))grid.set(kk,[]);grid.get(kk).push(seg);}}}
+ const crossSeg=(p,q)=>{const out=[],seen=new Set();for(let i=Math.floor(Math.min(p[0],q[0])/CELL);i<=Math.floor(Math.max(p[0],q[0])/CELL);i++)for(let j=Math.floor(Math.min(p[1],q[1])/CELL);j<=Math.floor(Math.max(p[1],q[1])/CELL);j++)for(const s of grid.get(key(i,j))||[]){if(seen.has(s))continue;seen.add(s);const r=[q[0]-p[0],q[1]-p[1]],d=[s.b[0]-s.a[0],s.b[1]-s.a[1]],den=r[0]*d[1]-r[1]*d[0];if(Math.abs(den)<1e-12)continue;const t=((s.a[0]-p[0])*d[1]-(s.a[1]-p[1])*d[0])/den,u=((s.a[0]-p[0])*r[1]-(s.a[1]-p[1])*r[0])/den;if(t>=0&&t<=1&&u>=0&&u<=1)out.push({s,at:[p[0]+r[0]*t,p[1]+r[1]*t]});}return out;};
+ const segDist=(p,s)=>{const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],L=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((p[0]-s.a[0])*dx+(p[1]-s.a[1])*dz)/L));return Math.hypot(s.a[0]+dx*t-p[0],s.a[1]+dz*t-p[1]);};
+ // 6. Runs, levels and the cross-section mesh.
+ const W={pos:[],col:[],idx:[]},B={pos:[],col:[],idx:[]},rails=[];
+ const deep=new T.Color('#3d97a6'),shallow=new T.Color('#5cb2bb'),sandIn=new T.Color('#d6c8a1'),sandOut=new T.Color('#c3bd93');
+ const open=(v,R)=>v.map((x,k)=>{let l=Infinity,r=Infinity;for(let m=Math.max(0,k-R);m<=k;m++)l=Math.min(l,v[m]);for(let m=k;m<=Math.min(v.length-1,k+R);m++)r=Math.min(r,v[m]);return Math.min(x,Math.max(l,r));});
+ const smooth=(v,R)=>v.map((_,k)=>{let s=0,n=0;for(let m=Math.max(0,k-R);m<=Math.min(v.length-1,k+R);m++){s+=v[m];n++;}return s/n;});
+ const emit=(run,half,{bankN=run.length,dipTip=[0,0],taper=[false,false]}={})=>{
+  const n=run.length;if(n<2)return;
+  const hw=run.map((_,k)=>{let h=Array.isArray(half)?half[k]:half;const s=taper[0]?Math.min(1,.25+.75*k/6):1,e=taper[1]?Math.min(1,.25+.75*(n-1-k)/6):1;return h*Math.min(s,e);});
+  const tan=run.map((_,k)=>{const a=run[Math.max(0,k-1)],b=run[Math.min(n-1,k+1)],l=dist(a,b)||1;return [(b[0]-a[0])/l,(b[1]-a[1])/l];});
+  // V5.96 hourly (kept): the half-width stays under .8 of the local bend radius.
+  {const cap=run.map((_,k)=>{const p=Math.max(0,k-1),q=Math.min(n-1,k+1),c=tan[p][0]*tan[q][0]+tan[p][1]*tan[q][1],turn=Math.acos(Math.max(-1,Math.min(1,c))),len=dist(run[p],run[q]);return turn>1e-4?Math.max(.03,.8*len/turn):Infinity;});
+   const lo=cap.map((_,k)=>{let m=Infinity;for(let j=Math.max(0,k-3);j<=Math.min(n-1,k+3);j++)m=Math.min(m,cap[j]);return m;});
+   for(let k=0;k<n;k++){let s=0,c=0;for(let j=Math.max(0,k-2);j<=Math.min(n-1,k+2);j++){s+=Math.min(hw[j],lo[j]);c++;}hw[k]=Math.min(hw[k],s/c);}}
+  const lat=[-1,-.999,0,.999,1];// bank, water edge, centre, water edge, bank (sign x offset)
+  const off=k=>[-(hw[k]+(k<bankN?BANK:0)),-hw[k],0,hw[k],hw[k]+(k<bankN?BANK:0)];
+  // Cross-section points with a fold guard per column.
+  const P=[];for(let c=0;c<5;c++){const col=[];for(let k=0;k<n;k++){const o=off(k)[c],q=[run[k][0]-tan[k][1]*o,run[k][1]+tan[k][0]*o];if(k&&((q[0]-col[k-1][0])*tan[k][0]+(q[1]-col[k-1][1])*tan[k][1])<STEP*.15)col.push(col[k-1]);else col.push(q);}P.push(col);}
+  // Ground per column; near a drawn road, narrow bumps (its apron or
+  // embankment) are opened out so the river passes under the road. Elsewhere
+  // the ground is followed as it is (hill patches stay over the water).
+  const nearRoad=run.map(q=>{for(let i=Math.floor((q[0]-.5)/CELL);i<=Math.floor((q[0]+.5)/CELL);i++)for(let j=Math.floor((q[1]-.5)/CELL);j<=Math.floor((q[1]+.5)/CELL);j++)for(const s of grid.get(key(i,j))||[])if(segDist(q,s)<s.half+.3)return true;return false;});
+  const roadWin=run.map((_,k)=>{for(let m=Math.max(0,k-8);m<=Math.min(n-1,k+8);m++)if(nearRoad[m])return true;return false;});
+  const G=P.map(col=>{const raw=col.map(q=>Math.max(0,groundAt(...q)||0)),o=open(raw,8);return raw.map((v,k)=>roadWin[k]?o[k]:v);});
+  const yc=smooth(G[2],2).map((v,k)=>Math.max(v,G[2][k]));
+  // Drawn roads crossing this reach: dip the water under them, add railings.
+  const dip=new Array(n).fill(false);
+  for(let k=1;k<n;k++)for(const {s,at} of crossSeg(run[k-1],run[k])){
+   stats.crossings++;
+   for(let m=Math.max(0,k-8);m<Math.min(n,k+8);m++)if(segDist(run[m],s)<s.half+.014)dip[m]=true;
+   const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],L=Math.hypot(dx,dz)||1,d=[dx/L,dz/L],sin=Math.abs(d[0]*tan[k][1]-d[1]*tan[k][0]);
+   if(sin<.25||rails.some(r=>dist(r.at,at)<.25))continue;
+   // Parapet and fascia from just under the water up to a little above the road.
+   const span=2*(hw[k]+BANK+.03)/Math.max(.45,sin),road=(groundAt(...at)||0)+.052,top=road+.024,bottom=Math.min(road-.02,yc[k]+lift-.02);
+   for(const side of [-1,1])rails.push({at,c:[at[0]-d[1]*side*(s.half+.01),at[1]+d[0]*side*(s.half+.01)],d,span,y:(top+bottom)/2,h:top-bottom});
+  }
+  const base=W.pos.length/3,bb=B.pos.length/3;
+  for(let k=0;k<n;k++){
+   const tip=k<dipTip[0]||k>=n-dipTip[1];
+   const y=[0,1,2,3,4].map(c=>{let v=Math.max(yc[k],G[c][k])+(c===0||c===4?lift*.4:lift);if(c!==2&&c!==0&&c!==4)v=Math.max(v,yc[k]+lift);if(tip)v-=.006;if(dip[k])v=Math.min(v,(groundAt(...P[c][k])||0)-.004);return v;});
+   for(const c of [1,2,3]){const q=P[c][k];W.pos.push(q[0],y[c],q[1]);const t=c===2?deep:shallow;W.col.push(t.r,t.g,t.b);}
+   if(k<bankN)for(const c of [0,1,3,4]){const q=P[c][k],t=c===0||c===4?sandOut:sandIn;B.pos.push(q[0],c===1||c===3?y[c]-.004:y[c],q[1]);B.col.push(t.r,t.g,t.b);}
+   if(k){
+    const a=base+3*(k-1),b=base+3*k;W.idx.push(a,b,a+1,a+1,b,b+1,a+1,b+1,a+2,a+2,b+1,b+2);
+    if(k<bankN){const c=bb+4*(k-1),d=bb+4*k;B.idx.push(c,d,c+1,c+1,d,d+1,c+2,d+2,c+3,c+3,d+2,d+3);}
+   }
+  }
+  stats.runs++;stats.vertices+=n*(3+(bankN>0?4:0));
+ };
+ for(const w of ways){
+  const pts=w.line,half=w.half;
+  const dbg=globalThis.__riverDebugList;
+  const ok=pts.map(p=>{const g=groundAt(...p);if(!Number.isFinite(g)||g<=-.03){stats.rejected.low++;dbg?.push(['low',p]);return false;}if(skip(...p)){stats.rejected.skip++;dbg?.push(['skip',p]);return false;}if(inWater(...p)){stats.rejected.water++;dbg?.push(['water',p]);return false;}return true;});
   let i=0;
   while(i<pts.length){
    while(i<pts.length&&!ok[i])i++;
    let j=i;while(j<pts.length&&ok[j])j++;
+   if(i>=pts.length)break;
    // Lead the ends on into the modelled channel so tributaries meet it.
-   let from=i,to=j;
-   if(from>0&&inWater(...pts[from-1])){let k=from-1;while(k>0&&from-k<7&&!wetCore(...pts[k])&&!skip(...pts[k]))k--;from=k;}else from=Math.max(0,i-1);
-   if(to<pts.length&&inWater(...pts[to])){let k=to;while(k<pts.length-1&&k-to<7&&!wetCore(...pts[k])&&!skip(...pts[k]))k++;to=k+1;}else to=Math.min(pts.length,j+1);
-   // V5.96 hourly: crumbs shorter than ~.35 beside a modelled channel read as a dashed line; whole short ways (culverts) stay.
+   let from=i,to=j,intoStart=false,intoEnd=false;
+   if(from>0&&inWater(...pts[from-1])){let k=from-1;while(k>0&&from-k<7&&!wetCore(...pts[k])&&!skip(...pts[k]))k--;from=k;intoStart=true;}else from=Math.max(0,i-1);
+   if(to<pts.length&&inWater(...pts[to])){let k=to;while(k<pts.length-1&&k-to<7&&!wetCore(...pts[k])&&!skip(...pts[k]))k++;to=k+1;intoEnd=true;}else to=Math.min(pts.length,j+1);
+   // V5.96 hourly (kept): crumbs shorter than ~.35 beside a modelled channel
+   // read as a dashed line; whole short ways (culverts) stay.
    if(to-from>=3&&to-from<6&&!(from===0&&to===pts.length)){stats.crumbs=(stats.crumbs||0)+1;i=j;continue;}
    if(to-from>=3||to-from===2&&from===0&&to===pts.length){
-    let run=pts.slice(from,to),bankN=run.length;
+    let run=pts.slice(from,to),bankN=run.length,reversed=false;
     // V5.96 hourly: a river whose surveyed line stops on the beach just short of
     // the open sea (楓港溪) is led straight on along its last reach into the sea,
     // widening a little, with the sand bank stopping at the shore.
-    const seaward=(end,dirFrom)=>{if(!sea||noMouth(w))return null;const e=run[end];if(!((groundAt(...e)||0)<.08))return null;const b=run[dirFrom],dx=e[0]-b[0],dz=e[1]-b[1],l=Math.hypot(dx,dz);if(l<.15)return null;const ux=dx/l,uz=dz/l;let r=.07;while(r<=.9&&!sea(e[0]+ux*r,e[1]+uz*r))r+=.07;if(r>.9||!sea(e[0]+ux*(r+.5),e[1]+uz*(r+.5))||!sea(e[0]+ux*(r+1),e[1]+uz*(r+1)))return null;/* open sea beyond, not a pond or lake hole */const ext=[];for(let q=.07;q<=r+.25;q+=.07)ext.push([e[0]+ux*q,e[1]+uz*q]);return {ext,shore:Math.round(r/.07)};};
-    const back=k=>{let d=0,m=k;while(m>0&&d<.45){d+=Math.hypot(run[m][0]-run[m-1][0],run[m][1]-run[m-1][1]);m--;}return m;};
+    const seaward=(end,dirFrom)=>{if(!sea||w.noMouth)return null;const e=run[end];if(!((groundAt(...e)||0)<.08))return null;const b=run[dirFrom],dx=e[0]-b[0],dz=e[1]-b[1],l=Math.hypot(dx,dz);if(l<.15)return null;const ux=dx/l,uz=dz/l;let r=.07;while(r<=.9&&!sea(e[0]+ux*r,e[1]+uz*r))r+=.07;if(r>.9||!sea(e[0]+ux*(r+.5),e[1]+uz*(r+.5))||!sea(e[0]+ux*(r+1),e[1]+uz*(r+1)))return null;/* open sea beyond, not a pond or lake hole */const ext=[];for(let q=.07;q<=r+.25;q+=.07)ext.push([e[0]+ux*q,e[1]+uz*q]);return {ext,shore:Math.round(r/.07)};};
+    const back=k=>{let d=0,m=k;while(m>0&&d<.45){d+=dist(run[m],run[m-1]);m--;}return m;};
     let mouth=null;
-    if(to>=pts.length-14&&!(to<pts.length&&inWater(...pts[to]))&&run.length>8){const m=seaward(run.length-1,back(run.length-1));if(m){run=run.concat(m.ext);bankN=run.length-m.ext.length+m.shore;mouth=run[run.length-m.ext.length-1+m.shore];}}
-    if(!mouth&&from<=14&&!(from>0&&inWater(...pts[from-1]))&&run.length>8){run=run.slice().reverse();const m=seaward(run.length-1,back(run.length-1));if(m){run=run.concat(m.ext);bankN=run.length-m.ext.length+m.shore;mouth=run[run.length-m.ext.length-1+m.shore];}else run.reverse();}
+    if(to>=pts.length-14&&!intoEnd&&run.length>8){const m=seaward(run.length-1,back(run.length-1));if(m){run=run.concat(m.ext);bankN=run.length-m.ext.length+m.shore;mouth=run[run.length-m.ext.length-1+m.shore];}}
+    if(!mouth&&from<=14&&!intoStart&&run.length>8){run=run.slice().reverse();const m=seaward(run.length-1,back(run.length-1));if(m){run=run.concat(m.ext);bankN=run.length-m.ext.length+m.shore;mouth=run[run.length-m.ext.length-1+m.shore];reversed=true;}else run.reverse();}
     if(mouth){stats.seaMouths=(stats.seaMouths||0)+1;if(mouths)mouths.push(mouth);}
-    const raw=run.map(p=>Math.max(0,groundAt(...p)||0));
-    const lo=raw.map((_,k)=>Math.min(...raw.slice(Math.max(0,k-2),k+3)));
-    const ys=lo.map((_,k)=>{const s=lo.slice(Math.max(0,k-2),k+3);return Math.max(raw[k],s.reduce((a,b)=>a+b,0)/s.length)+lift;});
+    // Which ends are free (in a field) and taper; which tips overlap another river.
+    const startFree=from===0?!(w.linkStart||w.joinStart):!(intoStart||skip(...pts[from-1]||pts[from])),endFree=to===pts.length?!(w.linkEnd||w.joinEnd):!(intoEnd||skip(...pts[to]||pts[to-1]));
+    let taper=[startFree,endFree],dipTip=[from===0?w.joinStart:0,to===pts.length?w.joinEnd:0];
+    if(reversed){taper=[taper[1],false];dipTip=[dipTip[1],0];}else if(mouth)taper=[taper[0],false];
+    stats.tapered+=taper.filter(Boolean).length;
     const widen=mouth?run.map((_,k)=>half*(1+.5*Math.max(0,Math.min(1,(k-(bankN-4))/(run.length-bankN+4))))):half;
-    const fr=frame(run,widen),bf={tan:fr.tan.slice(0,bankN),hw:fr.hw.slice(0,bankN)},bankRun=run.slice(0,bankN),bankYs=ys.slice(0,bankN);
-    band(B,bankRun,bankYs,bf,k=>bf.hw[k]+.06,k=>bf.hw[k],'#cdbf98',.008);
-    band(B,bankRun,bankYs,bf,k=>-bf.hw[k],k=>-bf.hw[k]-.06,'#cdbf98',.008);
-    band(W,run,ys,fr,k=>fr.hw[k],k=>-fr.hw[k],'#43a0ad',0);
-    stats.runs++;stats.vertices+=run.length*2;
+    emit(run,widen,{bankN,dipTip,taper});
    }
    i=j;
   }
-  stats.ways++;if(major)stats.major++;
  }
  const build=(G,name,material)=>{if(!G.pos.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(G.pos,3));g.setAttribute('color',new T.Float32BufferAttribute(G.col,3));g.setIndex(G.idx);g.computeVertexNormals();const m=new T.Mesh(g,material);m.name=name;m.receiveShadow=true;scene.add(m);};
- build(B,'OSM 河川沙岸（美術示意）',new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
- build(W,'OSM 河川連續水面（寬度示意）',new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.04,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+ build(B,'OSM 河川沙岸（美術示意）',new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-1}));
+ build(W,'OSM 河川連續水面（寬度示意）',new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.04,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-2}));
+ if(rails.length){
+  const m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color:'#e4dfd0',roughness:.8}),rails.length),o=new T.Object3D();
+  rails.forEach((r,k)=>{o.position.set(r.c[0],r.y,r.c[1]);o.rotation.set(0,Math.atan2(-r.d[1],r.d[0]),0);o.scale.set(r.span,r.h,.014);o.updateMatrix();m.setMatrixAt(k,o.matrix);});
+  m.name='河川跨越道路小橋護欄（美術示意）';m.castShadow=true;scene.add(m);stats.rails=rails.length;
+ }
  return stats;
 }
 // ring: closed world-space polygon of the modelled land edge. Continuous

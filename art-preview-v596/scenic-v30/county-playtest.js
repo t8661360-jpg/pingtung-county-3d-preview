@@ -1,6 +1,7 @@
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
-import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=13';
+import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=15';
 import {networkTipLinks} from './network-tips-v596.js?v=2';
+import {addBoundaryBridges} from './boundary-bridges-v596.js?v=2';
 import {GAOPING_REGION_BANKS,GAOPING_ESTUARY} from './gaoping-river-trace.js';
 import {liucuo,shashe} from './liucuo-v596.js';
 import {createStaticRenderPlan} from './static-render-v596.js';
@@ -62,7 +63,7 @@ import {makeRouteClearance} from './route-clearance-index.js?v=v531';
 import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v596-soft';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
-import {mountSourceRoads} from './source-road-v530-art.js?v=v596-gap30';
+import {mountSourceRoads as mountSourceRoadsBase} from './source-road-v530-art.js?v=v596-gap30';
 import {sourceBuildingRoadClearance,roadGapLedger as geographicRoadGapLedger} from './road-clearance-ledger-v594.js?v=v594';
 import {roadGapLedger} from './continuity-v563.js?v=v563';
 import {selectNationalSurfacePaths,summarizeNationalGround} from './national3-ground-v553.js?v=v556';
@@ -105,7 +106,7 @@ import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=v596-low'
 import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v596-st5';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js?v=v596-low';
-import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-st5';
+import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-st7';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v596-relief3';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
@@ -158,6 +159,10 @@ import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v596-dike';
 import {renderedMainRoadClearance,sourcePondTransportClearance,sourcePondBlocker} from './mapped-pond-road-clearance-v596.js';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v562';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
+// V5.96 river pass 3: remember every drawn source road (not analysis-only
+// plans) so rivers can pass under them with a small bridge.
+const drawnSourceRoads=[];
+const mountSourceRoads=(scene,paths,options={})=>{const out=mountSourceRoadsBase(scene,paths,options);if(!options.analysisOnly)for(const p of paths)if(p?.points?.length>1&&p.status!=='horizontal-reference-only')drawnSourceRoads.push({name:p.name,points:p.points,half:p.drawHalfWidth??p.halfWidth??.03});return out;};
 const $=s=>document.querySelector(s),host=$('#world'),live=$('#live'),choice=$('#town');
 const colors=['#9bc88c','#76b99a','#b8d7a0','#a4c69d','#b8d7a0','#9bc88c'];
 const outlineOf=t=>t.id==='T16'?portTownOutline(t.shape,geo,worldToMap):t.shape;
@@ -557,7 +562,7 @@ try{
   const geom=new T.CylinderGeometry(.028,.034,1,8),mat=new T.MeshStandardMaterial({color:'#a49f8f',roughness:.9}),list=[];
   for(const span of [LINBIAN_ROAD_BRIDGE,DONGGANG_PROVINCE1_BRIDGE]){
    const a=span[0],b=span.at(-1),L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,n=Math.max(2,Math.round(L/.42));
-   for(let k=1;k<n;k++){const t=k/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,top=.5,base=heightAt(x,z)-.02;if(!(top-base>.08))continue;for(const side of [-1,1])list.push([x-uz*.13*side,z+ux*.13*side,base,top]);}
+   for(let k=1;k<n;k++){const t=k/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,top=.44,base=heightAt(x,z)-.02;if(!(top-base>.08))continue;for(const side of [-1,1])list.push([x-uz*.13*side,z+ux*.13*side,base,top]);}
   }
   if(list.length){const m=new T.InstancedMesh(geom,mat,list.length),o=new T.Object3D();list.forEach(([x,z,b0,t0],k)=>{o.position.set(x,(b0+t0)/2,z);o.scale.set(1,t0-b0,1);o.updateMatrix();m.setMatrixAt(k,o.matrix);});m.name='河川道路橋墩（美術示意）';m.castShadow=true;m.receiveShadow=true;sc.add(m);}
   host.dataset.riverRoadBridgePiers=String(list.length);
@@ -1490,7 +1495,16 @@ try{
   const links=[],paths=[];
   for(const w of [...localStreets,...referencePaths,...hengchunSurfaces])for(const [end,prev] of [[w.points[0],w.points[1]],[w.points.at(-1),w.points.at(-2)]]){
    if(!prev)continue;
-   const local=localStreets.includes(w),hit=nearest(end,w);if(!hit||hit.distance<.06||hit.distance>(local?3.5:2.5)||expresswayPaths.includes(hit.way)&&hit.way.route!=='ramp')continue;
+   const local=localStreets.includes(w);
+   // V5.96 manual pass: first look straight ahead along the street (up to 3
+   // units) and continue it to the road it would meet; only failing that, link
+   // sideways to a road close by (1.0, was 3.5). Long sideways links drew big
+   // triangles of invented road beside interchanges.
+   const fdl=Math.hypot(end[0]-prev[0],end[1]-prev[1])||1,fu=[(end[0]-prev[0])/fdl,(end[1]-prev[1])/fdl];
+   let ahead3=null;for(const v of all){if(v===w||expresswayPaths.includes(v)&&v.route!=='ramp')continue;const line=v.points;for(let k=1;k<line.length;k++){const a=line[k-1],b=line[k],dd=[b[0]-a[0],b[1]-a[1]],den=fu[0]*dd[1]-fu[1]*dd[0];if(Math.abs(den)<1e-9)continue;const t=((a[0]-end[0])*dd[1]-(a[1]-end[1])*dd[0])/den,uu=((a[0]-end[0])*fu[1]-(a[1]-end[1])*fu[0])/den;if(t>.04&&t<3&&uu>=0&&uu<=1&&(!ahead3||t<ahead3.distance))ahead3={distance:t,point:[end[0]+fu[0]*t,end[1]+fu[1]*t],way:v};}}
+   const near=nearest(end,w);if(near&&near.distance<.06)continue;
+   const hit=near&&near.distance<=(local?1:.8)&&!(expresswayPaths.includes(near.way)&&near.way.route!=='ramp')?(ahead3&&ahead3.distance<near.distance*1.6?ahead3:near):ahead3;
+   if(!hit)continue;
    // Leave in the street's own direction, then bend onto the nearest road —
    // only when the road lies ahead; otherwise a straight link (a curve that
    // must turn back drew a loop beside interchanges).
@@ -2056,12 +2070,26 @@ try{
  const riverMouths=[];/* V5.96 hourly: OSM river mouths at the open sea (filled below, read by the beach strip) */
  {const bare=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),fillBed(x,z),candidate?candidate.heightAt(x,z):0),groundAt=(x,z)=>{const h=heightAt(x,z),d=Math.max(bridgeRise(x,z),bayLand.deckY(x,z),waterfront.bridgeY(x,z));return d>0&&d>=h-1e-6?bare(x,z):h;};/* rendered ground, bridge decks removed */
  /* V5.96 hourly: 林邊溪 / 來社溪 already have a dedicated channel mesh; the OSM ribbon ran beside it as a second, offset river */const dedicatedChannel=[linbianWaterModel,laisheModel].map(m=>{const r=m.route.filter(p=>p.w>0);const xs=r.map(p=>p.x),zs=r.map(p=>p.z),pad=Math.max(...r.map(p=>p.w*(p.tail??1)));return {r,b:[Math.min(...xs)-pad,Math.min(...zs)-pad,Math.max(...xs)+pad,Math.max(...zs)+pad]};}),coveredByDedicated=w=>w.points.every(q=>{const [x,z]=geo(...q);return dedicatedChannel.some(({r})=>r.some(p=>Math.hypot(p.x-x,p.z-z)<Math.max(.5,p.w*(p.tail??1)*2.6)));}),inDedicatedChannel=(x,z)=>dedicatedChannel.some(({r,b})=>x>=b[0]&&z>=b[1]&&x<=b[2]&&z<=b[3]&&r.some(p=>{const w=p.w*(p.tail??1)*.95;return Math.abs(p.x-x)<w&&Math.abs(p.z-z)<w&&Math.hypot(p.x-x,p.z-z)<w;}));
- const riverSeaZ=geo(120.42,GAOPING_ESTUARY[0])[1]-1;/* V5.96 hourly: open sea for river mouths (not lagoon, harbour, Gaoping, or the inland county edge) */host.dataset.riverContinuity=JSON.stringify(mountRivers(sc,{geo,groundAt,omitWay:coveredByDedicated,mouths:riverMouths,noMouth:w=>w.name==='港口溪'/* has its own estuary mesh */,sea:(x,z)=>!landAt(x,z)&&z>riverSeaZ&&!(creekView.mouth&&Math.hypot(x-creekView.mouth[0],z-creekView.mouth[1])<1)&&Math.hypot(x-mouth596.edge.q[0],z-mouth596.edge.q[1])>1&&/* 南勢湖溪 and 枋山溪 have their own mouth art */heightAt(x,z)<.01&&!gaoping.inWater(x,z)&&!waterfront.water(x,z)&&!bayLand.water(x,z)&&!harbor.water(x,z),skip:(x,z)=>!landAt(x,z)&&[[.4,0],[-.4,0],[0,.4],[0,-.4]].filter(([a,b])=>!landAt(x+a,z+b)).length>=3,/* small mask holes inland no longer cut a river */inWater:(x,z)=>{const wet=(a,b)=>gaoping.inWater(a,b)||waterfront.water(a,b)||bayLand.water(a,b)||harbor.water(a,b);if(donggangMid.sample(x,z,.28)||wet(x,z)||inDedicatedChannel(x,z))return true;for(const [dx,dz] of [[.25,0],[-.25,0],[0,.25],[0,-.25]])if(wet(x+dx,z+dz))return true;return false;},wetCore:(x,z)=>Boolean(donggangMid.sample(x,z))||inDedicatedChannel(x,z)||gaoping.inWater(x,z)||waterfront.water(x,z)||bayLand.water(x,z)||harbor.water(x,z)}));}
+ const riverSeaZ=geo(120.42,GAOPING_ESTUARY[0])[1]-1;/* V5.96 hourly: open sea for river mouths (not lagoon, harbour, Gaoping, or the inland county edge) */const gradeRoads=[];for(const r of roads){let run=[];for(const p of r.points){if(bridgeRise(...p)<.03)run.push(p);else{if(run.length>1)gradeRoads.push({name:r.name,points:run,half:.075});run=[];}}if(run.length>1)gradeRoads.push({name:r.name,points:run,half:.075});}/* V5.96: at-grade parts of the main road ribbons also get river crossings */host.dataset.riverContinuity=JSON.stringify(mountRivers(sc,{geo,groundAt,roads:[...drawnSourceRoads,...gradeRoads],omitWay:coveredByDedicated,mouths:riverMouths,noMouth:w=>w.name==='港口溪'/* has its own estuary mesh */,sea:(x,z)=>!landAt(x,z)&&z>riverSeaZ&&!(creekView.mouth&&Math.hypot(x-creekView.mouth[0],z-creekView.mouth[1])<1)&&Math.hypot(x-mouth596.edge.q[0],z-mouth596.edge.q[1])>1&&/* 南勢湖溪 and 枋山溪 have their own mouth art */heightAt(x,z)<.01&&!gaoping.inWater(x,z)&&!waterfront.water(x,z)&&!bayLand.water(x,z)&&!harbor.water(x,z),skip:(x,z)=>!landAt(x,z)&&[[.4,0],[-.4,0],[0,.4],[0,-.4]].filter(([a,b])=>!landAt(x+a,z+b)).length>=3&&[[2,0],[-2,0],[0,2],[0,-2],[1.41,1.41],[-1.41,1.41],[1.41,-1.41],[-1.41,-1.41]].filter(([a,b])=>!landAt(x+a,z+b)).length>=3,/* small mask holes inland, and river channels cut out of the land mask, no longer cut a river (V5.96 river pass 3: open water must also lie within 2 units) */inWater:(x,z)=>{const wet=(a,b)=>gaoping.inWater(a,b)||waterfront.water(a,b)||bayLand.water(a,b)||harbor.water(a,b);if(donggangMid.sample(x,z,.28)||wet(x,z)||inDedicatedChannel(x,z))return true;for(const [dx,dz] of [[.25,0],[-.25,0],[0,.25],[0,-.25]])if(wet(x+dx,z+dz))return true;return false;},wetCore:(x,z)=>Boolean(donggangMid.sample(x,z))||inDedicatedChannel(x,z)||gaoping.inWater(x,z)||waterfront.water(x,z)||bayLand.water(x,z)||harbor.water(x,z)}));}
  // V5.96 hourly: the Gaoping channel between its digitized banks is river, not open sea.
  const gaopingRiverRing=[...GAOPING_REGION_BANKS[0],...GAOPING_REGION_BANKS[1].slice().reverse()].map(p=>geo(...p)),insideRing=(ring,x,z)=>{let o=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,zi]=ring[i],[xj,zj]=ring[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)o=!o;}return o;};
  // Drawn channel is wider than the digitized banks; above the estuary blend a bank within 1.6 also counts.
  const gaopingSeaZ=geo(120.42,GAOPING_ESTUARY[0])[1],gaopingBanks=GAOPING_REGION_BANKS.map(b=>b.map(p=>geo(...p))),nearBank=(x,z)=>gaopingBanks.some(b=>b.some((p,k)=>{if(!k)return false;const a=b[k-1],dx=p[0]-a[0],dz=p[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l)):0;return Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<1.6;}));
  host.dataset.beachContinuity=JSON.stringify(mountBeaches(sc,COUNTY_SHORES.map(r=>(r===COUNTY_SHORES[0]?mainlandShore:r).map(p=>mapToWorld(...p))),{heightAt,landAt,avoid:(x,z)=>gaoping.inWater(x,z)||Math.hypot(x-harbor.center[0],z-harbor.center[1])<2.4||!!creekView.mouth&&Math.hypot(x-creekView.mouth[0],z-creekView.mouth[1])<.36/* V5.96 hourly: open the beach where 南勢湖溪 reaches the sea */||Math.hypot(x-mouth596.edge.q[0],z-mouth596.edge.q[1])<.42/* V5.96 hourly: open the beach where 枋山溪 reaches the sea */||riverMouths.some(m=>Math.hypot(x-m[0],z-m[1])<.4)/* V5.96 hourly: open the beach where an OSM river reaches the sea */,riverWater:(x,z)=>gaoping.inWater(x,z)||insideRing(gaopingRiverRing,x,z)||z<gaopingSeaZ&&nearBank(x,z)||z<gaopingSeaZ-1}));/* V5.96 hourly: north of the estuary the county edge is the Gaoping river / Kaohsiung boundary, never a sea coast */
+ {
+  // V5.96 boundary bridges: 高屏溪 crossings cut at the county line (mid-river
+  // or at the bank) are carried on to the far bank and ramped down (art only).
+  const ends=[],ray=new T.Raycaster();ray.camera=cam;
+  const deckY=(x,z,obj)=>{if(!obj)return null;ray.set(new T.Vector3(x,8,z),new T.Vector3(0,-1,0));const h=ray.intersectObject(obj,true)[0];return h?h.point.y:null;};
+  const t1=roads.find(r=>r.name==='台1線｜平原南下');
+  if(t1&&gaoping.inWater(...t1.points[0]))ends.push({name:'台1線 高屏溪橋（縣界外延伸）',start:t1.points[0],dir:[t1.points[0][0]-t1.points[1][0],t1.points[0][1]-t1.points[1][1]],y0:bridgeRise(...t1.points[0])+.037,width:.072});
+  const t22=referencePaths.find(r=>r.name==='台22線');
+  if(t22)for(const atEnd of [false,true]){const L=atEnd?t22.points:t22.points.slice().reverse(),e=L.at(-1);if(!gaoping.inWater(...e))continue;let k=L.length-1;while(k>0&&gaoping.inWater(...L[k]))k--;const b=L[k],q=L[Math.max(0,k-1)];ends.push({name:'台22線 高屏溪橋（縣界外延伸）',start:b,dir:[b[0]-q[0],b[1]-q[1]],y0:Math.max(0,heightAt(...b))+.06,width:t22.drawHalfWidth??t22.halfWidth??.07,lowDeck:true,ramp:.9});}
+  let xwy=null;sc.traverse(o=>{if(!xwy&&o.name&&o.name.startsWith('國3、國10、台88及匝道'))xwy=o;});sc.updateMatrixWorld(true);
+  for(const w of expresswayPaths)if(w.route==='t88')for(const atEnd of [false,true]){const e=atEnd?w.points.at(-1):w.points[0],q=atEnd?w.points.at(-2):w.points[1];if(!(e[0]<-42.5&&Math.abs(e[1]+73.8)<1.5))continue;const y=deckY(e[0]-(e[0]-q[0])*.02,e[1]-(e[1]-q[1])*.02,xwy);if(y!=null&&y>.2)ends.push({name:'台88 高屏溪橋（縣界外延伸）',start:e,dir:[e[0]-q[0],e[1]-q[1]],y0:y,width:w.drawHalfWidth??.07,ramp:2.6});}
+  const ground=(x,z)=>{const h=heightAt(x,z);return landAt(x,z)||h>.001?h:-.16;};
+  host.dataset.boundaryBridges=JSON.stringify(addBoundaryBridges(sc,ends,{wet:(x,z)=>gaoping.inWater(x,z),ground,water:(x,z)=>gaoping.surface?gaoping.surface(z):0}));
+ }
  host.dataset.staticRenderReceipt=JSON.stringify(staticRender.finish());
  const coastalDisplay=mountCoastalDisplayDatum(sc,{sunDirection:countyAirSunDirection});host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  host.dataset.instanceCullReceipt=JSON.stringify(instanceCull.receipt);
@@ -2116,7 +2144,13 @@ try{
   const paths=countyCorridorAnchors(hengchunReferences).map(route=>{
    const curve=new T.CatmullRomCurve3(route.points.map(p=>{const [x,z]=geo(...p);return new T.Vector3(x,0,z);}),false,'centripetal');
    const n=Math.max(8,Math.ceil(curve.getLength()/.18));
-   return {name:'縣道'+route.code+'（示意路面）',halfWidth:.055,points:curve.getSpacedPoints(n).map(v=>[v.x,v.z])};
+   const pts=curve.getSpacedPoints(n).map(v=>[v.x,v.z]);
+   // V5.96 manual: an end that stops in a field near 恆春古城南門 is joined to
+   // the nearest drawn road within 2.5 units by a smooth short link.
+   const others=[...roads,...referencePaths,...hengchunSurfaces,...localStreets];
+   const tie=(p,q)=>{let best=null;for(const w of others){const l=w.points;for(let k=1;k<l.length;k++){const a=l[k-1],b=l[k],dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/L)),c=[a[0]+dx*t,a[1]+dz*t],d=Math.hypot(c[0]-p[0],c[1]-p[1]);if(!best||d<best.d)best={d,c};}}if(!best||best.d<.06||best.d>2.5)return [];const u=[p[0]-q[0],p[1]-q[1]],ul=Math.hypot(...u)||1,ctrl=[p[0]+u[0]/ul*best.d*.4,p[1]+u[1]/ul*best.d*.4],m=Math.max(3,Math.ceil(best.d/.12)),out=[];for(let k=1;k<=m;k++){const t=k/m,a=(1-t)*(1-t),b=2*(1-t)*t,c=t*t;out.push([a*p[0]+b*ctrl[0]+c*best.c[0],a*p[1]+b*ctrl[1]+c*best.c[1]]);}return out;};
+   const head=tie(pts[0],pts[1]).reverse(),tail=tie(pts.at(-1),pts.at(-2));
+   return {name:'縣道'+route.code+'（示意路面）',halfWidth:.055,points:[...head,...pts,...tail]};
   });
   const stats=mountSourceRoads(sc,paths,{heightAt,clear:(x,z)=>landAt(x,z)==='main',maxGrade:.9,maxCrossSlope:1.4,refineClearance:2,color:'#6d6f6b',edgeColor:'#d6cdb0',meshName:'縣道200與200甲（示意路面，非實測線形）'});
   host.dataset.countyCorridorSurfaces=JSON.stringify(stats.map(({name,sourceLength,shownLength,pendingLength,bridgedGaps})=>({name,sourceLength,shownLength,pendingLength,bridgedGaps})));
