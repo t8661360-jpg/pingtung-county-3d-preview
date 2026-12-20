@@ -20,7 +20,8 @@ export function addClearStation(scene,name,d,base=0,foundation=null){
   const footing=new T.Mesh(geo,new T.MeshStandardMaterial({color:'#988c68',roughness:.99,side:T.DoubleSide}));
   footing.name='內獅月台隨地形接地基座';footing.receiveShadow=true;g.add(footing);
  }
- const w=d.width,len=d.length,track=d.side;
+ // V5.96: side platforms drawn at the common station size (東海 source width .8).
+ const w=Math.min(d.width,.3),len=Math.min(d.length,1.25),track=d.side;
  box(0,.075,0,w,.15,len,'ink');box(0,.158,0,w*.96,.036,len*.965,'light');
  box(track*(w*.38),.18,0,.030,.018,len*.92,'border');
  const support=-track*w*.30;
@@ -36,7 +37,7 @@ export function addClearStation(scene,name,d,base=0,foundation=null){
  const ctx=canvas.getContext('2d');ctx.fillStyle='#2d5c55';ctx.fillRect(0,0,256,72);ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.fillStyle='#fff1d0';ctx.font='700 43px sans-serif';ctx.fillText(name+'站',128,36);
  const tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(canvas),depthWrite:false}));
- tag.position.set(-track*w*.4,.85,0);tag.scale.set(Math.min(1.22,len*.58),.31,1);g.add(tag);
+ tag.position.set(-track*w*.4,.78,0);tag.scale.set(.78,.22,1);g.add(tag);
  return g;
 }
 

@@ -1,5 +1,5 @@
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
-import {mountRivers,mountBeaches} from './visual-continuity-v596.js?v=3';
+import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=5';
 import {liucuo,shashe} from './liucuo-v596.js';
 import {createStaticRenderPlan} from './static-render-v596.js';
 import {createStaticInstanceCullPlan} from './instance-cull-v596.js';
@@ -91,7 +91,7 @@ import {QINGZHOU_MAIN,qingzhouShore} from './qingzhou-main-beach-layout.js';
 import {mountQingzhouMainBeach} from './qingzhou-main-beach.js';
 import {southFoothillSurface} from './south-foothill-surface.js?v=20261205-fangshan-shared-ridge';
 import {LEGACY_PLATFORM_NAMES,stationPlatformLayout} from './county-station-clearance.js';
-import {addClearStation,addStationTag} from './county-station-clearance-art.js?v=v596-kit2';
+import {addClearStation,addStationTag} from './county-station-clearance-art.js?v=v596-st2';
 import {fitCountyPlatform} from './county-platform-foundation.js';
 import {stationPad,planStationPad} from './station-support-v565.js?v=v566';
 import {inRing,segmentRingDistance,exactCellCover,footprintConflict,routeFootprintIndex,ringDistance,pointRingDistance} from './footprint-support-v566.js?v=v566';
@@ -100,10 +100,10 @@ import {ZHUTIAN_HERITAGE,placeZhutianHeritage} from './zhutian-heritage-layout.j
 import {addZhutianHeritage} from './zhutian-heritage.js?v=20261204-zhutian-historic';
 import {makeDonggangMidRiver,mountDonggangMidRiver} from './donggang-mid-river.js?v=20261204-donggang-gravel-reflections';
 import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=v596-low';
-import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v596-low';
+import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v596-st3';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js?v=v596-low';
-import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-low';
+import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-st2';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v596-look';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
@@ -777,7 +777,8 @@ try{
  host.dataset.stationGroundAudit=JSON.stringify({mode:'existing-model-pads-natural-support',method:'exact-footprint-transport-and-physical-land-v566',checked:stationReceipts.length,installed:stationReceipts.filter(p=>p.installed).length,unresolved:stationReceipts.filter(p=>p.status==='unresolved').length,entries:stationReceipts,coveragePending:['actual station footprints and engineering elevations','rail bridge piers and elevated platform structural load','Fangliao surveyed footprint and Zhutian heritage support','actual terrain triangle and visual review']});
  host.dataset.fangliaoFrontage=String(Boolean(fangliao));
  if(fangliao){
-  staticRender.capture('fangliao-station',()=>addFangliaoStation(sc,fangliao));
+  // V5.96: drawn at .72 of the frontage fit so it matches the other stations.
+  staticRender.capture('fangliao-station',()=>addFangliaoStation(sc,{...fangliao,size:fangliao.size*.72,depthScale:(fangliao.depthScale??fangliao.size)*.72}));
   host.dataset.fangliaoModelGround=fangliao.top.toFixed(3);
   modelSights.push({point:fangliao.pos,name:FANG_LIAO_STATION.name,model:'fangliao-station-house',description:'藍白直格柵、木色入口、前廣場與棕櫚。枋寮車站是屏東線與南迴線的交會點；畫面為原創縮景，非搭車導航、站內格局或設施現況。',source:FANG_LIAO_STATION.source});
  }else $('#fangliao-station-view').hidden=true;
@@ -1067,12 +1068,12 @@ try{
  // Replace the market's enclosing circle only for source polygons. Keep the
  // exact same traffic buffers, true market ring, reserved sites and water masks.
  const harborRoadEnvelope=routeFootprintIndex([...fixedVisualRoads.map((v,i)=>({...v,buffer:.035,kind:i===0?'rail':'road',name:'existing-'+i})),...v541RoadKeepout.map((v,i)=>({...v,halfWidth:.087,buffer:.025,kind:'source-road',name:'primary-'+i}))]);
- const referencePaths=[{name:'台24線',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:TAI24_SOURCE.points.map(p=>geo(...p))},{name:'台9線東段',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:TAI9_EAST.points.map(p=>geo(...p))},...EXTRA_PROVINCIAL.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:v.points.map(p=>geo(...p))}))];
+ const referencePaths=[{name:'台24線',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:smoothPolyline(TAI24_SOURCE.points.map(p=>geo(...p)))},{name:'台9線東段',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:smoothPolyline(TAI9_EAST.points.map(p=>geo(...p)))},...EXTRA_PROVINCIAL.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:(v.route===27?(x=>x):smoothPolyline)(v.points.map(p=>geo(...p)))}))];/* 台27 keeps its source vertices: the 劉厝橋 split locates its span by them *//* V5.96: corners rounded through the source vertices */
  const hengchunReferences=hengchunRoadReferences();
- const hengchunSurfaces=hengchunReferences.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:v.points.map(p=>geo(...p))}));
+ const hengchunSurfaces=hengchunReferences.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:smoothPolyline(v.points.map(p=>geo(...p)))}));
  const nationalSelection=selectNationalSurfacePaths(NATIONAL3_EDGES,geo,TRANSPORT_STYLE.roadFull/2);
 
- const expresswayPaths=expressways(geo),localStreets=junctionStreets(geo);
+ const expresswayPaths=expressways(geo),localStreets=junctionStreets(geo).map(w=>crossingWater.some(c=>c.bridges.some(id=>w.name.endsWith(' OSM '+id)))?w:{...w,points:smoothPolyline(w.points)});/* bridge streets keep source vertices */
  const frontages=pt27Frontages(geo,referencePaths.find(w=>w.route===27),districtHalls);
  const hallRoadEnvelope=routeFootprintIndex([...localStreets,...expresswayPaths,...bayRoads,...referencePaths,...hengchunSurfaces].map(w=>({...w,buffer:.012,kind:'hall-road'})));
  const harborFootprintCheck=(ring,source)=>{
@@ -1422,19 +1423,17 @@ try{
  {
   const all=[...localStreets,...bayRoads,...referencePaths,...hengchunSurfaces,...expresswayPaths,...roads];
   const nearest=(p,skip)=>{let best=null;for(const w of all){if(w===skip)continue;const line=w.points;for(let k=1;k<line.length;k++){const a=line[k-1],b=line[k],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l)):0,q=[a[0]+dx*t,a[1]+dz*t],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!best||d<best.distance)best={point:q,distance:d,way:w};}}return best;};
-  const pos=[],links=[];
-  for(const w of localStreets)for(const end of [w.points[0],w.points.at(-1)]){
-   const hit=nearest(end,w);if(!hit||hit.distance<.06||hit.distance>1.8||hit.way.route&&hit.way.route!=='ramp'&&expresswayPaths.includes(hit.way))continue;
-   const ya=heightAt(...end),yb=heightAt(...hit.point);if(!Number.isFinite(ya)||!Number.isFinite(yb))continue;
-   const dx=(hit.point[0]-end[0])/hit.distance,dz=(hit.point[1]-end[1])/hit.distance,hw=(w.drawHalfWidth??w.halfWidth??.016),n=Math.max(1,Math.ceil(hit.distance/.08));
-   for(let k=0;k<n;k++){
-    const t0=k/n,t1=(k+1)/n,P=t=>[end[0]+(hit.point[0]-end[0])*t,end[1]+(hit.point[1]-end[1])*t],a=P(t0),b=P(t1),ha=Math.max(0,heightAt(...a))+.05,hb=Math.max(0,heightAt(...b))+.05;
-    const A=s=>[a[0]-dz*hw*s,ha,a[1]+dx*hw*s],B=s=>[b[0]-dz*hw*s,hb,b[1]+dx*hw*s];
-    pos.push(...A(-1),...B(-1),...A(1),...A(1),...B(-1),...B(1));
-   }
+  const links=[],paths=[];
+  for(const w of localStreets)for(const [end,prev] of [[w.points[0],w.points[1]],[w.points.at(-1),w.points.at(-2)]]){
+   const hit=nearest(end,w);if(!hit||hit.distance<.06||hit.distance>6||expresswayPaths.includes(hit.way)&&hit.way.route!=='ramp')continue;
+   // Leave in the street's own direction, then bend onto the nearest road.
+   const dir=[end[0]-prev[0],end[1]-prev[1]],dl=Math.hypot(...dir)||1,reach=Math.min(hit.distance*.45,1.4);
+   const ctrl=[end[0]+dir[0]/dl*reach,end[1]+dir[1]/dl*reach];
+   const curve=new T.QuadraticBezierCurve3(new T.Vector3(end[0],0,end[1]),new T.Vector3(ctrl[0],0,ctrl[1]),new T.Vector3(hit.point[0],0,hit.point[1]));
+   paths.push({name:w.name+'｜銜接（示意）',halfWidth:.016,drawHalfWidth:w.drawHalfWidth??.034,points:curve.getSpacedPoints(Math.max(4,Math.ceil(hit.distance/.1))).map(v=>[v.x,v.z])});
    links.push({street:w.name,length:+hit.distance.toFixed(3)});
   }
-  if(pos.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:'#817f70',roughness:.96,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));m.name='地方道路斷頭銜接（美術示意，非來源線形）';m.receiveShadow=true;sc.add(m);}
+  if(paths.length){const st=mountSourceRoads(sc,paths,{heightAt,clear:(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#817f70',meshName:'地方道路斷頭銜接（美術示意，非來源線形）'});links.forEach((l,k)=>{l.shown=+st[k].shownLength.toFixed(2);});}
   host.dataset.streetEndLinks=JSON.stringify(links);
  }
 

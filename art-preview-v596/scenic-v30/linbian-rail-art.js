@@ -87,7 +87,9 @@ export function addLinbianStation(scene,profile){
  g.position.set(a.x,0,a.z);g.rotation.y=a.heading;scene.add(g);
  const block=(x,y,z,w,h,l,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,l),std(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
  const rise=a.rise,supportPads=[],k=Math.min(1,rise/1.38);/* ground-level hall follows the lower deck */
- const support=(kind,x,y,z,w,h,l,c)=>{const m=block(x,y,z,w,h,l,c);supportPads.push(stationPad({name:'林邊',kind,origin:[a.x,a.z],heading:a.heading,x,z,width:w,length:l,bottom:y-h/2,top:y+h/2}));return m;};
+ // V5.96: footprint drawn at SX x SZ (was about 3.2 long, 1.8 wide); pads follow.
+ const SX=.5,SZ=.42;
+ const support=(kind,x,y,z,w,h,l,c)=>{const m=block(x,y,z,w,h,l,c);supportPads.push(stationPad({name:'林邊',kind,origin:[a.x,a.z],heading:a.heading,x:x*SX,z:z*SZ,width:w*SX,length:l*SZ,bottom:y-h/2,top:y+h/2}));return m;};
  support('ground-foyer',-1.02,.13,.01,1.45,.25,2.81,'#c0b39b');
  block(-1.03,.67*k,.02,1.33,.89*k,2.60,'#ddd4bd');
  block(-1.03,rise+.21,.02,1.09,.22,3.21,'#dfccac');
@@ -98,7 +100,7 @@ export function addLinbianStation(scene,profile){
   const along=-1.65+j*.255,crown=.15*Math.sin(Math.PI*j/12),xyz=[],idx=[];
   for(let k=0;k<=10;k++){
    const x=-1.84+k*.142,arch=.36*Math.sin(Math.PI*k/10),bow=.093*Math.sin(Math.PI*k/10);
-   xyz.push(x,rise+.84+crown+arch,along+bow,x,rise+.84+crown+arch,along+bow+.271);
+   xyz.push(x,rise+.42+crown*.4+arch*.35,along+bow,x,rise+.42+crown*.4+arch*.35,along+bow+.271);
    if(k){const a=k*2;idx.push(a-2,a,a-1,a-1,a,a+1);}
   }
   const g0=new T.BufferGeometry();g0.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g0.setIndex(idx);g0.computeVertexNormals();
@@ -109,13 +111,13 @@ export function addLinbianStation(scene,profile){
   support('ground-stair',-2.29+(k*.076),height/2,.34,.27,height,.83,'#b8af98');
  }
  for(const z of [-1.62,1.63]){
-  block(-1.83,rise+.41,z,.035,.28,.20,'#527f79');
-  block(-.53,rise+.41,z,.035,.28,.20,'#527f79');
+  block(-1.83,rise+.3,z,.035,.2,.20,'#527f79');
+  block(-.53,rise+.3,z,.035,.2,.20,'#527f79');
  }
  block(.92,rise+.20,0,.78,.18,2.96,'#d1c2a2');
- for(const z of [-1.03,0,1.03]){block(.91,rise+.63,z,.087,.69,.087,'#828b7a');}
- block(.89,rise+.97,0,.89,.11,2.68,'#659493');
- for(const z of [-1.09,-.35,.35,1.09])block(-1.06,rise+.68,z,.16,.64,.107,'#878d7f');
+ for(const z of [-1.03,0,1.03]){block(.91,rise+.31,z,.06,.3,.06,'#828b7a');}
+ block(.89,rise+.47,0,.89,.04,2.68,'#659493');
+ for(const z of [-1.09,-.35,.35,1.09])block(-1.06,rise+.3,z,.08,.24,.06,'#878d7f');
  // Alternating shallow metal tiles echo, rather than reproduce, the documented fish-scale cladding.
  const tile=new T.CylinderGeometry(.14,.14,.045,6);
  for(let row=0;row<3;row++)for(let k=0;k<9;k++){
@@ -125,7 +127,9 @@ export function addLinbianStation(scene,profile){
  block(-1.76,.34*k,1.20,.075,.51*k,.50,'#668d88');
  const ink=document.createElement('canvas');ink.width=384;ink.height=144;const c=ink.getContext('2d');
  c.fillStyle='#265957';c.fillRect(0,0,384,144);c.fillStyle='#fff4d5';c.font='700 62px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('林邊站',192,72);
- const tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(ink),depthWrite:false}));tag.position.set(-1.03,rise+1.50,.0);tag.scale.set(1.34,.50,1);g.add(tag);
+ const tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(ink),depthWrite:false}));tag.position.set(-1.03*SX,rise+.78,.0);tag.scale.set(.78,.24,1);g.remove(...g.children.filter(c=>c===tag));
+ for(const c of g.children){c.position.x*=SX;c.position.z*=SZ;c.scale.x*=SX;c.scale.z*=SZ;}
+ g.add(tag);
  return {x:a.x,z:a.z,rise,supportPads};
 }
 export function addBridgeWaterStudy(scene,profile,onLand,clearBank=()=>true,roadSpan){
