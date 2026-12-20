@@ -6,7 +6,7 @@ export function expressways(geo){
  return links.map(w=>{
   const source=w.points?w:shared.get(w.id);
   if(source?.v!==w.v||source.points.length!==w.nodes.length)throw Error('OSM revision mismatch '+w.id);
-  return {...w,points:source.points.map(p=>geo(...p)),halfWidth:w.route==='ramp'?.012:.019,buffer:.04};
+  return {...w,points:source.points.map(p=>geo(...p)),halfWidth:w.route==='ramp'?.012:.019,buffer:.04,drawHalfWidth:w.route==='ramp'?.03:.07/* V5.96: drawn width only; .012/.019 read as wires beside .072 provincial roads */};
  });
 }
 
@@ -139,6 +139,6 @@ import {streets} from './junction-streets-v596.js';
 export function junctionStreets(geo){
  const bayIds=new Set(sourceLayers.bay.map(w=>w.id));
  return streets.filter(w=>!bayIds.has(w.id)).map(w=>({
-  nodes:w.nodes,bridge:w.bridge===true,name:w.name+' OSM '+w.id,points:w.points.map(p=>geo(...p)),halfWidth:.016,buffer:.04
+  nodes:w.nodes,bridge:w.bridge===true,name:w.name+' OSM '+w.id,points:w.points.map(p=>geo(...p)),halfWidth:.016,buffer:.04,drawHalfWidth:.034/* V5.96: drawn width only */
  }));
 }

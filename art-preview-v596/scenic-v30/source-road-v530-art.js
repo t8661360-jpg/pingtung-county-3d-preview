@@ -27,6 +27,9 @@ export function mountSourceRoads(scene,paths,defaults){
   if(status==='horizontal-reference-only')continue;
   const opts=defaults.forWay?.(name)??defaults;
   const result=planSourceRoad(points,{...opts,halfWidth});opts.onPlan?.({name,result});
+  // Optional wider drawn surface; planning and clearance keep halfWidth.
+  const drawHalfWidth=paths.find(p=>p.name===name)?.drawHalfWidth;
+  const draw=drawHalfWidth?result.segments.map(s=>({...s,halfWidth:drawHalfWidth,...(s.startWidth!=null?{startWidth:s.startWidth*drawHalfWidth/halfWidth,endWidth:s.endWidth*drawHalfWidth/halfWidth}:{})})):result.segments;
   if(opts.onAccepted)for(const s of result.segments)opts.onAccepted({points:[s.p,s.q],halfWidth,buffer:.04});
   const tie=opts.deckTie?.({name,result,width:halfWidth});
   const surface=tie?.rise??opts.heightAt;
@@ -42,7 +45,7 @@ export function mountSourceRoads(scene,paths,defaults){
    }
   }
   let draped=0,topFaces=0,paintFaces=0,edgeFaces=0,maxMidpointAdjustment=0;
-  for(const s of result.segments){
+  for(const s of draw){
    const patch=drapeRoadSpan(s,pavement,.052,opts.liftAt?surface:null);
    if(!patch)throw Error('accepted road span lost finite support: '+name);
    const o=vertices.length/3;vertices.push(...patch.vertices.flat());indices.push(...patch.triangles.flat().map(i=>i+o));
@@ -93,7 +96,7 @@ export function mountSourceRoads(scene,paths,defaults){
    }
    bridgedGaps++;bridgedLength+=run.length;bridged.push([+first[0].toFixed(2),+first[1].toFixed(2),+run.length.toFixed(2)]);
   }
-  const join=sourceRoadJoins(result.segments,opts.clear,opts.clearPolygon);
+  const join=sourceRoadJoins(draw,opts.clear,opts.clearPolygon);
   let fittedJoins=0,joinFaces=0,joinPaintFaces=0,unknownJoins=0,maxJoinMidpointAdjustment=0;
   for(const face of join.joins){const patch=drapeRoadJoin(face,pavement);if(!patch){unknownJoins++;continue;}const o=vertices.length/3;vertices.push(...patch.vertices.flat());indices.push(...patch.triangles.flat().map(i=>i+o));if(opts.paintFilter)patch.markings=patch.markings.filter(opts.paintFilter);addFaces(paint,paintIndices,patch.markings);fittedJoins++;joinFaces+=patch.triangles.length;joinPaintFaces+=patch.markings.length;maxJoinMidpointAdjustment=Math.max(maxJoinMidpointAdjustment,patch.midpointError);}
   const reasons={},obstructionLengths={};let clearancePendingLength=0;

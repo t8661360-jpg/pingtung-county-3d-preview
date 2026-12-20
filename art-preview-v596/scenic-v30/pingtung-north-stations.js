@@ -10,7 +10,9 @@ export function addPingtungNorthStations(scene,profile){
  for(const [name,loc,isCity] of names){
   const group=new T.Group();group.position.set(loc.x,0,loc.z);group.rotation.y=loc.heading;scene.add(group);
   // Model fit within the mapped elevated section. Keep vertical rail datum unchanged.
-  const across=isCity?.32:1,along=isCity?.27:1;
+  // V5.96 proportion pass: 潮州 (three 5.1-long island platforms about 4 units
+  // across) and the regular stations (2.5 long) now share one miniature scale.
+  const junction0=name==='潮州',across=isCity?.32:junction0?.45:.6,along=isCity?.27:junction0?.5:.6;
   const b=(x,y,z,w,h,d,mat)=>{const mesh=new T.Mesh(new T.BoxGeometry(w*across,h,d*along),paint[mat]);mesh.position.set(x*across,y,z*along);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;};
   const level=loc.rise,junction=name==='潮州',span=junction?5.10:isCity?5.35:2.5;
   const support=(kind,x,y,z,w,h,l,material)=>{const m=b(x,y,z,w,h,l,material);supportPads.push(stationPad({name,kind,origin:[loc.x,loc.z],heading:loc.heading,x:x*across,z:z*along,width:w*across,length:l*along,bottom:y-h/2,top:y+h/2}));return m;};

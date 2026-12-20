@@ -96,7 +96,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
  const sideGlass=new THREE.BoxGeometry(.025,.16,.21);
  // V5.96 proportion pass: town venues, town-centre models and park houses were
  // 5-7x a settlement house. One factor brings them to about 3-4x.
- const ART_K=.6;
+ const ART_K=.42;
  function building(parent,x,z,style=0,scale=1,venueId=''){
   const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);parent.add(g);
   const floors=style===2?3:style===3?2:style===4?4:2;

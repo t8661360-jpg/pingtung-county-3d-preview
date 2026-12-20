@@ -42,13 +42,25 @@ export function addClearStation(scene,name,d,base=0,foundation=null){
 
 // Name board on a slim post for stations drawn only as map-scale source
 // outlines, which are otherwise too small to find on the county map.
-export function addStationTag(scene,name,[x,z],base=0){
+export function addStationTag(scene,name,[x,z],base=0,heading=null,side=1){
  const g=new T.Group();g.name=name+'站名牌（位置示意）';g.position.set(x,base,z);scene.add(g);
- const post=new T.Mesh(new T.CylinderGeometry(.014,.02,.62,6),new T.MeshStandardMaterial({color:'#4d625a',roughness:.8}));post.position.y=.31;post.castShadow=true;g.add(post);
+ // Standard small-station kit (platform, shelter, station house) so every
+ // station on the line reads at one consistent size. Art only.
+ if(Number.isFinite(heading)){
+  const kit=new T.Group();kit.rotation.y=heading;g.add(kit);
+  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.85});
+  const box=(x,y,z,w,h,d,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;kit.add(m);return m;};
+  const o=side*.2;
+  box(o,.03,0,.16,.06,1.15,'#d8ccb0');box(o-side*.05,.062,0,.012,.004,1.1,'#f1d28a');
+  box(o+side*.03,.17,0,.13,.012,.62,'#6f9a95');for(const zz of [-.26,.26])box(o+side*.06,.1,zz,.014,.14,.014,'#4d625a');
+  box(o+side*.22,.1,.18,.22,.2,.3,'#ead9b8');const roof=box(o+side*.22,.225,.18,.26,.05,.34,'#b5644b');roof.rotation.z=side*.08;
+  box(o+side*.111,.08,.18,.004,.07,.12,'#9fd0c5');
+ }
+ const post=new T.Mesh(new T.CylinderGeometry(.012,.017,.5,6),new T.MeshStandardMaterial({color:'#4d625a',roughness:.8}));post.position.y=.25;post.castShadow=true;g.add(post);
  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=72;
  const ctx=canvas.getContext('2d');ctx.fillStyle='#2d5c55';ctx.fillRect(0,0,256,72);ctx.strokeStyle='#f1d28a';ctx.lineWidth=6;ctx.strokeRect(3,3,250,66);ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.fillStyle='#fff1d0';ctx.font='700 43px sans-serif';ctx.fillText(name+'站',128,37);
  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
- const tag=new T.Sprite(new T.SpriteMaterial({map:texture,depthWrite:false}));tag.position.y=.78;tag.scale.set(1.05,.3,1);g.add(tag);
+ const tag=new T.Sprite(new T.SpriteMaterial({map:texture,depthWrite:false}));tag.position.y=.62;tag.scale.set(.78,.22,1);g.add(tag);
  return g;
 }

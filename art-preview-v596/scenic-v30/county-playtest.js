@@ -1,4 +1,5 @@
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
+import {mountRivers,mountBeaches} from './visual-continuity-v596.js?v=3';
 import {liucuo,shashe} from './liucuo-v596.js';
 import {createStaticRenderPlan} from './static-render-v596.js';
 import {createStaticInstanceCullPlan} from './instance-cull-v596.js';
@@ -18,12 +19,12 @@ import {provincialSeats} from './provincial-seat-v596.js';
 import {deckClearance,bayContactPaths} from './underpass-v596.js';
 import {streetContacts} from './ramp-contact-v596.js';
 import {deckTie,bridgeBands,bayContactHeight} from './bay-deck-ties-v596.js';
-import {expressways,junctionStreets,elevatedPlan} from './expressway-model-v596.js';
-import {mountExpressways,addJunctionMenu} from './expressway-art-v596.js?v=v596-link';
+import {expressways,junctionStreets,elevatedPlan} from './expressway-model-v596.js?v=v596-wide';
+import {mountExpressways,addJunctionMenu} from './expressway-art-v596.js?v=v596-wide';
 import {bayApproachGuard,visitorLL,visitorPlan} from './bay-approach-v596.js';
 import {addVisitorCenter} from './bay-visitor-art-v596.js';
 import {bayRoadPaths,mountComparison} from './county-comparison-v596.js';
-import {mountCoastalWaterArt} from './v549-coastal-water-art.js?v=v596-pond';
+import {mountCoastalWaterArt} from './v549-coastal-water-art.js?v=v596-pond2';
 import {mountTransportOverview} from './v548-transport-overview.js?v=v567';
 import {NATIONAL3_EDGES,NATIONAL3_RECEIPT} from './national3-source-v552.js?v=v552';
 import {viewportPixelRatio,cameraNear} from './v548-map-visibility-model.js?v=v548';
@@ -41,7 +42,7 @@ import {ELUANBI_REFERENCE,planLighthouseAtAnchor,inspectLighthousePlinth} from '
 import {foundationSkirt,triangleSupportIndex} from './ground-contact-v560.js?v=v562';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v593-chair';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
-import {mountV541Places} from './v541-place-art.js?v=v596-prop';
+import {mountV541Places} from './v541-place-art.js?v=v596-prop2';
 import {populateLandmarkMenu,fitLandmarkFront} from './LandmarkMenuAndLODSync.js?v=v542';
 import {mountAuditPanel} from './audit-inspector-panel.js?v=v569';
 import {AuditPins3DManager} from './AuditPins3D.js?v=v540';
@@ -59,7 +60,7 @@ import {makeRouteClearance} from './route-clearance-index.js?v=v531';
 import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v596-look';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
-import {mountSourceRoads} from './source-road-v530-art.js?v=v596-look';
+import {mountSourceRoads} from './source-road-v530-art.js?v=v596-wide';
 import {sourceBuildingRoadClearance,roadGapLedger as geographicRoadGapLedger} from './road-clearance-ledger-v594.js?v=v594';
 import {roadGapLedger} from './continuity-v563.js?v=v563';
 import {selectNationalSurfacePaths,summarizeNationalGround} from './national3-ground-v553.js?v=v556';
@@ -90,7 +91,7 @@ import {QINGZHOU_MAIN,qingzhouShore} from './qingzhou-main-beach-layout.js';
 import {mountQingzhouMainBeach} from './qingzhou-main-beach.js';
 import {southFoothillSurface} from './south-foothill-surface.js?v=20261205-fangshan-shared-ridge';
 import {LEGACY_PLATFORM_NAMES,stationPlatformLayout} from './county-station-clearance.js';
-import {addClearStation,addStationTag} from './county-station-clearance-art.js?v=v596-tag';
+import {addClearStation,addStationTag} from './county-station-clearance-art.js?v=v596-kit2';
 import {fitCountyPlatform} from './county-platform-foundation.js';
 import {stationPad,planStationPad} from './station-support-v565.js?v=v566';
 import {inRing,segmentRingDistance,exactCellCover,footprintConflict,routeFootprintIndex,ringDistance,pointRingDistance} from './footprint-support-v566.js?v=v566';
@@ -99,7 +100,7 @@ import {ZHUTIAN_HERITAGE,placeZhutianHeritage} from './zhutian-heritage-layout.j
 import {addZhutianHeritage} from './zhutian-heritage.js?v=20261204-zhutian-historic';
 import {makeDonggangMidRiver,mountDonggangMidRiver} from './donggang-mid-river.js?v=20261204-donggang-gravel-reflections';
 import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=20261204-chaozhou-grade';
-import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v565';
+import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v596-prop';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-pylon';
@@ -115,7 +116,7 @@ import {COUNTY_SHORES} from './county-v48-shore.js?v=v535';
 import {mountCoastalDisplayDatum} from './coastal-render-datum-art.js?v=v592';
 import {countyLightRig} from './county-lighting-rig-v592.js?v=v592';
 import {mountOriginalCountyTrain} from './county-v48-train.js?v=v577';
-import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v596-prop';
+import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v596-prop2';
  import {decorativeRoadGuard} from './decorative-road-guard-v588.js?v=v588';
 import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
 import {makeGangkouRiver} from './gangkou-river-model.js';
@@ -751,7 +752,11 @@ try{
     if(kind==='building')civicWindows(sc,ring,bottom,body,1);
     layer(bottom+body,kind==='building'?.022:.004,kind==='building'?'#598486':'#ebd8a6');
    }
-   if(receipts.some(r=>r.placed))addStationTag(sc,d.name,d.position,Math.max(0,stationGround(...d.position)));
+   if(receipts.some(r=>r.placed)){
+    let best=null;for(let k=1;k<railwayPoints.length;k++){const A=railwayPoints[k-1],B=railwayPoints[k],dx=B[0]-A[0],dz=B[1]-A[1],L=dx*dx+dz*dz;if(!(L>0))continue;const t=Math.max(0,Math.min(1,((d.position[0]-A[0])*dx+(d.position[1]-A[1])*dz)/L)),q=[A[0]+dx*t,A[1]+dz*t],dist=Math.hypot(q[0]-d.position[0],q[1]-d.position[1]);if(!best||dist<best.dist)best={dist,q,heading:Math.atan2(dx,dz),cross:(d.position[0]-q[0])*dz-(d.position[1]-q[1])*dx};}
+    // Kit centred on the track with the house on the side of the source outline.
+    addStationTag(sc,d.name,best?best.q:d.position,Math.max(0,stationGround(...(best?best.q:d.position))),best?.heading,best&&best.cross<0?1:-1);
+   }
    if(d.name==='枋山')host.dataset.fangshanModels=JSON.stringify(receipts);
    else stationModels.push({name:d.name,parts:receipts,point:d.position,span:2*d.radius,normal:d.normal});
    continue;
@@ -1421,7 +1426,7 @@ try{
   for(const w of localStreets)for(const end of [w.points[0],w.points.at(-1)]){
    const hit=nearest(end,w);if(!hit||hit.distance<.06||hit.distance>1.8||hit.way.route&&hit.way.route!=='ramp'&&expresswayPaths.includes(hit.way))continue;
    const ya=heightAt(...end),yb=heightAt(...hit.point);if(!Number.isFinite(ya)||!Number.isFinite(yb))continue;
-   const dx=(hit.point[0]-end[0])/hit.distance,dz=(hit.point[1]-end[1])/hit.distance,hw=(w.halfWidth??.016)*1.1,n=Math.max(1,Math.ceil(hit.distance/.08));
+   const dx=(hit.point[0]-end[0])/hit.distance,dz=(hit.point[1]-end[1])/hit.distance,hw=(w.drawHalfWidth??w.halfWidth??.016),n=Math.max(1,Math.ceil(hit.distance/.08));
    for(let k=0;k<n;k++){
     const t0=k/n,t1=(k+1)/n,P=t=>[end[0]+(hit.point[0]-end[0])*t,end[1]+(hit.point[1]-end[1])*t],a=P(t0),b=P(t1),ha=Math.max(0,heightAt(...a))+.05,hb=Math.max(0,heightAt(...b))+.05;
     const A=s=>[a[0]-dz*hw*s,ha,a[1]+dx*hw*s],B=s=>[b[0]-dz*hw*s,hb,b[1]+dx*hw*s];
@@ -1432,6 +1437,7 @@ try{
   if(pos.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:'#817f70',roughness:.96,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));m.name='地方道路斷頭銜接（美術示意，非來源線形）';m.receiveShadow=true;sc.add(m);}
   host.dataset.streetEndLinks=JSON.stringify(links);
  }
+
 
  const drawnRoadLines=[...localStreets,...bayRoads,...referencePaths,...hengchunSurfaces,...roads].map(w=>w.points);
  const nearestDrawnRoad=p=>{let best=null;for(const line of drawnRoadLines)for(let k=1;k<line.length;k++){const a=line[k-1],b=line[k],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l)):0,q=[a[0]+dx*t,a[1]+dz*t],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!best||d<best.distance)best={point:q,distance:d};}return best;};
@@ -1950,6 +1956,8 @@ try{
  }
  const continuity=roadGapLedger(roadPlans,[...finishedRoads,dryTail],roadSupport.at,heightAt);host.dataset.roadContinuityAudit=JSON.stringify({mode:'remaining-gaps-and-aligned-existing-surface-candidates',routes:continuity,unknownNational:93,note:'Model lengths; aligned pavement is not confirmation of road identity, survey grade or route connectivity. Unknown bridge/tunnel segments remain unresolved.'});
  host.dataset.groundFoundationAudit=JSON.stringify({mode:'analytic-model-terrain',original:originalArt.foundationAudit,classified:coverArt.foundationAudit,treeRoots:coverArt.rootAudit,fixedLandmarks:placesV541.fixedAudit,stationGround:JSON.parse(host.dataset.stationGroundAudit),railPierSupport:JSON.parse(host.dataset.railPierSupport),railTopTriangles:built.railTriangleCount,roadTriangles:roadSupport.triangles,coveragePending:['individual landmarks and station foundations','all bridge piers and port structures','actual rendered terrain triangulation and all moving NPCs']});
+ host.dataset.riverContinuity=JSON.stringify(mountRivers(sc,{geo,heightAt,skip:(x,z)=>!landAt(x,z)||gaoping.inWater(x,z)}));
+ host.dataset.beachContinuity=JSON.stringify(mountBeaches(sc,COUNTY_SHORES.map(r=>(r===COUNTY_SHORES[0]?mainlandShore:r).map(p=>mapToWorld(...p))),{heightAt,landAt,avoid:(x,z)=>gaoping.inWater(x,z)||Math.hypot(x-harbor.center[0],z-harbor.center[1])<2.4}));
  host.dataset.staticRenderReceipt=JSON.stringify(staticRender.finish());
  const coastalDisplay=mountCoastalDisplayDatum(sc,{sunDirection:countyAirSunDirection});host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  host.dataset.instanceCullReceipt=JSON.stringify(instanceCull.receipt);

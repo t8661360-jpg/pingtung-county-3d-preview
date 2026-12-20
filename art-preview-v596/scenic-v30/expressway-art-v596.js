@@ -1,7 +1,7 @@
 import {deckSeams} from './deck-seams-v596.js';
 import {rampSeat} from './ramp-contact-v596.js';
 import * as T from 'three';
-import {elevatedPlan,junctions} from './expressway-model-v596.js';
+import {elevatedPlan,junctions} from './expressway-model-v596.js?v=v596-wide';
 import {pointSegmentDistance} from './footprint-support-v566.js';
 
 export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map(),plan=elevatedPlan(paths,heightAt),nearestRoad=null){
@@ -26,14 +26,14 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
  const seats=[],links=[],exitSet=new Set(exits);
  let rejected=0,spans=0;
  for(const {w,line} of roads){
-  const ramp=w.route==='ramp',width=w.halfWidth;
+  const ramp=w.route==='ramp',logicWidth=w.halfWidth,width=w.drawHalfWidth??w.halfWidth;
   const sections=line.map((n,i)=>{
    const shared=seams.vectors.get(line)?.get(i);
    if(shared)return section(n,shared[0],shared[1],width);
    const a=norm(line[Math.max(0,i-1)],line[Math.max(i,1)]);
    const b=norm(line[Math.min(i,line.length-2)],line[Math.min(i+1,line.length-1)]);
    const den=Math.max(1,1+a[0]*b[0]+a[1]*b[1]);
-   return section(n,(a[0]+b[0])/den,(a[1]+b[1])/den,n.terminal?.012:width);
+   return section(n,(a[0]+b[0])/den,(a[1]+b[1])/den,n.terminal?.012:exitSet.has(n)?logicWidth:width);
   });
   const joined=new Set();
   if(ramp)for(const i of [0,line.length-1]){
@@ -125,8 +125,7 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
  const transform=new T.Object3D();
  piers.forEach(({x,z,base,top,radius},i)=>{
   transform.position.set(x,(base+top)/2,z);
-  // Drawn thicker than the clearance radius so columns do not read as needles (art only).
-  transform.scale.set(radius*1.7,top-base,radius*1.7);
+  transform.scale.set(radius*2.4,top-base,radius*2.4);/* drawn thicker than the clearance radius (art) */
   transform.updateMatrix();pillars.setMatrixAt(i,transform.matrix);
  });
  pillars.name='高架道路示意橋墩';scene.add(pillars);

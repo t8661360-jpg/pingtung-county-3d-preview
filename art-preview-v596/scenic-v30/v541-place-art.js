@@ -86,7 +86,7 @@ export function mountV541Places(scene,{geo,townAt,landAt,heightAt,clear,clearFix
   const fixed=fixedSitePolicy(spec),anchor=geo(...spec.at);
   const pending=reason=>{entries.push({...spec,point:anchor,anchor,placed:false,referenceLabel:fixed,placementMode:fixed?'source-reference-only':'concept-unplaced',reason});if(fixed)fixedAudit.push({id:spec.id,anchor,placed:false,reason});};
   if(!p){pending('source-footprint-clearance-or-terrain');continue}
-  const target=new T.Group();target.name=spec.id;target.position.set(p.point[0],p.y,p.point[1]);target.rotation.y=spec.yaw;target.scale.setScalar(p.scale*.6);/* V5.96 proportion pass */group.add(target);
+  const target=new T.Group();target.name=spec.id;target.position.set(p.point[0],p.y,p.point[1]);target.rotation.y=spec.yaw;target.scale.setScalar(p.scale*.45);/* V5.96 proportion pass */group.add(target);
   const modelAnimations=buildModel(spec.kind,target);
   if(fixed){
    target.updateWorldMatrix(true,true);
