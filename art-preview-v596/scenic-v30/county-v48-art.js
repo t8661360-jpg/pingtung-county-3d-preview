@@ -48,7 +48,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
  const isRoadClearance=isProtectedRoad;
  const lit=()=>false;
  const mat=(c,roughness=.85)=>new THREE.MeshStandardMaterial({color:c,roughness});
- const m={ocean:mat('#76c7c7'),sand:mat('#f1ddab'),earth:mat('#bcae7f'),grass:mat('#9bc88c'),green:mat('#76b99a'),pale:mat('#b8d7a0'),road:mat('#f2d9b4'),line:mat('#fff8df'),trunk:mat('#936c53'),leaf:mat('#4d9878'),leaf2:mat('#77b98b'),roof:mat('#ed9978'),roof2:mat('#e5ba70'),roof3:mat('#5a9a95'),wall:mat('#fff0d7'),wall2:mat('#f8cfab'),wall3:mat('#dce9cf'),window:mat('#78b9b9'),door:mat('#ad856d'),white:mat('#fffaf0'),wood:mat('#bf9475'),mountain:mat('#83b29a'),hill:mat('#a4c69d'),stone:mat('#d9c8a9'),seaFoam:mat('#dcf7df'),gold:mat('#f9d07a')};
+ const m={ocean:mat('#76c7c7'),sand:mat('#f1ddab'),earth:mat('#bcae7f'),grass:mat('#7fb768'),green:mat('#6aae7c'),pale:mat('#d9c9a2'),road:mat('#f2d9b4'),line:mat('#fff8df'),trunk:mat('#936c53'),leaf:mat('#4d9878'),leaf2:mat('#77b98b'),roof:mat('#ed9978'),roof2:mat('#e5ba70'),roof3:mat('#5a9a95'),wall:mat('#fff0d7'),wall2:mat('#f8cfab'),wall3:mat('#dce9cf'),window:mat('#78b9b9'),door:mat('#ad856d'),white:mat('#fffaf0'),wood:mat('#bf9475'),mountain:mat('#83b29a'),hill:mat('#a4c69d'),stone:mat('#d9c8a9'),seaFoam:mat('#dcf7df'),gold:mat('#f9d07a')};
  const mesh=(parent,geo,material,x=0,y=0,z=0)=>{const a=new THREE.Mesh(geo,material);a.position.set(x,y,z);a.castShadow=true;a.receiveShadow=true;parent.add(a);return a};
  const box=(parent,w,h,d,material,x=0,y=0,z=0)=>mesh(parent,new THREE.BoxGeometry(w,h,d),material,x,y,z);
  const ball=(parent,r,material,x,y,z,detail=1)=>mesh(parent,new THREE.IcosahedronGeometry(r,detail),material,x,y,z);

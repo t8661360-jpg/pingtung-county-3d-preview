@@ -102,7 +102,7 @@ export function mountSourceRoads(scene,paths,defaults){
  }
  if(defaults.analysisOnly)return stats;
  if(indices.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:defaults.color??'#817f70',roughness:.96,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));m.name=defaults.meshName??'來源道路平面縮景（橋隧及高程待核）';scene.add(m);}
- if(edgeIndices.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(edge,3));g.setIndex(edgeIndices);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:'#a39b82',roughness:.95,side:T.DoubleSide}));m.name='來源道路貼地側緣（美術示意）';scene.add(m);}
+ if(edgeIndices.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(edge,3));g.setIndex(edgeIndices);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:defaults.edgeColor??'#a39b82',roughness:.95,side:T.DoubleSide}));m.name='來源道路貼地側緣（美術示意）';scene.add(m);}
  if(paintIndices.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(paint,3));g.setIndex(paintIndices);const m=new T.Mesh(g,new T.MeshBasicMaterial({color:0xdad7bf,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));m.name='已通過貼地道路之邊線縮景';scene.add(m);}
  return stats;
 }

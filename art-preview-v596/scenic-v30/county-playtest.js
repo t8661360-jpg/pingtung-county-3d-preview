@@ -27,7 +27,7 @@ import {mountCoastalWaterArt} from './v549-coastal-water-art.js?v=v596-pond';
 import {mountTransportOverview} from './v548-transport-overview.js?v=v567';
 import {NATIONAL3_EDGES,NATIONAL3_RECEIPT} from './national3-source-v552.js?v=v552';
 import {viewportPixelRatio,cameraNear} from './v548-map-visibility-model.js?v=v548';
-import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v592';
+import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v596-look';
 import {LandmarkPassport} from './LandmarkPassport.js?v=v569';
 import {createCountySession} from './county-session-v569.js?v=v569';
 import {FrameGovernor,tierPixelRatio} from './webgl-perf-v569.js?v=v569';
@@ -56,10 +56,10 @@ import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
 import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
 import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
 import {makeRouteClearance} from './route-clearance-index.js?v=v531';
-import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v596-cover';
+import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v596-look';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
-import {mountSourceRoads} from './source-road-v530-art.js?v=v596-bridge';
+import {mountSourceRoads} from './source-road-v530-art.js?v=v596-look';
 import {sourceBuildingRoadClearance,roadGapLedger as geographicRoadGapLedger} from './road-clearance-ledger-v594.js?v=v594';
 import {roadGapLedger} from './continuity-v563.js?v=v563';
 import {selectNationalSurfacePaths,summarizeNationalGround} from './national3-ground-v553.js?v=v556';
@@ -104,7 +104,7 @@ import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js'
 import {buildLinbianRailProfile} from './linbian-rail-profile.js';
 import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-pylon';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
-import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v596-cover';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v596-look';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import {createMotionContactAudit} from './motion-contact-audit-v590.js?v=v593-chair';
@@ -115,7 +115,7 @@ import {COUNTY_SHORES} from './county-v48-shore.js?v=v535';
 import {mountCoastalDisplayDatum} from './coastal-render-datum-art.js?v=v592';
 import {countyLightRig} from './county-lighting-rig-v592.js?v=v592';
 import {mountOriginalCountyTrain} from './county-v48-train.js?v=v577';
-import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v589';
+import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v596-look';
  import {decorativeRoadGuard} from './decorative-road-guard-v588.js?v=v588';
 import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
 import {makeGangkouRiver} from './gangkou-river-model.js';
@@ -145,7 +145,7 @@ import {insideSurveyShore,hillsideRail} from './south-hillside-rail.js?v=2026120
 import {makeGaopingCrossing,bridgeGrade} from './gaoping-crossing-model.js?v=20261205-gaoping-trunk';
 import {addGaopingCrossing,clipGaopingMouth} from './gaoping-crossing-art.js?v=20261205-gaoping-trunk';
 import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-model.js';
-import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v582-vessel-support';
+import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v596-flat';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
 import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v587-batch';
@@ -173,7 +173,7 @@ const developerEnabled=()=>Boolean($('#v547-qa-toggle')?.checked);
 const session=createCountySession(new URLSearchParams(location.search).get('mode'),()=>globalThis.localStorage);const sessionStorageBackend=session.storage;host.dataset.sessionMode=session.mode;host.dataset.sessionStorageMode=session.persistent?'persistent-player':session.mode==='qa'?'memory-only-qa':'memory-fallback-player';
 const perfParams=new URLSearchParams(location.search);
 try{
- const sc=new T.Scene();sc.background=new T.Color('#c0dcd7');sc.fog=new T.FogExp2('#c0dcd7',.00115);
+ const sc=new T.Scene();sc.background=new T.Color('#a9d5e6');sc.fog=new T.FogExp2('#b4dbe6',.00115);
  const staticRender=createStaticRenderPlan(sc,{enabled:perfParams.get('perfOptimize')!=='0',profile:perfParams.get('perfProfile')==='1',portableFallback:['1','2'].includes(perfParams.get('perfPortableBatch')),portableMerge:perfParams.get('perfPortableBatch')==='2',portableCell:Number(perfParams.get('perfPortableCell'))||undefined});
  const r=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});
  staticRender.attach(r);
@@ -183,14 +183,14 @@ try{
  let viewportDirty=false,contextLost=false,frameId=0,perfReportAt=-Infinity;
  const governor=new FrameGovernor({mobile:mobileArt,onChange:()=>{viewportDirty=true;}});host.dataset.webglContext='active';host.dataset.qualityTier=governor.tier.name;
  r.setPixelRatio(Math.min(devicePixelRatio||1,mobileArt?1.2:1.62));r.outputColorSpace=T.SRGBColorSpace;
- r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.06;
+ r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.0;
  // Warm directional light and cooler sky fill; preserve mobile shadow budget.
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
  r.domElement.setAttribute('aria-label','屏東縣立體場景（美術重製測試）');
  host.prepend(r.domElement);
  const cam=new T.PerspectiveCamera(40,1,.2,3500);
- const skyFill=new T.HemisphereLight('#e6f4ff','#8b9d78',1.85);sc.add(skyFill);
- const sun=new T.DirectionalLight('#ffe3bc',3.15);sun.position.set(-9,18,10);
+ const skyFill=new T.HemisphereLight('#e3f2ff','#6e8b4f',1.25);sc.add(skyFill);
+ const sun=new T.DirectionalLight('#ffe7c6',3.7);sun.position.set(-9,18,10);
  const countyAirSunDirection=new T.Vector3(-9,18,10).normalize();
  sun.castShadow=true;sun.shadow.mapSize.set(mobileArt?1024:1536,mobileArt?1024:1536);
  Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:100});
@@ -215,7 +215,10 @@ try{
  clipGaopingMouth(finish.plain,gaoping.mouthClip);
  const clipWaterfront=waterfrontMask([waterfront.sea.ring,waterfront.river.ring,bayLand.outline]);clipWaterfront(finish.plain);clipWaterfront(finish.relief);
 
- const ground=new T.Mesh(new T.PlaneGeometry(2300,2300),finish.water);ground.rotation.x=-Math.PI/2;ground.position.y=-.73;sc.add(ground);
+ // 128x128 segments: the distance haze is evaluated per vertex, so a single
+ // quad tinted the near sea with far-distance haze (and made denser water
+ // meshes such as the Fangliao harbour read as a dark disc).
+ const ground=new T.Mesh(new T.PlaneGeometry(2300,2300,128,128),finish.water);ground.rotation.x=-Math.PI/2;ground.position.y=-.73;sc.add(ground);
  // The original sandy beveled miniature base now follows the county's dissolved exterior.
  // Only Pingtung mainland and Xiaoliuqiu are outlined, never its inland boundaries.
  const mainlandBaseMaterials=[];let strataSideVertices=0,strataMeshes=0;
@@ -1177,7 +1180,7 @@ try{
   widthAt:liucuoPlan?.widthAt??frontages.widthAt,liftAt:frontages.liftAt,clear:(x,z,r)=>sourceClear(x,z,r,pt27Sites,pt27Checks),
   classifyClearance:(x,z,r)=>sourceClearanceClasses(x,z,r,pt27Sites),
   clearPolygon:p=>!pt27Checks.polygonReasons(p).length,classifyPolygon:pt27Checks.polygonReasons,onSurface:frontages.inspect};
- const sourceRoadStats=mountSourceRoads(sc,[...referencePaths,...hengchunSurfaces],{...roadDefaults,forWay:name=>name==='台27線'?pt27Options:roadDefaults});
+ const sourceRoadStats=mountSourceRoads(sc,[...referencePaths,...hengchunSurfaces],{...roadDefaults,color:'#6d6f6b',edgeColor:'#d6cdb0',forWay:name=>name==='台27線'?pt27Options:roadDefaults});
  host.dataset.pt27Frontages=JSON.stringify(frontages.receipt());
  host.dataset.extraProvincial=JSON.stringify(EXTRA_PROVINCIAL.map(({name,route,lengthM,maxSampleDeviationM,points,status})=>({name,route,lengthM,maxSampleDeviationM,points:points.length,status})));
  host.dataset.sourceRoadSurfaces=JSON.stringify(sourceRoadStats.filter(v=>!hengchunReferences.some(h=>h.name===v.name)));

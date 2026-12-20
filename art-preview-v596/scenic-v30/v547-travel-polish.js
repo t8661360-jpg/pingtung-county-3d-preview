@@ -24,7 +24,7 @@ export function mountCountyCorridors({scene,host,geo,heightAt,landAt,displayHeig
  return group;
 }
 const MOODS={
- sunny:{name:'晴空',sky:'#c0dcd7',sun:'#ffe3bc',fill:'#e6f4ff',ground:'#8b9d78',sunPower:3.15,fillPower:1.85,exposure:1.06,sunOffset:[-9,18,10],fogScale:1},
+ sunny:{name:'晴空',sky:'#a9d5e6',sun:'#ffe7c6',fill:'#e3f2ff',ground:'#6e8b4f',sunPower:3.6,fillPower:1.3,exposure:1.0,sunOffset:[-9,18,10],fogScale:1},
  sunset:{name:'夕陽',sky:'#edbc93',sun:'#ffc080',fill:'#c4c6e8',ground:'#a28b75',sunPower:2.7,fillPower:1.28,exposure:.98,sunOffset:[-20,9,9],fogScale:1.08},
  mist:{name:'晨嵐',sky:'#c5d7df',sun:'#f1ddc6',fill:'#d5e7fa',ground:'#8caba0',sunPower:1.85,fillPower:1.58,exposure:1.02,sunOffset:[10,13,-15],fogScale:2.4}
 };
