@@ -105,7 +105,7 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
 // ring: closed world-space polygon of the modelled land edge. Continuous
 // strip with smoothed per-vertex normals, so a stair-stepped source edge
 // still gives one even beach instead of separate wedges.
-export function mountBeaches(scene,rings,{heightAt,landAt,avoid=()=>false}){
+export function mountBeaches(scene,rings,{heightAt,landAt,avoid=()=>false,riverWater=()=>false}){
  const pos=[],col=[],stats={vertices:0,beach:0};
  const dry=new T.Color('#f0dfb2'),wet=new T.Color('#d9c59a'),under=new T.Color('#b9c9a8');
  for(const ring of rings){
@@ -118,7 +118,7 @@ export function mountBeaches(scene,rings,{heightAt,landAt,avoid=()=>false}){
   for(let pass=0;pass<3;pass++){const q=pts.map((_,i)=>{let x=0,z=0;for(let k=-2;k<=2;k++){const r=pts[(i+k+N)%N];x+=r[0];z+=r[1];}return [x/5,z/5];});pts.splice(0,N,...q);}
   let nrm=pts.map((p,i)=>{const a=pts[(i-1+N)%N],b=pts[(i+1)%N],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return [-dz/l*out,dx/l*out];});
   for(let pass=0;pass<4;pass++)nrm=nrm.map((_,i)=>{let x=0,z=0;for(let k=-2;k<=2;k++){const q=nrm[(i+k+N)%N];x+=q[0];z+=q[1];}const l=Math.hypot(x,z)||1;return [x/l,z/l];});
-  let flag=pts.map((p,i)=>{const [nx,nz]=nrm[i];return [.3,.5,.8].some(d=>!landAt(p[0]+nx*d,p[1]+nz*d))&&[.2,.35].some(d=>!!landAt(p[0]-nx*d,p[1]-nz*d))&&!avoid(...p)&&Math.max(0,heightAt(...p))<.6;});
+  let flag=pts.map((p,i)=>{const [nx,nz]=nrm[i];return [.3,.5,.8].some(d=>!landAt(p[0]+nx*d,p[1]+nz*d))&&[.2,.35].some(d=>!!landAt(p[0]-nx*d,p[1]-nz*d))&&!avoid(...p)&&![.3,.6,1].some(d=>riverWater(p[0]+nx*d,p[1]+nz*d))&&Math.max(0,heightAt(...p))<.6;});/* V5.96 hourly: no sea beach on a river bank */
   // Close short interruptions (up to 3 vertices) between beach runs.
   for(let pass=0;pass<6;pass++)flag=flag.map((f,i)=>f||(flag[(i-1+N)%N]&&(flag[(i+1)%N]||flag[(i+2)%N]||flag[(i+3)%N]))||(flag[(i+1)%N]&&(flag[(i-2+N)%N]||flag[(i-3+N)%N])));
   flag=flag.map((f,i)=>f&&(flag[(i-1+N)%N]||flag[(i+1)%N]));

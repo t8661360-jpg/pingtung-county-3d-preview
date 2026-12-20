@@ -1,5 +1,6 @@
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
-import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=8';
+import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=9';
+import {GAOPING_REGION_BANKS,GAOPING_ESTUARY} from './gaoping-river-trace.js';
 import {liucuo,shashe} from './liucuo-v596.js';
 import {createStaticRenderPlan} from './static-render-v596.js';
 import {createStaticInstanceCullPlan} from './instance-cull-v596.js';
@@ -783,7 +784,13 @@ try{
   // Keep previous platform level and the pre-existing Neishi apron, never
   // lift a platform away from the rail or duplicate the foundation mesh.
   recordStationPad(stationPad({name:d.name,kind:'side-platform',origin:d.position,heading:d.heading,width:d.width,length:d.length,bottom:top,top:top+.15}),Boolean(footing));
-  staticRender.capture('ground-stations',()=>addClearStation(sc,d.name,d,top,footing?.ring));
+  // V5.96 hourly: the pad keeps the clearance-fitted spot; the drawn platform
+  // (now .3 wide) is led across to the track so it no longer stands apart.
+  const across=d.across&&d.anchor?(d.position[0]-d.anchor[0])*d.across[0]+(d.position[1]-d.anchor[1])*d.across[1]:0;
+  const hug=across?Math.sign(across)*(Math.min(d.width,.3)/2+.07)-across:0;
+  const drawn=hug?{...d,position:[d.position[0]+d.across[0]*hug,d.position[1]+d.across[1]*hug]}:d;
+  const drawnTop=hug?Math.max(heightAt(...drawn.position),illustrativeArt?hillside.grade(...d.anchor):0,footing?top-.05:0):top;
+  staticRender.capture('ground-stations',()=>addClearStation(sc,d.name,drawn,drawnTop,footing?.ring));
   if(footing)host.dataset.neishiFoundation='terrain-fitted';
  }
  host.dataset.stationModels=JSON.stringify(stationModels);
@@ -795,6 +802,25 @@ try{
  if(fangliao){
   // V5.96: drawn at .72 of the frontage fit so it matches the other stations.
   staticRender.capture('fangliao-station',()=>addFangliaoStation(sc,{...fangliao,size:fangliao.size*.56,depthScale:(fangliao.depthScale??fangliao.size)*.56}));
+  // V5.96 hourly: the frontage house stood alone on grass beside the line; a
+  // low side platform with a slim canopy now runs from the track toward it.
+  {
+   let best=null;for(let k=1;k<railwayPoints.length;k++){const A=railwayPoints[k-1],B=railwayPoints[k],dx=B[0]-A[0],dz=B[1]-A[1],L=dx*dx+dz*dz;if(!(L>0))continue;const t=Math.max(0,Math.min(1,((fangliao.pos[0]-A[0])*dx+(fangliao.pos[1]-A[1])*dz)/L)),q=[A[0]+dx*t,A[1]+dz*t],dist=Math.hypot(q[0]-fangliao.pos[0],q[1]-fangliao.pos[1]);if(!best||dist<best.dist)best={dist,q,v:[dx/Math.sqrt(L),dz/Math.sqrt(L)]};}
+   if(best&&best.dist<2){
+    const n=[-best.v[1],best.v[0]],side=Math.sign((fangliao.pos[0]-best.q[0])*n[0]+(fangliao.pos[1]-best.q[1])*n[1])||1;
+    const reach=Math.max(.3,Math.min(.62,best.dist-.25)),mid=.07+reach/2,c=[best.q[0]+n[0]*side*mid,best.q[1]+n[1]*side*mid];
+    const base=Math.max(heightAt(...c),heightAt(...best.q)),pg=new T.Group();pg.name='枋寮車站側式月台（美術示意）';
+    pg.position.set(c[0],base,c[1]);pg.rotation.y=Math.atan2(best.v[0],best.v[1]);
+    const pm=c=>new T.MeshStandardMaterial({color:c,roughness:.85}),pb=(x,y,z,w,h,l,m)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,l),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;pg.add(b);};
+    const toward=-side;/* local +x is -n */
+    pb(0,.05,0,reach,.1,1.05,pm('#cbbea0'));pb(0,.104,0,reach*.96,.012,1.02,pm('#e7dfc6'));
+    pb(toward*(reach/2-.025),.112,0,.025,.006,.98,pm('#f1d28a'));const cx=toward*(reach/2-.17);
+    for(const z of [-.32,0,.32])pb(cx,.22,z,.025,.22,.025,pm('#264c64'));
+    const roof=new T.Mesh(new T.BoxGeometry(.24,.02,.82),pm('#5f8f9c'));roof.position.set(cx,.34,0);roof.rotation.z=.05*toward;roof.castShadow=true;pg.add(roof);
+    staticRender.capture('fangliao-station',()=>sc.add(pg));
+    host.dataset.fangliaoSidePlatform=JSON.stringify({gap:+best.dist.toFixed(3),reach:+reach.toFixed(3)});
+   }
+  }
   host.dataset.fangliaoModelGround=fangliao.top.toFixed(3);
   modelSights.push({point:fangliao.pos,name:FANG_LIAO_STATION.name,model:'fangliao-station-house',description:'藍白直格柵、木色入口、前廣場與棕櫚。枋寮車站是屏東線與南迴線的交會點；畫面為原創縮景，非搭車導航、站內格局或設施現況。',source:FANG_LIAO_STATION.source});
  }else $('#fangliao-station-view').hidden=true;
@@ -2000,7 +2026,11 @@ try{
  host.dataset.groundFoundationAudit=JSON.stringify({mode:'analytic-model-terrain',original:originalArt.foundationAudit,classified:coverArt.foundationAudit,treeRoots:coverArt.rootAudit,fixedLandmarks:placesV541.fixedAudit,stationGround:JSON.parse(host.dataset.stationGroundAudit),railPierSupport:JSON.parse(host.dataset.railPierSupport),railTopTriangles:built.railTriangleCount,roadTriangles:roadSupport.triangles,coveragePending:['individual landmarks and station foundations','all bridge piers and port structures','actual rendered terrain triangulation and all moving NPCs']});
  {const bare=(x,z)=>Math.max(terrain.heightAt(x,z),southLand.heightAt(x,z),fillBed(x,z),candidate?candidate.heightAt(x,z):0),groundAt=(x,z)=>{const h=heightAt(x,z),d=Math.max(bridgeRise(x,z),bayLand.deckY(x,z),waterfront.bridgeY(x,z));return d>0&&d>=h-1e-6?bare(x,z):h;};/* rendered ground, bridge decks removed */
  host.dataset.riverContinuity=JSON.stringify(mountRivers(sc,{geo,groundAt,skip:(x,z)=>!landAt(x,z)&&[[.4,0],[-.4,0],[0,.4],[0,-.4]].filter(([a,b])=>!landAt(x+a,z+b)).length>=3,/* small mask holes inland no longer cut a river */inWater:(x,z)=>{const wet=(a,b)=>gaoping.inWater(a,b)||waterfront.water(a,b)||bayLand.water(a,b)||harbor.water(a,b);if(donggangMid.sample(x,z,.28)||wet(x,z))return true;for(const [dx,dz] of [[.25,0],[-.25,0],[0,.25],[0,-.25]])if(wet(x+dx,z+dz))return true;return false;},wetCore:(x,z)=>Boolean(donggangMid.sample(x,z))||gaoping.inWater(x,z)||waterfront.water(x,z)||bayLand.water(x,z)||harbor.water(x,z)}));}
- host.dataset.beachContinuity=JSON.stringify(mountBeaches(sc,COUNTY_SHORES.map(r=>(r===COUNTY_SHORES[0]?mainlandShore:r).map(p=>mapToWorld(...p))),{heightAt,landAt,avoid:(x,z)=>gaoping.inWater(x,z)||Math.hypot(x-harbor.center[0],z-harbor.center[1])<2.4}));
+ // V5.96 hourly: the Gaoping channel between its digitized banks is river, not open sea.
+ const gaopingRiverRing=[...GAOPING_REGION_BANKS[0],...GAOPING_REGION_BANKS[1].slice().reverse()].map(p=>geo(...p)),insideRing=(ring,x,z)=>{let o=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,zi]=ring[i],[xj,zj]=ring[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)o=!o;}return o;};
+ // Drawn channel is wider than the digitized banks; above the estuary blend a bank within 1.6 also counts.
+ const gaopingSeaZ=geo(120.42,GAOPING_ESTUARY[0])[1],gaopingBanks=GAOPING_REGION_BANKS.map(b=>b.map(p=>geo(...p))),nearBank=(x,z)=>gaopingBanks.some(b=>b.some((p,k)=>{if(!k)return false;const a=b[k-1],dx=p[0]-a[0],dz=p[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l)):0;return Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<1.6;}));
+ host.dataset.beachContinuity=JSON.stringify(mountBeaches(sc,COUNTY_SHORES.map(r=>(r===COUNTY_SHORES[0]?mainlandShore:r).map(p=>mapToWorld(...p))),{heightAt,landAt,avoid:(x,z)=>gaoping.inWater(x,z)||Math.hypot(x-harbor.center[0],z-harbor.center[1])<2.4,riverWater:(x,z)=>gaoping.inWater(x,z)||insideRing(gaopingRiverRing,x,z)||z<gaopingSeaZ&&nearBank(x,z)}));
  host.dataset.staticRenderReceipt=JSON.stringify(staticRender.finish());
  const coastalDisplay=mountCoastalDisplayDatum(sc,{sunDirection:countyAirSunDirection});host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  host.dataset.instanceCullReceipt=JSON.stringify(instanceCull.receipt);
