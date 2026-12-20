@@ -14,7 +14,9 @@ export function waterfrontMask(rings,namespace='wf',resolution=2048){
  const all=rings.flat(),x=Math.min(...all.map(p=>p[0]))-.12,z=Math.min(...all.map(p=>p[1]))-.12,w=Math.max(...all.map(p=>p[0]))-x+.12,h=Math.max(...all.map(p=>p[1]))-z+.12;
  const cv=document.createElement('canvas');cv.width=cv.height=resolution;const c=cv.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,resolution,resolution);c.fillStyle='#fff';
  for(const ring of rings){c.beginPath();ring.forEach(([a,b],i)=>c[i?'lineTo':'moveTo']((a-x)/w*resolution,(b-z)/h*resolution));c.closePath();c.fill();}
- const tex=new T.CanvasTexture(cv);tex.minFilter=tex.magFilter=T.NearestFilter;tex.generateMipmaps=false;
+ // Linear sampling of the anti-aliased canvas fill puts the .5 threshold on the
+ // source edge; NearestFilter left 0.01-unit stair steps along every harbour shore.
+ const tex=new T.CanvasTexture(cv);tex.minFilter=tex.magFilter=T.LinearFilter;tex.generateMipmaps=false;
  return m=>{const old=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m);m.onBeforeCompile=function(s,r){old.call(this,s,r);s.uniforms[namespace+'Tex']={value:tex};s.uniforms[namespace+'Box']={value:new T.Vector4(x,z,w,h)};
  const xy=namespace+'XZ',uv=namespace+'UV',tx=namespace+'Tex',box=namespace+'Box';
  s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\nvarying vec2 ${xy};`).replace('#include <worldpos_vertex>',`#include <worldpos_vertex>\n${xy}=(modelMatrix*vec4(transformed,1.)).xz;`);
@@ -70,7 +72,9 @@ export function mountWaterfront(scene,m,bay,geo){
  for(const b of m.bridges){
   if(['39762299','59843737'].includes(b.id)){for(const [a,c] of exteriorWallSegments(b.line,donggangShape)){enroll(approachMeshes,beam(g,a,c,.10,.15,.08,deck));donggangApproaches++;}continue;}
   if(b.id!=='222746703'){for(let i=1;i<b.line.length;i++)enroll(approachMeshes,beam(g,b.line[i-1],b.line[i],.10,.15,.08,deck));continue;}
-  flat(g,jindeFootprint,.14,deck,'進德大橋來源橋面輪廓（高程示意）');
+  // A zero-thickness deck read as a grey stripe painted on the water at low
+  // angles; a .05 slab keeps the .14 top and shows a fascia above the river.
+  {const jg=new T.ExtrudeGeometry(shape(jindeFootprint),{depth:.05,bevelEnabled:false});jg.rotateX(-Math.PI/2);const jm=new T.Mesh(jg,deck);jm.position.y=.09;jm.name='進德大橋來源橋面輪廓（高程示意）';jm.receiveShadow=true;g.add(jm);}
   const a=b.line[0],end=b.line.at(-1);
   const plan=planJindeArch(b.line,jindeFootprint,inRing);
   if(plan){
