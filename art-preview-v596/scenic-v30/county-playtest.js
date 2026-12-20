@@ -1,5 +1,5 @@
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
-import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=9';
+import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=10';
 import {GAOPING_REGION_BANKS,GAOPING_ESTUARY} from './gaoping-river-trace.js';
 import {liucuo,shashe} from './liucuo-v596.js';
 import {createStaticRenderPlan} from './static-render-v596.js';
@@ -135,7 +135,7 @@ import {detailModel} from './neishi-detail-model.js?v=v526';
 import {makeNeishiDetail} from './neishi-detail-art.js';
 import {makeNanwanRelief} from './nanwan-relief-model.js';
 import {makeNanwanReliefArt} from './nanwan-relief-art.js';
-import {mountNeishiCreek} from './neishi-creek-art.js';
+import {mountNeishiCreek} from './neishi-creek-art.js?v=v596-mouth';
 import {TAIWU_MARKER} from './taiwu-walk-model.js';
 import {FANGSHAN_PORTAL_WORLD,countyTowns,rasterCounty,mapToWorld,worldToMap,geo,railwayPoints as surveyedRailwayPoints,railwayStations,modelRoads,modelFerry,modelBeaches,modelSights,FENGGANG_MAIN_JUNCTION,LINBIAN_TRACK,LINBIAN_ROAD_BRIDGE,NORTH_RAIL_TRACK,DONGGANG_PROVINCE1_BRIDGE,FANG_LIAO_OVERPASS_W} from './county-geography.js?v=v579';
 import {canStepAcrossLand,trainTrip,measureRoute,sampleRoute,hasClearFootprint,distanceToRoute,dryRoadSegments,groundedFootpath} from './county-world-model.js';
@@ -153,7 +153,7 @@ import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
 import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v587-batch';
 import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
 import {mountHarborBuildings,civicWindows} from './harbor-source-v564-art.js?v=v594';
-import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v585';
+import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v596-dike';
 import {renderedMainRoadClearance,sourcePondTransportClearance,sourcePondBlocker} from './mapped-pond-road-clearance-v596.js';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v562';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
@@ -2030,7 +2030,7 @@ try{
  const gaopingRiverRing=[...GAOPING_REGION_BANKS[0],...GAOPING_REGION_BANKS[1].slice().reverse()].map(p=>geo(...p)),insideRing=(ring,x,z)=>{let o=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,zi]=ring[i],[xj,zj]=ring[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)o=!o;}return o;};
  // Drawn channel is wider than the digitized banks; above the estuary blend a bank within 1.6 also counts.
  const gaopingSeaZ=geo(120.42,GAOPING_ESTUARY[0])[1],gaopingBanks=GAOPING_REGION_BANKS.map(b=>b.map(p=>geo(...p))),nearBank=(x,z)=>gaopingBanks.some(b=>b.some((p,k)=>{if(!k)return false;const a=b[k-1],dx=p[0]-a[0],dz=p[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l)):0;return Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<1.6;}));
- host.dataset.beachContinuity=JSON.stringify(mountBeaches(sc,COUNTY_SHORES.map(r=>(r===COUNTY_SHORES[0]?mainlandShore:r).map(p=>mapToWorld(...p))),{heightAt,landAt,avoid:(x,z)=>gaoping.inWater(x,z)||Math.hypot(x-harbor.center[0],z-harbor.center[1])<2.4,riverWater:(x,z)=>gaoping.inWater(x,z)||insideRing(gaopingRiverRing,x,z)||z<gaopingSeaZ&&nearBank(x,z)||z<gaopingSeaZ-1}));/* V5.96 hourly: north of the estuary the county edge is the Gaoping river / Kaohsiung boundary, never a sea coast */
+ host.dataset.beachContinuity=JSON.stringify(mountBeaches(sc,COUNTY_SHORES.map(r=>(r===COUNTY_SHORES[0]?mainlandShore:r).map(p=>mapToWorld(...p))),{heightAt,landAt,avoid:(x,z)=>gaoping.inWater(x,z)||Math.hypot(x-harbor.center[0],z-harbor.center[1])<2.4||!!creekView.mouth&&Math.hypot(x-creekView.mouth[0],z-creekView.mouth[1])<.36/* V5.96 hourly: open the beach where 南勢湖溪 reaches the sea */,riverWater:(x,z)=>gaoping.inWater(x,z)||insideRing(gaopingRiverRing,x,z)||z<gaopingSeaZ&&nearBank(x,z)||z<gaopingSeaZ-1}));/* V5.96 hourly: north of the estuary the county edge is the Gaoping river / Kaohsiung boundary, never a sea coast */
  host.dataset.staticRenderReceipt=JSON.stringify(staticRender.finish());
  const coastalDisplay=mountCoastalDisplayDatum(sc,{sunDirection:countyAirSunDirection});host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  host.dataset.instanceCullReceipt=JSON.stringify(instanceCull.receipt);

@@ -124,7 +124,9 @@ export function mountBeaches(scene,rings,{heightAt,landAt,avoid=()=>false,riverW
   flag=flag.map((f,i)=>f&&(flag[(i-1+N)%N]||flag[(i+1)%N]));
   stats.vertices+=N;
   const rows=[[-.15,.008],[0,.006],[.32,-.3]],shade=[dry,wet,under];
-  const at=(i,r)=>{const p=pts[i],[nx,nz]=nrm[i],[o,y]=rows[r],x=p[0]+nx*o,z=p[1]+nz*o;return [x,r===0?Math.max(0,heightAt(x,z))+y:y,z];};
+  // V5.96 hourly: taper each beach run over its last few vertices instead of a square cut.
+  const run=flag.map((f,i)=>{if(!f)return 0;let e=1;while(e<4&&flag[(i+e)%N]&&flag[(i-e+N)%N])e++;return e;});
+  const at=(i,r)=>{const p=pts[i],[nx,nz]=nrm[i],[o0,y]=rows[r],o=r===1?o0:o0*(.15+.85*Math.min(1,(run[i]-1)/3)),x=p[0]+nx*o,z=p[1]+nz*o;return [x,r===0?Math.max(0,heightAt(x,z))+y:y,z];};
   for(let i=0;i<N;i++){
    const j=(i+1)%N;if(!flag[i]||!flag[j])continue;stats.beach++;
    for(let r=0;r<2;r++){
