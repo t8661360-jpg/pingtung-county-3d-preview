@@ -24,12 +24,16 @@ export function addClearStation(scene,name,d,base=0,foundation=null){
  }
  // V5.96: side platforms drawn at the common station size (東海 source width .8).
  const w=Math.min(d.width,.3),len=Math.min(d.length,1.25),track=d.side;
- box(0,.075,0,w,.15,len,'ink');box(0,.158,0,w*.96,.036,len*.965,'light');
- box(track*(w*.38),.18,0,.030,.018,len*.92,'border');
+ // V5.96 hourly: the platform read as a thick box (.19 tall) with a kiosk hung
+ // in mid-air on a post. Now a low slab (.075) with a slim canopy; the kiosk
+ // stands on the platform deck.
+ const P=.075;
+ box(0,P/2-.01,0,w,P+.02,len,'ink');box(0,P+.006,0,w*.96,.016,len*.965,'light');
+ box(track*(w*.38),P+.017,0,.030,.008,len*.92,'border');
  const support=-track*w*.30;
- for(const tz of [-len*.34,0,len*.34])box(support,.37,tz,.045,.39,.045,'sill');
- const cap=box(0,.58,0,w*.93,.055,len*.86,'roof');cap.rotation.z=.06*track;
- box(support,.295,len*.31,.08,.16,.26,'ink');
+ for(const tz of [-len*.34,0,len*.34])box(support,P+.15,tz,.032,.29,.032,'sill');
+ const cap=box(0,P+.305,0,w*.93,.026,len*.86,'roof');cap.rotation.z=.06*track;
+ box(support,P+.08,len*.31,.07,.13,.2,'ink');
  // Varied local palette is game art, not a claim of an exact current façade.
  if(name==='枋寮'||name==='佳冬'||name==='南州'){
   box(-track*.12,.31,-len*.35,.23,.28,len*.27,'ink');
@@ -39,7 +43,7 @@ export function addClearStation(scene,name,d,base=0,foundation=null){
  const ctx=canvas.getContext('2d');ctx.fillStyle='#2d5c55';ctx.fillRect(0,0,256,72);ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.fillStyle='#fff1d0';ctx.font='700 43px sans-serif';ctx.fillText(name+'站',128,36);
  const tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(canvas),depthWrite:false}));
- tag.position.set(-track*w*.4,.78,0);tag.scale.set(.78,.22,1);g.add(tag);
+ tag.position.set(-track*w*.4,.6,0);tag.scale.set(.78,.22,1);g.add(tag);
  return g;
 }
 

@@ -58,7 +58,7 @@ function mesh(scene,pos,col,name,material){
 // it cannot climb onto a bridge. A run stops where the river enters a water
 // body that is already modelled (Gaoping, carved channels, sea) after reaching
 // one sample into it, so tributaries join instead of ending short.
-export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=inWater}){
+export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=inWater,omitWay=()=>false}){
  const stats={ways:0,major:0,runs:0,vertices:0},lift=.03;
  const W={pos:[],col:[],idx:[]},B={pos:[],col:[],idx:[]};
  const strip=(G,pts,ys,half,color,drop)=>{
@@ -72,6 +72,8 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
  };
  for(const w of sourceLayers.river){
   if(w.kind==='tunnel'||w.points.length<2)continue;
+  // V5.96 hourly: a way already drawn in full by a dedicated channel mesh is not drawn twice.
+  if(omitWay(w))stats.omitted=(stats.omitted||0)+1;if(omitWay(w))continue;
   const major=MAJOR.has(w.name),half=major?.18:.08;
   // resample at .07
   const src=smoothPolyline(w.points.map(p=>geo(...p))),pts=[src[0]];
