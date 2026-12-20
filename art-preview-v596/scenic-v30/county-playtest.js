@@ -1447,7 +1447,16 @@ try{
  const crossingFaces=[];
  const crossing=kandingCrossings(localStreets,railwayPoints,TRANSPORT_STYLE.railScale);
  const roadsOnly=makeRouteClearance([...finishedRoads,dryTail].map(points=>({points,halfWidth:TRANSPORT_STYLE.roadFull/2,buffer:.04})));
- const streetStats=mountSourceRoads(sc,localStreets.map(w=>w.name===junction?.path.name?junction.path:w),{
+ // V5.96 hourly (U19): a short one-way connector that runs entirely inside
+ // its sibling carriageway (潮州路 OSM 1500761358 under 121941552 at the 台1
+ // 東港溪 bridge, 0.03–0.04 apart with .068-wide strips) was drawn as a fan of
+ // overlapping short strips plus join shards on the highway. Skip drawing such
+ // fully covered connectors (art only; source ways and their points untouched).
+ const segDist=(p,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz,t=L>0?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/L)):0;return Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dz*t);};
+ const lineDist=(p,pts)=>{let d=Infinity;for(let i=1;i<pts.length;i++)d=Math.min(d,segDist(p,pts[i-1],pts[i]));return d;};
+ const coveredConnectors=ways=>{const base=w=>String(w.name).replace(/ OSM \d+$/,''),len=pts=>pts.reduce((s,p,i)=>i?s+Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]):0,0);const skip=new Set();for(const w of ways){const pts=w.points;if(w.bridge||!(pts?.length>2)||len(pts)>.3)continue;if(ways.some(o=>o!==w&&!skip.has(o)&&base(o)===base(w)&&o.points?.length>1&&len(o.points)>len(pts)&&pts.every(p=>lineDist(p,o.points)<(o.drawHalfWidth??o.halfWidth??.03)*1.5)))skip.add(w);}const out=ways.filter(w=>!skip.has(w));out.skipped=[...skip].map(w=>w.name);return out;};
+ const mountedStreets=coveredConnectors(localStreets.map(w=>w.name===junction?.path.name?junction.path:w));host.dataset.coveredStreetConnectors=JSON.stringify(mountedStreets.skipped);
+ const streetStats=mountSourceRoads(sc,mountedStreets,{
   ...streetOptions,forWay:name=>{
    const profile=crossing?.forWay(name);
    if(profile)return {...streetOptions,step:.032,paintFilter:profile.paint,
