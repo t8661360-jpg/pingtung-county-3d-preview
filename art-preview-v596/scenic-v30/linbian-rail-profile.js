@@ -16,7 +16,8 @@ export function buildLinbianRailProfile(route,spec){
  // northern 佳冬 end, based on section length rather than a real 3D survey.
  const rampStart=from+len*.115,rampTop=from+len*.266,rampDown=Math.min(to-len*.29,riverEnd+len*.03),
        rampEnd=to-len*.125;
- const height=s=>1.38*smooth(rampStart,rampTop,s)*(1-smooth(rampDown,rampEnd,s));
+ // V5.96 proportion pass (was 1.38); all crossed roads are at grade.
+ const height=s=>.66*smooth(rampStart,rampTop,s)*(1-smooth(rampDown,rampEnd,s));
  const section=(d)=>{const p=sampleRoute(route,d);return p?{...p,rise:height(d)}:null;};
  return {from,to,station,riverStart,riverEnd,rampStart,rampTop,rampDown,rampEnd,height,section};
 }

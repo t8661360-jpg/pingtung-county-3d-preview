@@ -99,11 +99,11 @@ import {polygonCellCover} from './continuity-v563.js?v=v563';
 import {ZHUTIAN_HERITAGE,placeZhutianHeritage} from './zhutian-heritage-layout.js?v=20261204-zhutian-historic';
 import {addZhutianHeritage} from './zhutian-heritage.js?v=20261204-zhutian-historic';
 import {makeDonggangMidRiver,mountDonggangMidRiver} from './donggang-mid-river.js?v=20261204-donggang-gravel-reflections';
-import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=20261204-chaozhou-grade';
-import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v596-prop';
+import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=v596-low';
+import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v596-low';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
-import {buildLinbianRailProfile} from './linbian-rail-profile.js';
-import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-pylon';
+import {buildLinbianRailProfile} from './linbian-rail-profile.js?v=v596-low';
+import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-low';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v596-look';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
@@ -1439,6 +1439,29 @@ try{
  }
 
 
+ // V5.96 continuity: a street/ramp cluster that touches no other modelled road
+ // (the 里港 interchange) is led to the nearest provincial or arterial road by
+ // an illustrative terrain-draped link road. Listed in islandRoadLinks.
+ {
+  const all=[...localStreets,...bayRoads,...referencePaths,...hengchunSurfaces,...expresswayPaths,...roads],n=all.length,parent=all.map((_,i)=>i),find=i=>parent[i]===i?i:(parent[i]=find(parent[i]));
+  const box=w=>w.__bb??=w.points.reduce((b,p)=>[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])],[1e9,1e9,-1e9,-1e9]);
+  const near=(p,l)=>{let best={d:Infinity};for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i],dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz,t=L>0?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/L)):0,q=[a[0]+dx*t,a[1]+dz*t],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<best.d)best={d,q};}return best;};
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const A=box(all[i]),B=box(all[j]);if(A[0]>B[2]+.1||B[0]>A[2]+.1||A[1]>B[3]+.1||B[1]>A[3]+.1)continue;if(all[i].points.some(p=>near(p,all[j].points).d<.06)||all[j].points.some(p=>near(p,all[i].points).d<.06))parent[find(i)]=find(j);}
+  const groups=new Map();all.forEach((w,i)=>{const r=find(i);if(!groups.has(r))groups.set(r,[]);groups.get(r).push(w);});
+  const main=[...groups.values()].sort((a,b)=>b.length-a.length)[0],targets=main.filter(w=>referencePaths.includes(w)||roads.includes(w)||localStreets.includes(w));
+  const links=[],paths=[];
+  for(const g of groups.values()){
+   if(g===main||!g.some(w=>localStreets.includes(w)))continue;
+   let best=null;for(const w of g.filter(w=>localStreets.includes(w)))for(const p of w.points)for(const t of targets){const h=near(p,t.points);if(!best||h.d<best.d)best={d:h.d,from:p,to:h.q,target:t.name};}
+   if(!best||best.d>25)continue;
+   const dx=best.to[0]-best.from[0],dz=best.to[1]-best.from[1],len=best.d,bend=Math.min(1.2,len*.08);
+   const curve=new T.QuadraticBezierCurve3(new T.Vector3(best.from[0],0,best.from[1]),new T.Vector3(best.from[0]+dx/2-dz/len*bend,0,best.from[1]+dz/2+dx/len*bend),new T.Vector3(best.to[0],0,best.to[1]));
+   paths.push({name:'交流道連絡道（示意，'+g.find(w=>localStreets.includes(w)).name.replace(/ OSM.*/,'')+'→'+best.target+'）',halfWidth:.016,drawHalfWidth:.034,points:curve.getSpacedPoints(Math.max(8,Math.ceil(len/.15))).map(v=>[v.x,v.z])});
+   links.push({from:best.from.map(v=>+v.toFixed(2)),to:best.to.map(v=>+v.toFixed(2)),length:+len.toFixed(2),target:best.target});
+  }
+  if(paths.length){const stats=mountSourceRoads(sc,paths,{heightAt,clear:(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#817f70',meshName:'交流道連絡道（示意路面，非來源線形）'});links.forEach((l,i)=>Object.assign(l,{shown:+stats[i].shownLength.toFixed(2),pending:+stats[i].pendingLength.toFixed(2)}));}
+  host.dataset.islandRoadLinks=JSON.stringify(links);
+ }
  const drawnRoadLines=[...localStreets,...bayRoads,...referencePaths,...hengchunSurfaces,...roads].map(w=>w.points);
  const nearestDrawnRoad=p=>{let best=null;for(const line of drawnRoadLines)for(let k=1;k<line.length;k++){const a=line[k-1],b=line[k],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l)):0,q=[a[0]+dx*t,a[1]+dz*t],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!best||d<best.distance)best={point:q,distance:d};}return best;};
  host.dataset.expressways=JSON.stringify(mountExpressways(sc,expresswayPaths,heightAt,(x,z,r)=>

@@ -86,10 +86,10 @@ export function addLinbianStation(scene,profile){
  const g=new T.Group(),a=profile.section(profile.station);
  g.position.set(a.x,0,a.z);g.rotation.y=a.heading;scene.add(g);
  const block=(x,y,z,w,h,l,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,l),std(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
- const rise=a.rise,supportPads=[];
+ const rise=a.rise,supportPads=[],k=Math.min(1,rise/1.38);/* ground-level hall follows the lower deck */
  const support=(kind,x,y,z,w,h,l,c)=>{const m=block(x,y,z,w,h,l,c);supportPads.push(stationPad({name:'林邊',kind,origin:[a.x,a.z],heading:a.heading,x,z,width:w,length:l,bottom:y-h/2,top:y+h/2}));return m;};
  support('ground-foyer',-1.02,.13,.01,1.45,.25,2.81,'#c0b39b');
- block(-1.03,.67,.02,1.33,.89,2.60,'#ddd4bd');
+ block(-1.03,.67*k,.02,1.33,.89*k,2.60,'#ddd4bd');
  block(-1.03,rise+.21,.02,1.09,.22,3.21,'#dfccac');
  // Stylized high-level island platform, stair approach and scale-like scalloped canopy.
  const roofColors=['#659792','#78a7a0','#87b3a9'];
@@ -120,9 +120,9 @@ export function addLinbianStation(scene,profile){
  const tile=new T.CylinderGeometry(.14,.14,.045,6);
  for(let row=0;row<3;row++)for(let k=0;k<9;k++){
   const m=new T.Mesh(tile,std(['#76a39d','#90b0a5','#c9bd96'][(row+k)%3]));
-  m.rotation.z=Math.PI/2;m.position.set(-1.70,.46+row*.195,-1.1+k*.248+(row%2)*.095);g.add(m);
+  m.rotation.z=Math.PI/2;m.position.set(-1.70,(.46+row*.195)*Math.min(1,rise/1.38),-1.1+k*.248+(row%2)*.095);g.add(m);
  }
- block(-1.76,.34,1.20,.075,.51,.50,'#668d88');
+ block(-1.76,.34*k,1.20,.075,.51*k,.50,'#668d88');
  const ink=document.createElement('canvas');ink.width=384;ink.height=144;const c=ink.getContext('2d');
  c.fillStyle='#265957';c.fillRect(0,0,384,144);c.fillStyle='#fff4d5';c.font='700 62px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('林邊站',192,72);
  const tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(ink),depthWrite:false}));tag.position.set(-1.03,rise+1.50,.0);tag.scale.set(1.34,.50,1);g.add(tag);

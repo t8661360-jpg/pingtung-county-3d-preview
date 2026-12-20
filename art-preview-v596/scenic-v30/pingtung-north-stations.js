@@ -15,6 +15,7 @@ export function addPingtungNorthStations(scene,profile){
   const junction0=name==='潮州',across=isCity?.32:junction0?.45:.6,along=isCity?.27:junction0?.5:.6;
   const b=(x,y,z,w,h,d,mat)=>{const mesh=new T.Mesh(new T.BoxGeometry(w*across,h,d*along),paint[mat]);mesh.position.set(x*across,y,z*along);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;};
   const level=loc.rise,junction=name==='潮州',span=junction?5.10:isCity?5.35:2.5;
+  const k=Math.min(1,level/1.24);/* ground-level halls follow the lower V5.96 deck */
   const support=(kind,x,y,z,w,h,l,material)=>{const m=b(x,y,z,w,h,l,material);supportPads.push(stationPad({name,kind,origin:[loc.x,loc.z],heading:loc.heading,x:x*across,z:z*along,width:w*across,length:l*along,bottom:y-h/2,top:y+h/2}));return m;};
   // Ground-level foyer and separated long raised platforms; keep the center train corridor unobstructed.
   support('ground-foyer',isCity?-1.44:-1.22,.11,0,isCity?2.14:1.18,.22,span+.38,'stone');
@@ -25,12 +26,12 @@ export function addPingtungNorthStations(scene,profile){
     for(const z of [-1.9,-.95,.95,1.9])b(dx,level+.63,z,.095,.87,.088,'dark');
     for(let j=0;j<6;j++)b(dx,level+1.04+(j%2?-.018:.016),-2.09+j*.836,.82,.096,.838,'roof');
    }
-   for(const z of [-2.22,-1.32,1.32,2.22])support('ground-pier',-2.35,.36,z,.18,.53,.25,'stone');
+   for(const z of [-2.22,-1.32,1.32,2.22])support('ground-pier',-2.35,.36*k,z,.18,.53*k,.25,'stone');
    b(-1.97,.25,0,1.52,.15,2.70,'floor');
   }
   if(isCity){
-   b(-1.35,.58,0,1.96,.87,span*.89,'glass');
-   for(const z of [-2.1,-1.38,-.7,0,.7,1.38,2.1])b(-2.34,.6,z,.13,.94,.09,'stone');
+   b(-1.35,.58*k,0,1.96,.87*k,span*.89,'glass');
+   for(const z of [-2.1,-1.38,-.7,0,.7,1.38,2.1])b(-2.34,.6*k,z,.13,.94*k,.09,'stone');
    b(-2.53,.25,0,.54,.25,2.4,'trim');
    // Broad, translucent roof strips with the railway ventilation slot left open.
    for(const side of [-1,1])for(let j=0;j<8;j++){

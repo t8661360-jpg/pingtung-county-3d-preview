@@ -7,7 +7,9 @@ export function makeNorthRailProfile(route,spec){
  if(!(start<town&&town<gui&&gui<lin&&lin<xishi&&xishi<zhutian&&zhutian<chao&&chao<kanding))throw Error('北段鐵路站序不完整');
  const riseStart=start+(town-start)*.26,riseEnd=start+(town-start)*.84;
  const plateauEnd=chao+(kanding-chao)*.19,releaseEnd=chao+(kanding-chao)*.66;
- const height=at=>1.24*ease(riseStart,riseEnd,at)*(1-ease(plateauEnd,releaseEnd,at));
+ // V5.96 proportion pass: 1.24 was ~4.6 house heights (~400 m at map scale).
+ // .62 still clears the N3 (.31) and T88 (.20) decks it crosses.
+ const height=at=>.62*ease(riseStart,riseEnd,at)*(1-ease(plateauEnd,releaseEnd,at));
  const section=d=>{const section=sampleRoute(route,d);return section?{...section,rise:height(d)}:null;};
  return {start,town,gui,lin,xishi,zhutian,chao,kanding,riseStart,riseEnd,plateauEnd,releaseEnd,height,section,anchors:[riseStart,riseEnd,plateauEnd,releaseEnd]};
 }
