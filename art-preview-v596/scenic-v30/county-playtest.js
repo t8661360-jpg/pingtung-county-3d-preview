@@ -104,7 +104,7 @@ import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=v596-low'
 import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v596-st5';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js?v=v596-low';
-import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-st3';
+import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-st4';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v596-relief3';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
@@ -117,7 +117,7 @@ import {COUNTY_SHORES} from './county-v48-shore.js?v=v535';
 import {mountCoastalDisplayDatum} from './coastal-render-datum-art.js?v=v592';
 import {countyLightRig} from './county-lighting-rig-v592.js?v=v592';
 import {mountOriginalCountyTrain} from './county-v48-train.js?v=v577';
-import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v596-prop2';
+import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v596-prop3';
  import {decorativeRoadGuard} from './decorative-road-guard-v588.js?v=v588';
 import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
 import {makeGangkouRiver} from './gangkou-river-model.js';
@@ -2030,7 +2030,7 @@ try{
  const gaopingRiverRing=[...GAOPING_REGION_BANKS[0],...GAOPING_REGION_BANKS[1].slice().reverse()].map(p=>geo(...p)),insideRing=(ring,x,z)=>{let o=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,zi]=ring[i],[xj,zj]=ring[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)o=!o;}return o;};
  // Drawn channel is wider than the digitized banks; above the estuary blend a bank within 1.6 also counts.
  const gaopingSeaZ=geo(120.42,GAOPING_ESTUARY[0])[1],gaopingBanks=GAOPING_REGION_BANKS.map(b=>b.map(p=>geo(...p))),nearBank=(x,z)=>gaopingBanks.some(b=>b.some((p,k)=>{if(!k)return false;const a=b[k-1],dx=p[0]-a[0],dz=p[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l)):0;return Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<1.6;}));
- host.dataset.beachContinuity=JSON.stringify(mountBeaches(sc,COUNTY_SHORES.map(r=>(r===COUNTY_SHORES[0]?mainlandShore:r).map(p=>mapToWorld(...p))),{heightAt,landAt,avoid:(x,z)=>gaoping.inWater(x,z)||Math.hypot(x-harbor.center[0],z-harbor.center[1])<2.4,riverWater:(x,z)=>gaoping.inWater(x,z)||insideRing(gaopingRiverRing,x,z)||z<gaopingSeaZ&&nearBank(x,z)}));
+ host.dataset.beachContinuity=JSON.stringify(mountBeaches(sc,COUNTY_SHORES.map(r=>(r===COUNTY_SHORES[0]?mainlandShore:r).map(p=>mapToWorld(...p))),{heightAt,landAt,avoid:(x,z)=>gaoping.inWater(x,z)||Math.hypot(x-harbor.center[0],z-harbor.center[1])<2.4,riverWater:(x,z)=>gaoping.inWater(x,z)||insideRing(gaopingRiverRing,x,z)||z<gaopingSeaZ&&nearBank(x,z)||z<gaopingSeaZ-1}));/* V5.96 hourly: north of the estuary the county edge is the Gaoping river / Kaohsiung boundary, never a sea coast */
  host.dataset.staticRenderReceipt=JSON.stringify(staticRender.finish());
  const coastalDisplay=mountCoastalDisplayDatum(sc,{sunDirection:countyAirSunDirection});host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  host.dataset.instanceCullReceipt=JSON.stringify(instanceCull.receipt);

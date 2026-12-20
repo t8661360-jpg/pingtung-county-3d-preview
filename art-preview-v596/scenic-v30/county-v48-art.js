@@ -234,7 +234,9 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
  for(const [i,t] of localities.entries()){
   if(siteSpots.some(x=>x.town===t.id))continue;
   const p=findPlot(t.center,t.id,2.8,9,true);if(!p)continue;
-  const g=new THREE.Group();g.position.set(p[0],heightAt(...p),p[1]);g.scale.setScalar(tier*.76*ART_K);world.add(g);staticRenderRoots.push(g);
+  // V5.96 hourly: the generic town-centre plaza (pale disc about 1 unit across
+  // the radius) dwarfed the street houses; drawn at .62 of that size.
+  const g=new THREE.Group();g.position.set(p[0],heightAt(...p),p[1]);g.scale.setScalar(tier*.76*ART_K*.62);world.add(g);staticRenderRoots.push(g);
   cylinder(g,1.35,1.35,.065,32,m.pale,0,.01,0);
   for(let j=0;j<3;j++){
     const a=j*2.39996+i;

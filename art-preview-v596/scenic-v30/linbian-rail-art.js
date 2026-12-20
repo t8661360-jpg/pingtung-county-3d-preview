@@ -88,8 +88,10 @@ export function addLinbianStation(scene,profile){
  const block=(x,y,z,w,h,l,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,l),std(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
  const rise=a.rise,supportPads=[],k=Math.min(1,rise/1.38);/* ground-level hall follows the lower deck */
  // V5.96: footprint drawn at SX x SZ (was about 3.2 long, 1.8 wide); pads follow.
- const SX=.5,SZ=.42;
- const support=(kind,x,y,z,w,h,l,c)=>{const m=block(x,y,z,w,h,l,c);supportPads.push(stationPad({name:'林邊',kind,origin:[a.x,a.z],heading:a.heading,x:x*SX,z:z*SZ,width:w*SX,length:l*SZ,bottom:y-h/2,top:y+h/2}));return m;};
+ // V5.96 hourly: the hall/stair side (local x<0) is drawn narrower (SXH) about its
+ // inner edge, so the track-side platform keeps its place; length SZ .42 -> .32.
+ const SX=.5,SXH=.36,SZ=.32,EDGE=.365,fx=x=>x<0?x*SXH+EDGE*(SXH-SX):x*SX,sx=x=>x<0?SXH:SX;
+ const support=(kind,x,y,z,w,h,l,c)=>{const m=block(x,y,z,w,h,l,c);supportPads.push(stationPad({name:'林邊',kind,origin:[a.x,a.z],heading:a.heading,x:fx(x),z:z*SZ,width:w*sx(x),length:l*SZ,bottom:y-h/2,top:y+h/2}));return m;};
  support('ground-foyer',-1.02,.13,.01,1.45,.25,2.81,'#c0b39b');
  block(-1.03,.67*k,.02,1.33,.89*k,2.60,'#ddd4bd');
  block(-1.03,rise+.21,.02,1.09,.22,3.21,'#dfccac');
@@ -100,7 +102,7 @@ export function addLinbianStation(scene,profile){
   const along=-1.65+j*.255,crown=.15*Math.sin(Math.PI*j/12),xyz=[],idx=[];
   for(let k=0;k<=10;k++){
    const x=-1.84+k*.142,arch=.36*Math.sin(Math.PI*k/10),bow=.093*Math.sin(Math.PI*k/10);
-   xyz.push(x,rise+.42+crown*.4+arch*.35,along+bow,x,rise+.42+crown*.4+arch*.35,along+bow+.271);
+   xyz.push(x,rise+.34+crown*.28+arch*.24,along+bow,x,rise+.34+crown*.28+arch*.24,along+bow+.271);
    if(k){const a=k*2;idx.push(a-2,a,a-1,a-1,a,a+1);}
   }
   const g0=new T.BufferGeometry();g0.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g0.setIndex(idx);g0.computeVertexNormals();
@@ -127,8 +129,9 @@ export function addLinbianStation(scene,profile){
  block(-1.76,.34*k,1.20,.075,.51*k,.50,'#668d88');
  const ink=document.createElement('canvas');ink.width=384;ink.height=144;const c=ink.getContext('2d');
  c.fillStyle='#265957';c.fillRect(0,0,384,144);c.fillStyle='#fff4d5';c.font='700 62px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('林邊站',192,72);
- const tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(ink),depthWrite:false}));tag.position.set(-1.03*SX,rise+.78,.0);tag.scale.set(.78,.24,1);g.remove(...g.children.filter(c=>c===tag));
- for(const c of g.children){c.position.x*=SX;c.position.z*=SZ;c.scale.x*=SX;c.scale.z*=SZ;}
+ const tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(ink),depthWrite:false}));tag.position.set(fx(-1.03),rise+.62,.0);tag.scale.set(.78,.24,1);g.remove(...g.children.filter(c=>c===tag));
+ const mid=new T.Vector3();
+ for(const c of g.children){c.geometry.computeBoundingBox();c.geometry.boundingBox.getCenter(mid);const hall=c.position.x+mid.x*c.scale.x<0,k=hall?SXH:SX;c.position.x=hall?c.position.x*SXH+EDGE*(SXH-SX):c.position.x*SX;c.position.z*=SZ;c.scale.x*=k;c.scale.z*=SZ;}
  g.add(tag);
  return {x:a.x,z:a.z,rise,supportPads};
 }
