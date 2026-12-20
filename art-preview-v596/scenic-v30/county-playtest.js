@@ -331,7 +331,13 @@ try{
  // V5.96: the ground follows a river bridge only on its approach embankments.
  // Under the span itself the river stays open (it used to be filled by a raised
  // band of terrain that read as a box dam); the deck gets a shell and piers.
- const approachOnly=(p,span)=>{const a=span[0],b=span.at(-1),dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),t=L>0?((p[0]-a[0])*dx+(p[1]-a[1])*dz)/L:0;return t>.12&&t<L-.12?0:projectedBridgeElevation(p,span,.57);};
+ // V5.96 hourly: the embankment follows the road that carries the bridge (台1,
+ // 台17) and fades out .12-.26 beside it, instead of lifting a .57-wide band
+ // that raised side streets (潮州路 by the 東港溪 台1 bridge) onto a hidden
+ // 0.3-0.46 step with a vertical wall where the band ended.
+ const approachCarriers=new Map(),carriersOf=span=>{if(!approachCarriers.has(span))approachCarriers.set(span,roads.map(r=>r.points).filter(line=>[span[0],span.at(-1)].every(q=>line.some(p=>Math.hypot(p[0]-q[0],p[1]-q[1])<.3))));return approachCarriers.get(span);};
+ const distanceToLines=(p,lines)=>{let m=Infinity;for(const line of lines)for(let k=1;k<line.length;k++){const a=line[k-1],b=line[k],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l)):0;m=Math.min(m,Math.hypot(a[0]+dx*t-p[0],a[1]+dz*t-p[1]));}return m;};
+ const approachOnly=(p,span)=>{const a=span[0],b=span.at(-1),dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),t=L>0?((p[0]-a[0])*dx+(p[1]-a[1])*dz)/L:0;if(t>.12&&t<L-.12)return 0;const h=projectedBridgeElevation(p,span,.57);if(!(h>0))return 0;const lines=carriersOf(span);return lines.length?h*(1-T.MathUtils.smoothstep(distanceToLines(p,lines),.12,.26)):h;};
  const groundBridgeRise=(x,z)=>Math.max(mouth596.rise(x,z),northRoadHeight(x,z),fangliaoOverpass.height([x,z]),approachOnly([x,z],LINBIAN_ROAD_BRIDGE),approachOnly([x,z],DONGGANG_PROVINCE1_BRIDGE));
  const riverDeckAt=p=>Math.max(projectedBridgeElevation(p,LINBIAN_ROAD_BRIDGE,.57),projectedBridgeElevation(p,DONGGANG_PROVINCE1_BRIDGE,.57));
  const finishedRoads=roads.map(r=>densifyRoute(r.points));
