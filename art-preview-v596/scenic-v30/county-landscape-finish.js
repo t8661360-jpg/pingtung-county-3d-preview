@@ -56,7 +56,7 @@ export function landscapeMaterials({decorativeFields=true,sourceCover=null}={}){
    float grain=artNoise(p*2.4);
    diffuseColor.rgb*=1.+(grain-.5)*.12*(1.-smoothstep(.12,.7,length(fwidth(p))));
  `,noiseGLSL);
- const water=finish(new T.MeshStandardMaterial({color:'#429eac',roughness:.42,metalness:.02}),'sea',`
+ const water=finish(new T.MeshStandardMaterial({color:'#429eac',roughness:.62,metalness:.02}),'sea',`
    vec2 p=countyWorld.xz;
    float currents=artFbm(p*.025+vec2(countyWaterTime*.008,0.));
    diffuseColor.rgb*=mix(vec3(.69,.87,.96),vec3(1.10,1.13,1.05),currents);

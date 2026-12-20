@@ -94,6 +94,9 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
  const gableRoof=new THREE.ExtrudeGeometry(roofProfile,{depth:.94,bevelEnabled:false});
  gableRoof.translate(0,0,-.47);
  const sideGlass=new THREE.BoxGeometry(.025,.16,.21);
+ // V5.96 proportion pass: town venues, town-centre models and park houses were
+ // 5-7x a settlement house. One factor brings them to about 3-4x.
+ const ART_K=.6;
  function building(parent,x,z,style=0,scale=1,venueId=''){
   const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);parent.add(g);
   const floors=style===2?3:style===3?2:style===4?4:2;
@@ -166,7 +169,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
   const [town,...center]=anchor;
   const layout=chooseVenueLayout(findPlot,center,town,region.venues.length,region.id==='jiuru');
   if(!layout){venueLayouts.push({region:region.id,town,status:'no-safe-plot'});return;}
-  const {point:p,unit,compact,radius}=layout;
+  const {point:p,compact,radius}=layout,unit=layout.unit*ART_K;
   venueLayouts.push({region:region.id,town,status:'placed',compact,unit,radius,point:p,offset:Math.hypot(p[0]-center[0],p[1]-center[1]),ids:region.venues.map(v=>v[0])});
   const district=new THREE.Group();district.position.set(p[0],heightAt(...p),p[1]);district.scale.setScalar(unit);world.add(district);
   // Original patio and buildings are unchanged apart from their county positions.
@@ -231,7 +234,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
  for(const [i,t] of localities.entries()){
   if(siteSpots.some(x=>x.town===t.id))continue;
   const p=findPlot(t.center,t.id,2.8,9,true);if(!p)continue;
-  const g=new THREE.Group();g.position.set(p[0],heightAt(...p),p[1]);g.scale.setScalar(tier*.76);world.add(g);staticRenderRoots.push(g);
+  const g=new THREE.Group();g.position.set(p[0],heightAt(...p),p[1]);g.scale.setScalar(tier*.76*ART_K);world.add(g);staticRenderRoots.push(g);
   cylinder(g,1.35,1.35,.065,32,m.pale,0,.01,0);
   for(let j=0;j<3;j++){
     const a=j*2.39996+i;
@@ -249,7 +252,7 @@ export function mountOriginalTownArt(world,{centers,localities,routes,raster,hei
    const aim=[t.point[0]+Math.cos(a)*dist,t.point[1]+Math.sin(a)*dist];
    const point=findPlot(aim,t.town,1.55,3.4,true);
    if(!point)continue;
-   const park=new THREE.Group();park.position.set(point[0],heightAt(...point),point[1]);world.add(park);staticRenderRoots.push(park);
+   const park=new THREE.Group();park.position.set(point[0],heightAt(...point),point[1]);park.scale.setScalar(ART_K);world.add(park);staticRenderRoots.push(park);
    cylinder(park,1.03,1.03,.055,32,m.pale,0,.026,0);
    const house=building(park,0,-.13,(i+k)%5,.98);
    house.rotation.y=(i+k)%2?Math.PI/7:0;

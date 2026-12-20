@@ -27,7 +27,7 @@ import {mountCoastalWaterArt} from './v549-coastal-water-art.js?v=v596-pond';
 import {mountTransportOverview} from './v548-transport-overview.js?v=v567';
 import {NATIONAL3_EDGES,NATIONAL3_RECEIPT} from './national3-source-v552.js?v=v552';
 import {viewportPixelRatio,cameraNear} from './v548-map-visibility-model.js?v=v548';
-import {mountTravelPolish,mountCountyCorridors} from './v547-travel-polish.js?v=v596-look';
+import {mountTravelPolish,mountCountyCorridors,countyCorridorAnchors} from './v547-travel-polish.js?v=v596-look';
 import {LandmarkPassport} from './LandmarkPassport.js?v=v569';
 import {createCountySession} from './county-session-v569.js?v=v569';
 import {FrameGovernor,tierPixelRatio} from './webgl-perf-v569.js?v=v569';
@@ -41,7 +41,7 @@ import {ELUANBI_REFERENCE,planLighthouseAtAnchor,inspectLighthousePlinth} from '
 import {foundationSkirt,triangleSupportIndex} from './ground-contact-v560.js?v=v562';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v593-chair';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
-import {mountV541Places} from './v541-place-art.js?v=v596-static';
+import {mountV541Places} from './v541-place-art.js?v=v596-prop';
 import {populateLandmarkMenu,fitLandmarkFront} from './LandmarkMenuAndLODSync.js?v=v542';
 import {mountAuditPanel} from './audit-inspector-panel.js?v=v569';
 import {AuditPins3DManager} from './AuditPins3D.js?v=v540';
@@ -115,7 +115,7 @@ import {COUNTY_SHORES} from './county-v48-shore.js?v=v535';
 import {mountCoastalDisplayDatum} from './coastal-render-datum-art.js?v=v592';
 import {countyLightRig} from './county-lighting-rig-v592.js?v=v592';
 import {mountOriginalCountyTrain} from './county-v48-train.js?v=v577';
-import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v596-look';
+import {mountOriginalTownArt,ORIGINAL_STYLE_REV} from './county-v48-art.js?v=v596-prop';
  import {decorativeRoadGuard} from './decorative-road-guard-v588.js?v=v588';
 import {dryPlotFootprint,waterCorridor} from './county-water-clearance.js?v=v527';
 import {makeGangkouRiver} from './gangkou-river-model.js';
@@ -194,7 +194,9 @@ try{
  const countyAirSunDirection=new T.Vector3(-9,18,10).normalize();
  sun.castShadow=true;sun.shadow.mapSize.set(mobileArt?1024:1536,mobileArt?1024:1536);
  Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:100});
- sun.shadow.normalBias=.03;sc.add(sun,sun.target);
+ // bias added in the V5.96 look pass: without it the flat plains self-shadowed
+ // in long stripes and triangles (shadow acne) that read as pale streaks.
+ sun.shadow.normalBias=.04;sun.shadow.bias=-.0006;sc.add(sun,sun.target);
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.86});
  const illustrativeArt=new URLSearchParams(location.search).get('art')==='1';
  const [worldcover,hengchunDsm,guideData]=await Promise.all([loadWorldcover(),loadHengchunDsm(),fetch(new URL('./pingtung-map-data.json?v=v539',import.meta.url)).then(r=>{if(!r.ok)throw Error('township guide unavailable');return r.json();}).catch(e=>{console.warn('guide fallback',e);return {townships:[]};})]);
@@ -225,7 +227,7 @@ try{
  for(const ring of [mainlandShore,...COUNTY_SHORES.slice(1)]){
   const points=ring.map(([x,y])=>{const [wx,wz]=mapToWorld(x,y);return new T.Vector2(wx,-wz);});
   const shore=new T.ExtrudeGeometry(new T.Shape(points),{depth:.75,steps:4,bevelEnabled:false});
-  shore.rotateX(-Math.PI/2);const pos=shore.getAttribute('position'),normal=shore.getAttribute('normal'),colors=new Float32Array(pos.count*3);for(let i=0;i<pos.count;i++){colors.set(strataTint(pos.getY(i),normal.getY(i)),i*3);if(Math.abs(normal.getY(i))<=.5)strataSideVertices++;}shore.setAttribute('color',new T.BufferAttribute(colors,3));strataMeshes++;const baked=new T.Mesh(shore,ring===mainlandShore?clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip,harbor,harbor.visibleSea),gaoping.mouthClip),linbianMouthClip):mat('#f1ddab'));baked.material.vertexColors=true;baked.position.y=-.755;baked.receiveShadow=true;if(ring===mainlandShore){clipWaterfront(baked.material);mainlandBaseMaterials.push(baked.material);}sc.add(baked);
+  shore.rotateX(-Math.PI/2);const pos=shore.getAttribute('position'),normal=shore.getAttribute('normal'),colors=new Float32Array(pos.count*3);for(let i=0;i<pos.count;i++){colors.set(strataTint(pos.getY(i),normal.getY(i)),i*3);if(Math.abs(normal.getY(i))<=.5)strataSideVertices++;}shore.setAttribute('color',new T.BufferAttribute(colors,3));strataMeshes++;const baked=new T.Mesh(shore,ring===mainlandShore?clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip,harbor,harbor.visibleSea),gaoping.mouthClip),linbianMouthClip):mat('#f1ddab'));baked.material.vertexColors=true;/* Its top sits 0.005 below the plain, and the coastal display datum compresses that to 0.0006: push it back in depth so the sand base cannot z-fight through the plains as pale striped triangles. */baked.material.polygonOffset=true;baked.material.polygonOffsetFactor=2;baked.material.polygonOffsetUnits=8;baked.position.y=-.755;baked.receiveShadow=true;if(ring===mainlandShore){clipWaterfront(baked.material);mainlandBaseMaterials.push(baked.material);}sc.add(baked);
   if(ring===mainlandShore)host.dataset.fangliaoBaseMasks=String(baked.material.userData.fangliaoMaskCount??0);
  }
  host.dataset.dioramaStrata=JSON.stringify({mode:'side-vertex-colors-existing-footprint',meshes:strataMeshes,sideVertices:strataSideVertices,depth:.75,steps:4,physicalDatumChanged:false,extraMeshes:0});
@@ -420,7 +422,7 @@ try{
  const gateway=modelSights.find(d=>d.model==='donggang-gate');
  let gateGround=false,gatePos=null,gateTarget=null,gatePlacement={placed:false,reason:'not-evaluated'};
  function makeDonglongGate(plan){
-   const g=new T.Group();g.name='東隆宮黃金牌樓（來源點位、造型示意）';g.position.set(plan.point[0],plan.y,plan.point[1]);g.scale.setScalar(plan.scale);sc.add(g);
+   const g=new T.Group();g.name='東隆宮黃金牌樓（來源點位、造型示意）';g.position.set(plan.point[0],plan.y,plan.point[1]);g.scale.setScalar(plan.scale*.65);/* V5.96 proportion pass */sc.add(g);
    const add=(geometry,x,y,z,col)=>{const m=new T.Mesh(geometry,mat(col));m.position.set(x,y,z);g.add(m);return m;};
    add(new T.BoxGeometry(3.6,.12,2.42),0,.06,0,'#bb9671');
    for(const px of [-1.49,-.66,.66,1.49]){
@@ -803,7 +805,7 @@ try{
   if(hasClearFootprint([x,z],.46,routes))sc.add(pole,sign);
  }
  const pointSeed=(k)=>{const a=Math.sin(k*12.9898)*43758.5453;return a-Math.floor(a)};
- const pawn=new T.Group(),human=new T.Group();sc.add(pawn);pawn.add(human);human.scale.setScalar(1.17);
+ const pawn=new T.Group(),human=new T.Group();sc.add(pawn);pawn.add(human);human.scale.setScalar(.58);
  const playerKey='pingtung-county-avatar-v48';let player=normalizeAvatar(AVATAR_DEFAULTS),limbs=null,gaitPhase=0;
  try{player=normalizeAvatar(JSON.parse(sessionStorageBackend.getItem(playerKey)||'null')||AVATAR_DEFAULTS);}catch{}
  function drawAvatar(){gaitPhase=0;limbs=buildAvatarModel(human,player,{articulatedWalk:true});human.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});}
@@ -955,7 +957,7 @@ try{
    spot=b;
   }
   if(!spot)continue;
-  const port=new T.Group();port.position.set(spot[0],0,spot[1]);port.scale.setScalar(.52);sc.add(port);
+  const port=new T.Group();port.position.set(spot[0],0,spot[1]);port.scale.setScalar(.34);sc.add(port);/* V5.96 proportion pass (.52) */
   const add=(x,y,z,w,h,l,col)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,l),mat(col));m.position.set(x,y,z);port.add(m);return m;};
   const isBaisha=crossing.key==='donggang'&&idx===1;
   const isDafu=crossing.key==='yanpu'&&idx===1;
@@ -1430,6 +1432,7 @@ try{
   if(pos.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:'#817f70',roughness:.96,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));m.name='地方道路斷頭銜接（美術示意，非來源線形）';m.receiveShadow=true;sc.add(m);}
   host.dataset.streetEndLinks=JSON.stringify(links);
  }
+
  const drawnRoadLines=[...localStreets,...bayRoads,...referencePaths,...hengchunSurfaces,...roads].map(w=>w.points);
  const nearestDrawnRoad=p=>{let best=null;for(const line of drawnRoadLines)for(let k=1;k<line.length;k++){const a=line[k-1],b=line[k],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l)):0,q=[a[0]+dx*t,a[1]+dz*t],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!best||d<best.distance)best={point:q,distance:d};}return best;};
  host.dataset.expressways=JSON.stringify(mountExpressways(sc,expresswayPaths,heightAt,(x,z,r)=>
@@ -1994,6 +1997,18 @@ try{
  if(audioToggle){audioToggle.checked=ambientAudio.enabled;audioToggle.addEventListener('change',()=>ambientAudio.setEnabled(audioToggle.checked,{gesture:true}));}
  if(audioVolume){audioVolume.value=String(Math.round(ambientAudio.volume*100));if(audioOutput)audioOutput.textContent=audioVolume.value+'%';audioVolume.addEventListener('input',()=>{ambientAudio.setVolume(Number(audioVolume.value)/100);if(audioOutput)audioOutput.textContent=audioVolume.value+'%';});}
  const corridors=mountCountyCorridors({scene:sc,host,geo,heightAt,landAt,displayHeight,references:hengchunReferences});
+ // V5.96 continuity: 台26 has no source geometry between 港口 and 港仔, which the
+ // county roads 200/200甲 connect. Draw an illustrative terrain-draped road on a
+ // smooth curve through the existing approximate anchors (not a surveyed line).
+ {
+  const paths=countyCorridorAnchors(hengchunReferences).map(route=>{
+   const curve=new T.CatmullRomCurve3(route.points.map(p=>{const [x,z]=geo(...p);return new T.Vector3(x,0,z);}),false,'centripetal');
+   const n=Math.max(8,Math.ceil(curve.getLength()/.18));
+   return {name:'縣道'+route.code+'（示意路面）',halfWidth:.055,points:curve.getSpacedPoints(n).map(v=>[v.x,v.z])};
+  });
+  const stats=mountSourceRoads(sc,paths,{heightAt,clear:(x,z)=>landAt(x,z)==='main',maxGrade:.9,maxCrossSlope:1.4,refineClearance:2,color:'#6d6f6b',edgeColor:'#d6cdb0',meshName:'縣道200與200甲（示意路面，非實測線形）'});
+  host.dataset.countyCorridorSurfaces=JSON.stringify(stats.map(({name,sourceLength,shownLength,pendingLength,bridgedGaps})=>({name,sourceLength,shownLength,pendingLength,bridgedGaps})));
+ }
  const travel=mountTravelPolish({host,passport,ambientAudio,scene:sc,renderer:r,sun,skyFill,qaRoot,corridors,getLocation:()=>{const e=look&&landmarkFocusByPoint.get(look);if(e)return {...e,preview:true};if(!look&&!overview&&!ride&&lastSight)return {...lastSight,preview:false};return {name:overview?'屏東縣全覽':(look?previewPointNames.get(look)||townLabel(look):townLabel(pos))||'屏東幸福島',preview:Boolean(look||overview),description:ride?'目前正在遊戲渡輪航行。':'可由工具選擇鄉鎮或地標，查看縮景；傳送角色後再進行集章。'};}});
  const devToggle=$('#v547-qa-toggle'),corridorToggle=$('#v547-corridor-toggle'),transportToggle=$('#v548-transport-toggle');
  const diagnosticLayers=[[route24Audit,route24Button],[auditLines,auditButton],[harborAudit,harborAuditButton],[offshoreAudit,null],[bridgeMarker,null]];
@@ -2087,7 +2102,7 @@ try{
   for(const [i,arm] of limbs.arms.entries())arm.rotation.x=walking&&!reduceMotion.matches?Math.sin(gaitPhase*2*Math.PI+(i+1)*Math.PI)*.25:bikeRide?-.35:0;
 bikeMeshes.visible=bikeRide?.mode==='bicycle';scooterMesh.visible=bikeRide?.mode==='scooter';
   human.quaternion.identity(); // reset visual chair tilt; pawn yaw is unchanged
-  human.scale.setScalar(bikeRide?1:1.17);host.dataset.avatarScale=String(human.scale.x);
+  human.scale.setScalar(bikeRide?.5:.58);host.dataset.avatarScale=String(human.scale.x);
   let contact={status:'excluded',mode:'ferry'};
   if(bikeRide){
    const scooter=bikeRide.mode==='scooter',v=scooter?scooterMesh:bikeMeshes;
