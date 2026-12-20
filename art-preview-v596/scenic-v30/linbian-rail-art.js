@@ -205,13 +205,15 @@ export function addLinbianRoadBridge(scene,span,fit=1){
   const a=span[i-1],b=span[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
   if(l<.013)continue;
   const u=-dz/l,v=dx/l,x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
-  spans.push({at:[x,.46,z],scale:[1.16*fit,.23,l+.018],dir:[dx,0,dz]});
-  for(const side of [-1,1])kerbs.push({at:[x+side*u*.535*fit,.705,z+side*v*.535*fit],scale:[.068*fit,.129,l+.025],dir:[dx,0,dz]});
+  // V5.96 proportion pass: slim deck and low railings (were a .23 slab with
+  // .13 walls, which read as a box rather than a bridge). Deck top unchanged.
+  spans.push({at:[x,.535,z],scale:[.56*fit,.08,l+.018],dir:[dx,0,dz]});
+  for(const side of [-1,1])kerbs.push({at:[x+side*u*.27*fit,.6,z+side*v*.27*fit],scale:[.03*fit,.05,l+.025],dir:[dx,0,dz]});
  }
  const a=span[0],b=span.at(-1),angle=Math.atan2(b[0]-a[0],b[1]-a[1]);
  for(const k of [.11,.89]){
   const x=(1-k)*a[0]+k*b[0],z=(1-k)*a[1]+k*b[1];
-  posts.push({at:[x,.23,z],scale:[.69*fit,.56,.23*fit],yaw:angle});
+  posts.push({at:[x,.25,z],scale:[.4*fit,.5,.07*fit],yaw:angle});
  }
  batched(scene,spans,std('#b8ad91'));batched(scene,kerbs,std('#eee0c2'));batched(scene,posts,std('#9e9984'));
  return spans.length;

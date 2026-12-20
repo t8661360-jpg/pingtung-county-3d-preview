@@ -52,18 +52,54 @@ function mesh(scene,pos,col,name,material){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
  const m=new T.Mesh(g,material);m.name=name;m.receiveShadow=true;scene.add(m);return m;
 }
-export function mountRivers(scene,{geo,heightAt,skip}){
- const water=[],bank=[],waterCol=[],bankCol=[],stats={ways:0,major:0,quads:0};
+// Continuous river strips (V5.96 river rewrite). Shared vertices along the
+// whole run, so bends no longer split into teeth. The water level follows a
+// smoothed local minimum of the bare ground (never bridge decks or ramps), so
+// it cannot climb onto a bridge. A run stops where the river enters a water
+// body that is already modelled (Gaoping, carved channels, sea) after reaching
+// one sample into it, so tributaries join instead of ending short.
+export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=inWater}){
+ const stats={ways:0,major:0,runs:0,vertices:0},lift=.03;
+ const W={pos:[],col:[],idx:[]},B={pos:[],col:[],idx:[]};
+ const strip=(G,pts,ys,half,color,drop)=>{
+  const base=G.pos.length/3,c=new T.Color(color),n=pts.length;
+  for(let i=0;i<n;i++){
+   const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l*half,nz=dx/l*half,y=ys[i]-drop;
+   const yl=Math.max(y,(groundAt(pts[i][0]+nx,pts[i][1]+nz)||0)+lift-drop),yr=Math.max(y,(groundAt(pts[i][0]-nx,pts[i][1]-nz)||0)+lift-drop);
+   G.pos.push(pts[i][0]+nx,yl,pts[i][1]+nz,pts[i][0]-nx,yr,pts[i][1]-nz);G.col.push(c.r,c.g,c.b,c.r*.92,c.g*.96,c.b*.98);
+   if(i)G.idx.push(base+2*i-2,base+2*i-1,base+2*i,base+2*i-1,base+2*i+1,base+2*i);
+  }
+ };
  for(const w of sourceLayers.river){
   if(w.kind==='tunnel'||w.points.length<2)continue;
-  const pts=smoothPolyline(w.points.map(p=>geo(...p))),major=MAJOR.has(w.name);
-  const wr=ribbon(pts,major?.36:.15,.022,heightAt,skip,k=>k===0||k===2?'#3f97a6':'#4fa9b3');
-  const br=ribbon(pts,(major?.36:.15)+.12,.012,heightAt,skip,()=>'#cdbf98');
-  water.push(...wr.pos);waterCol.push(...wr.col);bank.push(...br.pos);bankCol.push(...br.col);
-  stats.ways++;if(major)stats.major++;stats.quads+=wr.quads;
+  const major=MAJOR.has(w.name),half=major?.18:.08;
+  // resample at .07
+  const src=smoothPolyline(w.points.map(p=>geo(...p))),pts=[src[0]];
+  for(let i=1;i<src.length;i++){const a=src[i-1],b=src[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.max(1,Math.ceil(l/.07));for(let j=1;j<=k;j++)pts.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k]);}
+  const ok=pts.map(p=>{const g=groundAt(...p);return Number.isFinite(g)&&!skip(...p)&&!inWater(...p)&&g>-.03;});
+  let i=0;
+  while(i<pts.length){
+   while(i<pts.length&&!ok[i])i++;
+   let j=i;while(j<pts.length&&ok[j])j++;
+   // Lead the ends on into the modelled channel so tributaries meet it.
+   let from=i,to=j;
+   if(from>0&&inWater(...pts[from-1])){let k=from-1;while(k>0&&from-k<7&&!wetCore(...pts[k])&&!skip(...pts[k]))k--;from=k;}else from=Math.max(0,i-1);
+   if(to<pts.length&&inWater(...pts[to])){let k=to;while(k<pts.length-1&&k-to<7&&!wetCore(...pts[k])&&!skip(...pts[k]))k++;to=k+1;}else to=Math.min(pts.length,j+1);
+   if(to-from>=3){
+    const run=pts.slice(from,to),raw=run.map(p=>Math.max(0,groundAt(...p)||0));
+    const lo=raw.map((_,k)=>Math.min(...raw.slice(Math.max(0,k-2),k+3)));
+    const ys=lo.map((_,k)=>{const s=lo.slice(Math.max(0,k-2),k+3);return Math.max(raw[k],s.reduce((a,b)=>a+b,0)/s.length)+lift;});
+    strip(B,run,ys,half+.06,'#cdbf98',.008);
+    strip(W,run,ys,half,'#43a0ad',0);
+    stats.runs++;stats.vertices+=run.length*2;
+   }
+   i=j;
+  }
+  stats.ways++;if(major)stats.major++;
  }
- mesh(scene,bank,bankCol,'OSM 河川沙岸（美術示意）',new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
- mesh(scene,water,waterCol,'OSM 河川連續水面（寬度示意）',new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.04,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+ const build=(G,name,material)=>{if(!G.pos.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(G.pos,3));g.setAttribute('color',new T.Float32BufferAttribute(G.col,3));g.setIndex(G.idx);g.computeVertexNormals();const m=new T.Mesh(g,material);m.name=name;m.receiveShadow=true;scene.add(m);};
+ build(B,'OSM 河川沙岸（美術示意）',new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+ build(W,'OSM 河川連續水面（寬度示意）',new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.04,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
  return stats;
 }
 // ring: closed world-space polygon of the modelled land edge. Continuous

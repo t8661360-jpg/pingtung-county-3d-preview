@@ -8,7 +8,7 @@ import {drapeRoadSpan,clearanceReason} from './surface-detail-v565.js?v=v565b';
 // slab between the two accepted ends; short rejected tails are completed the
 // same way. Checks, ledgers and accepted segments are unchanged, and the
 // bridged length is reported separately. Long or isolated runs stay hidden.
-const GAP_MAX=6,TAIL_MAX=.7;
+const GAP_MAX=30,TAIL_MAX=1.5;
 const pointKey=p=>p[0].toFixed(6)+','+p[1].toFixed(6);
 function bridgedRuns(result){
  const starts=new Set(result.segments.map(s=>pointKey(s.p))),ends=new Set(result.segments.map(s=>pointKey(s.q)));
@@ -86,7 +86,7 @@ export function mountSourceRoads(scene,paths,defaults){
    let travelled=0;
    const level=(q,d)=>{const g=opts.heightAt(...q),y=y0+(y1-y0)*(d/run.length);return Number.isFinite(g)?Math.max(y,g+.052):y;};
    for(const piece of run.pieces){
-    const dx=piece.q[0]-piece.p[0],dz=piece.q[1]-piece.p[1],len=Math.hypot(dx,dz),nx=-dz/len*halfWidth,nz=dx/len*halfWidth;
+    const dx=piece.q[0]-piece.p[0],dz=piece.q[1]-piece.p[1],len=Math.hypot(dx,dz),hw=drawHalfWidth??halfWidth,nx=-dz/len*hw,nz=dx/len*hw;
     const ya=level(piece.p,travelled),yb=level(piece.q,travelled+=len);
     const a=[[piece.p[0]+nx,ya,piece.p[1]+nz],[piece.p[0]-nx,ya,piece.p[1]-nz]],b=[[piece.q[0]+nx,yb,piece.q[1]+nz],[piece.q[0]-nx,yb,piece.q[1]-nz]];
     addFaces(vertices,indices,[[a[0],b[0],a[1]],[b[0],b[1],a[1]]]);

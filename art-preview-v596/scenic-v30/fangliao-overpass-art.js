@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {OVERPASS_DECK_RISE,OVERPASS_RAMP} from './fangliao-overpass-profile.js?v=v596-rise';
+import {OVERPASS_DECK_RISE,OVERPASS_RAMP} from './fangliao-overpass-profile.js?v=v596-rise2';
 export function mountFangliaoOverpass(scene,span,clearRail,fit=1) {
  const concrete=new T.MeshStandardMaterial({color:'#a49f8f',roughness:.91});
  // Deck, side walls and guards now share the asphalt ribbon; retain supports only.

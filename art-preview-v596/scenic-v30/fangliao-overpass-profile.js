@@ -31,5 +31,5 @@ export function makeFangliaoOverpass(span,road=span) {
 export function overpassShellSection(grade){
  const t=Math.max(0,Math.min(1,(grade-.035)/.28));
  const weight=t*t*(3-2*t);
- return {weight,shoulder:.061,bottom:.061-.18*weight,barrierTop:.061+.16*weight};
+ return {weight,shoulder:.061,bottom:.061-.10*weight,barrierTop:.061+.055*weight};/* V5.96: slimmer deck and low parapets */
 }

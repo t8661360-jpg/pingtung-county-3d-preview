@@ -20,11 +20,12 @@ export function buildClassField(p,cover,{geo,heightAt,landAt}){
  for(const factor of [1,1.6]){
   const nu=Math.max(3,Math.ceil(hw*2/.14*factor)),nv=Math.max(3,Math.ceil(hd*2/.14*factor)),positions=[],colors=[],indices=[];
   let low=Infinity,high=-Infinity;
-  const palettes=[[.24,.43,.15],[.37,.51,.20],[.52,.58,.24],[.61,.49,.23],[.72,.62,.31]];
+  // sRGB tones matched to the painted paddy checker; converted to linear below
+  const palettes=[[.47,.67,.33],[.53,.71,.36],[.58,.72,.38],[.63,.73,.40],[.68,.72,.43]];
   const tint=(i,j)=>{const seed=Math.sin((p.i+1)*127.1+(p.j+1)*311.7)*43758.5453,phase=seed-Math.floor(seed),band=(p.i+p.j)%2===0?i:j;
    const index=tone>.57?3+(band%3===0?1:0):Math.min(2,Math.floor(tone*3.8)+(band%3===0?1:0));
    const base=palettes[index],edge=i===0||j===0||i===nu||j===nv?.79:1,shade=edge*(.91+.09*Math.cos(band*1.8+phase*6.28)+.035*Math.sin((i+j)*1.7));
-   return base.map(c=>Math.min(1,Math.max(0,c*shade)));};
+   return base.map(c=>Math.min(1,Math.max(0,c*shade))**2.2);};
   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){
    const [x,z]=toWorld(hw*(2*i/nu-1),hd*(2*j/nv-1)),h=hAt(x,z);
    if(!Number.isFinite(h))return reject('dry-source-support');

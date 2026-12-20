@@ -19,8 +19,21 @@ export function addPingtungNorthStations(scene,profile){
   const support=(kind,x,y,z,w,h,l,material)=>{const m=b(x,y,z,w,h,l,material);supportPads.push(stationPad({name,kind,origin:[loc.x,loc.z],heading:loc.heading,x:x*across,z:z*along,width:w*across,length:l*along,bottom:y-h/2,top:y+h/2}));return m;};
   // Ground-level foyer and separated long raised platforms; keep the center train corridor unobstructed.
   const slim=!isCity&&!junction0;/* V5.96: regular stations drawn slim (were thick stacked slabs) */
-  support('ground-foyer',isCity?-1.44:-1.22,.11,slim?.28*span:0,isCity?2.14:slim?.7:1.18,.22,slim?span*.42:span+.38,'stone');
-  if(slim){b(-1.22,.25,.28*span,.78,.05,span*.48,'floor');b(-.92,level/2+.06,.06*span,.18,level+.06,.22,'trim');}
+  if(slim){
+   // V5.96 station rebuild: one small station house on the ground, a stair
+   // tower, and a side platform that touches the viaduct at rail level with a
+   // light canopy — instead of loose slabs floating beside the track.
+   const hz=.22*span;
+   support('ground-foyer',-1.3,.09,hz,.66,.18,span*.36,'stone');
+   b(-1.3,.2,hz,.74,.04,span*.40,'trim');
+   for(const s2 of [-1,1]){const r=b(-1.3+s2*.19,.27,hz,.44,.035,span*.42,'roof');r.rotation.z=-s2*.42;}
+   b(-1.3,.1,hz-span*.181,.2,.13,.01,'glass');
+   if(level>.1){support('ground-column',-.86,level/2,.02*span,.18,level,.2,'trim');b(-.86,level+.03,.02*span,.24,.04,.26,'roof');}/* ground-level 六塊厝 needs no stair tower */
+   b(-.45,level+.07,0,.5,.05,span*.92,'floor');
+   b(-.22,level+.1,0,.05,.012,span*.92,'trim');
+   for(const z of [-.36*span,0,.36*span]){support('ground-column',-.66,(level+.04)/2,z,.06,level+.05,.06,'dark');b(-.6,level+.22,z,.035,.26,.035,'dark');}
+   const roof=b(-.47,level+.36,0,.62,.03,span*.8,name==='六塊厝'?'wood':'roof');roof.rotation.z=-.12;
+  }else support('ground-foyer',isCity?-1.44:-1.22,.11,0,isCity?2.14:1.18,.22,span+.38,'stone');
   if(junction){
    // Three raised island platforms with a spacious ground level, based on TRA's station material.
    for(const dx of [-1.88,-.88,1.01]){
@@ -42,7 +55,7 @@ export function addPingtungNorthStations(scene,profile){
     roof.rotation.z=side*.13;roof.position.y+=j%2?.008:0;
    }
   }
-  for(const side of (junction?[]:isCity?[-1,1]:[-1])){
+  for(const side of (junction||slim?[]:isCity?[-1,1]:[-1])){
    b(side*1.01,level+(slim?.09:.15),0,slim?.62:1.02,slim?.06:.24,span,'floor');
    b(side*.55,level+.283,0,.075,.025,span,'trim');
    const columnTop=level+(isCity?.56:.69);
@@ -52,7 +65,7 @@ export function addPingtungNorthStations(scene,profile){
   const ink=document.createElement('canvas');ink.width=384;ink.height=130;const ctx=ink.getContext('2d');ctx.fillStyle='#295e59';ctx.fillRect(0,0,384,130);
   ctx.fillStyle='#fff2d4';ctx.textBaseline='middle';ctx.textAlign='center';ctx.font='700 58px sans-serif';ctx.fillText(name+'站',192,65);
   const label=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(ink),depthWrite:false}));
-  label.position.set(junction?-2.16*across:-1.28*across,level+(isCity?.98:junction?1.2:.8),0);label.scale.set(isCity?.86:.78,isCity?.29:.25,1);group.add(label);
+  label.position.set(junction?-2.16*across:slim?-1.3*across:-1.28*across,slim?.62:level+(isCity?.98:junction?1.2:.8),slim?.22*span*along:0);label.scale.set(isCity?.86:.78,isCity?.29:.25,1);group.add(label);
  }
  return {supportPads,x:prominent.x,z:prominent.z,rise:prominent.rise,chao:{x:chao.x,z:chao.z,rise:chao.rise}};
 }

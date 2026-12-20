@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {continuousRoadRibbon,renderRoadLine} from './road-ribbon-topology.js?v=v537';
 import {ribbonWidthAudit} from './unified-transport-scale.js?v=v537';
-import {overpassShellSection} from './fangliao-overpass-profile.js?v=v596-rise';
+import {overpassShellSection} from './fangliao-overpass-profile.js?v=v596-rise2';
 import {patchWaterRipple} from './water-ripple-v592.js?v=v592';
 import {patchCoverSurfaceDetail} from './cover-surface-detail-v596.js?v=v596';
 
@@ -49,13 +49,27 @@ export function landscapeMaterials({decorativeFields=true,sourceCover=null}={}){
    diffuseColor.rgb*=.95+.10*artNoise(p*1.8);`,noiseGLSL);
  const relief=finish(new T.MeshStandardMaterial({vertexColors:true,roughness:.94,polygonOffset:true,polygonOffsetFactor:-1}),'slopes',`
    vec2 p=countyWorld.xz;
+   vec3 reliefIn=diffuseColor.rgb;
    float canopy=artFbm(p*.20+5.);
    float elevation=smoothstep(.5,3.7,countyWorld.y);
    diffuseColor.rgb*=mix(vec3(.72,.84,.75),vec3(1.16,1.10,.91),canopy);
    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.88,1.01,1.07),elevation*.52);
    float grain=artNoise(p*2.4);
    diffuseColor.rgb*=1.+(grain-.5)*.12*(1.-smoothstep(.12,.7,length(fwidth(p))));
+   // V5.96: low slopes take the plain's colour so the edge of the relief mesh
+   // no longer shows as a pale stair-stepped polygon on the flat ground.
+   vec3 plainTone=vec3(.262,.479,.133)*mix(vec3(.80,.93,.78),vec3(1.06,1.05,.88),artFbm(p*.045))*(.95+.10*artNoise(p*1.8));
+   // diffuseColor already holds vertex colour x cover detail here: swap the
+   // vertex colour for the plain tone and keep the cover detail.
+   diffuseColor.rgb=mix(reliefIn/max(vColor.rgb,vec3(.03))*plainTone,diffuseColor.rgb,smoothstep(.04,.6,countyWorld.y));
  `,noiseGLSL);
+ {
+  // V5.96: low slopes also take the plain's flat shading, so the cut edge of
+  // the relief mesh stops showing as a lighter stair-stepped polygon.
+  const prior=relief.onBeforeCompile,key=relief.customProgramCacheKey.bind(relief);
+  relief.onBeforeCompile=function(sh,r){prior.call(this,sh,r);sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),1.-smoothstep(.04,.6,countyWorld.y)));');};
+  relief.customProgramCacheKey=()=>key()+'-flat-low-v596';
+ }
  const water=finish(new T.MeshStandardMaterial({color:'#429eac',roughness:.62,metalness:.02}),'sea',`
    vec2 p=countyWorld.xz;
    float currents=artFbm(p*.025+vec2(countyWaterTime*.008,0.));

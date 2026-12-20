@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {planCoverScenery} from './worldcover-v530-model.js?v=v531';
-import {buildClassField} from './class-field-v581.js';
+import {buildClassField} from './class-field-v581.js?v=v596-tone';
 import {buildForestDetailTile,FOREST_DETAIL} from './cover-surface-detail-v596.js?v=v596';
 import {foundationSkirt} from './ground-contact-v560.js?v=v560';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v560';
@@ -13,6 +13,11 @@ import {coverTransition} from './cover-transition-v590.js?v=v590';
 const palette={10:[92,170,96],20:[146,188,108],30:[160,204,112],40:[184,210,98],50:[206,190,168],60:[216,196,150],80:[128,176,128],90:[138,186,124]};
 export function coverTexture(c,geo){
  const {rgba,classes,receipt}=coverTransition(c.grid,c.w,c.h,palette);
+ // V5.96: soften the forest / open-ground boundary on hillsides. The class
+ // cells used to show as hard stair-stepped pale polygons; a small box blur of
+ // the cover colour and the forest channel turns them into soft patches.
+ const soften=(data,channels,radius,passes)=>{const w=c.w,h=c.h,tmp=new Float32Array(w*h);for(const ch of channels)for(let pass=0;pass<passes;pass++){for(let y=0;y<h;y++){let acc=0,n=0;for(let x=-radius;x<w;x++){const add=x+radius,rem=x-radius-1;if(add<w){acc+=data[(y*w+add)*4+ch];n++;}if(rem>=0){acc-=data[(y*w+rem)*4+ch];n--;}if(x>=0)tmp[y*w+x]=acc/n;}}for(let x=0;x<w;x++){let acc=0,n=0;for(let y=-radius;y<h;y++){const add=y+radius,rem=y-radius-1;if(add<h){acc+=tmp[add*w+x];n++;}if(rem>=0){acc-=tmp[rem*w+x];n--;}if(y>=0)data[(y*w+x)*4+ch]=Math.round(acc/n);}}}};
+ soften(rgba,[0,1,2],1,2);soften(classes,[2],2,2);
  const t=new T.DataTexture(rgba,c.w,c.h,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;
  const classTexture=new T.DataTexture(classes,c.w,c.h,T.RGBAFormat);classTexture.minFilter=classTexture.magFilter=T.LinearFilter;classTexture.generateMipmaps=false;classTexture.needsUpdate=true;
  const tile=buildForestDetailTile();
@@ -33,7 +38,7 @@ export function mountCoverScenery(scene,cover,opts){
   fieldAudit.placed++;fieldAudit.samples+=f.samples;fieldAudit.triangles+=f.indices.length/3;fieldAudit.maxGap=Math.max(fieldAudit.maxGap,f.maxGap);fieldAudit.maxIntrusion=Math.max(fieldAudit.maxIntrusion,f.maxIntrusion);fieldAudit.refined+=Number(f.refined);
  }
  fieldAudit.meshes=Number(fi.length>0);
- if(fi.length){const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(fp,3));geometry.setAttribute('color',new T.Float32BufferAttribute(fc,3));geometry.setIndex(fi);geometry.computeVertexNormals();const fields=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));fields.name='農地分類貼地縮景';fields.receiveShadow=true;g.add(fields);}
+ if(fi.length){const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(fp,3));geometry.setAttribute('color',new T.Float32BufferAttribute(fc,3));geometry.setIndex(fi);geometry.computeVertexNormals();const fields=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));fields.name='農地分類貼地縮景';fields.receiveShadow=true;/* V5.96: square patches clashed with the painted paddy pattern; footprints still reserve the cells */fieldAudit.meshes=0;fieldAudit.hiddenV596='square-patches-off';geometry.dispose();}
  const rootAudit=groundedAudit(),grounded=[];
  for(const p of data.trees){const {stem,crowns:parts}=treeCanopyStyle(p),fit=fitGroundedStem({x:p.x,z:p.z,oldBottom:p.y+stem.y-stem.height/2,top:p.y+stem.y+stem.height/2,radius:stem.radius,heightAt:opts.heightAt,landAt:opts.landAt});if(recordRoot(rootAudit,fit))grounded.push({p,stem,parts,fit});}
  const stems=make(new T.CylinderGeometry(.72,1,1,6),grounded.length,'森林分類樹幹'),crowns=make(new T.IcosahedronGeometry(1,1),grounded.length*2,'森林分類樹冠');

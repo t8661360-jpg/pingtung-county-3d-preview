@@ -1,6 +1,6 @@
 import * as T from 'three';
 export function addZhutianHeritage(scene,lot,y,heading){
- const group=new T.Group();group.name='竹田驛園木造舊站';group.position.set(lot.x,y,lot.z);group.rotation.y=heading+Math.PI/2;scene.add(group);
+ const group=new T.Group();group.name='竹田驛園木造舊站';group.position.set(lot.x,y,lot.z);group.rotation.y=heading+Math.PI/2;group.scale.setScalar(.5);/* V5.96: same miniature scale as the station houses */scene.add(group);
  const paint=Object.fromEntries(Object.entries({stone:'#b6aa8d',siding:'#6b5340',trim:'#ddcfaa',wood:'#493e32',tile:'#626463',glass:'#97a59b',plaster:'#d3c6a3',gravel:'#cabba2',ridge:'#434b4b'}).map(([k,color])=>[k,new T.MeshStandardMaterial({color,roughness:.86,side:T.DoubleSide})]));
  const box=(x,y,z,w,h,d,m)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),paint[m]);q.position.set(x,y,z);q.castShadow=true;q.receiveShadow=true;group.add(q);return q;};
  // Low foundation, contrasting sill and horizontal siding, not a platform.

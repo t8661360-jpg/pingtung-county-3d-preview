@@ -10,7 +10,9 @@ export function addClearStation(scene,name,d,base=0,foundation=null){
  const [ink,light,roof]=colors[name]??['#648782','#cdbda0','#80a1a1'];
  const mat=Object.fromEntries(Object.entries({ink,light,roof,sill:'#4d625a',border:'#f1d28a',window:'#9fd0c5'}).map(([n,color])=>[n,new T.MeshStandardMaterial({color,roughness:.83})]));
  const box=(x,y,z,w,h,l,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,l),mat[c]);m.position.set(x,y,z);g.add(m);m.castShadow=true;m.receiveShadow=true;return m;};
- if(foundation?.length>2){
+ // V5.96: the footing ring was sized for the old long platform and showed as a
+ // loose frame around the shorter one; the platform box itself sits on the ground.
+ if(false&&foundation?.length>2){
   const verts=[];
   for(let i=0;i<foundation.length;i++){
    const p=foundation[i],q=foundation[(i+1)%foundation.length],a=[p[0],.022,p[2]],b=[q[0],.022,q[2]];
