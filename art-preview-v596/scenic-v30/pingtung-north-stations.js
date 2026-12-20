@@ -45,19 +45,21 @@ export function addPingtungNorthStations(scene,profile){
    b(-1.97,.25,0,1.52,.15,2.70,'floor');
   }
   if(isCity){
-   b(-1.35,.58*k,0,1.96,.87*k,span*.89,'glass');
-   for(const z of [-2.1,-1.38,-.7,0,.7,1.38,2.1])b(-2.34,.6*k,z,.13,.94*k,.09,'stone');
-   b(-2.53,.25,0,.54,.25,2.4,'trim');
-   // Broad, translucent roof strips with the railway ventilation slot left open.
-   for(const side of [-1,1])for(let j=0;j<8;j++){
-    const z=-2.32+j*.675;
-    const roof=b(side*1.14,level+.55,z,1.71,.05,.677,j%3===0?'glass':'roof');
-    roof.rotation.z=side*.13;roof.position.y+=j%2?.008:0;
+   // V5.96 (U8): one glazed concourse that rises from the foyer to the
+   // underside of the platforms (no floating gap = no "stacked boxes"), thin
+   // platforms at rail level and one continuous canopy per side.
+   const hallTop=level+.05,hallBottom=.21;
+   b(-1.35,(hallTop+hallBottom)/2,0,1.96,hallTop-hallBottom,span*.89,'glass');
+   for(const z of [-2.1,-1.38,-.7,0,.7,1.38,2.1])b(-2.34,(hallTop+hallBottom)/2,z,.13,hallTop-hallBottom,.09,'stone');
+   b(-1.35,hallTop+.012,0,2.04,.024,span*.92,'trim');
+   for(const side of [-1,1]){
+    const roof=b(side*1.14,level+.55,0,1.71,.04,span*.98,'roof');roof.rotation.z=side*.13;
+    b(side*.33,level+.565,0,.3,.012,span*.98,'glass');
    }
   }
   for(const side of (junction||slim?[]:isCity?[-1,1]:[-1])){
-   b(side*1.01,level+(slim?.09:.15),0,slim?.62:1.02,slim?.06:.24,span,'floor');
-   b(side*.55,level+.283,0,.075,.025,span,'trim');
+   b(side*1.01,level+(slim?.09:isCity?.09:.15),0,slim?.62:1.02,slim||isCity?.06:.24,span,'floor');
+   b(side*.55,level+(isCity?.125:.283),0,.075,.02,span,'trim');
    const columnTop=level+(isCity?.56:.69);
    for(const z of [-.37*span,0,.37*span]){support('ground-column',side*(slim?1.22:1.46),(columnTop-.01)/2,z,slim?.06:.12,columnTop+.01,slim?.06:.11,'dark');}
    if(!isCity){const roof=b(side*1.0,level+(slim?.5:.83),0,slim?.82:1.17,slim?.03:.12,span*.88,name==='六塊厝'?'wood':'roof');if(slim)roof.rotation.z=side*.1;}

@@ -103,7 +103,7 @@ import {ZHUTIAN_HERITAGE,placeZhutianHeritage} from './zhutian-heritage-layout.j
 import {addZhutianHeritage} from './zhutian-heritage.js?v=v596-scale';
 import {makeDonggangMidRiver,mountDonggangMidRiver} from './donggang-mid-river.js?v=20261204-donggang-gravel-reflections';
 import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=v596-low';
-import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v596-st5';
+import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v596-st6';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js?v=v596-low';
 import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-st7';
