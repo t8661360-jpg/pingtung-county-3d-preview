@@ -153,7 +153,7 @@ import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-m
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v596-flat';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
-import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v596-harbor-edge';
+import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v596-river-tint';
 import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
 import {mountHarborBuildings,civicWindows} from './harbor-source-v564-art.js?v=v594';
 import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v596-dike';

@@ -35,7 +35,9 @@ function segmentedWall(g,segments,y,material,name){
 function sign(g,p,name){const cv=document.createElement('canvas');cv.width=512;cv.height=112;const c=cv.getContext('2d');c.fillStyle='#f9efd5';c.fillRect(0,0,512,112);c.strokeStyle='#496e65';c.lineWidth=6;c.strokeRect(3,3,506,106);c.fillStyle='#344b42';c.font='bold 43px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(name,256,56,490);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tx,depthWrite:false}));s.position.set(p[0],.55,p[1]);s.scale.set(1.05,.23,1);g.add(s);return s;}
 export function mountWaterfront(scene,m,bay,geo){
  const g=new T.Group(),labels=[];g.name='東港溪及雙港來源水岸';scene.add(g);
- flat(g,m.river.ring,-.30,mat('#4e9497'),'東港溪下游');
+ // Same tint/finish as the county sea plane (#429eac, -.73): the old darker
+ // #4e9497 ended in a straight edge at 進德大橋 and read as a pale slab (U20).
+ flat(g,m.river.ring,-.30,new T.MeshStandardMaterial({color:'#429eac',roughness:.62,metalness:.02}),'東港溪下游');
  const stone=new T.MeshStandardMaterial({color:'#b4ae95',side:T.DoubleSide,roughness:.96});
  segmentedWall(g,m.coastWalls,-.73,stone,'雙港海岸外緣');
  segmentedWall(g,m.riverWalls,-.30,stone,'東港溪外緣');
