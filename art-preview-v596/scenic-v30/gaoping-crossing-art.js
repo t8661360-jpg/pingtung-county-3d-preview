@@ -84,9 +84,22 @@ export function addGaopingCrossing(scene,g){
   const m=new T.Mesh(geom,new T.MeshStandardMaterial({color:tint,roughness:1,polygonOffset:true,polygonOffsetFactor:-2}));
   m.position.y=y;m.receiveShadow=true;art.add(m);
  };
- for(const ring of g.bars)island(ring,'#aaac88',.028);
- for(const ring of g.wetlands)island(ring,'#779a69',.035);
- return {oldSpans:segments.length,waterVerts:g.river.length,riverSections:g.meshSections.length};
+ // V5.96: the traced bar/wetland outlines are coarse chart polygons. Round
+ // their corners (closed Chaikin) and keep sand bars inside the drawn river:
+ // a bar mostly outside the water is not drawn, and stray vertices are pulled
+ // toward the wet part so no sand slab lies on a bank or the county margin.
+ const rounded=(ring,n=3)=>{let r=ring;for(let k=0;k<n;k++){const o=[];for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]);}r=o;}return r;};
+ const wet=(x,z)=>g.inWater(x,z)&&g.inWater(x+.05,z)&&g.inWater(x-.05,z)&&g.inWater(x,z+.05)&&g.inWater(x,z-.05);
+ let barsDrawn=0,barsSkipped=0;
+ for(const ring of g.bars){
+  const inside=ring.filter(p=>wet(...p));
+  if(inside.length*2<ring.length){barsSkipped++;continue;}
+  const c=[inside.reduce((s,p)=>s+p[0],0)/inside.length,inside.reduce((s,p)=>s+p[1],0)/inside.length];
+  const kept=rounded(ring).map(p=>{let t=1;while(t>.05&&!wet(c[0]+(p[0]-c[0])*t,c[1]+(p[1]-c[1])*t))t-=.05;return [c[0]+(p[0]-c[0])*t,c[1]+(p[1]-c[1])*t];});
+  island(kept,'#aaac88',.028);barsDrawn++;
+ }
+ for(const ring of g.wetlands)island(rounded(ring),'#779a69',.035);
+ return {barsDrawn,barsSkipped,oldSpans:segments.length,waterVerts:g.river.length,riverSections:g.meshSections.length};
 }
 
 

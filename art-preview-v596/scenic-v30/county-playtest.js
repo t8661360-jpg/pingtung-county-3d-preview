@@ -148,7 +148,7 @@ import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537'
 import {TRANSPORT_STYLE,roadScale,railScale} from './unified-transport-scale.js?v=v537';
 import {insideSurveyShore,hillsideRail} from './south-hillside-rail.js?v=20261205-hillside-rail-r3';
 import {makeGaopingCrossing,bridgeGrade} from './gaoping-crossing-model.js?v=20261205-gaoping-trunk';
-import {addGaopingCrossing,clipGaopingMouth} from './gaoping-crossing-art.js?v=20261205-gaoping-trunk';
+import {addGaopingCrossing,clipGaopingMouth} from './gaoping-crossing-art.js?v=20261221-gaoping-bars';
 import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-model.js';
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v596-flat';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
