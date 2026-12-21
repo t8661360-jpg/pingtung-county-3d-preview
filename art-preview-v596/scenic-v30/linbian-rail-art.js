@@ -3,7 +3,7 @@ import {stationPad} from './station-support-v565.js?v=v565';
 import {pierPlan} from './rail-contact-v565.js?v=v565';
 import {railFootprintIndex} from './footprint-support-v566.js?v=v566';
 import {triangleSupportIndex} from './ground-contact-v560.js?v=v562';
-import {buildContinuousRail} from './continuous-rail-ribbons.js?v=v538';
+import {buildContinuousRail} from './continuous-rail-ribbons.js?v=v596-u72';
 const std=(color,roughness=.86)=>new T.MeshStandardMaterial({color,roughness});
 const place=new T.Object3D(),forward=new T.Vector3(0,0,1);
 function batched(scene,items,material){
@@ -27,7 +27,7 @@ export function plantRailSection(scene,route,profile,mayPlacePier){
   const a=stops[i-1],b=stops[i],count=Math.max(1,Math.ceil((b-a)/.16));
   for(let j=1;j<=count;j++)nodes.push(node(j===count?b:a+(b-a)*j/count));
  }
- const continuous=buildContinuousRail(nodes,(d,y)=>y>.28&&!profile.groundedAt?.(d));
+ const continuous=buildContinuousRail(nodes,(d,y)=>profile.groundedAt?.(d)?false:y>.28?true:y>.035?'ramp':false);
  for(let d=.42;d<surfaceEnd;){
   const q=profile.section(d),detail=profile.miniatureAt?.(d)??1,fit=profile.scaledTrack?.(d)??1;
   if(q)ties.push({at:[q.x,q.rise+.226*detail,q.z],scale:[.80*fit,.053*detail,.153*detail],yaw:q.heading});
