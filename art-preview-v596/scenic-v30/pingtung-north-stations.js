@@ -38,11 +38,19 @@ export function addPingtungNorthStations(scene,profile){
    // Three raised island platforms with a spacious ground level, based on TRA's station material.
    for(const dx of [-1.88,-.88,1.01]){
     b(dx,level+.1,0,.74,.07,span,'trim');
+    // V5.96 hourly (:31): island platforms stood on nothing (only roof posts
+    // above). Slim piers and a deck beam now carry each one down to the ground.
+    b(dx,level+.045,0,.5,.05,span*.96,'stone');
+    for(const z of [-1.75,0,1.75])b(dx,(level+.02)/2-.03,z,.16,level+.08,.2,'stone');
     for(const z of [-1.9,-.95,.95,1.9])b(dx,level+.31,z,.06,.36,.06,'dark');
     for(let j=0;j<6;j++)b(dx,level+.5+(j%2?-.008:.008),-2.09+j*.836,.82,.04,.838,'roof');
    }
    for(const z of [-2.22,-1.32,1.32,2.22])support('ground-pier',-2.35,.36*k,z,.18,.53*k,.25,'stone');
-   b(-1.97,.25,0,1.52,.15,2.70,'floor');
+   // V5.96 hourly (:31): the ground hall was a stone block with a loose tan
+   // slab on top (read as stacked boxes); now a glazed hall under one thin roof.
+   b(-1.22,.33,0,1.08,.2,span*.92,'glass');
+   b(-1.22,.45,0,1.3,.04,span*1.0,'roof');
+   for(const z of [-2.3,-1.15,0,1.15,2.3])b(-1.76,.33,z,.07,.2,.07,'stone');
   }
   if(isCity){
    // V5.96 (U8): one glazed concourse that rises from the foyer to the
