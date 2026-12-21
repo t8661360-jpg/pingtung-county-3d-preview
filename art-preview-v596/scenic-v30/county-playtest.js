@@ -159,6 +159,7 @@ import {mountHarborBuildings,civicWindows} from './harbor-source-v564-art.js?v=v
 import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v596-dike';
 import {renderedMainRoadClearance,sourcePondTransportClearance,sourcePondBlocker} from './mapped-pond-road-clearance-v596.js';
 import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v596-round';
+import {fillShoreNotches,notchFillPositions} from './shore-notch-fill-v596.js?v=20261221-1251';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
 // V5.96 river pass 3: remember every drawn source road (not analysis-only
 // plans) so rivers can pass under them with a small bridge.
@@ -235,7 +236,8 @@ try{
  // Only Pingtung mainland and Xiaoliuqiu are outlined, never its inland boundaries.
  const mainlandBaseMaterials=[];let strataSideVertices=0,strataMeshes=0;
  for(const ring of [mainlandShore,...COUNTY_SHORES.slice(1)]){
-  const points=ring.map(([x,y])=>{const [wx,wz]=mapToWorld(x,y);return new T.Vector2(wx,-wz);});
+  let world=ring.map(([x,y])=>mapToWorld(x,y));if(ring===mainlandShore){const filled=fillShoreNotches(world);world=filled.points;host.dataset.shoreNotchFill=String(filled.removed);if(filled.triangles.length){const g=new T.BufferGeometry();const pos=notchFillPositions(filled.triangles),uv=new Float32Array(pos.length/3*2);for(let i=0;i<pos.length/3;i++){uv[i*2]=pos[i*3];uv[i*2+1]=-pos[i*3+2];}g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.computeVertexNormals();const fill=new T.Mesh(g,finish.plain);fill.name='海岸階梯補平（美術示意）';fill.receiveShadow=true;sc.add(fill);}}
+  const points=world.map(([wx,wz])=>new T.Vector2(wx,-wz));
   const shore=new T.ExtrudeGeometry(new T.Shape(points),{depth:.75,steps:4,bevelEnabled:false});
   shore.rotateX(-Math.PI/2);const pos=shore.getAttribute('position'),normal=shore.getAttribute('normal'),colors=new Float32Array(pos.count*3);for(let i=0;i<pos.count;i++){colors.set(strataTint(pos.getY(i),normal.getY(i)),i*3);if(Math.abs(normal.getY(i))<=.5)strataSideVertices++;}shore.setAttribute('color',new T.BufferAttribute(colors,3));strataMeshes++;const baked=new T.Mesh(shore,ring===mainlandShore?clipLinbianOutlet(clipGaopingMouth(clipFangliaoBasin(mat('#f1ddab'),harbor.wallClip,harbor,harbor.visibleSea),gaoping.mouthClip),linbianMouthClip):mat('#f1ddab'));baked.material.vertexColors=true;/* Its top sits 0.005 below the plain, and the coastal display datum compresses that to 0.0006: push it back in depth so the sand base cannot z-fight through the plains as pale striped triangles. */baked.material.polygonOffset=true;baked.material.polygonOffsetFactor=2;baked.material.polygonOffsetUnits=8;baked.position.y=-.755;baked.receiveShadow=true;if(ring===mainlandShore){clipWaterfront(baked.material);mainlandBaseMaterials.push(baked.material);}sc.add(baked);
   if(ring===mainlandShore)host.dataset.fangliaoBaseMasks=String(baked.material.userData.fangliaoMaskCount??0);
