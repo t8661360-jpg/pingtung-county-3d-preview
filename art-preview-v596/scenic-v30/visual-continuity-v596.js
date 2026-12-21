@@ -135,7 +135,7 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
  }
  // 5. Road segments for crossings (drawn source roads only).
  const CELL=1,grid=new Map(),key=(i,j)=>i+','+j;
- for(const r of roads){const l=r.points;if(!l||l.length<2)continue;for(let k=1;k<l.length;k++){const a=l[k-1],b=l[k],seg={a,b,half:r.half??.03};for(let i=Math.floor(Math.min(a[0],b[0])/CELL);i<=Math.floor(Math.max(a[0],b[0])/CELL);i++)for(let j=Math.floor(Math.min(a[1],b[1])/CELL);j<=Math.floor(Math.max(a[1],b[1])/CELL);j++){const kk=key(i,j);if(!grid.has(kk))grid.set(kk,[]);grid.get(kk).push(seg);}}}
+ for(const r of roads){const l=r.points;if(!l||l.length<2)continue;for(let k=1;k<l.length;k++){const a=l[k-1],b=l[k],seg={a,b,half:r.half??.03,deck:r.deck};for(let i=Math.floor(Math.min(a[0],b[0])/CELL);i<=Math.floor(Math.max(a[0],b[0])/CELL);i++)for(let j=Math.floor(Math.min(a[1],b[1])/CELL);j<=Math.floor(Math.max(a[1],b[1])/CELL);j++){const kk=key(i,j);if(!grid.has(kk))grid.set(kk,[]);grid.get(kk).push(seg);}}}
  const crossSeg=(p,q)=>{const out=[],seen=new Set();for(let i=Math.floor(Math.min(p[0],q[0])/CELL);i<=Math.floor(Math.max(p[0],q[0])/CELL);i++)for(let j=Math.floor(Math.min(p[1],q[1])/CELL);j<=Math.floor(Math.max(p[1],q[1])/CELL);j++)for(const s of grid.get(key(i,j))||[]){if(seen.has(s))continue;seen.add(s);const r=[q[0]-p[0],q[1]-p[1]],d=[s.b[0]-s.a[0],s.b[1]-s.a[1]],den=r[0]*d[1]-r[1]*d[0];if(Math.abs(den)<1e-12)continue;const t=((s.a[0]-p[0])*d[1]-(s.a[1]-p[1])*d[0])/den,u=((s.a[0]-p[0])*r[1]-(s.a[1]-p[1])*r[0])/den;if(t>=0&&t<=1&&u>=0&&u<=1)out.push({s,at:[p[0]+r[0]*t,p[1]+r[1]*t]});}return out;};
  const segDist=(p,s)=>{const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],L=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((p[0]-s.a[0])*dx+(p[1]-s.a[1])*dz)/L));return Math.hypot(s.a[0]+dx*t-p[0],s.a[1]+dz*t-p[1]);};
  // 6. Runs, levels and the cross-section mesh.
@@ -176,7 +176,7 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
    const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],L=Math.hypot(dx,dz)||1,d=[dx/L,dz/L],sin=Math.abs(d[0]*tan[k][1]-d[1]*tan[k][0]);
    if(sin<.25||rails.some(r=>dist(r.at,at)<.25))continue;
    // Parapet and fascia from just under the water up to a little above the road.
-   const span=2*(hw[k]+BANK+.03)/Math.max(.45,sin),road=(groundAt(...at)||0)+.052,top=road+.024,bottom=Math.min(road-.02,yc[k]+lift-.02);
+   const span=2*(hw[k]+BANK+.03)/Math.max(.45,sin),road=(groundAt(...at)||0)+(s.deck??.052),top=road+.024,bottom=Math.min(road-.02,yc[k]+lift-.02);
    for(const side of [-1,1])rails.push({at,side,n:[-d[1]*side,d[0]*side],c:[at[0]-d[1]*side*(s.half+.01),at[1]+d[0]*side*(s.half+.01)],d,span,road,top,bottom,y:(top+bottom)/2,h:top-bottom});
   }
   const base=W.pos.length/3,bb=B.pos.length/3;
