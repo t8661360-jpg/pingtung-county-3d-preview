@@ -1147,7 +1147,17 @@ try{
  const harborRoadEnvelope=routeFootprintIndex([...fixedVisualRoads.map((v,i)=>({...v,buffer:.035,kind:i===0?'rail':'road',name:'existing-'+i})),...v541RoadKeepout.map((v,i)=>({...v,halfWidth:.087,buffer:.025,kind:'source-road',name:'primary-'+i}))]);
  const referencePaths=[{name:'台24線',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:smoothPolyline(TAI24_SOURCE.points.map(p=>geo(...p)))},{name:'台9線東段',halfWidth:TRANSPORT_STYLE.secondaryHalf,points:smoothPolyline(TAI9_EAST.points.map(p=>geo(...p)))},...EXTRA_PROVINCIAL.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:(v.route===27?(x=>x):smoothPolyline)(v.points.map(p=>geo(...p)))}))];/* 台27 keeps its source vertices: the 劉厝橋 split locates its span by them *//* V5.96: corners rounded through the source vertices */
  const hengchunReferences=hengchunRoadReferences();
- const hengchunSurfaces=hengchunReferences.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:smoothPolyline(v.points.map(p=>geo(...p)))}));
+ // Art only (V5.96 hourly): the source line doubles back in a tight parking
+ // loop beside the 鵝鑾鼻 lighthouse; drawn at road width it reads as a
+ // zigzag knot. Short spans that bend back on themselves (chord < .6, path
+ // > 1.35 x chord, within 6 vertices) are drawn as their chord. The source
+ // vertices and receipts above are unchanged.
+ const hengchunHooks=[];
+ const dropHooks=(pts,name)=>{const out=pts.slice();const len=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+  for(let i=0;i<out.length-2;i++)for(let j=Math.min(out.length-1,i+6);j>=i+2;j--){const c=len(out[i],out[j]);if(!(c<.6))continue;let l=0;for(let k=i;k<j;k++)l+=len(out[k],out[k+1]);if(l>1.35*c){hengchunHooks.push({name,at:out[i].map(v=>+v.toFixed(2)),dropped:j-i-1,path:+l.toFixed(2),chord:+c.toFixed(2)});out.splice(i+1,j-i-1);break;}}
+  return out;};
+ const hengchunSurfaces=hengchunReferences.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:smoothPolyline(dropHooks(v.points.map(p=>geo(...p)),v.name))}));
+ host.dataset.hengchunHooks=JSON.stringify(hengchunHooks);
  const nationalSelection=selectNationalSurfacePaths(NATIONAL3_EDGES,geo,TRANSPORT_STYLE.roadFull/2);
 
  const expresswayPaths=expressways(geo),localStreets=junctionStreets(geo).map(w=>crossingWater.some(c=>c.bridges.some(id=>w.name.endsWith(' OSM '+id)))?w:{...w,points:smoothPolyline(w.points)});/* bridge streets keep source vertices */
