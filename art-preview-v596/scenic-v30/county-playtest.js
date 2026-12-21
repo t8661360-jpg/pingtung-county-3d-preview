@@ -107,7 +107,7 @@ import {makeNorthRailProfile} from './pingtung-north-rail-profile.js?v=v596-low'
 import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v596-st9';
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js?v=v596-low';
-import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-u72';
+import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-u81';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=v596-scale';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v596-grass4';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';

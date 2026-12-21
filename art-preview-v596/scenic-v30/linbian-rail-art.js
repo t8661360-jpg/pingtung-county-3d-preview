@@ -49,7 +49,7 @@ export function plantRailSection(scene,route,profile,mayPlacePier){
  const colors={ballast:'#77746b',leftRail:'#a4aaa8',rightRail:'#a4aaa8',deck:'#bbb4a2',leftGuard:'#c9c2ab',rightGuard:'#c9c2ab'};
  for(const [key,m] of Object.entries(continuous.meshes)){
   if(!m.indices.length)continue;
-  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(m.vertices,3));geo.setIndex(m.indices);geo.computeVertexNormals();
+  const shared=new T.BufferGeometry();shared.setAttribute('position',new T.Float32BufferAttribute(m.vertices,3));shared.setIndex(m.indices);/* V5.96 hourly :31 (U81): each box face gets its own normal; shared corners averaged top, side and underside, so ramp walls and deck sides read as sawtooth folds */const geo=shared.toNonIndexed();shared.dispose();boxFaceNormals(geo);
   const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:colors[key],roughness:key.endsWith('Rail')?.62:.86,side:T.DoubleSide}));
   mesh.name='連續固定鐵道-'+key;mesh.receiveShadow=true;scene.add(mesh);
  }
@@ -81,6 +81,24 @@ export function mountRailPierSupports(scene,candidates,supportAt){
  const mesh=batched(scene,pieces,std('#aaa692'));if(mesh)mesh.name='鐵路既有橋墩位置貼地支撐（高程示意）';
  const pylons=taperedShafts(shafts,std('#aaa692'));if(pylons){pylons.name='鐵路橋墩錐形墩身（造型示意，位置同上）';scene.add(pylons);}
  const installed=entries.filter(e=>e.status!=='unresolved');return {mode:'existing-pier-anchor-natural-ground-or-visible-waterline',checked:entries.length,installed:installed.length,ground:installed.filter(e=>e.status==='ground-fitted').length,waterline:installed.filter(e=>e.status==='waterline-illustration').length,unresolved:entries.length-installed.length,linbianPiers:installed.filter(e=>e.linbian).length,otherPiers:installed.filter(e=>!e.linbian).length,entries,coveragePending:['actual pier locations and engineering foundations','river bed/bathymetry','bridge structural verification and other road bridges']};
+}
+// V5.96 hourly :31 (U81): continuous-rail strips are 4 faces (top, two sides,
+// underside) of 6 corners each. Every face gets one outward normal (sides tilted
+// a little skyward so the wall keeps a mid tone in the default light), signed to
+// its winding because the material is double sided.
+function boxFaceNormals(geo){
+ const P=geo.attributes.position.array,N=new Float32Array(P.length);
+ const cen=(o)=>{const c=[0,0,0];for(let i=0;i<6;i++)for(let j=0;j<3;j++)c[j]+=P[(o+i)*3+j]/6;return c;};
+ for(let s=0;s+24<=P.length/3;s+=24){
+  const L=cen(s+6),R=cen(s+12);let hx=L[0]-R[0],hz=L[2]-R[2];const hl=Math.hypot(hx,hz)||1;hx/=hl;hz/=hl;
+  const up=.4,k=1/Math.hypot(1,up);
+  const want=[[0,1,0],[hx*k,up*k,hz*k],[-hx*k,up*k,-hz*k],[0,-1,0]];
+  for(let f=0;f<4;f++){const o=want[f];for(let t=0;t<2;t++){const v=s+f*6+t*3,a=v*3,b=a+3,c=a+6;
+   const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],wx=P[c]-P[a],wy=P[c+1]-P[a+1],wz=P[c+2]-P[a+2];
+   const dot=(uy*wz-uz*wy)*o[0]+(uz*wx-ux*wz)*o[1]+(ux*wy-uy*wx)*o[2],sg=dot<0?-1:1;
+   for(let i=0;i<3;i++)for(let j=0;j<3;j++)N[(v+i)*3+j]=o[j]*sg;}}
+ }
+ geo.setAttribute('normal',new T.BufferAttribute(N,3));
 }
 export function addLinbianStation(scene,profile){
  const g=new T.Group(),a=profile.section(profile.station);
