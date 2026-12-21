@@ -345,7 +345,13 @@ try{
  const finishedRoads=roads.map(r=>densifyRoute(r.points));
  // V5.96 hourly: the river road bridges are straight structures; the rounded
  // route bowed between the two abutments (東港溪 台1線), so deck and road parted.
- let straightenedSpans=0;for(const span of [LINBIAN_ROAD_BRIDGE,DONGGANG_PROVINCE1_BRIDGE])for(const line of finishedRoads){const near=p=>{let k=-1,best=.08;line.forEach((q,i)=>{const e=Math.hypot(q[0]-p[0],q[1]-p[1]);if(e<best){best=e;k=i;}});return k;};const i=near(span[0]),j=near(span.at(-1));if(i<0||j<0||Math.abs(j-i)<2)continue;const lo=Math.min(i,j),hi=Math.max(i,j),A=line[lo],B=line[hi];for(let k=lo+1;k<hi;k++){const t=(k-lo)/(hi-lo);line[k]=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];}straightenedSpans++;}
+ // V5.96 hourly (U24): past each abutment the straight deck met the source
+ // route at a sharp kink, and the 1.07 approach ramp (projected on the deck
+ // axis) dropped unevenly where the road veered off it, so the descent read as
+ // a twisted dark strip. Leave the abutment along the deck axis and swing back
+ // to the source route over ~1.5 with a cubic Hermite curve.
+ let bridgeEndBlends=0;const blendBridgeEnd=(line,at,dir)=>{const P0=line[at],Q=line[at-dir];if(!P0||!Q)return 0;let run=0,e=at;while(line[e+dir]&&run<1.5){run+=Math.hypot(line[e+dir][0]-line[e][0],line[e+dir][1]-line[e][1]);e+=dir;}if(run<1.2||!line[e+dir])return 0;const P1=line[e],N=line[e+dir],l0=Math.hypot(P0[0]-Q[0],P0[1]-Q[1]),l1=Math.hypot(N[0]-P1[0],N[1]-P1[1]);if(!(l0>0&&l1>0))return 0;const m0=[(P0[0]-Q[0])/l0*run,(P0[1]-Q[1])/l0*run],m1=[(N[0]-P1[0])/l1*run,(N[1]-P1[1])/l1*run],n=Math.max(6,Math.ceil(run/.16)),pts=[];for(let j=1;j<n;j++){const t=j/n,t2=t*t,t3=t2*t,h00=2*t3-3*t2+1,h10=t3-2*t2+t,h01=-2*t3+3*t2,h11=t3-t2;pts.push([h00*P0[0]+h10*m0[0]+h01*P1[0]+h11*m1[0],h00*P0[1]+h10*m0[1]+h01*P1[1]+h11*m1[1]]);}if(dir>0)line.splice(at+1,e-at-1,...pts);else line.splice(e+1,at-e-1,...pts.reverse());return 1;};
+ let straightenedSpans=0;for(const span of [LINBIAN_ROAD_BRIDGE,DONGGANG_PROVINCE1_BRIDGE])for(const line of finishedRoads){const near=p=>{let k=-1,best=.08;line.forEach((q,i)=>{const e=Math.hypot(q[0]-p[0],q[1]-p[1]);if(e<best){best=e;k=i;}});return k;};const i=near(span[0]),j=near(span.at(-1));if(i<0||j<0||Math.abs(j-i)<2)continue;const lo=Math.min(i,j),hi=Math.max(i,j),A=line[lo],B=line[hi];for(let k=lo+1;k<hi;k++){const t=(k-lo)/(hi-lo);line[k]=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];}straightenedSpans++;bridgeEndBlends+=blendBridgeEnd(line,hi,1)+blendBridgeEnd(line,lo,-1);}
  // Width is a cartographic convention, not dependent on bridge, station,
  // latitude, rail proximity or camera; preserve original source centerlines.
  const roadVisual=TRANSPORT_STYLE.roadScale;
@@ -369,7 +375,7 @@ try{
  host.dataset.fangliaoOverpassPosts=String(overpassArt.posts);
  host.dataset.linbianRoadBridge=String(staticRender.capture('linbian-road-bridge',()=>addLinbianRoadBridge(sc,LINBIAN_ROAD_BRIDGE,roadVisual,.49)));
  host.dataset.donggangRoadBridge=String(staticRender.capture('donggang-road-bridge',()=>addLinbianRoadBridge(sc,DONGGANG_PROVINCE1_BRIDGE,roadVisual,.49)));
- host.dataset.dryCapeRoad=String(dryEnd.length);host.dataset.straightenedBridgeSpans=String(straightenedSpans);
+ host.dataset.dryCapeRoad=String(dryEnd.length);host.dataset.straightenedBridgeSpans=String(straightenedSpans);host.dataset.bridgeEndBlends=String(bridgeEndBlends);
  const rail=measureRoute(railwayPoints),linbian=buildLinbianRailProfile(rail,LINBIAN_TRACK),neishiBridge=makeNeishiRailBridge(geo,rail,creekModel);
  host.dataset.neishiRailBridge=JSON.stringify({active:neishiBridge.active,sourceGap:neishiBridge.sourceGap,waterGap:neishiBridge.waterGap,rise:neishiBridge.rise??0});
  const portalIndex=rail.points.findIndex(p=>Math.hypot(p[0]-FANGSHAN_PORTAL_WORLD[0],p[1]-FANGSHAN_PORTAL_WORLD[1])<1e-8);
