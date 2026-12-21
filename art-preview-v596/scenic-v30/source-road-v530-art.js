@@ -25,9 +25,14 @@ function bridgedRuns(result){
 // a dark box from low phone angles (潮州路 at the 台1 and 台88 ends). Lean the
 // sides out into a low verge and slope the free ends down to the ground.
 // Road top, paint, clearance and ledgers are unchanged.
+// (U23) The foot always reaches .02 below the road base: where heightAt sat
+// above the drawn terrain (鵝鑾鼻) the verge floated as pale flaps. The verge
+// is tinted toward grass (vertex colour, same mesh) so the verge fades into the
+// ground instead of reading as pale blocks between turn joins.
+const VERGE_TOP=[.66,.68,.49],VERGE_FOOT=[.55,.68,.40];
 const FLARE=.045;
 function flareSkirts(patch,ground,seg,draw){
- const V=patch.vertices,out=[],foot=(a,dx,dz)=>{const l=Math.hypot(dx,dz)||1,x=a[0]+dx/l*FLARE,z=a[2]+dz/l*FLARE,g=ground(x,z);return [x,Math.min(Number.isFinite(g)?g:a[1]-.052,a[1]-.02)-.004,z];};
+ const V=patch.vertices,out=[],foot=(a,dx,dz)=>{const l=Math.hypot(dx,dz)||1,x=a[0]+dx/l*FLARE,z=a[2]+dz/l*FLARE,g=ground(x,z);const f=[x,Math.min(Number.isFinite(g)?g:a[1]-.052,a[1]-.052)-.02,z];f.foot=1;return f;};
  const side=(i,j)=>{const a=V[i*3+j],c=V[i*3+1];return foot(a,a[0]-c[0],a[2]-c[2]);};
  for(const j of [0,2])for(let i=0;i<2;i++){const a=V[i*3+j],b=V[(i+1)*3+j],c=side(i,j),d=side(i+1,j);out.push([a,c,b],[b,c,d]);}
  const near=p=>draw.some(o=>o!==seg&&[o.p,o.q].some(e=>Math.hypot(e[0]-p[0],e[1]-p[1])<.02));
@@ -37,11 +42,12 @@ function flareSkirts(patch,ground,seg,draw){
   for(let j=0;j<2;j++){const a=V[row*3+j],b=V[row*3+j+1];out.push([a,e[j],b],[b,e[j],e[j+1]]);}
   for(const j of [0,2])out.push([V[row*3+j],side(row,j),e[j]]);
  }
+ for(const f of out)f.verge=1;
  return out;
 }
 export function mountSourceRoads(scene,paths,defaults){
- const vertices=[],indices=[],paint=[],paintIndices=[],edge=[],edgeIndices=[],stats=[];
- const addFaces=(dest,ix,faces)=>{for(const face of faces){const o=dest.length/3;dest.push(...face.flat());ix.push(o,o+1,o+2);}};
+ const vertices=[],indices=[],paint=[],paintIndices=[],edge=[],edgeIndices=[],edgeTint=[],stats=[];
+ const addFaces=(dest,ix,faces)=>{for(const face of faces){const o=dest.length/3;dest.push(...face.flat());if(dest===edge)for(const q of face)edgeTint.push(face.verge?(q.foot?2:1):0);ix.push(o,o+1,o+2);}};
  for(const {name,points,halfWidth=.11,status,bridge=false} of paths){
   if(status==='horizontal-reference-only')continue;
   const opts=defaults.forWay?.(name)??defaults;
@@ -125,7 +131,7 @@ export function mountSourceRoads(scene,paths,defaults){
  }
  if(defaults.analysisOnly)return stats;
  if(indices.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:defaults.color??'#817f70',roughness:.96,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));m.name=defaults.meshName??'來源道路平面縮景（橋隧及高程待核）';scene.add(m);}
- if(edgeIndices.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(edge,3));g.setIndex(edgeIndices);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:defaults.edgeColor??'#a39b82',roughness:.95,side:T.DoubleSide}));m.name='來源道路貼地側緣（美術示意）';scene.add(m);}
+ if(edgeIndices.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(edge,3));const base=new T.Color(defaults.edgeColor??'#a39b82'),tint=[base,new T.Color().setRGB(...VERGE_TOP,T.SRGBColorSpace),new T.Color().setRGB(...VERGE_FOOT,T.SRGBColorSpace)],cols=new Float32Array(edgeTint.length*3);edgeTint.forEach((t,i)=>{const c=tint[t];cols[i*3]=c.r;cols[i*3+1]=c.g;cols[i*3+2]=c.b;});g.setAttribute('color',new T.Float32BufferAttribute(cols,3));g.setIndex(edgeIndices);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.95,side:T.DoubleSide}));m.name='來源道路貼地側緣（美術示意）';scene.add(m);}
  if(paintIndices.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(paint,3));g.setIndex(paintIndices);const m=new T.Mesh(g,new T.MeshBasicMaterial({color:0xdad7bf,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));m.name='已通過貼地道路之邊線縮景';scene.add(m);}
  return stats;
 }

@@ -64,7 +64,7 @@ import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v596-la
 import {planInlandLakes,mountInlandLakes} from './inland-lakes-v596.js?v=20261221-0815';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
-import {mountSourceRoads as mountSourceRoadsBase} from './source-road-v530-art.js?v=v596-flare';
+import {mountSourceRoads as mountSourceRoadsBase} from './source-road-v530-art.js?v=v596-flare2';
 import {sourceBuildingRoadClearance,roadGapLedger as geographicRoadGapLedger} from './road-clearance-ledger-v594.js?v=v594';
 import {roadGapLedger} from './continuity-v563.js?v=v563';
 import {selectNationalSurfacePaths,summarizeNationalGround} from './national3-ground-v553.js?v=v556';
@@ -1550,7 +1550,14 @@ try{
    let start=end,bendAt=ctrl;
    if(!reach&&ahead>-.3&&ahead<.75){const line=end===w.points[0]?w.points:w.points.slice().reverse(),want=Math.min(.28,hit.distance*.9);let k=1,acc=0,bk=line[0];while(k<line.length){const sl=Math.hypot(line[k][0]-line[k-1][0],line[k][1]-line[k-1][1]);if(acc+sl>=want){const t=(want-acc)/(sl||1);bk=[line[k-1][0]+(line[k][0]-line[k-1][0])*t,line[k-1][1]+(line[k][1]-line[k-1][1])*t];break;}acc+=sl;bk=line[k];k++;}if(Math.hypot(bk[0]-end[0],bk[1]-end[1])>.08){start=bk;bendAt=end;}}
    const curve=new T.QuadraticBezierCurve3(new T.Vector3(start[0],0,start[1]),new T.Vector3(bendAt[0],0,bendAt[1]),new T.Vector3(hit.point[0],0,hit.point[1]));
-   paths.push({name:w.name+'｜銜接（示意）',halfWidth:.016,drawHalfWidth:local?(w.drawHalfWidth??.034):Math.min(.06,w.drawHalfWidth??w.halfWidth??.04),points:curve.getSpacedPoints(Math.max(4,Math.ceil(hit.distance/.1))).map(v=>[v.x,v.z])});
+   // V5.96 hourly (U23): the link used to run on to the target's centre line,
+   // so a shallow link lay over the target as a lighter patch (鵝鑾鼻 台26).
+   // Its tail now stops once it is well inside the target road's own surface.
+   let linkPts=curve.getSpacedPoints(Math.max(4,Math.ceil(hit.distance/.1))).map(v=>[v.x,v.z]);
+   {const tw=hit.way,inside=Math.max(.02,.55*(tw.drawHalfWidth??tw.halfWidth??.04)),dTo=q=>{let m=Infinity;const L=tw.points;for(let k=1;k<L.length;k++){const a=L[k-1],c=L[k],dx=c[0]-a[0],dz=c[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dz)/l)):0;m=Math.min(m,Math.hypot(a[0]+dx*t-q[0],a[1]+dz*t-q[1]));}return m;};
+    let k=linkPts.length-1;while(k>2&&dTo(linkPts[k-1])<inside)k--;
+    if(dTo(linkPts[k-1])>=inside){const a=linkPts[k-1],c=linkPts[k];let lo=0,hi=1;for(let it=0;it<20;it++){const m=(lo+hi)/2;dTo([a[0]+(c[0]-a[0])*m,a[1]+(c[1]-a[1])*m])<inside?hi=m:lo=m;}linkPts=[...linkPts.slice(0,k),[a[0]+(c[0]-a[0])*hi,a[1]+(c[1]-a[1])*hi]];}}
+   paths.push({name:w.name+'｜銜接（示意）',halfWidth:.016,drawHalfWidth:local?(w.drawHalfWidth??.034):Math.min(.06,w.drawHalfWidth??w.halfWidth??.04),points:linkPts});
    links.push({street:w.name,length:+hit.distance.toFixed(3)});
   }
   if(paths.length){const st=mountSourceRoads(sc,paths,{heightAt,clear:(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#817f70',meshName:'地方道路斷頭銜接（美術示意，非來源線形）'});links.forEach((l,k)=>{l.shown=+st[k].shownLength.toFixed(2);});}
