@@ -112,13 +112,42 @@ export function gatewayOnRoad(anchor,paths,{heightAt,landAt,nearWater,reserved,m
  }
  return best;
 }
-export function mountV541Places(scene,{geo,townAt,landAt,heightAt,clear,clearFixed=clear,reserved,existing,shore,nearWater,reduceMotion,gatewayRoads=[]}){
+// V5.96 U62: a welcome gate whose anchor sits on an elevated expressway (no
+// ground road to straddle) is squared to the deck and widened so both
+// carriageways pass between its posts, instead of standing skewed with the
+// viaduct cutting through a post and plinth.
+export function gatewayOverDeck(anchor,paths,{heightAt,landAt,nearWater,reserved,maxDist=1.2}){
+ const segs=[];for(const w of paths){const l=w.points||[];const hw=w.drawHalfWidth??w.halfWidth??.1;for(let i=0;i+1<l.length;i++)segs.push({a:l[i],b:l[i+1],hw});}
+ const closest=(q,s)=>{const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],L=dx*dx+dz*dz||1e-9,t=Math.max(0,Math.min(1,((q[0]-s.a[0])*dx+(q[1]-s.a[1])*dz)/L));return [s.a[0]+t*dx,s.a[1]+t*dz];};
+ let near=null;for(const s of segs){const c=closest(anchor,s),d=Math.hypot(c[0]-anchor[0],c[1]-anchor[1]);if(d<=maxDist&&(!near||d<near.d))near={d,c,s};}
+ if(!near)return null;
+ const L0=Math.hypot(near.s.b[0]-near.s.a[0],near.s.b[1]-near.s.a[1])||1,u=[(near.s.b[0]-near.s.a[0])/L0,(near.s.b[1]-near.s.a[1])/L0],n=[-u[1],u[0]];
+ for(let k=0;k<=30;k++){
+  const s=(k%2?1:-1)*Math.ceil(k/2)*.1,q=[near.c[0]+u[0]*s,near.c[1]+u[1]*s];
+  const local=segs.filter(g=>{const c=closest(q,g);return Math.hypot(c[0]-q[0],c[1]-q[1])<.7;});
+  if(!local.length)continue;
+  if(local.some(g=>{const gx=g.b[0]-g.a[0],gz=g.b[1]-g.a[1],gl=Math.hypot(gx,gz)||1;return Math.abs((gx*u[0]+gz*u[1])/gl)<.94;}))continue;
+  let lo=Infinity,hi=-Infinity;for(const g of local){const c=closest(q,g),o=(c[0]-q[0])*n[0]+(c[1]-q[1])*n[1];lo=Math.min(lo,o-g.hw);hi=Math.max(hi,o+g.hw);}
+  // never smaller than the usual gate (.45), so the sign clears the deck top
+  const m=(lo+hi)/2,scale=Math.max(.45,((hi-lo)/2+.12)/.78),halfSpan=scale*.78,p=[q[0]+n[0]*m,q[1]+n[1]*m];
+  if(scale>.75)continue;
+  const y=heightAt(...p);if(!Number.isFinite(y)||landAt(...p)!=='main'||nearWater(...p))continue;
+  const posts=[1,-1].map(sg=>[p[0]+n[0]*halfSpan*sg,p[1]+n[1]*halfSpan*sg]);
+  if(posts.some(t=>!Number.isFinite(heightAt(...t))||Math.abs(heightAt(...t)-y)>.08||landAt(...t)!=='main'))continue;
+  if(reserved.some(f=>Math.hypot(p[0]-f.point[0],p[1]-f.point[1])<f.radius+.5))continue;
+  return {p,u,y,scale,halfSpan,d:Math.hypot(p[0]-anchor[0],p[1]-anchor[1])};
+ }
+ return null;
+}
+export function mountV541Places(scene,{geo,townAt,landAt,heightAt,clear,clearFixed=clear,reserved,existing,shore,nearWater,reduceMotion,gatewayRoads=[],gatewayDecks=[]}){
  const group=new T.Group();group.name='V541地標與原創迎賓設施';scene.add(group);
  const entries=[],animations=[],footprints=[],staticTargets=[],foundationBuffer={positions:[],indices:[]},fixedAudit=[];
  for(const spec of PLACES){
   const fixedSpec=fixedSitePolicy(spec);
   const gate=spec.kind==='welcome'&&!fixedSpec?gatewayOnRoad(geo(...spec.at),gatewayRoads,{heightAt,landAt,nearWater,reserved}):null;
-  const p=gate?{point:gate.p,anchor:geo(...spec.at),y:gate.y,scale:1.25,radius:.6,offset:gate.d,onRoad:true,yaw:Math.atan2(gate.u[0],gate.u[1])}:placeMiniature(spec,{geo,townAt,landAt,heightAt,clear:(x,z,r)=>(fixedSitePolicy(spec)?clearFixed:clear)(x,z,r)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
+  const deck=!gate&&spec.kind==='welcome'&&!fixedSpec&&gatewayDecks.length?gatewayOverDeck(geo(...spec.at),gatewayDecks,{heightAt,landAt,nearWater,reserved}):null;
+  const deckLegacy=deck?placeMiniature(spec,{geo,townAt,landAt,heightAt,clear:(x,z,r)=>clear(x,z,r)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)}):null;
+  const p=gate?{point:gate.p,anchor:geo(...spec.at),y:gate.y,scale:1.25,radius:.6,offset:gate.d,onRoad:true,yaw:Math.atan2(gate.u[0],gate.u[1])}:deck?{point:deck.p,anchor:geo(...spec.at),y:deck.y,scale:deck.scale/.45,radius:deck.halfSpan+.1,offset:deck.d,onRoad:true,overDeck:true,yaw:Math.atan2(deck.u[0],deck.u[1])}:placeMiniature(spec,{geo,townAt,landAt,heightAt,clear:(x,z,r)=>(fixedSitePolicy(spec)?clearFixed:clear)(x,z,r)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
   const fixed=fixedSitePolicy(spec),anchor=geo(...spec.at);
   const pending=reason=>{entries.push({...spec,point:anchor,anchor,placed:false,referenceLabel:fixed,placementMode:fixed?'source-reference-only':'concept-unplaced',reason});if(fixed)fixedAudit.push({id:spec.id,anchor,placed:false,reason});};
   if(!p){pending('source-footprint-clearance-or-terrain');continue}
@@ -135,7 +164,11 @@ export function mountV541Places(scene,{geo,townAt,landAt,heightAt,clear,clearFix
    for(const plan of plans)appendSkirt(foundationBuffer,plan);
    fixedAudit.push({id:spec.id,anchor,point:p.point,offset:0,placed:true,scale:p.scale,lift,foundationParts:plans.length,foundationSamples:plans.reduce((n,q)=>n+q.samples,0),maxOriginalGap:Math.max(...initial.map(q=>q.maxGap))});
   }
-  animations.push(...modelAnimations);staticTargets.push(target);const entry={...spec,...p,y:target.position.y,placed:true,target};entries.push(entry);reserved.push({point:p.point,radius:p.radius});footprints.push({x:p.point[0],z:p.point[1],radius:p.radius});
+  animations.push(...modelAnimations);staticTargets.push(target);const entry={...spec,...p,y:target.position.y,placed:true,target};entries.push(entry);
+  // U62: a gate squared over a deck keeps the clearance footprint it held before
+  // (which still contains it), so houses, trees and piers around it stay put.
+  const keep=p.overDeck&&deckLegacy&&Math.hypot(deckLegacy.point[0]-p.point[0],deckLegacy.point[1]-p.point[1])+p.radius<=deckLegacy.radius+.05?deckLegacy:p;
+  reserved.push({point:keep.point,radius:keep.radius});footprints.push({x:keep.point[0],z:keep.point[1],radius:keep.radius});
  }
  mountSkirts(group,foundationBuffer,new T.MeshStandardMaterial({color:'#c4b79c',roughness:.96,side:T.DoubleSide}),'真實景點原位地基補面');
  for(const e of existing){if(e.point)entries.push({...e,placed:Boolean(e.target)});}
