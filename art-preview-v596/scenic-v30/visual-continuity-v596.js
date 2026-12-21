@@ -161,7 +161,7 @@ export function mountRivers(scene,{geo,groundAt,gap=null,skip,inWater=()=>false,
   {const cap=run.map((_,k)=>{const p=Math.max(0,k-1),q=Math.min(n-1,k+1),c=tan[p][0]*tan[q][0]+tan[p][1]*tan[q][1],turn=Math.acos(Math.max(-1,Math.min(1,c))),len=dist(run[p],run[q]);return turn>1e-4?Math.max(.03,.8*len/turn):Infinity;});
    const lo=cap.map((_,k)=>{let m=Infinity;for(let j=Math.max(0,k-3);j<=Math.min(n-1,k+3);j++)m=Math.min(m,cap[j]);return m;});
    for(let k=0;k<n;k++){let s=0,c=0;for(let j=Math.max(0,k-2);j<=Math.min(n-1,k+2);j++){s+=Math.min(hw[j],lo[j]);c++;}hw[k]=Math.min(hw[k],s/c);}}
-  const lat=[-1,-.999,0,.999,1];// bank, water edge, centre, water edge, bank (sign x offset)
+  const lat=[-1,-.999,0,.999,1],TILT=.03;// bank, water edge, centre, water edge, bank (sign x offset)
   const off=k=>[-(hw[k]+(k<bankN?BANK:0)),-hw[k],0,hw[k],hw[k]+(k<bankN?BANK:0)];
   // Cross-section points with a fold guard per column.
   const P=[];for(let c=0;c<5;c++){const col=[];for(let k=0;k<n;k++){const o=off(k)[c],q=[run[k][0]-tan[k][1]*o,run[k][1]+tan[k][0]*o];if(k&&((q[0]-col[k-1][0])*tan[k][0]+(q[1]-col[k-1][1])*tan[k][1])<STEP*.15)col.push(col[k-1]);else col.push(q);}P.push(col);}
@@ -199,6 +199,12 @@ export function mountRivers(scene,{geo,groundAt,gap=null,skip,inWater=()=>false,
   for(let k=0;k<n;k++){
    const tip=k<dipTip[0]||k>=n-dipTip[1];
    const y=[0,1,2,3,4].map(c=>{let v=Math.max(yc[k],G[c][k])+(c===0||c===4?lift*.4:lift);if(c!==2&&c!==0&&c!==4)v=Math.max(v,yc[k]+lift);if(tip)v-=.006;if(dip[k])v=Math.min(v,(groundAt(...P[c][k])||0)-.004);return v;});
+   // V5.96 hourly :51 (U82): on a steep cross-slope (霧台 hairpins) the water edges
+   // climbed the hillside up to .14 above the centre, so the surface tilted ~40° and
+   // read as shards. The surface is levelled by raising (never lowering, which let
+   // the hillside cut through it): centre and low edge come up to within .03 of the
+   // high edge; the sand bank still runs down to the ground on the low side.
+   if(!dip[k]){const hi=Math.max(y[1],y[3])-TILT;if(hi>y[2]){stats.tiltLevelled=(stats.tiltLevelled||0)+1;for(const c of [1,2,3])y[c]=Math.max(y[c],hi);}}
    // V5.96 :21 (U71): past the shore the river mouth follows the beach's outer profile down
    // to the sea (~-.73) instead of staying at land height like a diving board over the sea.
    if(mouthK!==null&&k>=mouthK){const q=(k-mouthK+1)*STEP,prof=[[0,0],[.12,-.004],[.32,-.33],[.4,-.85]];let d=-.85;for(let m=1;m<prof.length;m++)if(q<=prof[m][0]){const [q0,d0]=prof[m-1],[q1,d1]=prof[m];d=d0+(d1-d0)*(q-q0)/(q1-q0);break;}for(let c=0;c<5;c++)y[c]+=d;
