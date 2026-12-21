@@ -64,7 +64,7 @@ import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v596-la
 import {planInlandLakes,mountInlandLakes,inlandLakeWater} from './inland-lakes-v596.js?v=20261221-1100';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
-import {mountSourceRoads as mountSourceRoadsBase} from './source-road-v530-art.js?v=v596-u60';
+import {mountSourceRoads as mountSourceRoadsBase} from './source-road-v530-art.js?v=v596-u63';
 import {sourceBuildingRoadClearance,roadGapLedger as geographicRoadGapLedger} from './road-clearance-ledger-v594.js?v=v594';
 import {roadGapLedger} from './continuity-v563.js?v=v563';
 import {selectNationalSurfacePaths,summarizeNationalGround} from './national3-ground-v553.js?v=v556';
@@ -1198,7 +1198,7 @@ try{
    let cut=-1;for(let i=pts.length-1;i>=0;i--){if(onRamp(pts[i])){cut=i;break;}}
    if(cut<2||cut>=pts.length-1)continue;
    const kept=pts.slice(0,cut+1);
-   localStreets[k]={...w,points:end==='head'?kept.reverse():kept};
+   localStreets[k]={...w,points:end==='head'?kept.reverse():kept,apron:end==='head'?'start':'end'};/* U63: ease the trimmed end down to grade */
   }
  }
  const frontages=pt27Frontages(geo,referencePaths.find(w=>w.route===27),districtHalls);

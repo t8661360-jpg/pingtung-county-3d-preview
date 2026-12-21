@@ -31,13 +31,13 @@ function bridgedRuns(result){
 // ground instead of reading as pale blocks between turn joins.
 const VERGE_TOP=[.66,.68,.49],VERGE_FOOT=[.55,.68,.40];
 const FLARE=.045;
-function flareSkirts(patch,ground,seg,draw){
+function flareSkirts(patch,ground,seg,draw,aprons=[]){
  const V=patch.vertices,out=[],foot=(a,dx,dz)=>{const l=Math.hypot(dx,dz)||1,x=a[0]+dx/l*FLARE,z=a[2]+dz/l*FLARE,g=ground(x,z);const f=[x,Math.min(Number.isFinite(g)?g:a[1]-.052,a[1]-.052)-.02,z];f.foot=1;return f;};
  const side=(i,j)=>{const a=V[i*3+j],c=V[i*3+1];return foot(a,a[0]-c[0],a[2]-c[2]);};
  for(const j of [0,2])for(let i=0;i<2;i++){const a=V[i*3+j],b=V[(i+1)*3+j],c=side(i,j),d=side(i+1,j);out.push([a,c,b],[b,c,d]);}
  const near=p=>draw.some(o=>o!==seg&&[o.p,o.q].some(e=>Math.hypot(e[0]-p[0],e[1]-p[1])<.02));
  for(const [row,next,pt] of [[0,1,seg.p],[2,1,seg.q]]){
-  if(near(pt))continue;
+  if(near(pt)||aprons.some(e=>Math.hypot(e[0]-pt[0],e[1]-pt[1])<.02))continue;
   const c=V[row*3+1],n=V[next*3+1],dx=c[0]-n[0],dz=c[2]-n[2],e=[0,1,2].map(j=>foot(V[row*3+j],dx,dz));
   for(let j=0;j<2;j++){const a=V[row*3+j],b=V[row*3+j+1];out.push([a,e[j],b],[b,e[j],e[j+1]]);}
   for(const j of [0,2])out.push([V[row*3+j],side(row,j),e[j]]);
@@ -48,7 +48,7 @@ function flareSkirts(patch,ground,seg,draw){
 export function mountSourceRoads(scene,paths,defaults){
  const vertices=[],indices=[],paint=[],paintIndices=[],edge=[],edgeIndices=[],edgeTint=[],stats=[];
  const addFaces=(dest,ix,faces)=>{for(const face of faces){const o=dest.length/3;dest.push(...face.flat());if(dest===edge)for(const q of face)edgeTint.push(face.verge?(q.foot?2:1):0);ix.push(o,o+1,o+2);}};
- for(const {name,points,halfWidth=.11,status,bridge=false} of paths){
+ for(const {name,points,halfWidth=.11,status,bridge=false,apron} of paths){
   if(status==='horizontal-reference-only')continue;
   const opts=defaults.forWay?.(name)??defaults;
   const result=planSourceRoad(points,{...opts,halfWidth});opts.onPlan?.({name,result});
@@ -70,6 +70,16 @@ export function mountSourceRoads(scene,paths,defaults){
    }
   }
   let draped=0,topFaces=0,paintFaces=0,edgeFaces=0,maxMidpointAdjustment=0;
+  // V5.96 hourly :11 (U63): a street trimmed short for art (潮州路 at the
+  // 台88 竹田端 ramp, U2) ended as a raised square block in the field. Its
+  // flagged end ('start'/'end') now runs on into a short apron that slopes
+  // from the road top down to the ground, so the lanes ease down to grade.
+  const apronEnds=[];
+  if(apron&&!bridge&&!tie&&!opts.liftAt&&draw.length)for(const which of [].concat(apron)){
+   const tip=which==='start'?points[0]:points.at(-1);
+   let best=null;for(const s of draw)for(const [e,o] of [[s.p,s.q],[s.q,s.p]]){const d=Math.hypot(e[0]-tip[0],e[1]-tip[1]);if(d<.02&&(!best||d<best.d))best={d,e,o};}
+   if(best)apronEnds.push(best);
+  }
   for(const s of draw){
    const patch=drapeRoadSpan(s,pavement,.052,opts.liftAt?surface:null);
    if(!patch)throw Error('accepted road span lost finite support: '+name);
@@ -101,8 +111,21 @@ export function mountSourceRoads(scene,paths,defaults){
      }
     }
    }else if(tie||opts.liftAt)addFaces(edge,edgeIndices,patch.skirts);
-   else{patch.skirts=flareSkirts(patch,surface,s,draw);addFaces(edge,edgeIndices,patch.skirts);}
+   else{patch.skirts=flareSkirts(patch,surface,s,draw,apronEnds.map(a=>a.e));addFaces(edge,edgeIndices,patch.skirts);}
    draped++;topFaces+=patch.triangles.length;paintFaces+=patch.markings.length;edgeFaces+=(bridge||s.bridge)?patch.triangles.length+8:patch.skirts.length;maxMidpointAdjustment=Math.max(maxMidpointAdjustment,patch.maxMidpointAdjustment);
+  }
+  const APRON=.24;
+  for(const {e,o} of apronEnds){
+   const dx=e[0]-o[0],dz=e[1]-o[1],l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,hw=drawHalfWidth??halfWidth,nx=-uz,nz=ux;
+   const y0=pavement(...e)+.052,t=[e[0]+ux*APRON,e[1]+uz*APRON],g=opts.heightAt(...t);if(!Number.isFinite(y0)||!Number.isFinite(g))continue;
+   const y1=g+.004,k=.8;
+   const A=[[e[0]+nx*hw,y0,e[1]+nz*hw],[e[0]-nx*hw,y0,e[1]-nz*hw]],B=[[t[0]+nx*hw*k,y1,t[1]+nz*hw*k],[t[0]-nx*hw*k,y1,t[1]-nz*hw*k]];
+   addFaces(vertices,indices,[[A[0],B[0],A[1]],[B[0],B[1],A[1]]]);
+   const footAt=(p,s)=>{const x=p[0]+nx*s*FLARE,z=p[2]+nz*s*FLARE,h=opts.heightAt(x,z);const f=[x,Math.min(Number.isFinite(h)?h:p[1]-.052,p[1]-.01)-.02,z];f.foot=1;return f;};
+   const faces=[];
+   for(const [j,sgn] of [[0,1],[1,-1]]){const fa=footAt(A[j],sgn),fb=footAt(B[j],sgn*.4);faces.push([A[j],fa,B[j]],[B[j],fa,fb]);}
+   for(const f of faces)f.verge=1;
+   addFaces(edge,edgeIndices,faces);edgeFaces+=faces.length;
   }
   let bridgedGaps=0,bridgedLength=0;const bridged=[];
   if(opts.bridgeGaps!==false&&result.segments.length)for(const run of bridgedRuns(result)){
