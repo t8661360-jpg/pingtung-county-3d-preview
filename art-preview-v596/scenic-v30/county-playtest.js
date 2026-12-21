@@ -1169,6 +1169,26 @@ try{
  const nationalSelection=selectNationalSurfacePaths(NATIONAL3_EDGES,geo,TRANSPORT_STYLE.roadFull/2);
 
  const expresswayPaths=expressways(geo),localStreets=junctionStreets(geo).map(w=>crossingWater.some(c=>c.bridges.some(id=>w.name.endsWith(' OSM '+id)))?w:{...w,points:smoothPolyline(w.points)});/* bridge streets keep source vertices */
+ // V5.96 hourly :21 (U2): the two 潮州路 carriageways run on past the 台88
+ // 竹田端 ramp merge and stop square on the 東港溪 north bank, with no drawn
+ // road ahead or across the river (extraction boundary). Art only: end each
+ // carriageway's drawn strip at its last vertex still riding the ramp path
+ // (<.07), so the lanes finish with the ramp instead of at the riverbank.
+ {
+  const ramp=expresswayPaths.filter(p=>p.name==='竹田端'&&p.points?.length>1);
+  const sd=(p,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/L));return Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dz*t);};
+  const onRamp=p=>ramp.some(r=>{for(let i=1;i<r.points.length;i++)if(sd(p,r.points[i-1],r.points[i])<.07)return true;return false;});
+  const riverTail={'121941552':'head','121941569':'tail'};
+  for(let k=0;k<localStreets.length;k++){
+   const w=localStreets[k],end=riverTail[String(w.name).match(/ OSM (\d+)$/)?.[1]];
+   if(!end||!String(w.name).startsWith('潮州路'))continue;
+   const pts=end==='head'?[...w.points].reverse():[...w.points];
+   let cut=-1;for(let i=pts.length-1;i>=0;i--){if(onRamp(pts[i])){cut=i;break;}}
+   if(cut<2||cut>=pts.length-1)continue;
+   const kept=pts.slice(0,cut+1);
+   localStreets[k]={...w,points:end==='head'?kept.reverse():kept};
+  }
+ }
  const frontages=pt27Frontages(geo,referencePaths.find(w=>w.route===27),districtHalls);
  const hallRoadEnvelope=routeFootprintIndex([...localStreets,...expresswayPaths,...bayRoads,...referencePaths,...hengchunSurfaces].map(w=>({...w,buffer:.012,kind:'hall-road'})));
  const harborFootprintCheck=(ring,source)=>{
