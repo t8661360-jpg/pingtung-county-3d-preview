@@ -30,7 +30,7 @@ export function estuaryCutRing(rows,samples,crossing,clear=()=>true){
 }
 // Shared water-side feet at each source vertex. Refuse folds, land crossings,
 // and protected bridge overlaps. Retain vertical fallbacks, never fill gaps.
-export function planWaterBanks(segments,wet,clear=()=>true,maxWidth=.22){
+export function planWaterBanks(segments,wet,clear=()=>true,maxWidth=.22,room=0){
  const keys=new Map(),key=p=>p.map(x=>x.toFixed(8)).join(','),edges=[];
  for(const [a,b] of segments){
   const len=dist(a,b);if(len<1e-8)continue;
@@ -46,7 +46,10 @@ export function planWaterBanks(segments,wet,clear=()=>true,maxWidth=.22){
    // Source vertex spacing is not a physical bank width. Prefer one target
    // independent of segmentation, reduce only if the water/bridge mask requires it.
    const w=maxWidth*scale,candidate=p.map((x,i)=>x+n[i]/l*w);
-   if([.25,.5,.75,1].every(t=>{const v=lerp(p,candidate,t);return wet(...v)&&clear(v)})){q=candidate;break;}
+   // V5.96 manual: with room>0 a bank may use at most 1/room of the open water
+   // ahead, so a narrow inlet keeps water down its middle instead of being
+   // filled wall to wall by the two banks.
+   if([.25,.5,.75,1].every(t=>{const v=lerp(p,candidate,t);return wet(...v)&&clear(v)})&&(!room||wet(...p.map((x,i)=>x+n[i]/l*w*room)))){q=candidate;break;}
   }feet.set(k,q);
  }
  const banks=[],fallback=[],area=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);

@@ -78,5 +78,18 @@ export function buildCivicStreetscape(scene,center,heightAt,civicPlotClear){
   for(const [i,x,z] of [[0,-1.32,-.18],[1,.70,-.64],[2,.77,1.15]])obj(block,x,z,.82,g=>house(g,warm[i],i));
   obj(block,-1.69,1.22,.18,g=>tree(g,1));
  }
+ // V5.96 manual: these miniatures kept the original Happiness Island scale
+ // (houses 1.3 wide and 1.2 tall, trees 1.3 tall) while every other house and
+ // tree on the county map is drawn about a fifth of that, so the 長治/屏東
+ // start area showed one giant house and tree. Shrink each plot about its
+ // centre to the map's scale; clearance footprints stay as planned.
+ const S=.22;let layer=0;
+ for(const child of [...root.children]){
+  const plot=plots.reduce((b,p)=>Math.hypot(child.position.x-p.x,child.position.z-p.z)<Math.hypot(child.position.x-b.x,child.position.z-b.z)?p:b,plots[0]);
+  if(!plot)break;
+  const x=plot.x+(child.position.x-plot.x)*S,z=plot.z+(child.position.z-plot.z)*S;
+  if(child.isMesh){child.scale.set(child.scale.x*S,.024,child.scale.z*S);child.position.set(x,heightAt(x,z)+.012+.0025*(layer++%4),z);}
+  else{child.scale.multiplyScalar(S);child.position.set(x,heightAt(x,z),z);}
+ }
  return {plots,footprints};
 }

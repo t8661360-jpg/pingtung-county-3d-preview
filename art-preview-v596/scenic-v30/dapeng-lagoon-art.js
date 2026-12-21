@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {medianFrame} from './bay-deck-ties-v596.js';
 import {bridgeFrame} from './county-world-v562-model.js?v=v562';
-import {WATER_LEVEL,isMouthSegment} from './dapeng-v530-source.js?v=v530';
+import {WATER_LEVEL,isMouthSegment} from './dapeng-v530-source.js?v=v596-round';
 const color=(c)=>new T.Color(c);
 export function addDapengLagoon(scene,model,geo){
  const group=new T.Group();group.name='大鵬灣主地圖：單口潟湖與跨海橋';scene.add(group);

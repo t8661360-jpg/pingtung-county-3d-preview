@@ -1,5 +1,5 @@
 import {SEA_LL,RIVER_LL,LAGOON_LL,BRIDGES_LL,BREAKWATERS_LL,PIERS_LL,MARKET_LL} from './waterfront-v524-data.js?v=v524';
-import {extendSea,alignLagoon,MOUTH_LL,isMouthSegment} from './dapeng-v530-source.js?v=v530';
+import {extendSea,alignLagoon,MOUTH_LL,isMouthSegment} from './dapeng-v530-source.js?v=v596-round';
 export const inside=(r,x,z)=>{let v=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])v=!v;}return v;};
 const shape=ring=>({ring,bounds:[Math.min(...ring.map(p=>p[0])),Math.min(...ring.map(p=>p[1])),Math.max(...ring.map(p=>p[0])),Math.max(...ring.map(p=>p[1]))]});
 export const inShape=({ring,bounds:[a,b,c,d]},x,z)=>x>=a&&x<=c&&z>=b&&z<=d&&inside(ring,x,z);

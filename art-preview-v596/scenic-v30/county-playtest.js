@@ -108,7 +108,7 @@ import {addPingtungNorthStations} from './pingtung-north-stations.js?v=v596-st7'
 import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js';
 import {buildLinbianRailProfile} from './linbian-rail-profile.js?v=v596-low';
 import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-st7';
-import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
+import {buildCivicStreetscape} from './county-civic-streetscape.js?v=v596-scale';
 import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v596-grass4';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
@@ -151,14 +151,14 @@ import {makeGaopingCrossing,bridgeGrade} from './gaoping-crossing-model.js?v=202
 import {addGaopingCrossing,clipGaopingMouth} from './gaoping-crossing-art.js?v=20261221-gaoping-bars';
 import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-model.js';
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v596-flat';
-import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
-import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
-import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v596-banks2';
+import {dapengLagoon} from './dapeng-lagoon-model.js?v=v596-round';
+import {waterfrontModel} from './waterfront-v524-model.js?v=v596-round';
+import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v596-banks5';
 import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
-import {mountHarborBuildings,civicWindows} from './harbor-source-v564-art.js?v=v594';
+import {mountHarborBuildings,civicWindows} from './harbor-source-v564-art.js?v=v596-civic';
 import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v596-dike';
 import {renderedMainRoadClearance,sourcePondTransportClearance,sourcePondBlocker} from './mapped-pond-road-clearance-v596.js';
-import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v562';
+import {addDapengLagoon} from './dapeng-lagoon-art.js?v=v596-round';
 import {countyBicycleRoads,nearestBicyclePoint,advanceCountyBike} from './county-road-bike.js';
 // V5.96 river pass 3: remember every drawn source road (not analysis-only
 // plans) so rivers can pass under them with a small bridge.
@@ -2178,7 +2178,16 @@ try{
   const ground=(x,z)=>{const h=heightAt(x,z);return landAt(x,z)||h>.001?h:-.16;};
   host.dataset.boundaryBridges=JSON.stringify(addBoundaryBridges(sc,ends,{wet:(x,z)=>gaoping.inWater(x,z),ground,water:(x,z)=>gaoping.surface?gaoping.surface(z):0}));
  }
- host.dataset.staticRenderReceipt=JSON.stringify(staticRender.finish());
+ {/* V5.96 manual (phone close-ups): name boards and place labels kept their
+ map-scale size when the camera came within a few units, so in the 景點 close
+ views they covered the bridge, station or building being shown. Each label
+ now shrinks to as little as a third of its size close up (unchanged beyond
+ ~10 units). A size set later by other code becomes the new base size. */
+ const at=new T.Vector3(),plain=T.Object3D.prototype.onBeforeRender;let shrinking=0;
+ sc.traverse(o=>{if(!o.isSprite||o.onBeforeRender!==plain||!o.material?.map)return;let bx=o.scale.x,by=o.scale.y,lx=bx,ly=by;shrinking++;
+  o.onBeforeRender=(r,s,camera)=>{if(o.scale.x!==lx||o.scale.y!==ly){bx=o.scale.x;by=o.scale.y;}o.getWorldPosition(at);const k=Math.max(.34,Math.min(1,(camera.position.distanceTo(at)-.8)/9.5));if(Math.abs(o.scale.x-bx*k)>bx*.003){o.scale.set(bx*k,by*k,o.scale.z);o.updateMatrixWorld(true);}lx=o.scale.x;ly=o.scale.y;};});
+ host.dataset.closeLabelShrink=String(shrinking);}
+host.dataset.staticRenderReceipt=JSON.stringify(staticRender.finish());
  const coastalDisplay=mountCoastalDisplayDatum(sc,{sunDirection:countyAirSunDirection});host.dataset.coastalDisplayDatum=JSON.stringify(coastalDisplay);
  host.dataset.instanceCullReceipt=JSON.stringify(instanceCull.receipt);
  if(perfParams.get('perfProfile')==='1')window.__countyInstanceCullAudit=options=>instanceCull.audit(options);

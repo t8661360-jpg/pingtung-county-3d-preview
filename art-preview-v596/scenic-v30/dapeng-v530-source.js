@@ -19,7 +19,25 @@ export function alignLagoon(old){
  const i=ring.findIndex(([x,y],k)=>x===120.487632&&y===22.443353&&
   ring[k+1]?.[0]===120.488238&&ring[k+1]?.[1]===22.443563);
  if(i>=0)ring.splice(i+1,0,[120.4876986,22.4433799],[120.488014,22.4434113]);
- return ring;
+ // V5.96 manual: 45 of the 106 shore vertices turn by more than 70°, which
+ // drew the lagoon edge, its banks and the land cut as a stair-stepped zigzag.
+ // Two corner-cutting passes round it; the two mouth vertices stay exact so
+ // the mouth segment (isMouthSegment) and the bridge alignment are unchanged.
+ return roundRing(ring,2);
+}
+function roundRing(ring,passes){
+ const m0=ring[0],m1=ring[1];let r=ring;
+ for(let k=0;k<passes;k++){
+  const out=[],pinned=p=>p===m0||p===m1;
+  for(let i=0;i<r.length;i++){
+   const a=r[i],b=r[(i+1)%r.length];
+   const q=pinned(a)?a:[a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],s=pinned(b)?b:[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75];
+   for(const p of [q,s])if(out.at(-1)!==p)out.push(p);
+  }
+  if(out.at(-1)===out[0])out.pop();
+  const j=out.indexOf(m0);r=[...out.slice(j),...out.slice(0,j)];
+ }
+ return r;
 }
 export function isMouthSegment(a,b,mouth){
  const [p,q]=mouth,dx=q[0]-p[0],dz=q[1]-p[1],n=dx*dx+dz*dz;

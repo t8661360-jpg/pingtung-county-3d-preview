@@ -2,8 +2,8 @@ import * as T from 'three';
 import {marketRoof} from './market-roof-v556.js?v=v556';
 import {marketFacadePlan,MARKET_FACADE_COLORS} from './market-facade-v586.js?v=v586';
 import {batchWaterfrontPrimitives} from './waterfront-static-batch-v587.js?v=v587';
-import {planWaterBanks} from './shore-transition-model.js?v=v538';
-import {inShape,exteriorWallSegments} from './waterfront-v524-model.js?v=v530';
+import {planWaterBanks} from './shore-transition-model.js?v=v596-room';
+import {inShape,exteriorWallSegments} from './waterfront-v524-model.js?v=v596-round';
 import {HARBOR_FOOTPRINTS} from './harbor-source-v564.js?v=v564';
 import {splitQuayWaterline} from './quay-waterline-v583.js';
 import {planJindeArch} from './geography-art-v567.js?v=v567';
@@ -41,7 +41,7 @@ export function mountWaterfront(scene,m,bay,geo){
  const stone=new T.MeshStandardMaterial({color:'#b4ae95',side:T.DoubleSide,roughness:.96});
  segmentedWall(g,m.coastWalls,-.73,stone,'雙港海岸外緣');
  segmentedWall(g,m.riverWalls,-.30,stone,'東港溪外緣');
- const banks=planWaterBanks(m.lagoonWalls,(x,z)=>inShape(m.lagoon,x,z)&&!inShape(m.sea,x,z),p=>!bay.withinDeck(...p),.46);
+ const banks=planWaterBanks(m.lagoonWalls,(x,z)=>inShape(m.lagoon,x,z)&&!inShape(m.sea,x,z),p=>!bay.withinDeck(...p),.46,2.4);
  const bp=[],bc=[],bi=[],c0=new T.Color('#97b96c'),c1=new T.Color('#8ea468'),c2=new T.Color('#6e9886');// V5.96 manual: grassy lip and slope, darker wet foot (the pale sand slope read as large pale wedges at the inlets)
  for(const {a,b,u,v} of banks.banks){
   const o=bp.length/3;
@@ -54,14 +54,14 @@ export function mountWaterfront(scene,m,bay,geo){
   for(const {a,b,u,v} of banks.banks)for(const [p,f] of [[a,u],[b,v]]){const id=k(p),e=use.get(id)??{p,feet:[]};e.feet.push(f);use.set(id,e);}
   for(const {p,feet} of use.values()){if(feet.length>1&&feet.every(f=>Math.hypot(f[0]-feet[0][0],f[1]-feet[0][1])<1e-6))continue;
    for(const f of feet){const o=bp.length/3,m=[(p[0]+f[0])*.5,(p[1]+f[1])*.5];
-    for(const [q,y,c] of [[p,.005,c0],[m,-.28,c1],[f,-.721,c2],[p,-.721,c2]]){bp.push(q[0],y,q[1]);bc.push(c.r,c.g,c.b);}
+    for(const [q,y,c] of [[p,.005,c0],[m,-.28,c1],[f,-.721,c1],[p,-.721,c1]]){bp.push(q[0],y,q[1]);bc.push(c.r,c.g,c.b);}
     bi.push(o,o+1,o+3,o+1,o+2,o+3);}}}
- if(bi.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(bp,3));geo.setAttribute('color',new T.Float32BufferAttribute(bc,3));geo.setIndex(bi);geo.computeVertexNormals();{const n=geo.getAttribute('normal');for(let i=0;i<n.count;i++){const x=n.getX(i)*.35,y=Math.abs(n.getY(i))*.35+.65,z=n.getZ(i)*.35,l=Math.hypot(x,y,z);n.setXYZ(i,x/l,y/l,z/l);}}/* U26: lit like a sloping beach, not a shaded wall */const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.95}));mesh.name='大鵬灣來源岸線淺坡（高程示意）';mesh.receiveShadow=true;g.add(mesh);}
+ if(bi.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(bp,3));geo.setAttribute('color',new T.Float32BufferAttribute(bc,3));geo.setIndex(bi);geo.computeVertexNormals();{const n=geo.getAttribute('normal');for(let i=0;i<n.count;i++){const x=n.getX(i)*.35,y=Math.abs(n.getY(i))*.35+.65,z=n.getZ(i)*.35,l=Math.hypot(x,y,z);n.setXYZ(i,x/l,y/l,z/l);}}/* U26: lit like a sloping beach, not a shaded wall */const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.FrontSide,roughness:.95}));/* V5.96 manual: folded bank pieces seen from behind drew as dark slivers in the inlet close-ups; back faces now show the water instead */mesh.name='大鵬灣來源岸線淺坡（高程示意）';mesh.receiveShadow=true;g.add(mesh);}
  // V5.96 manual: the vertical fallback edges (no room for a slope) read as a
  // long dark wall across the water from the bay bridge; shade them with the
  // bank's grass-to-water gradient and the same upward-lit normals.
  {const fp=[],fc=[],fi=[];
-  for(const [a,b] of banks.fallback){const o=fp.length/3;for(const [y,c] of [[.003,c0],[-.28,c1],[-.73,c2]])for(const q of [a,b]){fp.push(q[0],y,q[1]);fc.push(c.r,c.g,c.b);}fi.push(o,o+2,o+1,o+1,o+2,o+3,o+2,o+4,o+3,o+3,o+4,o+5);}
+  for(const [a,b] of banks.fallback){const o=fp.length/3;for(const [y,c] of [[.003,c0],[-.28,c1],[-.73,c1]])for(const q of [a,b]){fp.push(q[0],y,q[1]);fc.push(c.r,c.g,c.b);}fi.push(o,o+2,o+1,o+1,o+2,o+3,o+2,o+4,o+3,o+3,o+4,o+5);}
   if(fi.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(fp,3));geo.setAttribute('color',new T.Float32BufferAttribute(fc,3));geo.setIndex(fi);geo.computeVertexNormals();const n=geo.getAttribute('normal');for(let i=0;i<n.count;i++){const x=n.getX(i)*.35,y=Math.abs(n.getY(i))*.35+.65,z=n.getZ(i)*.35,l=Math.hypot(x,y,z);n.setXYZ(i,x/l,y/l,z/l);}const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.95}));mesh.name='潟湖未核岸段保留外緣';g.add(mesh);}}
  const concrete=mat('#c5c0ad'),quay=mat('#d5c9aa'),deck=mat('#797f79'),breakwaterMeshes=[],approachMeshes=[],archMeshes=[],hangerMeshes=[];
  const enroll=(list,m)=>{if(m)list.push(m);};

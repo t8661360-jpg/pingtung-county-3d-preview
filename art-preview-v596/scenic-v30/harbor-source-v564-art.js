@@ -22,7 +22,9 @@ export function mountHarborBuildings(scene,{geo,heightAt,landAt,clear,footprintC
   // Approximate storey pitch 3.6 m at the local horizontal scale.
   // Two rows when no storey count is tagged. No vertical survey implied.
   const civic=source===townHall||!!source.town;
-  const rows=source.levels??2,height=civic?rows*.013:p.height;
+  // V5.96 manual: at .013 per storey the township offices drew as flat grey
+  // specks beside the game-scale houses; .03 per storey reads as a building.
+  const rows=source.levels??2,height=civic?rows*.03:p.height;
   slab(g,p.ring,p.base,height,wall,source.name+'來源外牆');
   if(civic)civicWindows(g,p.ring,p.base,height,rows);
   else if(source.levels===3)for(let i=1;i<3;i++)slab(g,p.ring,p.base+height*i/3,.004,baseMat,source.name+'樓層色帶示意');

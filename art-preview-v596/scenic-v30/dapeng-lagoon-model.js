@@ -1,5 +1,5 @@
 import {LAGOON_LL} from './waterfront-v524-data.js?v=v524';
-import {alignLagoon,BRIDGE_FOOTPRINT,BRIDGE_CENTER,MOUTH_LL} from './dapeng-v530-source.js?v=v530';
+import {alignLagoon,BRIDGE_FOOTPRINT,BRIDGE_CENTER,MOUTH_LL} from './dapeng-v530-source.js?v=v596-round';
 // Reprojected, generalized outline traced from the National Land Surveying and
 // Mapping Center's EMAP; aligns the one navigable opening with the real bridge.
 export const BAY_SOURCE={west:120.433,north:22.474,east:120.517,south:22.414,width:1176,height:840};
