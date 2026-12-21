@@ -44,7 +44,7 @@ export function addGaopingCrossing(scene,g){
    for(let i=0;i<=lanes;i++){
     const u=i/lanes,x=T.MathUtils.lerp(a[0],b[0],u),z=T.MathUtils.lerp(a[1],b[1],u);
     positions.push(x,g.surface(z),z);tex.push(u,z);
-    opacity.push(branch?1-T.MathUtils.smoothstep(row,sections.length-4,sections.length-1):1);
+    opacity.push(branch?1-T.MathUtils.smoothstep(row,sections.length-(branch===true?4:2),sections.length-1):1);
     if(row&&i){
      const br=row*(lanes+1)+i,bl=br-1,tl=br-lanes-2,tr=br-lanes-1;
      indices.push(...(flip?[tl,tr,br,tl,br,bl]:[tl,br,tr,tl,bl,br]));
@@ -76,8 +76,38 @@ export function addGaopingCrossing(scene,g){
    diffuseColor.a*=(1.-tide)*gaopingOpacity;`);
  };
  foil.customProgramCacheKey=()=> 'gp-river-continuous';
- for(const [n,sections] of [g.meshSections,...g.branchSections].entries()){
-  const base=new T.Mesh(channelGeometry(sections,n!==0),foil);base.renderOrder=2;base.name=n?'匯流口鄰近支流':'高屏溪主流與出海口連續河面';base.receiveShadow=true;art.add(base);
+ // V5.96 :01 (U78): the wide confluence fork toward 隘寮溪 used to fade out in
+ // the open field ~10 units short of where the OSM 隘寮溪 ribbon ends
+ // (way 225097173, world ≈ -18.14,-154.39), so the river looked cut in two.
+ // Art only: that fork's ribbon is carried on along a smooth curve, narrowing
+ // to the 隘寮溪 ribbon width, arriving along that ribbon and fading out .5 onto it.
+ // Walking/water footprints (g.branchSections, g.inWater) are unchanged.
+ const AILIAO_END=[-18.14,-154.39],AILIAO_PREV=[-13.455,-153.098];
+ const leadOn=sections=>{
+  const [a,b]=sections.at(-1),[pa,pb]=sections.at(-2);
+  const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],pm=[(pa[0]+pb[0])/2,(pa[1]+pb[1])/2];
+  const gap=Math.hypot(AILIAO_END[0]-m[0],AILIAO_END[1]-m[1]);
+  if(gap<1||gap>14)return null;
+  let dx=m[0]-pm[0],dz=m[1]-pm[1];const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
+  // Arrive along the 隘寮溪 ribbon (upstream direction) and run .5 onto it.
+  let fx=AILIAO_PREV[0]-AILIAO_END[0],fz=AILIAO_PREV[1]-AILIAO_END[1];const fl=Math.hypot(fx,fz);fx/=fl;fz/=fl;
+  const end=[AILIAO_END[0]+fx*.5,AILIAO_END[1]+fz*.5],L=gap+.5;
+  const c1=[m[0]+dx*L*.35,m[1]+dz*L*.35],c2=[AILIAO_END[0]-fx*L*.3,AILIAO_END[1]-fz*L*.3];
+  const hw0=Math.hypot(b[0]-a[0],b[1]-a[1])/2,hw1=.2,side=[b[0]-a[0],b[1]-a[1]];
+  const at=t=>{const u=1-t;return [0,1].map(i=>u*u*u*m[i]+3*u*u*t*c1[i]+3*u*t*t*c2[i]+t*t*t*end[i]);};
+  const out=sections.slice(0,-1),steps=Math.max(8,Math.ceil(L/.5));
+  for(let k=0;k<=steps;k++){
+   const t=k/steps,p=at(t),q=at(Math.min(1,t+.01)),r=at(Math.max(0,t-.01));
+   let nx=-(q[1]-r[1]),nz=q[0]-r[0];const nl=Math.hypot(nx,nz)||1;nx/=nl;nz/=nl;
+   if(nx*side[0]+nz*side[1]<0){nx=-nx;nz=-nz;}
+   const e=t*t*(3-2*t),hw=hw0+(hw1-hw0)*Math.min(1,e*1.6);
+   out.push([[p[0]-nx*hw,p[1]-nz*hw],[p[0]+nx*hw,p[1]+nz*hw]]);
+  }
+  return out;
+ };
+ for(const [n,raw] of [g.meshSections,...g.branchSections].entries()){
+  const led=n?leadOn(raw):null,sections=led||raw;
+  const base=new T.Mesh(channelGeometry(sections,n!==0&&(led?'led':true)),foil);base.renderOrder=2;base.name=n?'匯流口鄰近支流':'高屏溪主流與出海口連續河面';base.receiveShadow=true;art.add(base);
  }
  const island=(ring,tint,y)=>{
   const geom=new T.ShapeGeometry(new T.Shape(ring.map(([x,z])=>new T.Vector2(x,-z))));geom.rotateX(-Math.PI/2);
