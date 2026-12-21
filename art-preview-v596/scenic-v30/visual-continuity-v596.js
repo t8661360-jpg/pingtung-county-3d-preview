@@ -68,13 +68,13 @@ function mesh(scene,pos,col,name,material){
 //    below the road surface and low railings mark a small bridge.
 //  - A reach that ends in a field (not at another river, a modelled channel
 //    or the sea) tapers to a point instead of a square cut.
-export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=inWater,omitWay=()=>false,sea=null,mouths=null,noMouth=()=>false,roads=[],lake=null}){
+export function mountRivers(scene,{geo,groundAt,gap=null,skip,inWater=()=>false,wetCore=inWater,omitWay=()=>false,sea=null,mouths=null,noMouth=()=>false,roads=[],lake=null}){
  const STEP=.07,lift=.03,BANK=.06;
  // V5.96 :51 (U41): a drawn inland lake (牡丹水庫) with its sandy rim takes over
  // from the rivers: reaches under the lake and its rim are left out and the
  // river ends taper just outside the rim, instead of the river crossing the
  // lake and cutting jagged shards into the rim at the shore (same heights).
- const stats={ways:0,major:0,chains:0,joined:0,confluences:0,runs:0,vertices:0,tapered:0,crossings:0,rails:0,rejected:{skip:0,water:0,low:0}};
+ const stats={ways:0,major:0,chains:0,joined:0,confluences:0,runs:0,vertices:0,tapered:0,crossings:0,rails:0,rejected:{skip:0,water:0,low:0},gapFilled:0};
  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
  // 1. Ways in world space.
  let ways=[];
@@ -176,7 +176,13 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
   const crossAt=[];for(let k=1;k<n;k++)if(crossSeg(run[k-1],run[k]).length)crossAt.push(k);
   const crossWin=run.map((_,k)=>crossAt.some(c=>Math.abs(c-k)<=8));
   const roadWin=run.map((_,k)=>{for(let m=Math.max(0,k-3);m<=Math.min(n-1,k+3);m++)if(nearRoad[m])return true;return false;});
-  const G=P.map(col=>{const raw=col.map(q=>Math.max(0,groundAt(...q)||0)),o=open(raw,8),o3=open(raw,3);return raw.map((v,k)=>crossWin[k]?o[k]:roadWin[k]?o3[k]:v);});
+  // V5.96 hourly :21 (U80): small land-mask cells cut off by a river channel
+  // ('isle' pockets on a hillside) report zero height while the drawn hill mesh
+  // runs straight over them, so the water dropped into a pit and a green wedge
+  // of hillside covered the river. Those samples take the ground interpolated
+  // from the nearest real samples on both sides (up to 12 samples away).
+  const fillGap=(col,raw)=>{if(!gap)return raw;const g=col.map(q=>gap(...q));if(!g.some(Boolean))return raw;return raw.map((v,k)=>{if(!g[k])return v;let l=-1,r=-1;for(let m=k-1;m>=Math.max(0,k-12);m--)if(!g[m]){l=m;break;}for(let m=k+1;m<=Math.min(raw.length-1,k+12);m++)if(!g[m]){r=m;break;}if(l<0&&r<0)return v;stats.gapFilled++;if(l<0)return Math.max(v,raw[r]);if(r<0)return Math.max(v,raw[l]);return Math.max(v,raw[l]+(raw[r]-raw[l])*(k-l)/(r-l));});};
+  const G=P.map(col=>{const raw=fillGap(col,col.map(q=>Math.max(0,groundAt(...q)||0))),o=open(raw,8),o3=open(raw,3);return raw.map((v,k)=>crossWin[k]?o[k]:roadWin[k]?o3[k]:v);});
   const yc=smooth(G[2],2).map((v,k)=>Math.max(v,G[2][k]));
   // Drawn roads crossing this reach: dip the water under them, add railings.
   const dip=new Array(n).fill(false);
