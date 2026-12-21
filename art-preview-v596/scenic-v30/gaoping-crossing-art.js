@@ -7,7 +7,7 @@ function repeatGroup(group,tint,items){
 }
 const bar=(v,a,b,w,h)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];v.push({p:a.map((e,i)=>(e+b[i])*.5),size:[w,h,Math.hypot(dx,dy,dz)+.011],dir:[dx,dy,dz]});};
 const stand=(v,x,z,w,d,lo,hi)=>v.push({p:[x,(lo+hi)*.5,z],size:[w,hi-lo,d],dir:[0,0,1]});
-export function addGaopingCrossing(scene,g){
+export function addGaopingCrossing(scene,g,countyAt=null){
  const art=new T.Group();art.name='高屏溪｜現役鐵路橋與下淡水溪鐵橋（縮景）';scene.add(art);
  const steel=[],ties=[],stone=[],brick=[],oldRail=[],segments=g.old;
  for(const s of segments){
@@ -105,8 +105,29 @@ export function addGaopingCrossing(scene,g){
   }
   return out;
  };
+ // V5.96 :01 (U11): along the 新園／萬丹 east bank (z≈-113…-103 and -78…-68)
+ // the main ribbon's east edge stopped up to ~2.3 short of the county land, so
+ // a grey strip of the out-of-county base plane (and its .17 cliff) showed
+ // between water and grass. Art only: carry that edge out onto the county land
+ // (+.12 overlap), with the extension eased along the bank so it never steps.
+ // Walking/water footprints (g.meshSections, g.inWater) are unchanged.
+ const reachBank=sections=>{
+  if(!countyAt)return sections;
+  const ext=sections.map(([a,b])=>{
+   const w=Math.hypot(b[0]-a[0],b[1]-a[1])||1,dx=(b[0]-a[0])/w,dz=(b[1]-a[1])/w;
+   if(countyAt(b[0]-dx*.05,b[1]-dz*.05))return 0;
+   for(let d=.05;d<=3;d+=.05)if(countyAt(b[0]+dx*d,b[1]+dz*d))return d+.12;
+   return 0;
+  });
+  const eased=ext.map((_,i)=>{let m=0;for(let k=-3;k<=3;k++){const e=ext[i+k];if(e)m=Math.max(m,e*(1-Math.abs(k)/4));}return m;});
+  return sections.map(([a,b],i)=>{
+   if(!eased[i])return [a,b];
+   const w=Math.hypot(b[0]-a[0],b[1]-a[1])||1,e=eased[i];
+   return [a,[b[0]+(b[0]-a[0])/w*e,b[1]+(b[1]-a[1])/w*e]];
+  });
+ };
  for(const [n,raw] of [g.meshSections,...g.branchSections].entries()){
-  const led=n?leadOn(raw):null,sections=led||raw;
+  const led=n?leadOn(raw):null,sections=led||(n?raw:reachBank(raw));
   const base=new T.Mesh(channelGeometry(sections,n!==0&&(led?'led':true)),foil);base.renderOrder=2;base.name=n?'匯流口鄰近支流':'高屏溪主流與出海口連續河面';base.receiveShadow=true;art.add(base);
  }
  const island=(ring,tint,y)=>{

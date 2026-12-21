@@ -148,7 +148,7 @@ import {BAY_BRIDGE,saveCountyReturn} from './bay-crossing-model.js?v=swash-1537'
 import {TRANSPORT_STYLE,roadScale,railScale} from './unified-transport-scale.js?v=v537';
 import {insideSurveyShore,hillsideRail} from './south-hillside-rail.js?v=20261205-hillside-rail-r3';
 import {makeGaopingCrossing,bridgeGrade} from './gaoping-crossing-model.js?v=20261205-gaoping-trunk';
-import {addGaopingCrossing,clipGaopingMouth} from './gaoping-crossing-art.js?v=20261221-1710-ailiao-lead';
+import {addGaopingCrossing,clipGaopingMouth} from './gaoping-crossing-art.js?v=20261221-1815-east-bank';
 import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-model.js';
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v596-flat';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v596-round';
@@ -271,7 +271,7 @@ try{
  host.dataset.fangliaoPlainMasks=String(finish.plain.userData.fangliaoMaskCount??0);
  host.dataset.fangliaoReliefMasks=String(finish.relief.userData.fangliaoMaskCount??0);
  host.dataset.fangliaoContextMasks=String(hinterland.material.userData.fangliaoMaskCount??0);
- const twinSpans=staticRender.capture('gaoping-crossing',()=>addGaopingCrossing(sc,gaoping));
+ const twinSpans=staticRender.capture('gaoping-crossing',()=>addGaopingCrossing(sc,gaoping,(x,z)=>!!townAt(x,z)));
  host.dataset.gaopingHistoricSpans=String(twinSpans.oldSpans);
  host.dataset.gaopingRiverSections=String(twinSpans.riverSections);
  host.dataset.dapengLagoonShore=String(countyBay.shoreVertices);host.dataset.dapengBridgeArt=JSON.stringify(countyBay.frameReceipt);
