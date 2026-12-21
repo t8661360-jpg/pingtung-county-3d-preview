@@ -66,15 +66,28 @@ export function mountWaterfront(scene,m,bay,geo){
   // with no room for a slope they became vertical shafts that read as pale pits
   // in the grass. Cap such a short, strongly curved fallback chain with grass at
   // land level and close its mouth with the same graded edge.
-  {const k=p=>p[0].toFixed(6)+','+p[1].toFixed(6),next=new Map(),prev=new Set(),seen=new Set();
+  {const k=p=>p[0].toFixed(6)+','+p[1].toFixed(6),next=new Map(),prev=new Set(),seen=new Set(),footAt=new Map();
+   for(const {a,b,u,v} of banks.banks)for(const [p,f] of [[a,u],[b,v]]){const e=footAt.get(k(p))??[];e.push(f);footAt.set(k(p),e);}
    for(const s of banks.fallback){next.set(k(s[0]),s);prev.add(k(s[1]));}
    for(const s0 of banks.fallback){if(prev.has(k(s0[0]))||seen.has(s0))continue;const chain=[s0[0]];let s=s0,len=0;
     while(s&&!seen.has(s)){seen.add(s);chain.push(s[1]);len+=Math.hypot(s[1][0]-s[0][0],s[1][1]-s[0][1]);s=next.get(k(s[1]));}
     const a=chain[0],b=chain[chain.length-1],chord=Math.hypot(b[0]-a[0],b[1]-a[1]);
-    if(chain.length<5||chord>.3||len<1.15*chord||len>.8)continue;
+    // U67 (:41): the banks either side of a short fallback run often slope away in
+    // crossing directions, so the vertical edge left an open triangle (pale lagoon
+    // floor) between the run and where the two slopes cross. Find that crossing.
+    const fa=footAt.get(k(a)),fb=footAt.get(k(b));let X=null;
+    if(chord<.35&&fa?.length===1&&fb?.length===1){const A=fa[0],B=fb[0],rx=A[0]-a[0],rz=A[1]-a[1],sx=B[0]-b[0],sz=B[1]-b[1],den=rx*sz-rz*sx;
+     if(Math.abs(den)>1e-9){const t=((b[0]-a[0])*sz-(b[1]-a[1])*sx)/den,s=((b[0]-a[0])*rz-(b[1]-a[1])*rx)/den;
+      if(t>.02&&t<1&&s>.02&&s<1){const y=t<=.5?.005-.285*t/.5:-.28-.441*(t-.5)/.5;X=[a[0]+rx*t,y,a[1]+rz*t];}}}
+    const slopeTo=pts=>{const w=fp.length/3,cx=c0.clone().lerp(c1,Math.min(1,(.005-X[1])/.285));fp.push(X[0],X[1],X[2]);fc.push(cx.r,cx.g,cx.b);for(const q of pts){fp.push(q[0],.003,q[1]);fc.push(c0.r,c0.g,c0.b);}
+     for(let i=1;i<pts.length;i++){const B=pts[i-1],C=pts[i],up=(B[1]-X[2])*(C[0]-X[0])-(B[0]-X[0])*(C[1]-X[2]);fi.push(...(up>=0?[w,w+i,w+i+1]:[w,w+i+1,w+i]));}
+     g.userData.fallbackGapSlopes=(g.userData.fallbackGapSlopes||0)+1;};
+    if(chain.length<5||chord>.3||len<1.15*chord||len>.8){if(X)slopeTo(chain);continue;}
     const o=fp.length/3;for(const q of chain){fp.push(q[0],.003,q[1]);fc.push(c0.r,c0.g,c0.b);}
     for(let i=1;i<chain.length-1;i++){const A=chain[0],B=chain[i],C=chain[i+1],up=(B[1]-A[1])*(C[0]-A[0])-(B[0]-A[0])*(C[1]-A[1]);fi.push(...(up>=0?[o,o+i,o+i+1]:[o,o+i+1,o+i]));}/* face up: DoubleSide lights a back face from below (dark) */
-    const w=fp.length/3;for(const [y,c] of [[.003,c0],[-.28,c1],[-.73,c1]])for(const q of [a,b]){fp.push(q[0],y,q[1]);fc.push(c.r,c.g,c.b);}fi.push(w,w+2,w+1,w+1,w+2,w+3,w+2,w+4,w+3,w+3,w+4,w+5);
+    // Notch cap: slope its mouth down to the crossing; vertical mouth only when the banks don't cross.
+    if(X)slopeTo([a,b]);
+    else{const w=fp.length/3;for(const [y,c] of [[.003,c0],[-.28,c1],[-.73,c1]])for(const q of [a,b]){fp.push(q[0],y,q[1]);fc.push(c.r,c.g,c.b);}fi.push(w,w+2,w+1,w+1,w+2,w+3,w+2,w+4,w+3,w+3,w+4,w+5);}
     g.userData.notchCaps=(g.userData.notchCaps||0)+1;}}
   if(fi.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(fp,3));geo.setAttribute('color',new T.Float32BufferAttribute(fc,3));geo.setIndex(fi);geo.computeVertexNormals();const n=geo.getAttribute('normal');for(let i=0;i<n.count;i++){const x=n.getX(i)*.35,y=Math.abs(n.getY(i))*.35+.65,z=n.getZ(i)*.35,l=Math.hypot(x,y,z);n.setXYZ(i,x/l,y/l,z/l);}const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.95}));mesh.name='潟湖未核岸段保留外緣';g.add(mesh);}}
  const concrete=mat('#c5c0ad'),quay=mat('#d5c9aa'),deck=mat('#797f79'),breakwaterMeshes=[],approachMeshes=[],archMeshes=[],hangerMeshes=[];
