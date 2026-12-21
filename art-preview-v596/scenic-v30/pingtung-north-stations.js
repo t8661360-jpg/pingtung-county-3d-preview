@@ -29,7 +29,11 @@ export function addPingtungNorthStations(scene,profile){
    for(const s2 of [-1,1]){const r=b(-1.3+s2*.19,.27,hz,.44,.035,span*.42,'roof');r.rotation.z=-s2*.42;}
    b(-1.3,.1,hz-span*.181,.2,.13,.01,'glass');
    if(level>.1){support('ground-column',-.86,level/2,.02*span,.18,level,.2,'trim');b(-.86,level+.03,.02*span,.24,.04,.26,'roof');}/* ground-level 六塊厝 needs no stair tower */
-   b(-.45,level+.07,0,.5,.05,span*.92,'floor');
+   // V5.96 hourly (:31, U48): at-grade stations (六塊厝) had the thin platform
+   // slab hovering just above the grass; low decks now get a solid platform
+   // body down to the ground with a stone kerb face.
+   if(level<.4){b(-.45,(level+.095)/2,0,.5,level+.095,span*.92,'floor');b(-.2,(level+.085)/2,0,.012,level+.085,span*.92,'stone');}
+   else b(-.45,level+.07,0,.5,.05,span*.92,'floor');
    b(-.22,level+.1,0,.05,.012,span*.92,'trim');
    for(const z of [-.36*span,0,.36*span]){support('ground-column',-.66,(level+.04)/2,z,.06,level+.05,.06,'dark');b(-.6,level+.22,z,.035,.26,.035,'dark');}
    const roof=b(-.47,level+.36,0,.62,.03,span*.8,name==='六塊厝'?'wood':'roof');roof.rotation.z=-.12;
