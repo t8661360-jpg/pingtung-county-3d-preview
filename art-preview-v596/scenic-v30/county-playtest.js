@@ -1,6 +1,6 @@
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
 import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=15';
-import {networkTipLinks} from './network-tips-v596.js?v=2';
+import {networkTipLinks,stationApproachLinks} from './network-tips-v596.js?v=3';
 import {addBoundaryBridges} from './boundary-bridges-v596.js?v=2';
 import {GAOPING_REGION_BANKS,GAOPING_ESTUARY} from './gaoping-river-trace.js';
 import {liucuo,shashe} from './liucuo-v596.js';
@@ -1541,6 +1541,8 @@ try{
   host.dataset.streetEndLinks=JSON.stringify(links);
   // V5.96 hourly: carriageways that close into a V and stop in the fields (南州交流道聯絡道 / 勝利路) are led on to the nearest drawn road ahead.
   {const tipClear=(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),tips=networkTipLinks([...localStreets,...referencePaths,...hengchunSurfaces],all.filter(w=>!expresswayPaths.includes(w)||w.route==='ramp'),{clear:tipClear});if(tips.length)mountSourceRoads(sc,tips,{heightAt,clear:tipClear,maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#817f70',meshName:'地方道路網端銜接（美術示意，非來源線形）'});host.dataset.networkTipLinks=JSON.stringify(tips.map(({points,...t})=>t));}
+  // V5.96 hourly (U1): a street stopping in the fields straight toward a nearby station (勝利路 → 南州站) is led on to the station forecourt.
+  {const tipClear=(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),toStations=stationApproachLinks(localStreets,stationModels.filter(s=>s.point),all,{clear:tipClear});if(toStations.length)mountSourceRoads(sc,toStations,{heightAt,clear:tipClear,maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#817f70',meshName:'地方道路往車站銜接（美術示意，非來源線形）'});host.dataset.stationApproachLinks=JSON.stringify(toStations.map(({points,...t})=>t));}
  }
 
 

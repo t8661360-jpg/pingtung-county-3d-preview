@@ -53,3 +53,37 @@ export function networkTipLinks(ways,targets,{maxDistance=2.6,join=.09,minAhead=
  }
  return links;
 }
+
+// V5.96 hourly (U1): a single street that stops in open fields pointing
+// straight at a nearby railway station (勝利路 west of the 南州交流道, heading
+// for 南州站 — the town between is not in the extract) is led on to the
+// station forecourt instead of ending in the grass. Only ends with no drawn
+// road ahead and a station almost straight ahead qualify; every link is listed.
+export function stationApproachLinks(ways,stations,targets,{maxDistance=5.5,minAhead=.96,stop=.55,near=.12,clear=()=>true}={}){
+ const links=[],base=w=>String(w.name??'').replace(/\s*OSM.*$/,''),done=[];
+ const dist=(w,p)=>{let m=Infinity;const l=w.points;for(let k=1;k<l.length;k++){const a=l[k-1],b=l[k],dx=b[0]-a[0],dz=b[1]-a[1],q=dx*dx+dz*dz,t=q>0?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/q)):0;m=Math.min(m,Math.hypot(a[0]+dx*t-p[0],a[1]+dz*t-p[1]));}return m;};
+ for(const w of ways){
+  const p=w.points;if(!p||p.length<2)continue;
+  for(const [e,q] of [[p[0],p[1]],[p.at(-1),p.at(-2)]]){
+   // The street's own other carriageway ending at the same point does not count as a joining road.
+   const other=o=>o!==w&&base(o)!==base(w);
+   if(done.some(d=>Math.hypot(d[0]-e[0],d[1]-e[1])<.15))continue;
+   if(targets.some(o=>other(o)&&dist(o,e)<near)||ways.some(o=>other(o)&&dist(o,e)<near))continue;
+   // Tangent from the last ~.3 of the street.
+   let k=p[0]===e?1:p.length-2,step=p[0]===e?1:-1,back=q;while(k>=0&&k<p.length&&Math.hypot(p[k][0]-e[0],p[k][1]-e[1])<.3){back=p[k];k+=step;}
+   const dx=e[0]-back[0],dz=e[1]-back[1],l=Math.hypot(dx,dz);if(!(l>0))continue;const u=[dx/l,dz/l];
+   for(const s of stations){
+    const v=[s.point[0]-e[0],s.point[1]-e[1]],d=Math.hypot(...v);if(d<=stop+.3||d>maxDistance)continue;
+    if((v[0]*u[0]+v[1]*u[1])/d<minAhead)continue;
+    // Nothing drawn crosses the way there: no other road ahead closer than the station.
+    const to=[s.point[0]-v[0]/d*stop,s.point[1]-v[1]/d*stop],L=d-stop,reach=Math.min(L*.4,1.2),ctrl=[e[0]+u[0]*reach,e[1]+u[1]*reach],n=Math.max(6,Math.ceil(L/.08)),points=[];
+    for(let i=0;i<=n;i++){const t=i/n,a=(1-t)*(1-t),b=2*(1-t)*t,c=t*t;points.push([a*e[0]+b*ctrl[0]+c*to[0],a*e[1]+b*ctrl[1]+c*to[1]]);}
+    if(!points.every(pt=>clear(pt[0],pt[1])))continue;
+    if(targets.some(o=>other(o)&&points.slice(2).some(pt=>dist(o,pt)<.08)))continue;
+    links.push({name:w.name+'｜往車站銜接（示意）',halfWidth:.016,drawHalfWidth:Math.min(.034,w.drawHalfWidth??w.halfWidth??.034),points,from:e.map(x=>+x.toFixed(3)),to:s.name+'站',length:+L.toFixed(3)});
+    done.push(e);break;
+   }
+  }
+ }
+ return links;
+}
