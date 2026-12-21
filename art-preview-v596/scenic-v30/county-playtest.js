@@ -1164,7 +1164,14 @@ try{
  const dropHooks=(pts,name)=>{const out=pts.slice();const len=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
   for(let i=0;i<out.length-2;i++)for(let j=Math.min(out.length-1,i+6);j>=i+2;j--){const c=len(out[i],out[j]);if(!(c<.6))continue;let l=0;for(let k=i;k<j;k++)l+=len(out[k],out[k+1]);if(l>1.35*c){hengchunHooks.push({name,at:out[i].map(v=>+v.toFixed(2)),dropped:j-i-1,path:+l.toFixed(2),chord:+c.toFixed(2)});out.splice(i+1,j-i-1);break;}}
   return out;};
- const hengchunSurfaces=hengchunReferences.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:smoothPolyline(dropHooks(v.points.map(p=>geo(...p)),v.name))}));
+ // V5.96 hourly :41 (U27): the 鵝鑾鼻至港口 supplement started beside the end
+ // of the drawn 台26 surface, so the two strips lay side by side and a khaki
+ // street-end link patched the gap. Art only: drop its first vertices within
+ // .3 of that end and start it from the 台26 end, leaving along the 台26
+ // tangent, so the two roads meet at one seam. Source vertices are unchanged.
+ const t26Tail=roads.find(w=>w.name==='台26線｜恆春半島')?.points;
+ const joinT26=(pts,name)=>{if(!t26Tail||t26Tail.length<2||!/鵝鑾鼻至港口/.test(name))return pts;const e=t26Tail.at(-1),pe=t26Tail.at(-2),l=Math.hypot(e[0]-pe[0],e[1]-pe[1])||1,u=[(e[0]-pe[0])/l,(e[1]-pe[1])/l];let i=0;while(i<pts.length-3&&Math.hypot(pts[i][0]-e[0],pts[i][1]-e[1])<.3)i++;return [e,[e[0]+u[0]*.12,e[1]+u[1]*.12],...pts.slice(i)];};
+ const hengchunSurfaces=hengchunReferences.map(v=>({...v,halfWidth:TRANSPORT_STYLE.secondaryHalf,points:smoothPolyline(joinT26(dropHooks(v.points.map(p=>geo(...p)),v.name),v.name))}));
  host.dataset.hengchunHooks=JSON.stringify(hengchunHooks);
  const nationalSelection=selectNationalSurfacePaths(NATIONAL3_EDGES,geo,TRANSPORT_STYLE.roadFull/2);
 
