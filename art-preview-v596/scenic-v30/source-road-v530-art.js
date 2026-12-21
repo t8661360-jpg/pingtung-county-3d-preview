@@ -31,8 +31,26 @@ function bridgedRuns(result){
 // ground instead of reading as pale blocks between turn joins.
 const VERGE_TOP=[.66,.68,.49],VERGE_FOOT=[.55,.68,.40];
 const FLARE=.045;
+// V5.96 hourly :11 (U73): on hillside source roads (霧台、三地門) the road top
+// sits well above the drawn slope, so a fixed .045 flare made the verge an
+// almost vertical pale wall. The flare now widens with the drop (about 34°,
+// capped), and the outside-turn wedges get the same verge (vergeJoin), so
+// hairpins no longer show a fence of separate panels with gaps between them.
+// Wide (tall) verges take the grass foot tint all the way up.
+const FLARE_MAX=.16;
+function flareFoot(a,dx,dz,ground){
+ const l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;let w=FLARE,y=a[1]-.072;
+ for(let k=0;k<2;k++){const x=a[0]+ux*w,z=a[2]+uz*w,g=ground(x,z);y=Math.min(Number.isFinite(g)?g:a[1]-.052,a[1]-.052)-.02;w=Math.min(FLARE_MAX,Math.max(FLARE,(a[1]-y)*1.5));}
+ const f=[a[0]+ux*w,y,a[2]+uz*w];f.foot=1;f.wide=w>.07;return f;
+}
+function vergeJoin(patch,face,ground){
+ const V=patch.vertices,p=face[0],out=[],ft=i=>flareFoot(V[i],V[i][0]-p[0],V[i][2]-p[1],ground),f1=ft(1),f4=ft(4),f2=ft(2);
+ out.push([V[1],f1,V[4]],[V[4],f1,f4],[V[4],f4,V[2]],[V[2],f4,f2]);
+ for(const f of out)f.verge=1;
+ return out;
+}
 function flareSkirts(patch,ground,seg,draw,aprons=[]){
- const V=patch.vertices,out=[],foot=(a,dx,dz)=>{const l=Math.hypot(dx,dz)||1,x=a[0]+dx/l*FLARE,z=a[2]+dz/l*FLARE,g=ground(x,z);const f=[x,Math.min(Number.isFinite(g)?g:a[1]-.052,a[1]-.052)-.02,z];f.foot=1;return f;};
+ const V=patch.vertices,out=[],foot=(a,dx,dz)=>flareFoot(a,dx,dz,ground);
  const side=(i,j)=>{const a=V[i*3+j],c=V[i*3+1];return foot(a,a[0]-c[0],a[2]-c[2]);};
  for(const j of [0,2])for(let i=0;i<2;i++){const a=V[i*3+j],b=V[(i+1)*3+j],c=side(i,j),d=side(i+1,j);out.push([a,c,b],[b,c,d]);}
  const near=p=>draw.some(o=>o!==seg&&[o.p,o.q].some(e=>Math.hypot(e[0]-p[0],e[1]-p[1])<.02));
@@ -47,7 +65,7 @@ function flareSkirts(patch,ground,seg,draw,aprons=[]){
 }
 export function mountSourceRoads(scene,paths,defaults){
  const vertices=[],indices=[],paint=[],paintIndices=[],edge=[],edgeIndices=[],edgeTint=[],stats=[];
- const addFaces=(dest,ix,faces)=>{for(const face of faces){const o=dest.length/3;dest.push(...face.flat());if(dest===edge)for(const q of face)edgeTint.push(face.verge?(q.foot?2:1):0);ix.push(o,o+1,o+2);}};
+ const addFaces=(dest,ix,faces)=>{for(const face of faces){const o=dest.length/3;dest.push(...face.flat());if(dest===edge)for(const q of face)edgeTint.push(face.verge?(q.foot||face.some(v=>v.wide)?2:1):0);ix.push(o,o+1,o+2);}};
  for(const {name,points,halfWidth=.11,status,bridge=false,apron} of paths){
   if(status==='horizontal-reference-only')continue;
   const opts=defaults.forWay?.(name)??defaults;
@@ -156,7 +174,8 @@ export function mountSourceRoads(scene,paths,defaults){
   }
   const join=sourceRoadJoins(draw,opts.clear,opts.clearPolygon);
   let fittedJoins=0,joinFaces=0,joinPaintFaces=0,unknownJoins=0,maxJoinMidpointAdjustment=0;
-  for(const face of join.joins){const patch=drapeRoadJoin(face,pavement);if(!patch){unknownJoins++;continue;}const o=vertices.length/3;vertices.push(...patch.vertices.flat());indices.push(...patch.triangles.flat().map(i=>i+o));if(opts.paintFilter)patch.markings=patch.markings.filter(opts.paintFilter);addFaces(paint,paintIndices,patch.markings);fittedJoins++;joinFaces+=patch.triangles.length;joinPaintFaces+=patch.markings.length;maxJoinMidpointAdjustment=Math.max(maxJoinMidpointAdjustment,patch.midpointError);}
+  const flared=!bridge&&!tie&&!opts.liftAt;
+  for(const face of join.joins){const patch=drapeRoadJoin(face,pavement);if(!patch){unknownJoins++;continue;}const o=vertices.length/3;vertices.push(...patch.vertices.flat());indices.push(...patch.triangles.flat().map(i=>i+o));if(flared)addFaces(edge,edgeIndices,vergeJoin(patch,face,pavement));if(opts.paintFilter)patch.markings=patch.markings.filter(opts.paintFilter);addFaces(paint,paintIndices,patch.markings);fittedJoins++;joinFaces+=patch.triangles.length;joinPaintFaces+=patch.markings.length;maxJoinMidpointAdjustment=Math.max(maxJoinMidpointAdjustment,patch.midpointError);}
   const reasons={},obstructionLengths={};let clearancePendingLength=0;
   for(const s of result.unresolved){reasons[s.reason]=(reasons[s.reason]??0)+1;if(s.reason!=='water-or-clearance'||!opts.classifyClearance)continue;const dx=s.q[0]-s.p[0],dz=s.q[1]-s.p[1],l=Math.hypot(dx,dz);if(!(l>0))continue;const samples=[0,.5,1].flatMap(t=>[-1,0,1].map(f=>[s.p[0]+dx*t-dz/l*halfWidth*f,s.p[1]+dz*t+dx/l*halfWidth*f,.025]));const classes=clearanceReason(samples,opts.classifyClearance),polygon=[samples[2].slice(0,2),samples[8].slice(0,2),samples[6].slice(0,2),samples[0].slice(0,2)];for(const hit of opts.classifyPolygon?.(polygon)??[]){const kind=hit.startsWith('reserved-site:')?'reserved-site':'existing-object';if(!classes.includes(kind))classes.push(kind);}classes.sort();const key=classes.length?classes.join('+'):'undetermined';obstructionLengths[key]=(obstructionLengths[key]??0)+l;clearancePendingLength+=l;}
   stats.push({name,halfWidth,bridgedGaps,bridgedLength,bridged,shown:result.shown,pending:result.pending,joins:fittedJoins,rejectedJoins:join.rejected+unknownJoins,turnSupport:{mode:'exterior-only-shared-cross-section',fittedJoins,joinFaces,joinPaintFaces,unknownJoins,maxJoinMidpointAdjustment},reasons,baseShown:result.baseShown,basePending:result.basePending,baseReasons:result.baseReasons,sourceLength:result.sourceLength,shownLength:result.shownLength,pendingLength:result.pendingLength,recoveredLength:result.recoveredLength,drape:{mode:'nine-sample-accepted-source-strip',spans:draped,topFaces,paintFaces,edgeFaces,maxMidpointAdjustment},obstructions:{clearancePendingLength,byCombinedClass:obstructionLengths},mode:'horizontal-source-surface-approximation'});
