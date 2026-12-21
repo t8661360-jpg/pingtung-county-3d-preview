@@ -20,6 +20,25 @@ function bridgedRuns(result){
  return runs.map(pieces=>({pieces,length:pieces.reduce((n,s)=>n+Math.hypot(s.q[0]-s.p[0],s.q[1]-s.p[1]),0),from:ends.has(pointKey(pieces[0].p)),to:starts.has(pointKey(pieces.at(-1).q))}))
   .filter(r=>(r.from&&r.to&&r.length<=GAP_MAX)||((r.from||r.to)&&r.length<=TAIL_MAX));
 }
+// V5.96 hourly (U19): the plain (non-bridge) street sides were vertical
+// walls from the .052-high surface straight down, so a .07-wide street read as
+// a dark box from low phone angles (潮州路 at the 台1 and 台88 ends). Lean the
+// sides out into a low verge and slope the free ends down to the ground.
+// Road top, paint, clearance and ledgers are unchanged.
+const FLARE=.045;
+function flareSkirts(patch,ground,seg,draw){
+ const V=patch.vertices,out=[],foot=(a,dx,dz)=>{const l=Math.hypot(dx,dz)||1,x=a[0]+dx/l*FLARE,z=a[2]+dz/l*FLARE,g=ground(x,z);return [x,Math.min(Number.isFinite(g)?g:a[1]-.052,a[1]-.02)-.004,z];};
+ const side=(i,j)=>{const a=V[i*3+j],c=V[i*3+1];return foot(a,a[0]-c[0],a[2]-c[2]);};
+ for(const j of [0,2])for(let i=0;i<2;i++){const a=V[i*3+j],b=V[(i+1)*3+j],c=side(i,j),d=side(i+1,j);out.push([a,c,b],[b,c,d]);}
+ const near=p=>draw.some(o=>o!==seg&&[o.p,o.q].some(e=>Math.hypot(e[0]-p[0],e[1]-p[1])<.02));
+ for(const [row,next,pt] of [[0,1,seg.p],[2,1,seg.q]]){
+  if(near(pt))continue;
+  const c=V[row*3+1],n=V[next*3+1],dx=c[0]-n[0],dz=c[2]-n[2],e=[0,1,2].map(j=>foot(V[row*3+j],dx,dz));
+  for(let j=0;j<2;j++){const a=V[row*3+j],b=V[row*3+j+1];out.push([a,e[j],b],[b,e[j],e[j+1]]);}
+  for(const j of [0,2])out.push([V[row*3+j],side(row,j),e[j]]);
+ }
+ return out;
+}
 export function mountSourceRoads(scene,paths,defaults){
  const vertices=[],indices=[],paint=[],paintIndices=[],edge=[],edgeIndices=[],stats=[];
  const addFaces=(dest,ix,faces)=>{for(const face of faces){const o=dest.length/3;dest.push(...face.flat());ix.push(o,o+1,o+2);}};
@@ -75,7 +94,8 @@ export function mountSourceRoads(scene,paths,defaults){
       edgeFaces+=2;
      }
     }
-   }else addFaces(edge,edgeIndices,patch.skirts);
+   }else if(tie||opts.liftAt)addFaces(edge,edgeIndices,patch.skirts);
+   else{patch.skirts=flareSkirts(patch,surface,s,draw);addFaces(edge,edgeIndices,patch.skirts);}
    draped++;topFaces+=patch.triangles.length;paintFaces+=patch.markings.length;edgeFaces+=(bridge||s.bridge)?patch.triangles.length+8:patch.skirts.length;maxMidpointAdjustment=Math.max(maxMidpointAdjustment,patch.maxMidpointAdjustment);
   }
   let bridgedGaps=0,bridgedLength=0;const bridged=[];
