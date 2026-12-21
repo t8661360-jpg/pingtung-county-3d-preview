@@ -1315,7 +1315,11 @@ try{
   widthAt:liucuoPlan?.widthAt??frontages.widthAt,liftAt:frontages.liftAt,clear:(x,z,r)=>sourceClear(x,z,r,pt27Sites,pt27Checks),
   classifyClearance:(x,z,r)=>sourceClearanceClasses(x,z,r,pt27Sites),
   clearPolygon:p=>!pt27Checks.polygonReasons(p).length,classifyPolygon:pt27Checks.polygonReasons,onSurface:frontages.inspect};
- const sourceRoadStats=mountSourceRoads(sc,[...referencePaths,...hengchunSurfaces],{...roadDefaults,color:'#6d6f6b',edgeColor:'#d6cdb0',forWay:name=>name==='台27線'?pt27Options:roadDefaults});
+ // V5.96 hourly :51 (U27): the 恆春 台26 supplements continue the drawn
+ // 台26 ribbon (道路連續表面), but were drawn in the lighter source-road grey,
+ // so the 鵝鑾鼻 seam read as two different roads butted together. Art only:
+ // mount them as their own surface in the ribbon's asphalt / shoulder colours.
+ const sourceRoadStats=[...mountSourceRoads(sc,referencePaths,{...roadDefaults,color:'#6d6f6b',edgeColor:'#d6cdb0',forWay:name=>name==='台27線'?pt27Options:roadDefaults}),...mountSourceRoads(sc,hengchunSurfaces,{...roadDefaults,color:'#434d52',edgeColor:'#b4aa96'})];
  host.dataset.pt27Frontages=JSON.stringify(frontages.receipt());
  host.dataset.extraProvincial=JSON.stringify(EXTRA_PROVINCIAL.map(({name,route,lengthM,maxSampleDeviationM,points,status})=>({name,route,lengthM,maxSampleDeviationM,points:points.length,status})));
  host.dataset.sourceRoadSurfaces=JSON.stringify(sourceRoadStats.filter(v=>!hengchunReferences.some(h=>h.name===v.name)));
