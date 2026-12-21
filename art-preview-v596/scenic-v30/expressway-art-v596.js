@@ -4,6 +4,28 @@ import * as T from 'three';
 import {elevatedPlan,junctions} from './expressway-model-v596.js?v=v596-wide';
 import {pointSegmentDistance} from './footprint-support-v566.js';
 
+function rampBeside(line,width,heightAt,nearestRoad,exitSet){
+ const n=line.length;if(n<3)return null;
+ const off=line.map(()=>null);let moved=0;
+ for(let i=1;i<n-1;i++){
+  const q=line[i];if(q.terminal||exitSet.has(q))continue;
+  const g=heightAt(q.p[0],q.p[1]);if(!Number.isFinite(g)||q.y-g>.15)continue;
+  const hit=nearestRoad(q.p);if(!hit||!(hit.hw>0))continue;
+  const need=hit.hw+width+.004;if(hit.distance>=need||hit.distance<.008)continue;
+  const ux=(q.p[0]-hit.point[0])/hit.distance,uz=(q.p[1]-hit.point[1])/hit.distance;
+  const a=line[i-1].p,b=line[i+1].p,tx=b[0]-a[0],tz=b[1]-a[1],tl=Math.hypot(tx,tz)||1;
+  if(Math.abs(ux*tx/tl+uz*tz/tl)>.45)continue;/* only beside a parallel street */
+  off[i]=[ux*(need-hit.distance),uz*(need-hit.distance)];moved++;
+ }
+ // Keep only runs of 3+ neighbouring vertices, then ease the offsets so the
+ // lane drifts aside smoothly instead of jogging vertex by vertex.
+ for(let i=1;i<n-1;){if(!off[i]){i++;continue;}let j=i;while(j<n-1&&off[j])j++;if(j-i<3)for(let k=i;k<j;k++){off[k]=null;moved--;}i=j;}
+ if(moved<=0)return null;
+ let o=off.map(v=>v??[0,0]);
+ for(let pass=0;pass<3;pass++)o=o.map((v,i)=>i===0||i===n-1?[0,0]:[(o[i-1][0]+2*v[0]+o[i+1][0])/4,(o[i-1][1]+2*v[1]+o[i+1][1])/4]);
+ for(let i=1;i<n-1;i++)off[i]=Math.hypot(...o[i])>1e-4?o[i]:null;
+ return {moved,nodes:line.map((q,i)=>off[i]?{...q,p:[q.p[0]+off[i][0],q.p[1]+off[i][1]]}:q)};
+}
 export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map(),plan=elevatedPlan(paths,heightAt),nearestRoad=null){
  const {roads,crossings,nodes,exits}=plan;
  const positions=[],colors=[],indices=[],piers=[],bins=new Map();
@@ -24,10 +46,18 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
  };
  const seams=deckSeams(roads);
  const seats=[],links=[],exitSet=new Set(exits);
- let rejected=0,spans=0;
+ let rejected=0,spans=0,rampOffsets=0;
  for(const {w,line} of roads){
   const ramp=w.route==='ramp',logicWidth=w.halfWidth,width=w.drawHalfWidth??w.halfWidth;
-  const sections=line.map((n,i)=>{
+  // V5.96 hourly :11 (U58): an at-grade ramp drawn on top of a parallel
+  // street half-covered it (two overlapping strips, e.g. 萬丹交流道 on
+  // 台27/中興路). Art only: slide those interior vertices sideways until the
+  // ramp edge just meets the street edge, so it reads as a slip lane beside
+  // the road; ends, seams and source points stay put.
+  const art=ramp&&nearestRoad?rampBeside(line,width,heightAt,nearestRoad,exitSet):null;
+  if(art)rampOffsets+=art.moved;
+  const sections=line.map((n0,i)=>{
+   const n=art?.nodes[i]??n0;
    const shared=seams.vectors.get(line)?.get(i);
    if(shared)return section(n,shared[0],shared[1],width);
    const a=norm(line[Math.max(0,i-1)],line[Math.max(i,1)]);
@@ -129,7 +159,7 @@ export function mountExpressways(scene,paths,heightAt,clearPier,contacts=new Map
   transform.updateMatrix();pillars.setMatrixAt(i,transform.matrix);
  });
  pillars.name='高架道路示意橋墩';scene.add(pillars);
- return {mode:'osm-horizontal-illustrative-grade',main:paths.filter(w=>w.route!=='ramp').length,
+ return {rampStreetOffsets:rampOffsets,mode:'osm-horizontal-illustrative-grade',main:paths.filter(w=>w.route!=='ramp').length,
   ramps:paths.filter(w=>w.route==='ramp').length,taggedBridges:paths.filter(w=>w.bridge).length,
   bayTerminals:plan.terminals.map(n=>({id:n.terminal,lift:n.y-n.ground})),
   deckSeams:seams.joins,closedApproaches:seats.filter(s=>s.provincial?.run>0).length,

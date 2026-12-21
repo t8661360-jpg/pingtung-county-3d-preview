@@ -23,7 +23,7 @@ import {deckClearance,bayContactPaths} from './underpass-v596.js';
 import {streetContacts} from './ramp-contact-v596.js';
 import {deckTie,bridgeBands,bayContactHeight} from './bay-deck-ties-v596.js';
 import {expressways,junctionStreets,elevatedPlan} from './expressway-model-v596.js?v=v596-wide';
-import {mountExpressways,addJunctionMenu} from './expressway-art-v596.js?v=v596-wide';
+import {mountExpressways,addJunctionMenu} from './expressway-art-v596.js?v=v596-wide-20261221-1326';
 import {bayApproachGuard,visitorLL,visitorPlan} from './bay-approach-v596.js';
 import {addVisitorCenter} from './bay-visitor-art-v596.js';
 import {bayRoadPaths,mountComparison} from './county-comparison-v596.js';
@@ -1639,8 +1639,8 @@ try{
   if(paths.length){const stats=mountSourceRoads(sc,paths,{heightAt,clear:(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#777a76',meshName:'交流道連絡道（示意路面，非來源線形）'});links.forEach((l,i)=>Object.assign(l,{shown:+stats[i].shownLength.toFixed(2),pending:+stats[i].pendingLength.toFixed(2)}));}
   host.dataset.islandRoadLinks=JSON.stringify(links);
  }
- const drawnRoadLines=[...localStreets,...bayRoads,...referencePaths,...hengchunSurfaces,...roads].map(w=>w.points);
- const nearestDrawnRoad=p=>{let best=null;for(const line of drawnRoadLines)for(let k=1;k<line.length;k++){const a=line[k-1],b=line[k],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l)):0,q=[a[0]+dx*t,a[1]+dz*t],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!best||d<best.distance)best={point:q,distance:d};}return best;};
+ const drawnRoadLines=[...localStreets,...bayRoads,...referencePaths,...hengchunSurfaces,...roads].map(w=>Object.assign(w.points.slice(),{hw:/台88|台24/.test(w.name||'')?0:w.drawHalfWidth??w.halfWidth??.072})/* hw 0: elevated or undrawn line, never pushes a ramp aside */);
+ const nearestDrawnRoad=p=>{let best=null;for(const line of drawnRoadLines)for(let k=1;k<line.length;k++){const a=line[k-1],b=line[k],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l)):0,q=[a[0]+dx*t,a[1]+dz*t],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!best||d<best.distance)best={point:q,distance:d,hw:line.hw};}return best;};
  host.dataset.expressways=JSON.stringify(mountExpressways(sc,expresswayPaths,heightAt,(x,z,r)=>
   allDecks.every(d=>d.rows.every(row=>Math.hypot(row[1][0]-x,row[1][2]-z)>r+.024))&&
   streetClear([x,z],r)&&sourceClear(x,z,r)&&provincialClear([x,z],r)&&bayClear([x,z],r)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors),streetContacts([...localStreets,...bayContacts],[...streetPlans,...roadPlans.filter(p=>bayContacts.some(b=>b.name===p.name))]),deckPlan,nearestDrawnRoad));
