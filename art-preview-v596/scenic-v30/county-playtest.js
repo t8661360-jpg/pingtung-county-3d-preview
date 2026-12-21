@@ -1,5 +1,5 @@
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
-import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=21-u50';
+import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=22-u55';
 import {networkTipLinks,stationApproachLinks} from './network-tips-v596.js?v=3';
 import {addBoundaryBridges} from './boundary-bridges-v596.js?v=5';
 import {GAOPING_REGION_BANKS,GAOPING_ESTUARY} from './gaoping-river-trace.js';
@@ -72,7 +72,7 @@ import {EXTRA_PROVINCIAL} from './extra-provincial-source.js?v=v533';
 import {TAI24_SOURCE} from './tai24-source-reference.js?v=v528';
 import {NORTHERN_ROAD_EXTENSIONS} from './official-road-patches.js?v=v523-north-approaches';
 import {northernApproachProfile} from './northern-road-bridge-approaches.js?v=v596-u54-ramp';
-import {mountCountyBeaches} from './beach-shore-art.js?v=v563';
+import {mountCountyBeaches} from './beach-shore-art.js?v=v596-isle';
 import {HUAQIAO_MARKET} from './donggang-market-reference.js?v=v522-waterfront';
 import {makeLinbianRiver,makeLaisheRiver} from './linbian-river-model.js?v=20261205-linbian-gravel-ravine';
 import {mountLinbianRiver,makeLinbianMouthClip,clipLinbianOutlet} from './linbian-river-art.js?v=v53';

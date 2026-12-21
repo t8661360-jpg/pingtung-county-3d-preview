@@ -276,7 +276,12 @@ export function mountBeaches(scene,rings,{heightAt,landAt,avoid=()=>false,riverW
   // Drop such short runs; a real beach stretch is longer than this.
   {const MIN=6;let s0=flag.findIndex(f=>!f);if(s0>=0)for(let k=1;k<=N;k++){const i=(s0+k)%N;if(flag[i]&&!flag[(i-1+N)%N]){let e=0;while(e<N&&flag[(i+e)%N])e++;if(e<MIN){for(let q=0;q<e;q++)flag[(i+q)%N]=false;stats.shortRunsDropped=(stats.shortRunsDropped||0)+1;}}}}
   stats.vertices+=N;
-  const rows=[[-.15,.008],[0,.006],[.32,-.3]],shade=[dry,wet,under];
+  // V5.96 :41 (U55): 小琉球's plain is the town outline with sharp corners, while
+  // this ring is rounded; at convex corners the green plain poked out between the
+  // wet edge and the under-water slope. On the island keep the wet sand flat a
+  // little further (.16) before it dips, so it covers those corner slivers.
+  let cx=0,cz=0;for(const p of pts){cx+=p[0];cz+=p[1];}const isle=landAt(cx/N,cz/N)==='isle';
+  const rows=isle?[[-.15,.008],[0,.006],[.16,.004],[.32,-.3]]:[[-.15,.008],[0,.006],[.32,-.3]],shade=isle?[dry,wet,wet,under]:[dry,wet,under];
   // V5.96 hourly: taper each beach run over its last few vertices instead of a square cut.
   // V5.96 :41 (U22): the taper runs over 8 vertices (~1.4) with an eased width, so a beach
   // that stops (枋寮漁港, river mouths) thins out into a point instead of a blunt sand wedge.
@@ -285,7 +290,7 @@ export function mountBeaches(scene,rings,{heightAt,landAt,avoid=()=>false,riverW
   const at=(i,r)=>{const p=pts[i],[nx,nz]=nrm[i],[o0,y]=rows[r],o=r===1?o0:o0*ease(run[i]),x=p[0]+nx*o,z=p[1]+nz*o;return [x,r===0?Math.max(0,heightAt(x,z))+y:y,z];};
   for(let i=0;i<N;i++){
    const j=(i+1)%N;if(!flag[i]||!flag[j])continue;stats.beach++;
-   for(let r=0;r<2;r++){
+   for(let r=0;r<rows.length-1;r++){
     const A=at(i,r),B=at(j,r),C=at(i,r+1),D=at(j,r+1),ca=shade[r],cb=shade[r+1];
     for(const [v,c] of [[A,ca],[C,cb],[B,ca],[B,ca],[C,cb],[D,cb]]){pos.push(...v);col.push(c.r,c.g,c.b);}
    }

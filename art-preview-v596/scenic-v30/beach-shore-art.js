@@ -6,6 +6,10 @@ export function mountCountyBeaches(scene,beaches,landAt,clear,heightAt=()=>0){
  const ink=BEACH_BANDS.map(b=>new T.Color(b[2]));
  for(const {name,town,points} of beaches){
   const side=town==='T22'?'isle':'main';let count=0;
+  // Liuqiu's coast ring sits ~0.4 outside its land mask, so a named patch fitted
+  // to the mask fans out across the island's continuous sand ring (visual-continuity
+  // mountBeaches) as a pale spur into the sea. The ring already draws these beaches.
+  if(side==='isle'){counts[name]=0;continue;}
   for(const run of fitBeachShore(points,landAt,side,clear)){
    let last=null,previous=null;
    for(const raw of beachRows(run,landAt,side,clear)){
