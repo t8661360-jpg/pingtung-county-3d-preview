@@ -298,7 +298,11 @@ export function mountBeaches(scene,rings,{heightAt,landAt,avoid=()=>false,riverW
   // V5.96 :41 (U66): on the mainland the township plains also poke a little past the
   // rounded ring (枋山 south coast showed green triangles in the sand); keep the wet
   // sand flat to .12 there before it dips.
-  const rows=isle?[[-.15,.008],[0,.006],[.16,.004],[.32,-.3]]:[[-.15,.008],[0,.006],[.12,.004],[.32,-.3]],shade=[dry,wet,wet,under];
+  // V5.96 :51 (U56): where the coast is a raised edge over open sea (sea surface ~-.73,
+  // e.g. 南灣 west after the notch fill) the strip's outer lip at -.3 hung in the air like a
+  // paper flap. Add a short steep skirt down to just below the sea; where the seabed is
+  // higher the skirt stays hidden under the terrain.
+  const rows=isle?[[-.15,.008],[0,.006],[.16,.004],[.32,-.3],[.38,-.8]]:[[-.15,.008],[0,.006],[.12,.004],[.32,-.3],[.38,-.8]],shade=[dry,wet,wet,under,under];
   // V5.96 hourly: taper each beach run over its last few vertices instead of a square cut.
   // V5.96 :41 (U22): the taper runs over 8 vertices (~1.4) with an eased width, so a beach
   // that stops (枋寮漁港, river mouths) thins out into a point instead of a blunt sand wedge.
