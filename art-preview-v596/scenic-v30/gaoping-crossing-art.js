@@ -98,8 +98,17 @@ export function addGaopingCrossing(scene,g){
   const kept=rounded(ring).map(p=>{let t=1;while(t>.05&&!wet(c[0]+(p[0]-c[0])*t,c[1]+(p[1]-c[1])*t))t-=.05;return [c[0]+(p[0]-c[0])*t,c[1]+(p[1]-c[1])*t];});
   island(kept,'#aaac88',.028);barsDrawn++;
  }
- for(const ring of g.wetlands)island(rounded(ring),'#779a69',.035);
- return {barsDrawn,barsSkipped,oldSpans:segments.length,waterVerts:g.river.length,riverSections:g.meshSections.length};
+ // V5.96 U68: the two traced wetland outlines no longer touch the drawn river
+ // (one sits on the grey margin beyond the county, one on the east-bank
+ // grass) and read as grey-green stains. Draw a wetland only where at least a
+ // quarter of its rounded outline lies in the river water.
+ let wetlandsDrawn=0,wetlandsSkipped=0;
+ for(const ring of g.wetlands){
+  const r=rounded(ring);
+  if(r.filter(p=>wet(...p)).length*4<r.length){wetlandsSkipped++;continue;}
+  island(r,'#779a69',.035);wetlandsDrawn++;
+ }
+ return {barsDrawn,barsSkipped,wetlandsDrawn,wetlandsSkipped,oldSpans:segments.length,waterVerts:g.river.length,riverSections:g.meshSections.length};
 }
 
 
