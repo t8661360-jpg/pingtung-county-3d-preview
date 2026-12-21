@@ -19,7 +19,7 @@ export function nanwanShoreRows(ring,project,landAt,clear,groundAt=()=>0){
  const at=s=>{s=(s%total+total)%total;let i=1;while(i<prefix.length-1&&prefix[i]<s)i++;return mix(points[i-1],points[i],clamp((s-prefix[i-1])/(prefix[i]-prefix[i-1]||1),0,1));};
  const rows=[],n=Math.ceil(span/.035);
  for(let i=0;i<=n;i++){
-  const u=i/n,s=center+(u-.5)*span,p=at(s),a=at(s-.018),b=at(s+.018),dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+  const u=i/n,s=center+(u-.5)*span,p=at(s),a=at(s-.07),b=at(s+.07),dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
   if(len<1e-10){rows.push(null);continue;}
   let normal=[-dz/len,dx/len];
   const offset=d=>[p[0]+normal[0]*d,p[1]+normal[1]*d];
@@ -33,6 +33,15 @@ export function nanwanShoreRows(ring,project,landAt,clear,groundAt=()=>0){
    if(candidate.every(v=>clear(v.point)&&(v.d<-.02?landAt(...v.point)==='main':v.d>.02?!landAt(...v.point):true))){row=candidate;break;}
   }
   rows.push(row);
+ }
+ // V5.96 manual: at the sharp corner the outer (wet) offsets of neighbouring
+ // rows crossed and folded the beach over itself (a dark notch and loose pale
+ // slivers in the 南灣 close view). Hold a band on the previous row's point
+ // when it would run backwards relative to the shoreline row.
+ for(let i=1;i<rows.length;i++){
+  const a=rows[i-1],b=rows[i];if(!a||!b)continue;
+  const t=[b[3].point[0]-a[3].point[0],b[3].point[1]-a[3].point[1]],tt=t[0]*t[0]+t[1]*t[1];if(!(tt>0))continue;
+  for(let k=0;k<b.length;k++){const d=[b[k].point[0]-a[k].point[0],b[k].point[1]-a[k].point[1]];if(d[0]*t[0]+d[1]*t[1]<.2*tt)b[k]={...b[k],point:[...a[k].point]};}
  }
  return {rows,closest,span,source:NANWAN_REVIEW.status};
 }

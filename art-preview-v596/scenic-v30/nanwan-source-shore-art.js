@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {nanwanShoreRows,validBeachPatch} from './nanwan-source-shore.js?v=v531';
+import {nanwanShoreRows,validBeachPatch} from './nanwan-source-shore.js?v=v596-fold';
 export function mountNanwanShore(scene,ring,geo,landAt,clear,heightAt){
  const model=nanwanShoreRows(ring,geo,landAt,clear,heightAt),positions=[],rgba=[],faces=[];
  let last=null,previous=null,count=0;

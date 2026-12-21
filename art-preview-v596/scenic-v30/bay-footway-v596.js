@@ -105,7 +105,11 @@ export function wetlandWalk(geo,ground,bike,decks,isWater=()=>false){
   if(!Number.isFinite(gap)||gap<.006)return null;
   gaps.push({id,gap});
  }
- const links=[...trails,...southeast].map(([id,coords])=>({id,points:ribbon(coords,false)}));
+ // V5.96 manual: the three tiny inner loops of the southeast spiral garden
+ // (1028561766–68, each under 0.05 across) drew as a knot of ribbons at map
+ // scale; keep the outer loop and the paths that lead to it.
+ const knot=new Set([1028561766,1028561767,1028561768]);
+ const links=[...trails,...southeast].filter(([id])=>!knot.has(id)).map(([id,coords])=>({id,points:ribbon(coords,false)}));
  if(links.some(link=>!link.points))return null;
  const basins=seasonal.map(([id,coords])=>({id,ring:coords.map(p=>geo(...p))}));
  // 1028558094 starts inside intermittent water. Retain only the dry

@@ -42,7 +42,7 @@ export function mountWaterfront(scene,m,bay,geo){
  segmentedWall(g,m.coastWalls,-.73,stone,'雙港海岸外緣');
  segmentedWall(g,m.riverWalls,-.30,stone,'東港溪外緣');
  const banks=planWaterBanks(m.lagoonWalls,(x,z)=>inShape(m.lagoon,x,z)&&!inShape(m.sea,x,z),p=>!bay.withinDeck(...p),.46);
- const bp=[],bc=[],bi=[],c0=new T.Color('#b9c48c'),c1=new T.Color('#d8cba3'),c2=new T.Color('#8eb8a9');
+ const bp=[],bc=[],bi=[],c0=new T.Color('#97b96c'),c1=new T.Color('#8ea468'),c2=new T.Color('#6e9886');// V5.96 manual: grassy lip and slope, darker wet foot (the pale sand slope read as large pale wedges at the inlets)
  for(const {a,b,u,v} of banks.banks){
   const o=bp.length/3;
   for(const [p,y,c] of [[a,.005,c0],[b,.005,c0],[a.map((x,i)=>(x+u[i])*.5),-.28,c1],[b.map((x,i)=>(x+v[i])*.5),-.28,c1],[u,-.721,c2],[v,-.721,c2]]){bp.push(p[0],y,p[1]);bc.push(c.r,c.g,c.b);}
@@ -57,7 +57,12 @@ export function mountWaterfront(scene,m,bay,geo){
     for(const [q,y,c] of [[p,.005,c0],[m,-.28,c1],[f,-.721,c2],[p,-.721,c2]]){bp.push(q[0],y,q[1]);bc.push(c.r,c.g,c.b);}
     bi.push(o,o+1,o+3,o+1,o+2,o+3);}}}
  if(bi.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(bp,3));geo.setAttribute('color',new T.Float32BufferAttribute(bc,3));geo.setIndex(bi);geo.computeVertexNormals();{const n=geo.getAttribute('normal');for(let i=0;i<n.count;i++){const x=n.getX(i)*.35,y=Math.abs(n.getY(i))*.35+.65,z=n.getZ(i)*.35,l=Math.hypot(x,y,z);n.setXYZ(i,x/l,y/l,z/l);}}/* U26: lit like a sloping beach, not a shaded wall */const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.95}));mesh.name='大鵬灣來源岸線淺坡（高程示意）';mesh.receiveShadow=true;g.add(mesh);}
- segmentedWall(g,banks.fallback,-.73,stone,'潟湖未核岸段保留外緣');
+ // V5.96 manual: the vertical fallback edges (no room for a slope) read as a
+ // long dark wall across the water from the bay bridge; shade them with the
+ // bank's grass-to-water gradient and the same upward-lit normals.
+ {const fp=[],fc=[],fi=[];
+  for(const [a,b] of banks.fallback){const o=fp.length/3;for(const [y,c] of [[.003,c0],[-.28,c1],[-.73,c2]])for(const q of [a,b]){fp.push(q[0],y,q[1]);fc.push(c.r,c.g,c.b);}fi.push(o,o+2,o+1,o+1,o+2,o+3,o+2,o+4,o+3,o+3,o+4,o+5);}
+  if(fi.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(fp,3));geo.setAttribute('color',new T.Float32BufferAttribute(fc,3));geo.setIndex(fi);geo.computeVertexNormals();const n=geo.getAttribute('normal');for(let i=0;i<n.count;i++){const x=n.getX(i)*.35,y=Math.abs(n.getY(i))*.35+.65,z=n.getZ(i)*.35,l=Math.hypot(x,y,z);n.setXYZ(i,x/l,y/l,z/l);}const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.95}));mesh.name='潟湖未核岸段保留外緣';g.add(mesh);}}
  const concrete=mat('#c5c0ad'),quay=mat('#d5c9aa'),deck=mat('#797f79'),breakwaterMeshes=[],approachMeshes=[],archMeshes=[],hangerMeshes=[];
  const enroll=(list,m)=>{if(m)list.push(m);};
  for(const line of m.breakwaters)for(let i=1;i<line.length;i++)enroll(breakwaterMeshes,beam(g,line[i-1],line[i],-.27,.055,.46,concrete));

@@ -46,7 +46,13 @@ export function landscapeMaterials({decorativeFields=true,sourceCover=null}={}){
    vec3 crop=mix(vec3(.66,.90,.58),vec3(1.16,1.10,.70),tint);
    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*crop,cover*.87);
    diffuseColor.rgb*=1.-cover*detail*(.10*edge+.055*rows);
-   diffuseColor.rgb*=.95+.10*artNoise(p*1.8);`,noiseGLSL);
+   diffuseColor.rgb*=.95+.10*artNoise(p*1.8);
+   // V5.96 manual: close views (phone close-ups) showed a flat single green.
+   // Add fine grass mottling that fades out before it can alias further away.
+   float nearGrass=1.-smoothstep(.02,.09,length(fwidth(p)));
+   float tuft=artNoise(p*9.3)*.6+artNoise(p*23.7+3.1)*.4;
+   diffuseColor.rgb*=1.+nearGrass*((tuft-.5)*.16);
+   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.05,1.03,.86),nearGrass*smoothstep(.62,.8,artNoise(p*3.1+7.7))*.5);`,noiseGLSL);
  const relief=finish(new T.MeshStandardMaterial({vertexColors:true,roughness:.94,polygonOffset:true,polygonOffsetFactor:-1}),'slopes',`
    vec2 p=countyWorld.xz;
    vec3 reliefIn=diffuseColor.rgb;

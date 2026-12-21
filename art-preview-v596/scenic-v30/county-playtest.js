@@ -1,5 +1,5 @@
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
-import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=16';
+import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=17';
 import {networkTipLinks,stationApproachLinks} from './network-tips-v596.js?v=3';
 import {addBoundaryBridges} from './boundary-bridges-v596.js?v=4';
 import {GAOPING_REGION_BANKS,GAOPING_ESTUARY} from './gaoping-river-trace.js';
@@ -57,14 +57,14 @@ import {hengchunRoadReferences,HENGCHUN_ROAD_RECEIPT} from './hengchun-road-refe
 import {OFFSHORE_ADMIN,OFFSHORE_FOCUS,DAPENG_BRIDGE_REFERENCE} from './offshore-admin-reference.js?v=v529';
 import {loadHengchunDsm} from './hengchun-dsm-source.js?v=v536';
 import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
-import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
-import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
+import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v596-fold';
+import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v596-fold';
 import {makeRouteClearance} from './route-clearance-index.js?v=v531';
 import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v596-lakes-20261221-0815';
 import {planInlandLakes,mountInlandLakes} from './inland-lakes-v596.js?v=20261221-0815';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
-import {mountSourceRoads as mountSourceRoadsBase} from './source-road-v530-art.js?v=v596-flare2';
+import {mountSourceRoads as mountSourceRoadsBase} from './source-road-v530-art.js?v=v596-grey3';
 import {sourceBuildingRoadClearance,roadGapLedger as geographicRoadGapLedger} from './road-clearance-ledger-v594.js?v=v594';
 import {roadGapLedger} from './continuity-v563.js?v=v563';
 import {selectNationalSurfacePaths,summarizeNationalGround} from './national3-ground-v553.js?v=v556';
@@ -95,7 +95,7 @@ import {QINGZHOU_MAIN,qingzhouShore} from './qingzhou-main-beach-layout.js';
 import {mountQingzhouMainBeach} from './qingzhou-main-beach.js';
 import {southFoothillSurface} from './south-foothill-surface.js?v=20261205-fangshan-shared-ridge';
 import {LEGACY_PLATFORM_NAMES,stationPlatformLayout} from './county-station-clearance.js';
-import {addClearStation,addStationTag} from './county-station-clearance-art.js?v=v596-st4';
+import {addClearStation,addStationTag} from './county-station-clearance-art.js?v=v596-st7';
 import {fitCountyPlatform} from './county-platform-foundation.js';
 import {stationPad,planStationPad} from './station-support-v565.js?v=v566';
 import {inRing,segmentRingDistance,exactCellCover,footprintConflict,routeFootprintIndex,ringDistance,pointRingDistance} from './footprint-support-v566.js?v=v566';
@@ -109,7 +109,7 @@ import {densifyRoute,projectedBridgeElevation} from './route-rounded-corners.js'
 import {buildLinbianRailProfile} from './linbian-rail-profile.js?v=v596-low';
 import {plantRailSection,mountRailPierSupports,addLinbianStation,addLinbianRoadBridge} from './linbian-rail-art.js?v=v596-st7';
 import {buildCivicStreetscape} from './county-civic-streetscape.js?v=20261204-civic-streetscape';
-import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v596-relief3';
+import {landscapeMaterials,addGroundedRoadFinish,addCivicGreens} from './county-landscape-finish.js?v=v596-grass4';
 import {mountMapGestures} from './map-gestures.js?v=v540-qa-gesture';
 import {advanceTapWalk,tapWalkRoute,tapGroundPoint} from './tap-walk-model.js';
 import {createMotionContactAudit} from './motion-contact-audit-v590.js?v=v593-chair';
@@ -153,7 +153,7 @@ import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-m
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v596-flat';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v530';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v530';
-import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v596-u26-banks';
+import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v596-banks2';
 import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
 import {mountHarborBuildings,civicWindows} from './harbor-source-v564-art.js?v=v594';
 import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v596-dike';
@@ -787,18 +787,21 @@ try{
     }
     // Visual height only: source outlines at map scale are a few pixels wide, so
     // the drawn body is taller than the checked pad (pad evidence is unchanged).
-    const body=kind==='building'?.16:.035;
-    layer(bottom,body,kind==='building'?'#ddcfa9':'#b4a083');
-    if(kind==='building')civicWindows(sc,ring,bottom,body,1);
-    layer(bottom+body,kind==='building'?.022:.004,kind==='building'?'#598486':'#ebd8a6');
+    // V5.96 manual (mobile close-up check): the standard station kit drawn by
+    // addStationTag already has the platform, shelter and house; drawing these
+    // map-scale outlines as well doubled every platform and house (loose thin
+    // strips beside the kit). They stay as checked pads only.
+    void layer;
    }
    if(receipts.some(r=>r.placed)){
     let best=null;for(let k=1;k<railwayPoints.length;k++){const A=railwayPoints[k-1],B=railwayPoints[k],dx=B[0]-A[0],dz=B[1]-A[1],L=dx*dx+dz*dz;if(!(L>0))continue;const t=Math.max(0,Math.min(1,((d.position[0]-A[0])*dx+(d.position[1]-A[1])*dz)/L)),q=[A[0]+dx*t,A[1]+dz*t],dist=Math.hypot(q[0]-d.position[0],q[1]-d.position[1]);if(!best||dist<best.dist)best={dist,q,heading:Math.atan2(dx,dz),cross:(d.position[0]-q[0])*dz-(d.position[1]-q[1])*dx};}
     // Kit centred on the track with the house on the side of the source outline.
-    addStationTag(sc,d.name,best?best.q:d.position,Math.max(0,stationGround(...(best?best.q:d.position))),best?.heading,best&&best.cross<0?1:-1);
+    const tag=addStationTag(sc,d.name,best?best.q:d.position,Math.max(0,stationGround(...(best?best.q:d.position))),best?.heading,best&&best.cross<0?1:-1);
+    // V5.96 manual: frame the close view on the drawn kit, not the hidden outline centroid.
+    if(tag?.userData.focus)d.focus=tag.userData.focus;
    }
    if(d.name==='枋山')host.dataset.fangshanModels=JSON.stringify(receipts);
-   else stationModels.push({name:d.name,parts:receipts,point:d.position,span:2*d.radius,normal:d.normal});
+   else stationModels.push({name:d.name,parts:receipts,point:d.focus??d.position,sourcePoint:d.position,span:2*d.radius,normal:d.normal});
    continue;
   }
   if(d.name==='枋寮'&&fangliao?.onPlatform){recordFrontage();continue;}
@@ -1447,7 +1450,7 @@ try{
  }
  if(allDecks.length){
   const {asphalt,concrete}=bridgeFaces(allDecks);
-  for(const [coords,color] of [[asphalt,'#817f70'],[concrete,'#d9d6bd']]){
+  for(const [coords,color] of [[asphalt,'#777a76'],[concrete,'#d9d6bd']]){
    const g=new T.BufferGeometry();
    g.setAttribute('position',new T.Float32BufferAttribute(coords,3));g.computeVertexNormals();
    const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:.94}));
@@ -1529,6 +1532,19 @@ try{
   const stats=streetStats.find(s=>s.name==='屏75 OSM '+id);
   return {id,node,offset,pending:stats.pendingLength,ground:heightAt(...point),contacts:probes.map(p=>({pavement:crossingTop(...p),railTop:built.railTop(...p)}))};
  }));
+ // V5.96 manual (屏75平交道 close view): between the two carriageways the
+ // ground drops away and the rails with a piece of ballast hung in mid-air
+ // over the median. A low crossing bed (road-grey top, ballast sides) now
+ // carries the rails across, just under the rail heads. Art only.
+ if(crossing&&crossing.entries.length===2){
+  const [p0,p1]=crossing.entries.map(e=>e.point),dx=p1[0]-p0[0],dz=p1[1]-p0[1],L=Math.hypot(dx,dz);
+  if(L>.01&&L<.6){
+   const top=crossing.pavement-.0009,mid=[(p0[0]+p1[0])/2,(p0[1]+p1[1])/2],foot=Math.min(...[p0,p1,mid].map(q=>heightAt(...q)||0))-.004;
+   const side=new T.MeshStandardMaterial({color:'#8d887b',roughness:.95}),deck=new T.MeshStandardMaterial({color:'#777a76',roughness:.96});
+   const bed=new T.Mesh(new T.BoxGeometry(.13,top-foot,L+.16),[side,side,deck,side,side,side]);
+   bed.position.set(mid[0],(top+foot)/2,mid[1]);bed.rotation.y=Math.atan2(dx,dz);bed.name='屏75平交道軌道路基（美術示意）';bed.receiveShadow=true;sc.add(bed);
+  }
+ }
  if(liucuoDeck)host.dataset.liucuoDeck=JSON.stringify(liucuoDeck);
  const activeWater=crossingWater.filter(way=>way.bridges.every(id=>
   streetStats.some(w=>w.name.endsWith(' OSM '+id)&&w.shown>0&&!w.pending)));
@@ -1589,12 +1605,12 @@ try{
    paths.push({name:w.name+'｜銜接（示意）',halfWidth:.016,drawHalfWidth:local?(w.drawHalfWidth??.034):Math.min(.06,w.drawHalfWidth??w.halfWidth??.04),points:linkPts});
    links.push({street:w.name,length:+hit.distance.toFixed(3)});
   }
-  if(paths.length){const st=mountSourceRoads(sc,paths,{heightAt,clear:(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#817f70',meshName:'地方道路斷頭銜接（美術示意，非來源線形）'});links.forEach((l,k)=>{l.shown=+st[k].shownLength.toFixed(2);});}
+  if(paths.length){const st=mountSourceRoads(sc,paths,{heightAt,clear:(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#777a76',meshName:'地方道路斷頭銜接（美術示意，非來源線形）'});links.forEach((l,k)=>{l.shown=+st[k].shownLength.toFixed(2);});}
   host.dataset.streetEndLinks=JSON.stringify(links);
   // V5.96 hourly: carriageways that close into a V and stop in the fields (南州交流道聯絡道 / 勝利路) are led on to the nearest drawn road ahead.
-  {const tipClear=(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),tips=networkTipLinks([...localStreets,...referencePaths,...hengchunSurfaces],all.filter(w=>!expresswayPaths.includes(w)||w.route==='ramp'),{clear:tipClear});if(tips.length)mountSourceRoads(sc,tips,{heightAt,clear:tipClear,maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#817f70',meshName:'地方道路網端銜接（美術示意，非來源線形）'});host.dataset.networkTipLinks=JSON.stringify(tips.map(({points,...t})=>t));}
+  {const tipClear=(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),tips=networkTipLinks([...localStreets,...referencePaths,...hengchunSurfaces],all.filter(w=>!expresswayPaths.includes(w)||w.route==='ramp'),{clear:tipClear});if(tips.length)mountSourceRoads(sc,tips,{heightAt,clear:tipClear,maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#777a76',meshName:'地方道路網端銜接（美術示意，非來源線形）'});host.dataset.networkTipLinks=JSON.stringify(tips.map(({points,...t})=>t));}
   // V5.96 hourly (U1): a street stopping in the fields straight toward a nearby station (勝利路 → 南州站) is led on to the station forecourt.
-  {const tipClear=(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),toStations=stationApproachLinks(localStreets,stationModels.filter(s=>s.point),all,{clear:tipClear});if(toStations.length)mountSourceRoads(sc,toStations,{heightAt,clear:tipClear,maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#817f70',meshName:'地方道路往車站銜接（美術示意，非來源線形）'});host.dataset.stationApproachLinks=JSON.stringify(toStations.map(({points,...t})=>t));}
+  {const tipClear=(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),toStations=stationApproachLinks(localStreets,stationModels.filter(s=>s.point),all,{clear:tipClear});if(toStations.length)mountSourceRoads(sc,toStations,{heightAt,clear:tipClear,maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#777a76',meshName:'地方道路往車站銜接（美術示意，非來源線形）'});host.dataset.stationApproachLinks=JSON.stringify(toStations.map(({points,...t})=>t));}
  }
 
 
@@ -1618,7 +1634,7 @@ try{
    paths.push({name:'交流道連絡道（示意，'+g.find(w=>localStreets.includes(w)).name.replace(/ OSM.*/,'')+'→'+best.target+'）',halfWidth:.016,drawHalfWidth:.034,points:curve.getSpacedPoints(Math.max(8,Math.ceil(len/.15))).map(v=>[v.x,v.z])});
    links.push({from:best.from.map(v=>+v.toFixed(2)),to:best.to.map(v=>+v.toFixed(2)),length:+len.toFixed(2),target:best.target});
   }
-  if(paths.length){const stats=mountSourceRoads(sc,paths,{heightAt,clear:(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#817f70',meshName:'交流道連絡道（示意路面，非來源線形）'});links.forEach((l,i)=>Object.assign(l,{shown:+stats[i].shownLength.toFixed(2),pending:+stats[i].pendingLength.toFixed(2)}));}
+  if(paths.length){const stats=mountSourceRoads(sc,paths,{heightAt,clear:(x,z)=>landAt(x,z)==='main'&&!gaoping.inWater(x,z),maxGrade:.6,maxCrossSlope:1,refineClearance:2,color:'#777a76',meshName:'交流道連絡道（示意路面，非來源線形）'});links.forEach((l,i)=>Object.assign(l,{shown:+stats[i].shownLength.toFixed(2),pending:+stats[i].pendingLength.toFixed(2)}));}
   host.dataset.islandRoadLinks=JSON.stringify(links);
  }
  const drawnRoadLines=[...localStreets,...bayRoads,...referencePaths,...hengchunSurfaces,...roads].map(w=>w.points);
@@ -2013,14 +2029,14 @@ try{
  }
  const civicViews=[
   ...stationModels.filter(s=>s.parts.every(p=>p.placed)).map(s=>[
-   'station-'+s.parts[0].id,s.name+'車站',s.parts.some(p=>p.kind==='building')?'站房與月台輪廓，側移及高度示意':'雙月台輪廓，單線軌道、側移及高度示意',s.point,s.parts[0].bottom,Math.max(.58,s.span*1.12)]),
+   'station-'+s.parts[0].id,s.name+'車站',s.parts.some(p=>p.kind==='building')?'站房與月台輪廓，側移及高度示意':'雙月台輪廓，單線軌道、側移及高度示意',s.point,s.parts[0].bottom,Math.max(.78,s.span*1.12)]),
   ['wetland-east','右岸濕地東側','季節性水域示意，跨水構造待核實',walk?.links.find(l=>l.id===1028558094)&&geo(120.49179,22.44322),0,.94],
   ['pt75-level','屏75平交道','屏東線雙向路口，坡度示意',crossing?.entries[0].point.map((v,j)=>(v+crossing.entries[1].point[j])/2),0,.38],
   ['pt27-village','台27線勝利星村東側','國土測繪中心道路線形，路幅與高度示意，缺口待查',geo(120.4892,22.67863),0,3.2],
   ['liucuo-span','台27線劉厝橋','殺蛇溪局部，雙向合併，橋高及河寬示意',liucuoDeck?.center,liucuoDeck?heightAt(...liucuoDeck.center):0,.32],
   ['jiuru-span','台3線九如橋','武洛溪，河寬及橋高示意',geo(120.48864,22.72458),0,.66],
   ['donggang-office','東港鎮公所','建築輪廓，外觀示意',harborSource.receipt.find(x=>x.id==='929277203'&&x.placed)?.point,0,.45],
-  ['fangshan-station','枋山車站','站房與雙月台，側移及高度示意',stationParts[0].point,JSON.parse(host.dataset.fangshanModels)[0].bottom,.8]
+  ['fangshan-station','枋山車站','站房與雙月台，側移及高度示意',clearPlatforms.find(d=>d.name==='枋山')?.focus??stationParts[0].point,JSON.parse(host.dataset.fangshanModels)[0].bottom,.8]
  ].filter(v=>v[3]).map(([id,name,caption,point,base,zoom])=>({id,name,title:name+'｜'+caption,point,base,zoom}));
  for(const view of civicViews){
   const button=document.createElement('button');

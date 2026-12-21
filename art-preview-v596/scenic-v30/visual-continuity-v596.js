@@ -155,8 +155,14 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
   // embankment) are opened out so the river passes under the road. Elsewhere
   // the ground is followed as it is (hill patches stay over the water).
   const nearRoad=run.map(q=>{for(let i=Math.floor((q[0]-.5)/CELL);i<=Math.floor((q[0]+.5)/CELL);i++)for(let j=Math.floor((q[1]-.5)/CELL);j<=Math.floor((q[1]+.5)/CELL);j++)for(const s of grid.get(key(i,j))||[])if(segDist(q,s)<s.half+.3)return true;return false;});
-  const roadWin=run.map((_,k)=>{for(let m=Math.max(0,k-8);m<=Math.min(n-1,k+8);m++)if(nearRoad[m])return true;return false;});
-  const G=P.map(col=>{const raw=col.map(q=>Math.max(0,groundAt(...q)||0)),o=open(raw,8);return raw.map((v,k)=>roadWin[k]?o[k]:v);});
+  // V5.96 manual: a road running alongside a river (港口溪 upstream) opened
+  // out the real hillside too and buried the water under it in dashes. The
+  // wide opening now applies only around actual crossings; elsewhere next to a
+  // road only narrow aprons (radius 3 samples) are opened.
+  const crossAt=[];for(let k=1;k<n;k++)if(crossSeg(run[k-1],run[k]).length)crossAt.push(k);
+  const crossWin=run.map((_,k)=>crossAt.some(c=>Math.abs(c-k)<=8));
+  const roadWin=run.map((_,k)=>{for(let m=Math.max(0,k-3);m<=Math.min(n-1,k+3);m++)if(nearRoad[m])return true;return false;});
+  const G=P.map(col=>{const raw=col.map(q=>Math.max(0,groundAt(...q)||0)),o=open(raw,8),o3=open(raw,3);return raw.map((v,k)=>crossWin[k]?o[k]:roadWin[k]?o3[k]:v);});
   const yc=smooth(G[2],2).map((v,k)=>Math.max(v,G[2][k]));
   // Drawn roads crossing this reach: dip the water under them, add railings.
   const dip=new Array(n).fill(false);
@@ -167,7 +173,7 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
    if(sin<.25||rails.some(r=>dist(r.at,at)<.25))continue;
    // Parapet and fascia from just under the water up to a little above the road.
    const span=2*(hw[k]+BANK+.03)/Math.max(.45,sin),road=(groundAt(...at)||0)+.052,top=road+.024,bottom=Math.min(road-.02,yc[k]+lift-.02);
-   for(const side of [-1,1])rails.push({at,c:[at[0]-d[1]*side*(s.half+.01),at[1]+d[0]*side*(s.half+.01)],d,span,y:(top+bottom)/2,h:top-bottom});
+   for(const side of [-1,1])rails.push({at,side,n:[-d[1]*side,d[0]*side],c:[at[0]-d[1]*side*(s.half+.01),at[1]+d[0]*side*(s.half+.01)],d,span,road,top,bottom,y:(top+bottom)/2,h:top-bottom});
   }
   const base=W.pos.length/3,bb=B.pos.length/3;
   for(let k=0;k<n;k++){
@@ -221,12 +227,23 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
   }
  }
  const build=(G,name,material)=>{if(!G.pos.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(G.pos,3));g.setAttribute('color',new T.Float32BufferAttribute(G.col,3));g.setIndex(G.idx);g.computeVertexNormals();const m=new T.Mesh(g,material);m.name=name;m.receiveShadow=true;scene.add(m);};
- build(B,'OSM 河川沙岸（美術示意）',new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-1}));
- build(W,'OSM 河川連續水面（寬度示意）',new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.04,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-2}));
+ // V5.96 manual: the hill relief mesh draws with polygonOffsetFactor -1, which on
+ // slopes pulled it in front of the river (港口溪 upstream showed as dashes).
+ // Match its factor; the units keep water over bank over relief.
+ build(B,'OSM 河川沙岸（美術示意）',new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+ build(W,'OSM 河川連續水面（寬度示意）',new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.04,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
  if(rails.length){
-  const m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color:'#e4dfd0',roughness:.8}),rails.length),o=new T.Object3D();
-  rails.forEach((r,k)=>{o.position.set(r.c[0],r.y,r.c[1]);o.rotation.set(0,Math.atan2(-r.d[1],r.d[0]),0);o.scale.set(r.span,r.h,.014);o.updateMatrix();m.setMatrixAt(k,o.matrix);});
-  m.name='河川跨越道路小橋護欄（美術示意）';m.castShadow=true;scene.add(m);stats.rails=rails.length;
+  // V5.96 manual (mobile close-ups): one light box from the water up to the
+  // rail read as a thick slab wall. Now a slim railing, a concrete deck edge
+  // and a dark shaded opening under the deck, so it reads as a small bridge.
+  const o=new T.Object3D();
+  const part=(name,color,f)=>{const m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color,roughness:.85}),rails.length);let k=0;
+   for(const r of rails){const b=f(r);if(!b){o.scale.set(0,0,0);}else{o.position.set(r.c[0]+r.n[0]*b.inset,b.y,r.c[1]+r.n[1]*b.inset);o.rotation.set(0,Math.atan2(-r.d[1],r.d[0]),0);o.scale.set(b.span,b.h,b.t);}o.updateMatrix();m.setMatrixAt(k++,o.matrix);}
+   m.name=name;m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;};
+  part('河川跨越道路小橋護欄（美術示意）','#ebe6d8',r=>({y:r.road+.014,h:.016,t:.008,span:r.span,inset:0}));
+  part('河川跨越道路小橋橋面側緣（美術示意）','#a9a596',r=>({y:r.road-.006,h:.024,t:.016,span:r.span+.012,inset:.002}));
+  part('河川跨越道路小橋橋下陰影（美術示意）','#43514b',r=>r.bottom<r.road-.022?{y:(r.bottom+r.road-.018)/2,h:r.road-.018-r.bottom,t:.01,span:r.span*.9,inset:-.012}:null);
+  stats.rails=rails.length;
  }
  return stats;
 }

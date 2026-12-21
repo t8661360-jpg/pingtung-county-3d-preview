@@ -44,6 +44,9 @@ export function addClearStation(scene,name,d,base=0,foundation=null){
  ctx.fillStyle='#fff1d0';ctx.font='700 43px sans-serif';ctx.fillText(name+'站',128,36);
  const tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(canvas),depthWrite:false}));
  tag.position.set(-track*w*.4,.6,0);tag.scale.set(.78,.22,1);g.add(tag);
+ // V5.96 manual: same close-view shrink as addStationTag (board over the roof).
+ const at=new T.Vector3();
+ tag.onBeforeRender=(r,s,camera)=>{tag.getWorldPosition(at);const k=Math.max(.3,Math.min(1,(camera.position.distanceTo(at)-1)/10));if(Math.abs(tag.scale.x-.78*k)<.002)return;tag.scale.set(.78*k,.22*k,1);tag.position.y=.42+.18*k;tag.updateMatrixWorld(true);};
  return g;
 }
 
@@ -53,8 +56,11 @@ export function addStationTag(scene,name,[x,z],base=0,heading=null,side=1){
  const g=new T.Group();g.name=name+'站名牌（位置示意）';g.position.set(x,base,z);scene.add(g);
  // Standard small-station kit (platform, shelter, station house) so every
  // station on the line reads at one consistent size. Art only.
+ let mount=g;
  if(Number.isFinite(heading)){
-  const kit=new T.Group();kit.rotation.y=heading;g.add(kit);
+  const kit=new T.Group();kit.rotation.y=heading;g.add(kit);mount=kit;
+  // Centre of platform + house, for close-view framing (world x,z).
+  g.userData.focus=[x+Math.cos(heading)*side*.3+Math.sin(heading)*.1,z-Math.sin(heading)*side*.3+Math.cos(heading)*.1];
   const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.85});
   const box=(x,y,z,w,h,d,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;kit.add(m);return m;};
   const o=side*.2;
@@ -62,12 +68,26 @@ export function addStationTag(scene,name,[x,z],base=0,heading=null,side=1){
   box(o+side*.03,.17,0,.13,.012,.62,'#6f9a95');for(const zz of [-.26,.26])box(o+side*.06,.1,zz,.014,.14,.014,'#4d625a');
   box(o+side*.22,.1,.18,.22,.2,.3,'#ead9b8');const roof=box(o+side*.22,.225,.18,.26,.05,.34,'#b5644b');roof.rotation.z=side*.08;
   box(o+side*.111,.08,.18,.004,.07,.12,'#9fd0c5');
+  // V5.96 manual: close views showed a blank box; add a door, side windows,
+  // a roof ridge and a plinth so the house reads at phone close-up distance.
+  box(o+side*.109,.06,.06,.005,.11,.05,'#5a4636');
+  for(const zz of [.08,.28])box(o+side*.331,.11,zz,.005,.05,.06,'#9fd0c5');
+  box(o+side*.22,.008,.18,.235,.016,.315,'#b9ad92');
+  box(o+side*.22,.252,.18,.03,.012,.35,'#8e4a38');
  }
- const post=new T.Mesh(new T.CylinderGeometry(.012,.017,.5,6),new T.MeshStandardMaterial({color:'#4d625a',roughness:.8}));post.position.y=.25;post.castShadow=true;g.add(post);
+ // V5.96 manual: the post stood on the track centre line and the board was
+ // larger than the station in close views. The post now stands at the end of
+ // the station house (platform side away from the track) and the board shrinks
+ // when the camera comes close, keeping its map-scale size further out.
+ const holder=new T.Group();mount.add(holder);
+ if(mount!==g)holder.position.set(side*.42,0,.43);
+ const at=new T.Vector3(),POST=.32;
+ const post=new T.Mesh(new T.CylinderGeometry(.009,.013,POST,6),new T.MeshStandardMaterial({color:'#4d625a',roughness:.8}));post.position.y=POST/2;post.castShadow=true;holder.add(post);
  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=72;
  const ctx=canvas.getContext('2d');ctx.fillStyle='#2d5c55';ctx.fillRect(0,0,256,72);ctx.strokeStyle='#f1d28a';ctx.lineWidth=6;ctx.strokeRect(3,3,250,66);ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.fillStyle='#fff1d0';ctx.font='700 43px sans-serif';ctx.fillText(name+'站',128,37);
  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
- const tag=new T.Sprite(new T.SpriteMaterial({map:texture,depthWrite:false}));tag.position.y=.62;tag.scale.set(.78,.22,1);g.add(tag);
+ const tag=new T.Sprite(new T.SpriteMaterial({map:texture,depthWrite:false}));tag.position.y=POST+.11;tag.scale.set(.78,.22,1);holder.add(tag);
+ tag.onBeforeRender=(r,s,camera)=>{tag.getWorldPosition(at);const k=Math.max(.3,Math.min(1,(camera.position.distanceTo(at)-1)/10));if(Math.abs(tag.scale.x-.78*k)<.002)return;tag.scale.set(.78*k,.22*k,1);tag.position.y=POST+.11*k;tag.updateMatrixWorld(true);};
  return g;
 }
