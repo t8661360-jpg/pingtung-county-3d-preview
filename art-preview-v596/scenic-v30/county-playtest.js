@@ -1,5 +1,5 @@
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
-import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=23-u64';
+import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=24-u66';
 import {networkTipLinks,stationApproachLinks} from './network-tips-v596.js?v=3';
 import {addBoundaryBridges} from './boundary-bridges-v596.js?v=5';
 import {GAOPING_REGION_BANKS,GAOPING_ESTUARY} from './gaoping-river-trace.js';
@@ -153,7 +153,7 @@ import {fangliaoHarbor,portCountyEdge,portTownOutline} from './fangliao-harbor-m
 import {addFangliaoHarbor,clipFangliaoBasin} from './fangliao-harbor-art.js?v=v596-flat';
 import {dapengLagoon} from './dapeng-lagoon-model.js?v=v596-round';
 import {waterfrontModel} from './waterfront-v524-model.js?v=v596-round';
-import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v596-u59-dgbridge';
+import {waterfrontMask,mountWaterfront} from './waterfront-v524-art.js?v=v596-u67-cap4';
 import {coastalSceneryMode} from './waterfront-scene-v558.js?v=v558';
 import {mountHarborBuildings,civicWindows} from './harbor-source-v564-art.js?v=v596-civic';
 import {mountMappedPonds} from './mapped-ponds-v557-art.js?v=v596-dike';

@@ -295,7 +295,10 @@ export function mountBeaches(scene,rings,{heightAt,landAt,avoid=()=>false,riverW
   // wet edge and the under-water slope. On the island keep the wet sand flat a
   // little further (.16) before it dips, so it covers those corner slivers.
   let cx=0,cz=0;for(const p of pts){cx+=p[0];cz+=p[1];}const isle=landAt(cx/N,cz/N)==='isle';
-  const rows=isle?[[-.15,.008],[0,.006],[.16,.004],[.32,-.3]]:[[-.15,.008],[0,.006],[.32,-.3]],shade=isle?[dry,wet,wet,under]:[dry,wet,under];
+  // V5.96 :41 (U66): on the mainland the township plains also poke a little past the
+  // rounded ring (枋山 south coast showed green triangles in the sand); keep the wet
+  // sand flat to .12 there before it dips.
+  const rows=isle?[[-.15,.008],[0,.006],[.16,.004],[.32,-.3]]:[[-.15,.008],[0,.006],[.12,.004],[.32,-.3]],shade=[dry,wet,wet,under];
   // V5.96 hourly: taper each beach run over its last few vertices instead of a square cut.
   // V5.96 :41 (U22): the taper runs over 8 vertices (~1.4) with an eased width, so a beach
   // that stops (枋寮漁港, river mouths) thins out into a point instead of a blunt sand wedge.
