@@ -1507,7 +1507,44 @@ try{
  const segDist=(p,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz,t=L>0?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/L)):0;return Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dz*t);};
  const lineDist=(p,pts)=>{let d=Infinity;for(let i=1;i<pts.length;i++)d=Math.min(d,segDist(p,pts[i-1],pts[i]));return d;};
  const coveredConnectors=ways=>{const base=w=>String(w.name).replace(/ OSM \d+$/,''),len=pts=>pts.reduce((s,p,i)=>i?s+Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]):0,0);const skip=new Set();for(const w of ways){const pts=w.points;if(w.bridge||!(pts?.length>2)||len(pts)>.3)continue;if(ways.some(o=>o!==w&&!skip.has(o)&&base(o)===base(w)&&o.points?.length>1&&len(o.points)>len(pts)&&pts.every(p=>lineDist(p,o.points)<(o.drawHalfWidth??o.halfWidth??.03)*1.5)))skip.add(w);}const out=ways.filter(w=>!skip.has(w));out.skipped=[...skip].map(w=>w.name);return out;};
- const mountedStreets=coveredConnectors(localStreets.map(w=>w.name===junction?.path.name?junction.path:w));host.dataset.coveredStreetConnectors=JSON.stringify(mountedStreets.skipped);
+// V5.96 hourly :11 (U69): plan each street-end link before the streets are
+// drawn, so a street whose link rounds the corner from a point back on the
+// street (保香路 at 萬丹交流道) stops its own surface there instead of running on
+// to the old end as a hooked stub with a square raised end. Same link rules.
+ const streetEndAll=[...localStreets,...bayRoads,...referencePaths,...hengchunSurfaces,...expresswayPaths,...roads],all=streetEndAll;
+  const nearest=(p,skip)=>{let best=null;for(const w of all){if(w===skip||expresswayPaths.includes(w)&&w.route!=='ramp')continue;const line=w.points;for(let k=1;k<line.length;k++){const a=line[k-1],b=line[k],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l)):0,q=[a[0]+dx*t,a[1]+dz*t],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!best||d<best.distance)best={point:q,distance:d,way:w};}}return best;};
+ const planStreetEndLink=(w,end,prev)=>{
+   const local=localStreets.includes(w);
+   // V5.96 manual pass: first look straight ahead along the street (up to 3
+   // units) and continue it to the road it would meet; only failing that, link
+   // sideways to a road close by (1.0, was 3.5). Long sideways links drew big
+   // triangles of invented road beside interchanges.
+   const fdl=Math.hypot(end[0]-prev[0],end[1]-prev[1])||1,fu=[(end[0]-prev[0])/fdl,(end[1]-prev[1])/fdl];
+   let ahead3=null;for(const v of all){if(v===w||expresswayPaths.includes(v)&&v.route!=='ramp')continue;const line=v.points;for(let k=1;k<line.length;k++){const a=line[k-1],b=line[k],dd=[b[0]-a[0],b[1]-a[1]],den=fu[0]*dd[1]-fu[1]*dd[0];if(Math.abs(den)<1e-9)continue;const t=((a[0]-end[0])*dd[1]-(a[1]-end[1])*dd[0])/den,uu=((a[0]-end[0])*fu[1]-(a[1]-end[1])*fu[0])/den;if(t>.04&&t<3&&uu>=0&&uu<=1&&(!ahead3||t<ahead3.distance))ahead3={distance:t,point:[end[0]+fu[0]*t,end[1]+fu[1]*t],way:v};}}
+   const near=nearest(end,w);if(near&&near.distance<.06)return null;
+   const hit=near&&near.distance<=(local?1:.8)&&!(expresswayPaths.includes(near.way)&&near.way.route!=='ramp')?(ahead3&&ahead3.distance<near.distance*1.6?ahead3:near):ahead3;
+   if(!hit)return null;
+   // Leave in the street's own direction, then bend onto the nearest road —
+   // only when the road lies ahead; otherwise a straight link (a curve that
+   // must turn back drew a loop beside interchanges).
+   const dir=[end[0]-prev[0],end[1]-prev[1]],dl=Math.hypot(...dir)||1,toHit=[(hit.point[0]-end[0])/hit.distance,(hit.point[1]-end[1])/hit.distance];
+   const ahead=(dir[0]*toHit[0]+dir[1]*toHit[1])/dl,reach=ahead>.5?Math.min(hit.distance*.35*ahead,1.2):0;
+   const ctrl=reach?[end[0]+dir[0]/dl*reach,end[1]+dir[1]/dl*reach]:[(end[0]+hit.point[0])/2,(end[1]+hit.point[1])/2];
+   // V5.96 hourly: a straight link leaving the street end sideways drew a hard
+   // right-angle corner (保香路 at 萬丹交流道). It now starts a little back on the
+   // street and bends through the old end, so the corner is rounded.
+   let start=end,bendAt=ctrl;
+   if(!reach&&ahead>-.3&&ahead<.75){const line=end===w.points[0]?w.points:w.points.slice().reverse(),want=Math.min(.28,hit.distance*.9);let k=1,acc=0,bk=line[0];while(k<line.length){const sl=Math.hypot(line[k][0]-line[k-1][0],line[k][1]-line[k-1][1]);if(acc+sl>=want){const t=(want-acc)/(sl||1);bk=[line[k-1][0]+(line[k][0]-line[k-1][0])*t,line[k-1][1]+(line[k][1]-line[k-1][1])*t];break;}acc+=sl;bk=line[k];k++;}if(Math.hypot(bk[0]-end[0],bk[1]-end[1])>.08){start=bk;bendAt=end;}}
+   return {local,hit,start,bendAt};
+ };
+ const cornerCuts=[],cornerCut=w=>{if(w.bridge||!(w.points?.length>2))return w;let pts=w.points;const len=q=>q.reduce((t,p,i)=>i?t+Math.hypot(p[0]-q[i-1][0],p[1]-q[i-1][1]):0,0);if(len(pts)<.8)return w;let cut=0;
+  for(const head of [true,false]){const end=head?pts[0]:pts.at(-1),prev=head?pts[1]:pts.at(-2),pl=planStreetEndLink(w,end,prev);if(!pl||pl.start===end||String(pl.hit.way?.name).replace(/ OSM \d+$/,'')===String(w.name).replace(/ OSM \d+$/,''))continue;/* a U-turn onto its own other carriageway (屏75) keeps its old ends */
+   const line=head?pts:pts.slice().reverse();let k=1;
+   /* the link starts on the street; end the street's surface on that point */
+   while(k<line.length&&segDist(pl.start,line[k-1],line[k])>1e-6)k++;if(k>=line.length)continue;
+   const kept=[pl.start,...line.slice(k)].filter((p,i,q)=>!i||Math.hypot(p[0]-q[i-1][0],p[1]-q[i-1][1])>1e-6);if(kept.length<2)continue;pts=head?kept:kept.reverse();cut++;}
+  if(cut)cornerCuts.push(w.name);return cut?{...w,points:pts}:w;};
+ const mountedStreets=coveredConnectors(localStreets.map(w=>w.name===junction?.path.name?junction.path:cornerCut(w)));host.dataset.coveredStreetConnectors=JSON.stringify(mountedStreets.skipped);host.dataset.streetCornerCuts=JSON.stringify(cornerCuts);
  const streetStats=mountSourceRoads(sc,mountedStreets,{
   ...streetOptions,forWay:name=>{
    const profile=crossing?.forWay(name);
@@ -1570,32 +1607,11 @@ try{
  // example beside an interchange) is led by a short low slab to the nearest
  // other drawn road. Source geometry and ledgers are unchanged; links are listed.
  {
-  const all=[...localStreets,...bayRoads,...referencePaths,...hengchunSurfaces,...expresswayPaths,...roads];
-  const nearest=(p,skip)=>{let best=null;for(const w of all){if(w===skip||expresswayPaths.includes(w)&&w.route!=='ramp')continue;const line=w.points;for(let k=1;k<line.length;k++){const a=line[k-1],b=line[k],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz,t=l>0?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l)):0,q=[a[0]+dx*t,a[1]+dz*t],d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!best||d<best.distance)best={point:q,distance:d,way:w};}}return best;};
+  const all=streetEndAll;
   const links=[],paths=[];
   for(const w of [...localStreets,...referencePaths,...hengchunSurfaces])for(const [end,prev] of [[w.points[0],w.points[1]],[w.points.at(-1),w.points.at(-2)]]){
    if(!prev)continue;
-   const local=localStreets.includes(w);
-   // V5.96 manual pass: first look straight ahead along the street (up to 3
-   // units) and continue it to the road it would meet; only failing that, link
-   // sideways to a road close by (1.0, was 3.5). Long sideways links drew big
-   // triangles of invented road beside interchanges.
-   const fdl=Math.hypot(end[0]-prev[0],end[1]-prev[1])||1,fu=[(end[0]-prev[0])/fdl,(end[1]-prev[1])/fdl];
-   let ahead3=null;for(const v of all){if(v===w||expresswayPaths.includes(v)&&v.route!=='ramp')continue;const line=v.points;for(let k=1;k<line.length;k++){const a=line[k-1],b=line[k],dd=[b[0]-a[0],b[1]-a[1]],den=fu[0]*dd[1]-fu[1]*dd[0];if(Math.abs(den)<1e-9)continue;const t=((a[0]-end[0])*dd[1]-(a[1]-end[1])*dd[0])/den,uu=((a[0]-end[0])*fu[1]-(a[1]-end[1])*fu[0])/den;if(t>.04&&t<3&&uu>=0&&uu<=1&&(!ahead3||t<ahead3.distance))ahead3={distance:t,point:[end[0]+fu[0]*t,end[1]+fu[1]*t],way:v};}}
-   const near=nearest(end,w);if(near&&near.distance<.06)continue;
-   const hit=near&&near.distance<=(local?1:.8)&&!(expresswayPaths.includes(near.way)&&near.way.route!=='ramp')?(ahead3&&ahead3.distance<near.distance*1.6?ahead3:near):ahead3;
-   if(!hit)continue;
-   // Leave in the street's own direction, then bend onto the nearest road —
-   // only when the road lies ahead; otherwise a straight link (a curve that
-   // must turn back drew a loop beside interchanges).
-   const dir=[end[0]-prev[0],end[1]-prev[1]],dl=Math.hypot(...dir)||1,toHit=[(hit.point[0]-end[0])/hit.distance,(hit.point[1]-end[1])/hit.distance];
-   const ahead=(dir[0]*toHit[0]+dir[1]*toHit[1])/dl,reach=ahead>.5?Math.min(hit.distance*.35*ahead,1.2):0;
-   const ctrl=reach?[end[0]+dir[0]/dl*reach,end[1]+dir[1]/dl*reach]:[(end[0]+hit.point[0])/2,(end[1]+hit.point[1])/2];
-   // V5.96 hourly: a straight link leaving the street end sideways drew a hard
-   // right-angle corner (保香路 at 萬丹交流道). It now starts a little back on the
-   // street and bends through the old end, so the corner is rounded.
-   let start=end,bendAt=ctrl;
-   if(!reach&&ahead>-.3&&ahead<.75){const line=end===w.points[0]?w.points:w.points.slice().reverse(),want=Math.min(.28,hit.distance*.9);let k=1,acc=0,bk=line[0];while(k<line.length){const sl=Math.hypot(line[k][0]-line[k-1][0],line[k][1]-line[k-1][1]);if(acc+sl>=want){const t=(want-acc)/(sl||1);bk=[line[k-1][0]+(line[k][0]-line[k-1][0])*t,line[k-1][1]+(line[k][1]-line[k-1][1])*t];break;}acc+=sl;bk=line[k];k++;}if(Math.hypot(bk[0]-end[0],bk[1]-end[1])>.08){start=bk;bendAt=end;}}
+   const plan=planStreetEndLink(w,end,prev);if(!plan)continue;const {local,hit,start,bendAt}=plan;
    const curve=new T.QuadraticBezierCurve3(new T.Vector3(start[0],0,start[1]),new T.Vector3(bendAt[0],0,bendAt[1]),new T.Vector3(hit.point[0],0,hit.point[1]));
    // V5.96 hourly (U23): the link used to run on to the target's centre line,
    // so a shallow link lay over the target as a lighter patch (鵝鑾鼻 台26).
