@@ -1,5 +1,5 @@
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
-import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=22-u55';
+import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=23-u64';
 import {networkTipLinks,stationApproachLinks} from './network-tips-v596.js?v=3';
 import {addBoundaryBridges} from './boundary-bridges-v596.js?v=5';
 import {GAOPING_REGION_BANKS,GAOPING_ESTUARY} from './gaoping-river-trace.js';

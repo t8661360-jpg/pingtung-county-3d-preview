@@ -90,15 +90,23 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
  }
  // 2. Chain ways of the same river meeting end to end (only where exactly two
  //    way ends meet, so a fork stays a fork).
+ const pathLen=l=>{let s=0;for(let k=1;k<l.length;k++)s+=dist(l[k-1],l[k]);return s;};
  const endsNear=p=>ways.reduce((n,w)=>n+(dist(w.pts[0],p)<.04)+(dist(w.pts.at(-1),p)<.04),0);
  for(let changed=true;changed;){
   changed=false;
   for(let i=0;i<ways.length&&!changed;i++)for(let j=0;j<ways.length&&!changed;j++){
-   if(i===j)continue;const A=ways[i],B=ways[j];if((A.name!==B.name&&A.name&&B.name)||A.major!==B.major&&A.name&&B.name)continue;
+   if(i===j)continue;const A=ways[i],B=ways[j];
+   // V5.96 :21 (U64): a short unnamed-class connector of another name carrying a
+   // major river on (汝仍溪 dam reach → 四重溪) is chained into it, so the wide
+   // river no longer stops in a square cut beside a thin ribbon.
+   const bridgeLink=A.major&&!B.major&&pathLen(B.pts)<2;
+   if(!bridgeLink&&((A.name!==B.name&&A.name&&B.name)||A.major!==B.major&&A.name&&B.name))continue;
    const a=A.pts,b=B.pts;let joined=null;
    if(dist(a.at(-1),b[0])<.04&&endsNear(b[0])===2)joined=a.concat(b.slice(1));
    else if(dist(a.at(-1),b.at(-1))<.04&&endsNear(b.at(-1))===2)joined=a.concat(b.slice(0,-1).reverse());
-   if(joined){A.pts=joined;A.noMouth=A.noMouth||B.noMouth;A.major=A.major||B.major;A.name=A.name||B.name;ways.splice(j,1);stats.joined++;changed=true;}
+   else if(bridgeLink&&dist(a[0],b.at(-1))<.04&&endsNear(a[0])===2)joined=b.concat(a.slice(1));
+   else if(bridgeLink&&dist(a[0],b[0])<.04&&endsNear(a[0])===2)joined=b.slice().reverse().concat(a.slice(1));
+   if(joined){A.pts=joined;A.noMouth=A.noMouth||B.noMouth;A.major=A.major||B.major;A.name=A.name||B.name;ways.splice(j,1);stats.joined++;if(bridgeLink)stats.majorLinks=(stats.majorLinks||0)+1;changed=true;}
   }
  }
  stats.chains=ways.length;
@@ -145,7 +153,7 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
  const smooth=(v,R)=>v.map((_,k)=>{let s=0,n=0;for(let m=Math.max(0,k-R);m<=Math.min(v.length-1,k+R);m++){s+=v[m];n++;}return s/n;});
  const emit=(run,half,{bankN=run.length,dipTip=[0,0],taper=[false,false]}={})=>{
   const n=run.length;if(n<2)return;
-  const hw=run.map((_,k)=>{let h=Array.isArray(half)?half[k]:half;const s=taper[0]?Math.min(1,.25+.75*k/6):1,e=taper[1]?Math.min(1,.25+.75*(n-1-k)/6):1;return h*Math.min(s,e);});
+  const hw=run.map((_,k)=>{let h=Array.isArray(half)?half[k]:half;const f0=typeof taper[0]==='number'?taper[0]:.25,f1=typeof taper[1]==='number'?taper[1]:.25,s=taper[0]?Math.min(1,f0+(1-f0)*k/6):1,e=taper[1]?Math.min(1,f1+(1-f1)*(n-1-k)/6):1;return h*Math.min(s,e);});
   const tan=run.map((_,k)=>{const a=run[Math.max(0,k-1)],b=run[Math.min(n-1,k+1)],l=dist(a,b)||1;return [(b[0]-a[0])/l,(b[1]-a[1])/l];});
   // V5.96 hourly (kept): the half-width stays under .8 of the local bend radius.
   {const cap=run.map((_,k)=>{const p=Math.max(0,k-1),q=Math.min(n-1,k+1),c=tan[p][0]*tan[q][0]+tan[p][1]*tan[q][1],turn=Math.acos(Math.max(-1,Math.min(1,c))),len=dist(run[p],run[q]);return turn>1e-4?Math.max(.03,.8*len/turn):Infinity;});
@@ -205,6 +213,11 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
    let from=i,to=j,intoStart=false,intoEnd=false;
    if(from>0&&inWater(...pts[from-1])){let k=from-1;while(k>0&&from-k<7&&!wetCore(...pts[k])&&!skip(...pts[k]))k--;from=k;intoStart=true;}else from=Math.max(0,i-1);
    if(to<pts.length&&inWater(...pts[to])){let k=to;while(k<pts.length-1&&k-to<7&&!wetCore(...pts[k])&&!skip(...pts[k]))k++;to=k+1;intoEnd=true;}else to=Math.min(pts.length,j+1);
+   // V5.96 :21 (U64): an end that stops at a drawn lake runs one more sample
+   // under the lake rim and only narrows a little, so the river meets the rim
+   // instead of a thin point stopping on the grass short of it.
+   const lakeS=!!lake&&!intoStart&&from>0&&from===i-1&&lake(...pts[from]),lakeE=!!lake&&!intoEnd&&to<pts.length&&to===j+1&&lake(...pts[to-1]);
+   if(lakeS)from--;if(lakeE)to++;
    // V5.96 hourly (kept): crumbs shorter than ~.35 beside a modelled channel
    // read as a dashed line; whole short ways (culverts) stay.
    if(to-from>=3&&to-from<6&&!(from===0&&to===pts.length)){stats.crumbs=(stats.crumbs||0)+1;i=j;continue;}
@@ -222,6 +235,7 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
     // Which ends are free (in a field) and taper; which tips overlap another river.
     const startFree=from===0?!(w.linkStart||w.joinStart):!(intoStart||skip(...pts[from-1]||pts[from])),endFree=to===pts.length?!(w.linkEnd||w.joinEnd):!(intoEnd||skip(...pts[to]||pts[to-1]));
     let taper=[startFree,endFree],dipTip=[from===0?w.joinStart:0,to===pts.length?w.joinEnd:0];
+    if(lakeS&&taper[0])taper[0]=.65;if(lakeE&&taper[1])taper[1]=.65;stats.lakeEnds=(stats.lakeEnds||0)+lakeS+lakeE;
     if(reversed){taper=[taper[1],false];dipTip=[dipTip[1],0];}else if(mouth)taper=[taper[0],false];
     stats.tapered+=taper.filter(Boolean).length;
     const widen=mouth?run.map((_,k)=>half*(1+.5*Math.max(0,Math.min(1,(k-(bankN-4))/(run.length-bankN+4))))):half;
