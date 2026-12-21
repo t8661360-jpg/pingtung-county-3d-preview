@@ -147,7 +147,9 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
  const crossSeg=(p,q)=>{const out=[],seen=new Set();for(let i=Math.floor(Math.min(p[0],q[0])/CELL);i<=Math.floor(Math.max(p[0],q[0])/CELL);i++)for(let j=Math.floor(Math.min(p[1],q[1])/CELL);j<=Math.floor(Math.max(p[1],q[1])/CELL);j++)for(const s of grid.get(key(i,j))||[]){if(seen.has(s))continue;seen.add(s);const r=[q[0]-p[0],q[1]-p[1]],d=[s.b[0]-s.a[0],s.b[1]-s.a[1]],den=r[0]*d[1]-r[1]*d[0];if(Math.abs(den)<1e-12)continue;const t=((s.a[0]-p[0])*d[1]-(s.a[1]-p[1])*d[0])/den,u=((s.a[0]-p[0])*r[1]-(s.a[1]-p[1])*r[0])/den;if(t>=0&&t<=1&&u>=0&&u<=1)out.push({s,at:[p[0]+r[0]*t,p[1]+r[1]*t]});}return out;};
  const segDist=(p,s)=>{const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],L=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((p[0]-s.a[0])*dx+(p[1]-s.a[1])*dz)/L));return Math.hypot(s.a[0]+dx*t-p[0],s.a[1]+dz*t-p[1]);};
  // 6. Runs, levels and the cross-section mesh.
+ const Wflat=[];/* U74: mouth-ramp water vertices lit flat */
  const W={pos:[],col:[],idx:[]},B={pos:[],col:[],idx:[]},rails=[];
+ const seaTone=new T.Color('#3f939c');/* U74: flat-lit plume end fades to the sea's lit tone */
  const deep=new T.Color('#3d97a6'),shallow=new T.Color('#5cb2bb'),sandIn=new T.Color('#d6c8a1'),sandOut=new T.Color('#c3bd93');
  const open=(v,R)=>v.map((x,k)=>{let l=Infinity,r=Infinity;for(let m=Math.max(0,k-R);m<=k;m++)l=Math.min(l,v[m]);for(let m=k;m<=Math.min(v.length-1,k+R);m++)r=Math.min(r,v[m]);return Math.min(x,Math.max(l,r));});
  const smooth=(v,R)=>v.map((_,k)=>{let s=0,n=0;for(let m=Math.max(0,k-R);m<=Math.min(v.length-1,k+R);m++){s+=v[m];n++;}return s/n;});
@@ -187,14 +189,18 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
    const span=2*(hw[k]+BANK+.03)/Math.max(.45,sin),road=(groundAt(...at)||0)+(s.deck??.052),top=road+.024,bottom=Math.min(road-.02,yc[k]+lift-.02);
    for(const side of [-1,1])rails.push({at,side,n:[-d[1]*side,d[0]*side],c:[at[0]-d[1]*side*(s.half+.01),at[1]+d[0]*side*(s.half+.01)],d,span,road,top,bottom,y:(top+bottom)/2,h:top-bottom});
   }
-  const base=W.pos.length/3,bb=B.pos.length/3;
+  const base=W.pos.length/3,bb=B.pos.length/3,mouthT=new Array(n).fill(-1);
   for(let k=0;k<n;k++){
    const tip=k<dipTip[0]||k>=n-dipTip[1];
    const y=[0,1,2,3,4].map(c=>{let v=Math.max(yc[k],G[c][k])+(c===0||c===4?lift*.4:lift);if(c!==2&&c!==0&&c!==4)v=Math.max(v,yc[k]+lift);if(tip)v-=.006;if(dip[k])v=Math.min(v,(groundAt(...P[c][k])||0)-.004);return v;});
    // V5.96 :21 (U71): past the shore the river mouth follows the beach's outer profile down
    // to the sea (~-.73) instead of staying at land height like a diving board over the sea.
-   if(mouthK!==null&&k>=mouthK){const q=(k-mouthK+1)*STEP,prof=[[0,0],[.12,-.004],[.32,-.33],[.4,-.85]];let d=-.85;for(let m=1;m<prof.length;m++)if(q<=prof[m][0]){const [q0,d0]=prof[m-1],[q1,d1]=prof[m];d=d0+(d1-d0)*(q-q0)/(q1-q0);break;}for(let c=0;c<5;c++)y[c]+=d;}
-   for(const c of [1,2,3]){const q=P[c][k];W.pos.push(q[0],y[c],q[1]);const t=c===2?deep:shallow;W.col.push(t.r,t.g,t.b);}
+   if(mouthK!==null&&k>=mouthK){const q=(k-mouthK+1)*STEP,prof=[[0,0],[.12,-.004],[.32,-.33],[.4,-.85]];let d=-.85;for(let m=1;m<prof.length;m++)if(q<=prof[m][0]){const [q0,d0]=prof[m-1],[q1,d1]=prof[m];d=d0+(d1-d0)*(q-q0)/(q1-q0);break;}for(let c=0;c<5;c++)y[c]+=d;
+    // V5.96 hourly :21 (U74): the edges drop faster than the centre so the waterline
+    // with the sea is a rounded plume, not a square plank end; the ramp is lit flat
+    // and the deep centre streak fades out so the tongue blends into the sea.
+    const t=Math.min(1,q/.4);y[1]-=.15*t*t;y[3]-=.15*t*t;mouthT[k]=t;}
+   for(const c of [1,2,3]){const q=P[c][k];if(mouthT[k]>=0)Wflat.push(W.pos.length/3);W.pos.push(q[0],y[c],q[1]);const t=!(mouthT[k]>0)?(c===2?deep:shallow):(c===2?deep.clone().lerp(shallow,Math.min(1,mouthT[k]*2.5)):shallow.clone()).lerp(seaTone,Math.min(1,mouthT[k]*1.4));W.col.push(t.r,t.g,t.b);}
    if(k<bankN)for(const c of [0,1,3,4]){const q=P[c][k],t=c===0||c===4?sandOut:sandIn;B.pos.push(q[0],c===1||c===3?y[c]-.004:y[c],q[1]);B.col.push(t.r,t.g,t.b);}
    if(k){
     const a=base+3*(k-1),b=base+3*k;W.idx.push(a,b,a+1,a+1,b,b+1,a+1,b+1,a+2,a+2,b+1,b+2);
@@ -241,13 +247,13 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
     if(lakeS&&taper[0])taper[0]=.65;if(lakeE&&taper[1])taper[1]=.65;stats.lakeEnds=(stats.lakeEnds||0)+lakeS+lakeE;
     if(reversed){taper=[taper[1],false];dipTip=[dipTip[1],0];}else if(mouth)taper=[taper[0],false];
     stats.tapered+=taper.filter(Boolean).length;
-    const widen=mouth?run.map((_,k)=>half*(1+.5*Math.max(0,Math.min(1,(k-(bankN-4))/(run.length-bankN+4))))):half;
+    const widen=mouth?run.map((_,k)=>{const w0=half*(1+.5*Math.max(0,Math.min(1,(k-(bankN-4))/(run.length-bankN+4))));if(k<bankN)return w0;/* U74: past the shore the tongue closes in a rounded plume end */const u=(k-bankN+1)/(run.length-bankN);return w0*Math.sqrt(Math.max(.04,1-u*u));}):half;
     emit(run,widen,{bankN,dipTip,taper,mouthK:mouth?bankN:null});
    }
    i=j;
   }
  }
- const build=(G,name,material)=>{if(!G.pos.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(G.pos,3));g.setAttribute('color',new T.Float32BufferAttribute(G.col,3));g.setIndex(G.idx);g.computeVertexNormals();const m=new T.Mesh(g,material);m.name=name;m.receiveShadow=true;scene.add(m);};
+ const build=(G,name,material)=>{if(!G.pos.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(G.pos,3));g.setAttribute('color',new T.Float32BufferAttribute(G.col,3));g.setIndex(G.idx);g.computeVertexNormals();if(G===W&&Wflat.length){const nn=g.getAttribute('normal');for(const v of Wflat)nn.setXYZ(v,0,nn.getY(v)<0?-1:1,0);nn.needsUpdate=true;}const m=new T.Mesh(g,material);m.name=name;m.receiveShadow=true;scene.add(m);};
  // V5.96 manual: the hill relief mesh draws with polygonOffsetFactor -1, which on
  // slopes pulled it in front of the river (港口溪 upstream showed as dashes).
  // Match its factor; the units keep water over bank over relief.
