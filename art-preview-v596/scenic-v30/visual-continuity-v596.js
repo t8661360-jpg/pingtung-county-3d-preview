@@ -155,14 +155,19 @@ export function mountRivers(scene,{geo,groundAt,gap=null,skip,inWater=()=>false,
  const smooth=(v,R)=>v.map((_,k)=>{let s=0,n=0;for(let m=Math.max(0,k-R);m<=Math.min(v.length-1,k+R);m++){s+=v[m];n++;}return s/n;});
  const emit=(run,half,{bankN=run.length,dipTip=[0,0],taper=[false,false],mouthK=null}={})=>{
   const n=run.length;if(n<2)return;
-  const hw=run.map((_,k)=>{let h=Array.isArray(half)?half[k]:half;const f0=typeof taper[0]==='number'?taper[0]:.25,f1=typeof taper[1]==='number'?taper[1]:.25,s=taper[0]?Math.min(1,f0+(1-f0)*k/6):1,e=taper[1]?Math.min(1,f1+(1-f1)*(n-1-k)/6):1;return h*Math.min(s,e);});
+  // V5.96 :21 (U85): a free (field) end closes to a rounded point over ~8
+  // samples, and its sand bank narrows with it, instead of stopping at a quarter
+  // width with a full-width sand band (楓港溪 upstream end read as a square cut).
+  const ease=u=>Math.sin(Math.PI/2*Math.min(1,Math.max(0,u)));
+  const tf=run.map((_,k)=>{const f0=typeof taper[0]==='number'?taper[0]:.06,f1=typeof taper[1]==='number'?taper[1]:.06,N0=typeof taper[0]==='number'?6:8,N1=typeof taper[1]==='number'?6:8,s=taper[0]?f0+(1-f0)*(typeof taper[0]==='number'?Math.min(1,k/N0):ease(k/N0)):1,e=taper[1]?f1+(1-f1)*(typeof taper[1]==='number'?Math.min(1,(n-1-k)/N1):ease((n-1-k)/N1)):1;return Math.min(s,e);});
+  const hw=run.map((_,k)=>{let h=Array.isArray(half)?half[k]:half;return h*tf[k];});
   const tan=run.map((_,k)=>{const a=run[Math.max(0,k-1)],b=run[Math.min(n-1,k+1)],l=dist(a,b)||1;return [(b[0]-a[0])/l,(b[1]-a[1])/l];});
   // V5.96 hourly (kept): the half-width stays under .8 of the local bend radius.
   {const cap=run.map((_,k)=>{const p=Math.max(0,k-1),q=Math.min(n-1,k+1),c=tan[p][0]*tan[q][0]+tan[p][1]*tan[q][1],turn=Math.acos(Math.max(-1,Math.min(1,c))),len=dist(run[p],run[q]);return turn>1e-4?Math.max(.03,.8*len/turn):Infinity;});
    const lo=cap.map((_,k)=>{let m=Infinity;for(let j=Math.max(0,k-3);j<=Math.min(n-1,k+3);j++)m=Math.min(m,cap[j]);return m;});
    for(let k=0;k<n;k++){let s=0,c=0;for(let j=Math.max(0,k-2);j<=Math.min(n-1,k+2);j++){s+=Math.min(hw[j],lo[j]);c++;}hw[k]=Math.min(hw[k],s/c);}}
   const lat=[-1,-.999,0,.999,1],TILT=.03;// bank, water edge, centre, water edge, bank (sign x offset)
-  const off=k=>[-(hw[k]+(k<bankN?BANK:0)),-hw[k],0,hw[k],hw[k]+(k<bankN?BANK:0)];
+  const off=k=>{const B=k<bankN?BANK*Math.max(.35,tf[k]):0;return [-(hw[k]+B),-hw[k],0,hw[k],hw[k]+B];};
   // Cross-section points with a fold guard per column.
   const P=[];for(let c=0;c<5;c++){const col=[];for(let k=0;k<n;k++){const o=off(k)[c],q=[run[k][0]-tan[k][1]*o,run[k][1]+tan[k][0]*o];if(k&&((q[0]-col[k-1][0])*tan[k][0]+(q[1]-col[k-1][1])*tan[k][1])<STEP*.15)col.push(col[k-1]);else col.push(q);}P.push(col);}
   // Ground per column; near a drawn road, narrow bumps (its apron or
