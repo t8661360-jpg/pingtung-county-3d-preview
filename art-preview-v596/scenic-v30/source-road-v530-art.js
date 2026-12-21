@@ -108,9 +108,18 @@ export function mountSourceRoads(scene,paths,defaults){
   if(opts.bridgeGaps!==false&&result.segments.length)for(const run of bridgedRuns(result)){
    const first=run.pieces[0].p,last=run.pieces.at(-1).q,top=q=>pavement(...q)+.052;
    let y0=run.from?top(first):NaN,y1=run.to?top(last):NaN;
+   // V5.96 hourly (U60): a short tail whose free end was rejected because it
+   // runs onto another road (台27 at the 東港大橋 south head) used to stay at
+   // road height and end square on top of that road's asphalt, a raised khaki
+   // slab. Tails now sink to just under the neighbouring pavement at the free
+   // end, so the road tucks under the road it meets. Gaps keep both ends.
+   const FREE=.02,g0=opts.heightAt(...first),g1=opts.heightAt(...last);
+   if(!run.from&&run.to&&Number.isFinite(g0)&&Number.isFinite(y1))y0=Math.min(y1,g0+FREE);
+   if(!run.to&&run.from&&Number.isFinite(g1)&&Number.isFinite(y0))y1=Math.min(y0,g1+FREE);
    if(!Number.isFinite(y0))y0=y1;if(!Number.isFinite(y1))y1=y0;if(!Number.isFinite(y0))continue;
    let travelled=0;
-   const level=(q,d)=>{const g=opts.heightAt(...q),y=y0+(y1-y0)*(d/run.length);return Number.isFinite(g)?Math.max(y,g+.052):y;};
+   const la=run.from?.052:FREE,lb=run.to?.052:FREE;
+   const level=(q,d)=>{const g=opts.heightAt(...q),t=d/run.length,y=y0+(y1-y0)*t;return Number.isFinite(g)?Math.max(y,g+la+(lb-la)*t):y;};
    for(const piece of run.pieces){
     const dx=piece.q[0]-piece.p[0],dz=piece.q[1]-piece.p[1],len=Math.hypot(dx,dz),hw=drawHalfWidth??halfWidth,nx=-dz/len*hw,nz=dx/len*hw;
     const ya=level(piece.p,travelled),yb=level(piece.q,travelled+=len);
