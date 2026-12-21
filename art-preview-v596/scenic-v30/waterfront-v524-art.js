@@ -26,11 +26,21 @@ const shape=r=>new T.Shape(r.map(([x,z])=>new T.Vector2(x,-z)));
 function flat(g,r,y,material,name){const geo=new T.ShapeGeometry(shape(r));geo.rotateX(-Math.PI/2);const m=new T.Mesh(geo,material);m.position.y=y;m.name=name;m.receiveShadow=true;g.add(m);}
 function beam(g,a,b,y,w,h,material){const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.001)return;const m=new T.Mesh(new T.BoxGeometry(w,h,l+.003),material);m.position.set((a[0]+b[0])/2,y,(a[1]+b[1])/2);m.rotation.y=Math.atan2(dx,dz);g.add(m);return m;}
 function wall(g,ring,y,closed,material,skip=()=>false){const pos=[],ix=[];for(const [x,z] of ring)pos.push(x,.003,z,x,y,z);for(let i=0;i<ring.length-(closed?0:1);i++){const j=(i+1)%ring.length,a=ring[i],b=ring[j];if(skip((a[0]+b[0])/2,(a[1]+b[1])/2))continue;ix.push(i*2,j*2,i*2+1,i*2+1,j*2,j*2+1);}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(ix);geo.computeVertexNormals();g.add(new T.Mesh(geo,material));}
-function segmentedWall(g,segments,y,material,name){
- const pos=[],ix=[];
- for(const [a,b] of segments){const k=pos.length/3;pos.push(a[0],.003,a[1],a[0],y,a[1],b[0],.003,b[1],b[0],y,b[1]);ix.push(k,k+2,k+1,k+1,k+2,k+3);}
+function segmentedWall(g,segments,y,material,name,top=.003){
+ // U35 (:41): the harbour edge drops .73 from the land to the county sea plane;
+ // as one flat-lit pale stone face every source corner read as a stacked block
+ // (華僑市場 close-ups). Keep a thin pale coping at land level, darken the face
+ // to wet stone and fade it into the water tint toward the waterline, and tilt
+ // the shading normals up so differently facing segments no longer alternate
+ // light/dark. Geometry (plan and heights) is unchanged.
+ const pos=[],col=[],ix=[],tint=['#ddd6c0','#b3ad94','#7f9a8e','#5aa3a9','#4fa3ad'].map(c=>new T.Color(c));
+ for(const [a,b,t=top,bot=y] of segments){const k=pos.length/3,bands=[t,t-.043,t-.133,t+(bot-t)*.55,bot];bands.forEach((h,i)=>{for(const q of [a,b]){pos.push(q[0],h,q[1]);col.push(tint[i].r,tint[i].g,tint[i].b);}});
+  for(let i=0;i<4;i++){const o=k+i*2;ix.push(o,o+1,o+2,o+2,o+1,o+3,o,o+2,o+1,o+2,o+3,o+1);}}/* both windings, front side only: DoubleSide flipped the up-tilted normal on back faces and drew them near black */
  if(!ix.length)return;
- const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(ix);geo.computeVertexNormals();const mesh=new T.Mesh(geo,material);mesh.name=name;g.add(mesh);
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setIndex(ix);geo.computeVertexNormals();
+ {const n=geo.getAttribute('normal');for(let i=0;i<n.count;i++){const x=n.getX(i)*.3,ny=.7,z=n.getZ(i)*.3,l=Math.hypot(x,ny,z);n.setXYZ(i,x/l,ny/l,z/l);}}
+ const m=new T.MeshStandardMaterial({vertexColors:true,side:T.FrontSide,roughness:.94});
+ const mesh=new T.Mesh(geo,m);mesh.name=name;g.add(mesh);
 }
 function sign(g,p,name){const cv=document.createElement('canvas');cv.width=512;cv.height=112;const c=cv.getContext('2d');c.fillStyle='#f9efd5';c.fillRect(0,0,512,112);c.strokeStyle='#496e65';c.lineWidth=6;c.strokeRect(3,3,506,106);c.fillStyle='#344b42';c.font='bold 43px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(name,256,56,490);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tx,depthWrite:false}));s.position.set(p[0],.55,p[1]);s.scale.set(1.05,.23,1);g.add(s);return s;}
 export function mountWaterfront(scene,m,bay,geo){
@@ -98,7 +108,9 @@ export function mountWaterfront(scene,m,bay,geo){
   flat(g,r,.012,quay,'碼頭來源輪廓');
   const p=splitQuayWaterline(r,waters);
   if(!p){quayAudit.push({index:i,mode:'unresolved-invalid-ring'});continue;}
-  if(p.faces.length){const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p.faces.flat(2),3));geo.computeVertexNormals();const wall=new T.Mesh(geo,stone);wall.name='碼頭原位可見水線側壁（非基樁）';wall.receiveShadow=true;g.add(wall);}
+  // U35 (:41): same coping-to-water fade as the harbour edge; the flat stone
+  // pier sides read as dark olive boxes in phone close-ups. Plan/heights unchanged.
+  if(p.faces.length){const segs=[];for(let f=0;f+1<p.faces.length;f+=2){const [u,d,v]=p.faces[f];segs.push([[u[0],u[2]],[v[0],v[2]],u[1],d[1]]);}segmentedWall(g,segs,-.73,stone,'碼頭原位可見水線側壁（非基樁）');}
   quayAudit.push({index:i,mode:p.mode,clipMode:p.clipMode,sideFaces:p.faces.length,wetSegments:p.spans.length,wetLength:p.wetLength,totalLength:p.totalLength,pendingLength:p.pendingLength,pendingSegments:p.pending.length,cutCount:p.cutCount,lengths:p.lengths,accountingError:p.accountingError,pendingReasons:p.pending.reduce((o,s)=>(o[s.reason]=(o[s.reason]??0)+1,o),{}),sourceRingUnchanged:true,engineeringSurvey:false});
  }
  // Archived OSM deck planform is retained; its bridge-type tag conflicts with
