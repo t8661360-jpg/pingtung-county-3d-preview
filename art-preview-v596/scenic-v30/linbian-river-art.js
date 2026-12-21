@@ -22,7 +22,10 @@ export function mountLinbianRiver(scene,data,landAt,groundAt,{inland=false,name=
    const [x,z]=fitted.rows[i][j];
    const distance=Math.abs(k),ground=groundAt(x,z),inCounty=landAt(x,z)==='main';
    const transition=T.MathUtils.smoothstep(p.d,coast-.56,coast+.42);
-   const v=!inland&&p.d<coast+.5?T.MathUtils.lerp(-.712,ground+.027,transition):inCounty?ground+.027:-.708;
+   // V5.96 :41 (U70): just inland of the mouth a coast notch can read as "not county";
+   // dropping those few vertices to sea level punched a dark pit and a hanging green
+   // flap into the channel. Past the tidal blend keep them on the local ground.
+   const v=!inland&&p.d<coast+.5?T.MathUtils.lerp(-.712,ground+.027,transition):inCounty||!inland&&p.d<coast+2.5?Math.max(ground,-.02)+.027:-.708;
    pos.push(x,v,z);
    c.copy(distance>.96?shore:distance>.70?shoal:river);
    if(distance<.7)c.lerp(dark,(1-distance)*.26);
