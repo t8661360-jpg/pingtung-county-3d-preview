@@ -60,7 +60,8 @@ import {loadWorldcover} from './worldcover-v530-model.js?v=v531';
 import {mountNanwanShore} from './nanwan-source-shore-art.js?v=v531';
 import {NANWAN_REVIEW} from './nanwan-source-shore.js?v=v531';
 import {makeRouteClearance} from './route-clearance-index.js?v=v531';
-import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v596-soft';
+import {coverTexture,mountCoverScenery} from './worldcover-v530-art.js?v=v596-lakes-20261221-0815';
+import {planInlandLakes,mountInlandLakes} from './inland-lakes-v596.js?v=20261221-0815';
 import {createViewLatch} from './view-latch-v555.js?v=v555';
 import {TAI9_EAST} from './source-road-v530.js?v=v533';
 import {mountSourceRoads as mountSourceRoadsBase} from './source-road-v530-art.js?v=v596-gap30';
@@ -211,7 +212,8 @@ try{
  const guideById=new Map(guideData.townships.map(t=>[t.modelId,t]));
  const focusByTown=new Map(countyTowns.map(t=>[t.id,townshipFocus(t,guideById.get(t.id),{geo,townAt,landAt})]));
  host.dataset.townshipAnchors=JSON.stringify([...focusByTown].map(([id,v])=>({id,source:v.source,point:v.point})));
- const sourceCover=coverTexture(worldcover,geo);
+ const inlandLakes=planInlandLakes(worldcover,geo,landAt);
+ const sourceCover=coverTexture(worldcover,geo,inlandLakes);
  const finish=landscapeMaterials({decorativeFields:illustrativeArt,sourceCover});host.dataset.coverTransition=JSON.stringify(sourceCover.receipt);
  host.dataset.landcoverSource='ESA-WorldCover-2021-v200';
  host.dataset.landscapeMode=illustrativeArt?'illustration':'geographic-review';
@@ -1592,6 +1594,7 @@ try{
  originalArt.footprints.push(...coverArt.footprints);
  // Keep illustrative WorldCover water tiles off the mapped paths.
  const walkClear=walk?makeRouteClearance([...(access?[access.points]:[]),walk.path,walk.branch,walk.intakeSite.loop,walk.intakeSite.cross,walk.intakeSite.short,...walk.links.map(l=>l.points)].map(points=>({points,halfWidth:.003,buffer:.01}))):()=>true;
+ host.dataset.inlandLakes=JSON.stringify(staticRender.capture('inland-lakes',()=>mountInlandLakes(sc,worldcover,inlandLakes,{geo,heightAt})));
  const coastalWater=mountCoastalWaterArt(sc,worldcover,{geo,townAt,landAt,heightAt,mobile:mobileArt,targetTowns:countyTowns.filter(t=>['新園鄉','東港鎮','林邊鄉','佳冬鄉','枋寮鄉'].includes(t.name)).map(t=>t.id),clear:(x,z,r)=>walkClear([x,z],r)&&(!walk||pointRingDistance([x,z],walk.intakeSite.pond)>r+.01&&walk.basins.every(b=>pointRingDistance([x,z],b.ring)>r+.01))&&coverRoadClear([x,z],r+.12)&&dryPlotFootprint(x,z,r,plotWet,hydroCorridors)&&originalArt.footprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.10)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.12)&&coverArt.fieldFootprints.every(f=>Math.hypot(x-f.x,z-f.z)>r+f.radius+.025)});
  const {footprints:waterFootprints,...waterReceipt}=coastalWater;originalArt.footprints.push(...waterFootprints);host.dataset.coastalWaterArt=JSON.stringify(waterReceipt);
  host.dataset.coverScenery=JSON.stringify({fields:coverArt.fields,fieldAudit:coverArt.fieldAudit,trees:coverArt.trees,buildings:coverArt.buildings,canopyStyle:coverArt.canopyStyle,facadeStyle:coverArt.facadeStyle,facadeBuildings:coverArt.facadeBuildings,regionalBuildings:coverArt.regionalBuildings,forestSurface:'v559-class-gated-canopy-texture',source:'2021-v200',status:'class-guided-miniatures'});

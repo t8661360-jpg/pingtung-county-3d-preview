@@ -9,10 +9,13 @@ import {settlementFacade} from './settlement-facade-v565.js?v=v565b';
 import {REGIONS,SPECS,planRegionalSite,roofTriangles} from './regional-buildings-v568.js?v=v596-urban';
 import {treeCanopyStyle} from './canopy-style-v555.js?v=v555';
 import {coverTransition} from './cover-transition-v590.js?v=v590';
+import {clearLakeCover} from './inland-lakes-v596.js?v=20261221-0815';
 // V5.96 look pass: clearer, more saturated game palette (same classes).
 const palette={10:[92,170,96],20:[146,188,108],30:[160,204,112],40:[184,210,98],50:[206,190,168],60:[216,196,150],80:[128,176,128],90:[138,186,124]};
-export function coverTexture(c,geo){
- const {rgba,classes,receipt}=coverTransition(c.grid,c.w,c.h,palette);
+export function coverTexture(c,geo,lakes=[]){
+ const {rgba,classes,receipt:transition}=coverTransition(c.grid,c.w,c.h,palette);
+ // V5.96 (U16): cells drawn as crisp lake meshes lose the blurred water tint.
+ const lakeCells=clearLakeCover(rgba,classes,c,lakes),receipt=lakeCells?{...transition,inlandLakeTexelsRedrawnAsMesh:lakeCells}:transition;
  // V5.96: soften the forest / open-ground boundary on hillsides. The class
  // cells used to show as hard stair-stepped pale polygons; a small box blur of
  // the cover colour and the forest channel turns them into soft patches.
