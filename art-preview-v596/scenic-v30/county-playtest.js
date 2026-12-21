@@ -1,7 +1,7 @@
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
 import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=21-u50';
 import {networkTipLinks,stationApproachLinks} from './network-tips-v596.js?v=3';
-import {addBoundaryBridges} from './boundary-bridges-v596.js?v=4';
+import {addBoundaryBridges} from './boundary-bridges-v596.js?v=5';
 import {GAOPING_REGION_BANKS,GAOPING_ESTUARY} from './gaoping-river-trace.js';
 import {liucuo,shashe} from './liucuo-v596.js';
 import {createStaticRenderPlan} from './static-render-v596.js';
@@ -2170,7 +2170,7 @@ try{
   const ends=[],ray=new T.Raycaster();ray.camera=cam;
   const deckY=(x,z,obj)=>{if(!obj)return null;ray.set(new T.Vector3(x,8,z),new T.Vector3(0,-1,0));const h=ray.intersectObject(obj,true)[0];return h?h.point.y:null;};
   const t1=roads.find(r=>r.name==='台1線｜平原南下');
-  if(t1&&gaoping.inWater(...t1.points[0]))ends.push({name:'台1線 高屏溪橋（縣界外延伸）',start:t1.points[0],dir:[t1.points[0][0]-t1.points[1][0],t1.points[0][1]-t1.points[1][1]],y0:bridgeRise(...t1.points[0])+.037,width:.072});
+  if(t1&&gaoping.inWater(...t1.points[0]))ends.push({name:'台1線 高屏溪橋（縣界外延伸）',start:t1.points[0],dir:[t1.points[0][0]-t1.points[1][0],t1.points[0][1]-t1.points[1][1]],y0:bridgeRise(...t1.points[0])+.027,width:.086,countySurface:true});/* V5.96 hourly :01 (U42): same width, levels and colours as the county 台1 ribbon it continues */
   const t22=referencePaths.find(r=>r.name==='台22線');
   if(t22)for(const atEnd of [false,true]){const L=atEnd?t22.points:t22.points.slice().reverse(),e=L.at(-1);if(!gaoping.inWater(...e))continue;let k=L.length-1;while(k>0&&gaoping.inWater(...L[k]))k--;const b=L[k],q=L[Math.max(0,k-1)];ends.push({name:'台22線 高屏溪橋（縣界外延伸）',start:b,dir:[b[0]-q[0],b[1]-q[1]],y0:Math.max(0,heightAt(...b))+.06,width:t22.drawHalfWidth??t22.halfWidth??.07,lowDeck:true,ramp:.9});}
   let xwy=null;sc.traverse(o=>{if(!xwy&&o.name&&o.name.startsWith('國3、國10、台88及匝道'))xwy=o;});sc.updateMatrixWorld(true);
