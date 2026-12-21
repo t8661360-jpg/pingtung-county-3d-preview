@@ -70,6 +70,14 @@ function flareSkirts(patch,ground,seg,draw,aprons=[]){
 }
 export function mountSourceRoads(scene,paths,defaults){
  const vertices=[],indices=[],paint=[],paintIndices=[],edge=[],edgeIndices=[],edgeTint=[],stats=[];
+ // V5.96 hourly :11 (U79): a source street is often split into several OSM
+ // ways at one node (187丙 under 國3 at 長治交流道). When both rejected tails
+ // meet at that shared node, U60 sank each "free" end to the ground, so the
+ // road dropped into a notch and restarted as a square raised stub. Ends shared
+ // with another way of the same road name are continuations, not free ends.
+ const baseName=n=>String(n??'').split(' OSM')[0],endNames=new Map();
+ for(const p of paths){if(!p.points?.length)continue;for(const q of [p.points[0],p.points.at(-1)]){const k=pointKey(q);if(!endNames.has(k))endNames.set(k,[]);endNames.get(k).push(p.name);}}
+ const continued=(q,name)=>(endNames.get(pointKey(q))||[]).some(n=>n!==name&&baseName(n)===baseName(name)&&baseName(name));
  const addFaces=(dest,ix,faces)=>{for(const face of faces){const o=dest.length/3;dest.push(...face.flat());if(dest===edge)for(const q of face)edgeTint.push(face.verge?(q.foot||face.some(v=>v.wide)?2:1):0);ix.push(o,o+1,o+2);}};
  for(const {name,points,halfWidth=.11,status,bridge=false,apron} of paths){
   if(status==='horizontal-reference-only')continue;
@@ -159,12 +167,12 @@ export function mountSourceRoads(scene,paths,defaults){
    // road height and end square on top of that road's asphalt, a raised khaki
    // slab. Tails now sink to just under the neighbouring pavement at the free
    // end, so the road tucks under the road it meets. Gaps keep both ends.
-   const FREE=.02,g0=opts.heightAt(...first),g1=opts.heightAt(...last);
-   if(!run.from&&run.to&&Number.isFinite(g0)&&Number.isFinite(y1))y0=Math.min(y1,g0+FREE);
-   if(!run.to&&run.from&&Number.isFinite(g1)&&Number.isFinite(y0))y1=Math.min(y0,g1+FREE);
+   const FREE=.02,g0=opts.heightAt(...first),g1=opts.heightAt(...last),held0=!run.from&&continued(first,name),held1=!run.to&&continued(last,name);
+   if(!run.from&&!held0&&run.to&&Number.isFinite(g0)&&Number.isFinite(y1))y0=Math.min(y1,g0+FREE);
+   if(!run.to&&!held1&&run.from&&Number.isFinite(g1)&&Number.isFinite(y0))y1=Math.min(y0,g1+FREE);
    if(!Number.isFinite(y0))y0=y1;if(!Number.isFinite(y1))y1=y0;if(!Number.isFinite(y0))continue;
    let travelled=0;
-   const la=run.from?.052:FREE,lb=run.to?.052:FREE;
+   const la=run.from||held0?.052:FREE,lb=run.to||held1?.052:FREE;
    const level=(q,d)=>{const g=opts.heightAt(...q),t=d/run.length,y=y0+(y1-y0)*t;return Number.isFinite(g)?Math.max(y,g+la+(lb-la)*t):y;};
    for(const piece of run.pieces){
     const dx=piece.q[0]-piece.p[0],dz=piece.q[1]-piece.p[1],len=Math.hypot(dx,dz),hw=drawHalfWidth??halfWidth,nx=-dz/len*hw,nz=dx/len*hw;
