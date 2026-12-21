@@ -35,8 +35,11 @@ export function addPingtungNorthStations(scene,profile){
    if(level<.4){b(-.45,(level+.095)/2,0,.5,level+.095,span*.92,'floor');b(-.2,(level+.085)/2,0,.012,level+.085,span*.92,'stone');}
    else b(-.45,level+.07,0,.5,.05,span*.92,'floor');
    b(-.22,level+.1,0,.05,.012,span*.92,'trim');
-   for(const z of [-.36*span,0,.36*span]){support('ground-column',-.66,(level+.04)/2,z,.06,level+.05,.06,'dark');b(-.6,level+.22,z,.035,.26,.035,'dark');}
-   const roof=b(-.47,level+.36,0,.62,.03,span*.8,name==='六塊厝'?'wood':'roof');roof.rotation.z=-.12;
+   // V5.96 hourly (:31, U61): the canopy sat .25 above the platform (twice the
+   // .13 train height) and read as a board on stilts; it now clears the train
+   // roof by a little under a train height.
+   for(const z of [-.36*span,0,.36*span]){support('ground-column',-.66,(level+.04)/2,z,.06,level+.05,.06,'dark');b(-.6,level+.165,z,.035,.15,.035,'dark');}
+   const roof=b(-.47,level+.245,0,.62,.03,span*.8,name==='六塊厝'?'wood':'roof');roof.rotation.z=-.12;
   }else support('ground-foyer',isCity?-1.44:-1.22,.11,0,isCity?2.14:1.18,.22,span+.38,'stone');
   if(junction){
    // Three raised island platforms with a spacious ground level, based on TRA's station material.
