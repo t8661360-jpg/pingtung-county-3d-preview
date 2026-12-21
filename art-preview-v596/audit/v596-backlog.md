@@ -58,3 +58,4 @@
 - U38 鵬灣大道一段：路旁一條淡色高起的帶子彎來彎去（像浮起的牆）。｜處理中（主對話人工全面檢查，10:36 開始，改 county-playtest.js、county-station-clearance-art.js 及相關模組）
 - U39 東港鎮公所、養殖池近景、勝利星村東側：近看地面是一整片沒有細節的平塗綠色。｜處理中（主對話人工全面檢查，10:36 開始，改 county-playtest.js、county-station-clearance-art.js 及相關模組）
 - U40 跨海大橋橋面視角：水面上有一道深色長牆、兩端淡色方塊。｜處理中（主對話人工全面檢查，10:36 開始，改 county-playtest.js、county-station-clearance-art.js 及相關模組）
+- U41 牡丹水庫北岸：注入水庫的河流停在湖岸沙帶外，末端收細後跟湖岸沙帶交疊成鋸齒碎片，河沒有流進湖面。｜處理中（:51 排程，10:57 開始，改 visual-continuity-v596.js mountRivers 河端、inland-lakes-v596.js）（:51 排程 10:51 輪發現）
