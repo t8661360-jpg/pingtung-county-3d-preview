@@ -81,11 +81,23 @@ export function mountWaterfront(scene,m,bay,geo){
  let jindeArch=null;
  const donggangSource=HARBOR_FOOTPRINTS.find(s=>s.id==='1080860702'),donggangRing=donggangSource.ring.map(p=>geo(...p));
  const donggangShape={ring:donggangRing,bounds:[Math.min(...donggangRing.map(p=>p[0])),Math.min(...donggangRing.map(p=>p[1])),Math.max(...donggangRing.map(p=>p[0])),Math.max(...donggangRing.map(p=>p[1]))]};
- const donggangDeck=new T.ExtrudeGeometry(shape(donggangRing),{depth:.08,bevelEnabled:false});donggangDeck.rotateX(-Math.PI/2);const donggangMesh=new T.Mesh(donggangDeck,deck);donggangMesh.position.y=.06;donggangMesh.name='東港大橋來源橋面輪廓（高程示意）';g.add(donggangMesh);
+ const donggangDeck=new T.ExtrudeGeometry(shape(donggangRing),{depth:.08,bevelEnabled:false});donggangDeck.rotateX(-Math.PI/2);const donggangMesh=new T.Mesh(donggangDeck,deck);donggangMesh.position.y=-.055;donggangMesh.name='東港大橋來源橋面輪廓（高程示意）';g.add(donggangMesh);
+ // V5.96 :21 (U59): the .06-.14 source slab sat above the .03 county road
+ // surface, so phones saw a dark box laid on the river with stepped ends.
+ // The outline now sits just under the asphalt and the river span gets a
+ // road-width fascia with two slim parapets, like the other river bridges.
+ {const pts=[...donggangRing];let a=pts[0],b=pts[0],far=-1;for(const p of pts)for(const q of pts){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d>far){far=d;a=p;b=q;}}
+  const ux=(b[0]-a[0])/far,uz=(b[1]-a[1])/far,proj=p=>(p[0]-a[0])*ux+(p[1]-a[1])*uz;pts.sort((p,q)=>proj(p)-proj(q));
+  const centre=[];if(pts.length%2===0)for(let i=0;i<pts.length;i+=2)centre.push([(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2]);else centre.push(a,b);
+  const fascia=mat('#8d918a'),rail=mat('#d9d6cc');
+  for(let i=1;i<centre.length;i++){const p=centre[i-1],q=centre[i],dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz);if(l<.001)continue;const nx=-dz/l*.1,nz=dx/l*.1;
+   const ext=(i===1?.02:0),ext2=(i===centre.length-1?.02:0),p2=[p[0]-dx/l*ext,p[1]-dz/l*ext],q2=[q[0]+dx/l*ext2,q[1]+dz/l*ext2];
+   const f=beam(g,p2,q2,-.03,.22,.1,fascia);if(f)f.name='東港大橋跨河橋身（美術示意）';
+   for(const s of [1,-1]){const r=beam(g,[p2[0]+nx*s,p2[1]+nz*s],[q2[0]+nx*s,q2[1]+nz*s],.044,.012,.03,rail);if(r)r.name='東港大橋細欄杆（美術示意）';}}}
  let donggangApproaches=0;
  const connect=(a,b,r,material)=>{const d=b.clone().sub(a),l=d.length();if(l<.0001)return;const mesh=new T.Mesh(new T.CylinderGeometry(r,r,l,6),material);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());g.add(mesh);return mesh;};
  for(const b of m.bridges){
-  if(['39762299','59843737'].includes(b.id)){for(const [a,c] of exteriorWallSegments(b.line,donggangShape)){enroll(approachMeshes,beam(g,a,c,.10,.15,.08,deck));donggangApproaches++;}continue;}
+  if(['39762299','59843737'].includes(b.id)){for(const [a,c] of exteriorWallSegments(b.line,donggangShape)){enroll(approachMeshes,beam(g,a,c,-.015,.15,.08,deck));donggangApproaches++;}continue;}
   if(b.id!=='222746703'){for(let i=1;i<b.line.length;i++)enroll(approachMeshes,beam(g,b.line[i-1],b.line[i],.10,.15,.08,deck));continue;}
   // A zero-thickness deck read as a grey stripe painted on the water at low
   // angles; a .05 slab keeps the .14 top and shows a fascia above the river.
