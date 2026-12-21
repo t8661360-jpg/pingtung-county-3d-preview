@@ -111,6 +111,12 @@ export function mountSourceRoads(scene,paths,defaults){
    let best=null;for(const s of draw)for(const [e,o] of [[s.p,s.q],[s.q,s.p]]){const d=Math.hypot(e[0]-tip[0],e[1]-tip[1]);if(d<.02&&(!best||d<best.d))best={d,e,o};}
    if(best)apronEnds.push(best);
   }
+  // V5.96 hourly :11 (U84): where an accepted span runs on into a bridged
+  // tail or gap (麟洛交流道 ramps), the span's sloped end cap stuck out beside
+  // the thin bridged slab as a pale cone. Those ends get no cap; the bridged
+  // pieces below carry the same leaning verge instead of thin vertical sides.
+  const runs=opts.bridgeGaps!==false&&result.segments.length?bridgedRuns(result):[];
+  const runEnds=runs.flatMap(r=>[...(r.from?[r.pieces[0].p]:[]),...(r.to?[r.pieces.at(-1).q]:[])]);
   for(const s of draw){
    const patch=drapeRoadSpan(s,pavement,.052,opts.liftAt?surface:null);
    if(!patch)throw Error('accepted road span lost finite support: '+name);
@@ -142,7 +148,7 @@ export function mountSourceRoads(scene,paths,defaults){
      }
     }
    }else if(tie||opts.liftAt)addFaces(edge,edgeIndices,patch.skirts);
-   else{patch.skirts=flareSkirts(patch,surface,s,draw,apronEnds.map(a=>a.e));addFaces(edge,edgeIndices,patch.skirts);}
+   else{patch.skirts=flareSkirts(patch,surface,s,draw,[...apronEnds.map(a=>a.e),...runEnds]);addFaces(edge,edgeIndices,patch.skirts);}
    draped++;topFaces+=patch.triangles.length;paintFaces+=patch.markings.length;edgeFaces+=(bridge||s.bridge)?patch.triangles.length+8:patch.skirts.length;maxMidpointAdjustment=Math.max(maxMidpointAdjustment,patch.maxMidpointAdjustment);
   }
   const APRON=.24;
@@ -159,7 +165,7 @@ export function mountSourceRoads(scene,paths,defaults){
    addFaces(edge,edgeIndices,faces);edgeFaces+=faces.length;
   }
   let bridgedGaps=0,bridgedLength=0;const bridged=[];
-  if(opts.bridgeGaps!==false&&result.segments.length)for(const run of bridgedRuns(result)){
+  for(const run of runs){
    const first=run.pieces[0].p,last=run.pieces.at(-1).q,top=q=>pavement(...q)+.052;
    let y0=run.from?top(first):NaN,y1=run.to?top(last):NaN;
    // V5.96 hourly (U60): a short tail whose free end was rejected because it
@@ -171,7 +177,7 @@ export function mountSourceRoads(scene,paths,defaults){
    if(!run.from&&!held0&&run.to&&Number.isFinite(g0)&&Number.isFinite(y1))y0=Math.min(y1,g0+FREE);
    if(!run.to&&!held1&&run.from&&Number.isFinite(g1)&&Number.isFinite(y0))y1=Math.min(y0,g1+FREE);
    if(!Number.isFinite(y0))y0=y1;if(!Number.isFinite(y1))y1=y0;if(!Number.isFinite(y0))continue;
-   let travelled=0;
+   let travelled=0;const flaredRun=!bridge&&!tie&&!opts.liftAt;
    const la=run.from||held0?.052:FREE,lb=run.to||held1?.052:FREE;
    const level=(q,d)=>{const g=opts.heightAt(...q),t=d/run.length,y=y0+(y1-y0)*t;return Number.isFinite(g)?Math.max(y,g+la+(lb-la)*t):y;};
    for(const piece of run.pieces){
@@ -181,7 +187,8 @@ export function mountSourceRoads(scene,paths,defaults){
     addFaces(vertices,indices,[[a[0],b[0],a[1]],[b[0],b[1],a[1]]]);
     const low=([x,y,z])=>[x,y-.014,z];
     addFaces(edge,edgeIndices,[[low(a[0]),low(a[1]),low(b[0])],[low(b[0]),low(a[1]),low(b[1])]]);
-    for(const j of [0,1])addFaces(edge,edgeIndices,[[a[j],low(a[j]),b[j]],[b[j],low(a[j]),low(b[j])]]);
+    if(flaredRun){const g=opts.heightAt,side=(p,o)=>flareFoot(p,p[0]-o[0],p[2]-o[2],g),faces=[];for(const j of [0,1]){const fa=side(a[j],a[1-j]),fb=side(b[j],b[1-j]);faces.push(j?[a[j],b[j],fa]:[a[j],fa,b[j]],j?[b[j],fb,fa]:[b[j],fa,fb]);}for(const f of faces)f.verge=1;addFaces(edge,edgeIndices,faces);}
+    else for(const j of [0,1])addFaces(edge,edgeIndices,[[a[j],low(a[j]),b[j]],[b[j],low(a[j]),low(b[j])]]);
    }
    bridgedGaps++;bridgedLength+=run.length;bridged.push([+first[0].toFixed(2),+first[1].toFixed(2),+run.length.toFixed(2)]);
   }
