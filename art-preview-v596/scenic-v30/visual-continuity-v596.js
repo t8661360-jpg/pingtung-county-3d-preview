@@ -151,7 +151,7 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
  const deep=new T.Color('#3d97a6'),shallow=new T.Color('#5cb2bb'),sandIn=new T.Color('#d6c8a1'),sandOut=new T.Color('#c3bd93');
  const open=(v,R)=>v.map((x,k)=>{let l=Infinity,r=Infinity;for(let m=Math.max(0,k-R);m<=k;m++)l=Math.min(l,v[m]);for(let m=k;m<=Math.min(v.length-1,k+R);m++)r=Math.min(r,v[m]);return Math.min(x,Math.max(l,r));});
  const smooth=(v,R)=>v.map((_,k)=>{let s=0,n=0;for(let m=Math.max(0,k-R);m<=Math.min(v.length-1,k+R);m++){s+=v[m];n++;}return s/n;});
- const emit=(run,half,{bankN=run.length,dipTip=[0,0],taper=[false,false]}={})=>{
+ const emit=(run,half,{bankN=run.length,dipTip=[0,0],taper=[false,false],mouthK=null}={})=>{
   const n=run.length;if(n<2)return;
   const hw=run.map((_,k)=>{let h=Array.isArray(half)?half[k]:half;const f0=typeof taper[0]==='number'?taper[0]:.25,f1=typeof taper[1]==='number'?taper[1]:.25,s=taper[0]?Math.min(1,f0+(1-f0)*k/6):1,e=taper[1]?Math.min(1,f1+(1-f1)*(n-1-k)/6):1;return h*Math.min(s,e);});
   const tan=run.map((_,k)=>{const a=run[Math.max(0,k-1)],b=run[Math.min(n-1,k+1)],l=dist(a,b)||1;return [(b[0]-a[0])/l,(b[1]-a[1])/l];});
@@ -191,6 +191,9 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
   for(let k=0;k<n;k++){
    const tip=k<dipTip[0]||k>=n-dipTip[1];
    const y=[0,1,2,3,4].map(c=>{let v=Math.max(yc[k],G[c][k])+(c===0||c===4?lift*.4:lift);if(c!==2&&c!==0&&c!==4)v=Math.max(v,yc[k]+lift);if(tip)v-=.006;if(dip[k])v=Math.min(v,(groundAt(...P[c][k])||0)-.004);return v;});
+   // V5.96 :21 (U71): past the shore the river mouth follows the beach's outer profile down
+   // to the sea (~-.73) instead of staying at land height like a diving board over the sea.
+   if(mouthK!==null&&k>=mouthK){const q=(k-mouthK+1)*STEP,prof=[[0,0],[.12,-.004],[.32,-.33],[.4,-.85]];let d=-.85;for(let m=1;m<prof.length;m++)if(q<=prof[m][0]){const [q0,d0]=prof[m-1],[q1,d1]=prof[m];d=d0+(d1-d0)*(q-q0)/(q1-q0);break;}for(let c=0;c<5;c++)y[c]+=d;}
    for(const c of [1,2,3]){const q=P[c][k];W.pos.push(q[0],y[c],q[1]);const t=c===2?deep:shallow;W.col.push(t.r,t.g,t.b);}
    if(k<bankN)for(const c of [0,1,3,4]){const q=P[c][k],t=c===0||c===4?sandOut:sandIn;B.pos.push(q[0],c===1||c===3?y[c]-.004:y[c],q[1]);B.col.push(t.r,t.g,t.b);}
    if(k){
@@ -226,7 +229,7 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
     // V5.96 hourly: a river whose surveyed line stops on the beach just short of
     // the open sea (楓港溪) is led straight on along its last reach into the sea,
     // widening a little, with the sand bank stopping at the shore.
-    const seaward=(end,dirFrom)=>{if(!sea||w.noMouth)return null;const e=run[end];if(!((groundAt(...e)||0)<.08))return null;const b=run[dirFrom],dx=e[0]-b[0],dz=e[1]-b[1],l=Math.hypot(dx,dz);if(l<.15)return null;const ux=dx/l,uz=dz/l;let r=.07;while(r<=.9&&!sea(e[0]+ux*r,e[1]+uz*r))r+=.07;if(r>.9||!sea(e[0]+ux*(r+.5),e[1]+uz*(r+.5))||!sea(e[0]+ux*(r+1),e[1]+uz*(r+1)))return null;/* open sea beyond, not a pond or lake hole */const ext=[];for(let q=.07;q<=r+.25;q+=.07)ext.push([e[0]+ux*q,e[1]+uz*q]);return {ext,shore:Math.round(r/.07)};};
+    const seaward=(end,dirFrom)=>{if(!sea||w.noMouth)return null;const e=run[end];if(!((groundAt(...e)||0)<.08))return null;const b=run[dirFrom],dx=e[0]-b[0],dz=e[1]-b[1],l=Math.hypot(dx,dz);if(l<.15)return null;const ux=dx/l,uz=dz/l;let r=.07;while(r<=.9&&!sea(e[0]+ux*r,e[1]+uz*r))r+=.07;if(r>.9||!sea(e[0]+ux*(r+.5),e[1]+uz*(r+.5))||!sea(e[0]+ux*(r+1),e[1]+uz*(r+1)))return null;/* open sea beyond, not a pond or lake hole */const ext=[];for(let q=.07;q<=r+.42;q+=.07)ext.push([e[0]+ux*q,e[1]+uz*q]);return {ext,shore:Math.round(r/.07)};};
     const back=k=>{let d=0,m=k;while(m>0&&d<.45){d+=dist(run[m],run[m-1]);m--;}return m;};
     let mouth=null;
     if(to>=pts.length-14&&!intoEnd&&run.length>8){const m=seaward(run.length-1,back(run.length-1));if(m){run=run.concat(m.ext);bankN=run.length-m.ext.length+m.shore;mouth=run[run.length-m.ext.length-1+m.shore];}}
@@ -239,7 +242,7 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
     if(reversed){taper=[taper[1],false];dipTip=[dipTip[1],0];}else if(mouth)taper=[taper[0],false];
     stats.tapered+=taper.filter(Boolean).length;
     const widen=mouth?run.map((_,k)=>half*(1+.5*Math.max(0,Math.min(1,(k-(bankN-4))/(run.length-bankN+4))))):half;
-    emit(run,widen,{bankN,dipTip,taper});
+    emit(run,widen,{bankN,dipTip,taper,mouthK:mouth?bankN:null});
    }
    i=j;
   }
