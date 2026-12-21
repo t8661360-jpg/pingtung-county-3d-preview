@@ -45,7 +45,7 @@ import {ELUANBI_REFERENCE,planLighthouseAtAnchor,inspectLighthousePlinth} from '
 import {foundationSkirt,triangleSupportIndex} from './ground-contact-v560.js?v=v562';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v593-chair';
 import {SelfieFramingController} from './SelfieFramingController.js?v=v544';
-import {mountV541Places} from './v541-place-art.js?v=v596-prop2';
+import {mountV541Places} from './v541-place-art.js?v=v596-gate1';
 import {populateLandmarkMenu,fitLandmarkFront} from './LandmarkMenuAndLODSync.js?v=v542';
 import {mountAuditPanel} from './audit-inspector-panel.js?v=v569';
 import {AuditPins3DManager} from './AuditPins3D.js?v=v540';
@@ -1217,7 +1217,7 @@ try{
  gatePlacement=planGateAtAnchor(gateAnchor,{heightAt,landAt,townAt,skirt:foundationSkirt,clear:(x,z,r)=>plotClear(x,z,r)&&harborBuildingClear([x,z],r)&&Math.hypot(x-marketAnchor[0],z-marketAnchor[1])>marketRadius+r+.012&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>f.radius+r+.012)});
  if(gatePlacement.placed){gatePos=gatePlacement.point;gateTarget=makeDonglongGate(gatePlacement);gateGround=true;reserved.push({point:gatePos,radius:gatePlacement.radius,kind:'source-point-gateway'});}
  host.dataset.donggangGateway=String(gateGround);host.dataset.donggangGatewayPlacement=JSON.stringify(gateGround?{placed:true,anchor:gateAnchor,point:gatePos,offset:0,scale:gatePlacement.scale,foundationSamples:gatePlacement.foundation.samples,mode:gatePlacement.mode}:{placed:false,anchor:gateAnchor,point:gateAnchor,reason:gatePlacement.reason,mode:'source-reference-only'});
- const placesV541=mountV541Places(sc,{geo,townAt,landAt,heightAt,reserved,shore:mainlandShore.map(p=>mapToWorld(...p)),nearWater:(x,z)=>gaoping.inWater(x,z)||[[.4,0],[-.4,0],[0,.4],[0,-.4]].some(([dx,dz])=>gaoping.inWater(x+dx,z+dz)),reduceMotion:()=>reduceMotion.matches,
+ const placesV541=mountV541Places(sc,{geo,townAt,landAt,heightAt,reserved,gatewayRoads:[...roads.map(r=>r.points),...localStreets.filter(w=>!w.bridge).map(w=>w.points)],shore:mainlandShore.map(p=>mapToWorld(...p)),nearWater:(x,z)=>gaoping.inWater(x,z)||[[.4,0],[-.4,0],[0,.4],[0,-.4]].some(([dx,dz])=>gaoping.inWater(x+dx,z+dz)),reduceMotion:()=>reduceMotion.matches,
   clear:(x,z,r)=>plotClear(x,z,r)&&hasClearFootprint([x,z],r,routes)&&hasClearFootprint([x,z],r,v541RoadKeepout),
   clearFixed:(x,z,r)=>plotClear(x,z,r)&&hasClearFootprint([x,z],r,fixedVisualRoads)&&hasClearFootprint([x,z],r,v541RoadKeepout),
   existing:[{id:'eluanbi',name:'鵝鑾鼻燈塔',town:'T04',point:towerAnchor,anchor:towerAnchor,offset:0,scale:towerPlacement.scale,placementMode:towerPlacement.mode,reason:towerPlacement.reason,referenceLabel:!modelOnGround,source:ELUANBI_REFERENCE.source,target:towerTarget,yaw:0},{id:'donglong',name:'東港東隆宮黃金牌樓',town:'T03',point:gatePos??gateAnchor,anchor:gateAnchor,offset:gateGround?0:undefined,scale:gatePlacement.scale,placementMode:gateGround?'fixed-source-anchor':'source-reference-only',reason:gatePlacement.reason,referenceLabel:!gateGround,target:gateTarget,yaw:0},{id:'vase-rock',name:'小琉球花瓶岩',town:'T22',point:vase??vaseRef,target:vaseTarget,yaw:.23,offshore:true},{id:'dajian-peak',name:'墾丁大尖山（岩峰參考）',town:'T04',point:geo(120.8065,21.9565),referenceLabel:true,source:'V5.40 QA M-05a'}]});

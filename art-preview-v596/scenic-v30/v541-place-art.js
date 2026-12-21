@@ -5,7 +5,7 @@ import {fixedSitePolicy,footprintRects} from './fixed-ground-v561.js?v=v561';
 import {foundationSkirt} from './ground-contact-v560.js?v=v560';
 import {appendSkirt,mountSkirts} from './ground-contact-v560-art.js?v=v560';
 const gold='#d7ad55',red='#a84432',stone='#b9b3a2',wood='#825d3d',cream='#eee6d3',teal='#538c91';
-function buildModel(kind,g){
+function buildModel(kind,g,straddle=false){
  const mats=new Map();
  const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.76}));return mats.get(c)};
  const mesh=(geo,x,y,z,c)=>{const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);m.receiveShadow=true;g.add(m);return m};
@@ -29,7 +29,8 @@ function buildModel(kind,g){
  };
  const anim=[];
  if(kind==='welcome'){
-  box(1.88,.09,.62,0,.045,0,stone);
+  /* V5.96 U53: a gate standing over a road keeps the road surface clear — plinths only under the posts. */
+  if(straddle){for(const x of [-.78,.78])box(.42,.09,.62,x,.045,0,stone)}else box(1.88,.09,.62,0,.045,0,stone);
   for(const x of [-.78,.78]){box(.27,.25,.31,x,.175,0,stone);box(.15,1.16,.19,x,.87,0,cream);box(.06,.96,.22,x+Math.sign(x)*.10,.85,0,teal)}
   box(1.93,.53,.16,0,1.43,0,'#254f50');box(2.01,.07,.24,0,1.73,0,gold);
   board('歡迎蒞臨屏東縣','WELCOME TO PINGTUNG · 遊戲設計',1.88,.48,1.43,.086);board('屏東感謝您','一路順風 · 遊戲設計',1.88,.48,1.43,-.086,true);
@@ -78,16 +79,51 @@ function buildModel(kind,g){
  }
  return anim;
 }
-export function mountV541Places(scene,{geo,townAt,landAt,heightAt,clear,clearFixed=clear,reserved,existing,shore,nearWater,reduceMotion}){
+// V5.96 U53: concept welcome gates were placed by clearance search, which always drops them into open fields
+// beside the road. A gate only reads as a gate when the road runs between its posts, so find the closest
+// drawn, level road stretch near the concept anchor and stand the gate across it (art only; anchors unchanged).
+export function gatewayOnRoad(anchor,paths,{heightAt,landAt,nearWater,reserved,maxDist=6,halfSpan=.44}){
+ let best=null;
+ const segs=[];for(const pts of paths)for(let i=0;i+1<pts.length;i++)segs.push([pts[i],pts[i+1],pts]);
+ const distSeg=(q,[a,b])=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz||1e-9,t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dz)/L));return Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dz)};
+ for(const pts of paths){
+  let run=0;const len=[0];for(let i=1;i<pts.length;i++)len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const total=len[len.length-1];if(total<1.4)continue;
+  for(let i=0;i+1<pts.length;i++){
+   const a=pts[i],b=pts[i+1],L=len[i+1]-len[i];if(L<1e-6)continue;
+   for(let k=0;k<=Math.ceil(L/.2);k++){
+    const t=Math.min(1,k*.2/L),at=len[i]+t*L;if(at<.6||total-at<.6)continue;
+    const p=[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])],d=Math.hypot(p[0]-anchor[0],p[1]-anchor[1]);
+    if(d>maxDist||(best&&d>=best.d))continue;
+    const u=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-u[1],u[0]],y=heightAt(...p);if(!Number.isFinite(y)||landAt(...p)!=='main'||nearWater(...p))continue;
+    const posts=[[p[0]+n[0]*halfSpan,p[1]+n[1]*halfSpan],[p[0]-n[0]*halfSpan,p[1]-n[1]*halfSpan]];
+    const probes=[...posts,[p[0]+u[0]*.6,p[1]+u[1]*.6],[p[0]-u[0]*.6,p[1]-u[1]*.6]];
+    if(probes.some(q=>!Number.isFinite(heightAt(...q))||Math.abs(heightAt(...q)-y)>.05))continue;
+    // straight stretch only, and no other road running into the posts
+    const j=i+(t>.5?1:0),c=pts[Math.max(0,j-1)],e=pts[Math.min(pts.length-1,j+1)];
+    const turn=Math.abs(Math.atan2((e[1]-p[1]),(e[0]-p[0]))-Math.atan2((p[1]-c[1]),(p[0]-c[0])));if(Math.min(turn,2*Math.PI-turn)>.35)continue;
+    if(posts.some(q=>segs.some(sg=>sg[0]!==a&&distSeg(q,sg)<.16)))continue;
+    // keep clear of junctions: no other road within .8 of the gate centre
+    if(segs.some(sg=>{if(sg[2]===pts||distSeg(p,sg)>=.8)return false;const sx=sg[1][0]-sg[0][0],sz=sg[1][1]-sg[0][1],sl=Math.hypot(sx,sz)||1;return Math.abs((sx*u[0]+sz*u[1])/sl)<.9}))continue;
+    if(reserved.some(f=>Math.hypot(p[0]-f.point[0],p[1]-f.point[1])<f.radius+.5))continue;
+    best={p,u,d,y};
+   }
+  }
+ }
+ return best;
+}
+export function mountV541Places(scene,{geo,townAt,landAt,heightAt,clear,clearFixed=clear,reserved,existing,shore,nearWater,reduceMotion,gatewayRoads=[]}){
  const group=new T.Group();group.name='V541地標與原創迎賓設施';scene.add(group);
  const entries=[],animations=[],footprints=[],staticTargets=[],foundationBuffer={positions:[],indices:[]},fixedAudit=[];
  for(const spec of PLACES){
-  const p=placeMiniature(spec,{geo,townAt,landAt,heightAt,clear:(x,z,r)=>(fixedSitePolicy(spec)?clearFixed:clear)(x,z,r)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
+  const fixedSpec=fixedSitePolicy(spec);
+  const gate=spec.kind==='welcome'&&!fixedSpec?gatewayOnRoad(geo(...spec.at),gatewayRoads,{heightAt,landAt,nearWater,reserved}):null;
+  const p=gate?{point:gate.p,anchor:geo(...spec.at),y:gate.y,scale:1.25,radius:.6,offset:gate.d,onRoad:true,yaw:Math.atan2(gate.u[0],gate.u[1])}:placeMiniature(spec,{geo,townAt,landAt,heightAt,clear:(x,z,r)=>(fixedSitePolicy(spec)?clearFixed:clear)(x,z,r)&&reserved.every(f=>Math.hypot(x-f.point[0],z-f.point[1])>r+f.radius+.15)});
   const fixed=fixedSitePolicy(spec),anchor=geo(...spec.at);
   const pending=reason=>{entries.push({...spec,point:anchor,anchor,placed:false,referenceLabel:fixed,placementMode:fixed?'source-reference-only':'concept-unplaced',reason});if(fixed)fixedAudit.push({id:spec.id,anchor,placed:false,reason});};
   if(!p){pending('source-footprint-clearance-or-terrain');continue}
-  const target=new T.Group();target.name=spec.id;target.position.set(p.point[0],p.y,p.point[1]);target.rotation.y=spec.yaw;target.scale.setScalar(p.scale*.45);/* V5.96 proportion pass */group.add(target);
-  const modelAnimations=buildModel(spec.kind,target);
+  const target=new T.Group();target.name=spec.id;target.position.set(p.point[0],p.y,p.point[1]);target.rotation.y=p.onRoad?p.yaw:spec.yaw;target.scale.setScalar(p.scale*.45);/* V5.96 proportion pass */group.add(target);
+  const modelAnimations=buildModel(spec.kind,target,Boolean(p.onRoad));
   if(fixed){
    target.updateWorldMatrix(true,true);
    const rings=footprintRects(spec.kind).map(([cx,cz,w,d])=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z])=>{const q=target.localToWorld(new T.Vector3(cx+x*w/2,0,cz+z*d/2));return [q.x,q.z];}));
