@@ -76,8 +76,18 @@ export function stationApproachLinks(ways,stations,targets,{maxDistance=5.5,minA
     const v=[s.point[0]-e[0],s.point[1]-e[1]],d=Math.hypot(...v);if(d<=stop+.3||d>maxDistance)continue;
     if((v[0]*u[0]+v[1]*u[1])/d<minAhead)continue;
     // Nothing drawn crosses the way there: no other road ahead closer than the station.
-    const to=[s.point[0]-v[0]/d*stop,s.point[1]-v[1]/d*stop],L=d-stop,reach=Math.min(L*.4,1.2),ctrl=[e[0]+u[0]*reach,e[1]+u[1]*reach],n=Math.max(6,Math.ceil(L/.08)),points=[];
-    for(let i=0;i<=n;i++){const t=i/n,a=(1-t)*(1-t),b=2*(1-t)*t,c=t*t;points.push([a*e[0]+b*ctrl[0]+c*to[0],a*e[1]+b*ctrl[1]+c*to[1]]);}
+    // V5.96 hourly (U76): when the station house is across the track from the
+    // street, the link no longer stops at the rails; it crosses the track just
+    // past the platform end (level crossing) to a forecourt beside the house.
+    let to=[s.point[0]-v[0]/d*stop,s.point[1]-v[1]/d*stop],crossing=false;
+    if(s.track){const {q,heading:h,side}=s.track,t=[Math.sin(h),Math.cos(h)],n=[side*Math.cos(h),-side*Math.sin(h)],off=(e[0]-q[0])*n[0]+(e[1]-q[1])*n[1];
+     if(off<-.2){const ahead=(e[0]-q[0])*t[0]+(e[1]-q[1])*t[1],sg=ahead<0?-1:1;to=[q[0]+n[0]*.45+t[0]*sg*.85,q[1]+n[1]*.45+t[1]*sg*.85];crossing=true;}}
+    const curve=to=>{const L=Math.hypot(to[0]-e[0],to[1]-e[1]),reach=Math.min(L*.4,1.2),ctrl=[e[0]+u[0]*reach,e[1]+u[1]*reach],n=Math.max(6,Math.ceil(L/.08)),points=[];
+     for(let i=0;i<=n;i++){const t=i/n,a=(1-t)*(1-t),b=2*(1-t)*t,c=t*t;points.push([a*e[0]+b*ctrl[0]+c*to[0],a*e[1]+b*ctrl[1]+c*to[1]]);}return {L,points};};
+    let {L,points}=curve(to);
+    // The crossing must clear the platform (kit platform half-length .575).
+    if(crossing&&s.track){const {q,heading:h,side}=s.track,t=[Math.sin(h),Math.cos(h)],nn=[side*Math.cos(h),-side*Math.sin(h)],f=p=>(p[0]-q[0])*nn[0]+(p[1]-q[1])*nn[1],g=p=>(p[0]-q[0])*t[0]+(p[1]-q[1])*t[1];
+     const k=points.findIndex((p,i)=>i>0&&f(points[i-1])<0&&f(p)>=0);if(k<0||Math.abs(g(points[k]))<.7){to=[s.point[0]-v[0]/d*stop,s.point[1]-v[1]/d*stop];({L,points}=curve(to));}}
     if(!points.every(pt=>clear(pt[0],pt[1])))continue;
     if(targets.some(o=>other(o)&&points.slice(2).some(pt=>dist(o,pt)<.08)))continue;
     links.push({name:w.name+'｜往車站銜接（示意）',halfWidth:.016,drawHalfWidth:Math.min(.034,w.drawHalfWidth??w.halfWidth??.034),points,from:e.map(x=>+x.toFixed(3)),to:s.name+'站',length:+L.toFixed(3)});

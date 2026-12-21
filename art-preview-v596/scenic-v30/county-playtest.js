@@ -1,6 +1,6 @@
 import {villageModel,outsideVillage} from './victory-miniature-v596.js';
 import {mountRivers,mountBeaches,smoothPolyline} from './visual-continuity-v596.js?v=26-u74';
-import {networkTipLinks,stationApproachLinks} from './network-tips-v596.js?v=3';
+import {networkTipLinks,stationApproachLinks} from './network-tips-v596.js?v=4';
 import {addBoundaryBridges} from './boundary-bridges-v596.js?v=5';
 import {GAOPING_REGION_BANKS,GAOPING_ESTUARY} from './gaoping-river-trace.js';
 import {liucuo,shashe} from './liucuo-v596.js';
@@ -801,9 +801,11 @@ try{
     const tag=addStationTag(sc,d.name,best?best.q:d.position,Math.max(0,stationGround(...(best?best.q:d.position))),best?.heading,best&&best.cross<0?1:-1);
     // V5.96 manual: frame the close view on the drawn kit, not the hidden outline centroid.
     if(tag?.userData.focus)d.focus=tag.userData.focus;
+    // V5.96 hourly (U76): track centre/heading/house side for the station approach link (not serialized).
+    if(best&&tag?.userData.focus)Object.defineProperty(d,'track',{value:{q:best.q,heading:best.heading,side:best.cross<0?1:-1},enumerable:false});
    }
    if(d.name==='枋山')host.dataset.fangshanModels=JSON.stringify(receipts);
-   else stationModels.push({name:d.name,parts:receipts,point:d.focus??d.position,sourcePoint:d.position,span:2*d.radius,normal:d.normal});
+   else {const m={name:d.name,parts:receipts,point:d.focus??d.position,sourcePoint:d.position,span:2*d.radius,normal:d.normal};if(d.track)Object.defineProperty(m,'track',{value:d.track,enumerable:false});stationModels.push(m);}
    continue;
   }
   if(d.name==='枋寮'&&fangliao?.onPlatform){recordFrontage();continue;}
@@ -2266,6 +2268,19 @@ host.dataset.staticRenderReceipt=JSON.stringify(staticRender.finish());
    const curve=new T.CatmullRomCurve3(route.points.map(p=>{const [x,z]=geo(...p);return new T.Vector3(x,0,z);}),false,'centripetal');
    const n=Math.max(8,Math.ceil(curve.getLength()/.18));
    const pts=curve.getSpacedPoints(n).map(v=>[v.x,v.z]);
+   // V5.96 hourly (U77): the smooth curve ran straight through the 滿州鄉公所
+   // source footprint (the building stood in the road). Where the drawn road
+   // passes a placed source building, bend it sideways with a smooth falloff so
+   // the road edge clears the walls. Illustrative road only; anchors unchanged.
+   for(const fp of harborSource.footprints){
+    const R=fp.radius+.055+.04,c=fp.point;let k0=-1,dm=Infinity;
+    pts.forEach((p,k)=>{const d=Math.hypot(p[0]-c[0],p[1]-c[1]);if(d<dm){dm=d;k0=k;}});
+    if(!(dm<R)||k0<1||k0>pts.length-2)continue;
+    const a=pts[k0-1],b=pts[k0+1],tl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/tl,nz=(b[0]-a[0])/tl,sd=(pts[k0][0]-c[0])*nx+(pts[k0][1]-c[1])*nz,sg=sd<0?-1:1,need=R-Math.abs(sd),span=1.1;
+    if(!(need>0))continue;
+    let acc=0;const along=pts.map((p,k)=>k?(acc+=Math.hypot(p[0]-pts[k-1][0],p[1]-pts[k-1][1])):0);
+    pts.forEach((p,k)=>{const t=Math.abs(along[k]-along[k0])/span;if(t>=1)return;const w=.5+.5*Math.cos(Math.PI*t);p[0]+=nx*sg*need*w;p[1]+=nz*sg*need*w;});
+   }
    // V5.96 manual: an end that stops in a field near 恆春古城南門 is joined to
    // the nearest drawn road within 2.5 units by a smooth short link.
    const others=[...roads,...referencePaths,...hengchunSurfaces,...localStreets];
