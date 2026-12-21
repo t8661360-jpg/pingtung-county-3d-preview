@@ -92,8 +92,13 @@ export function addLinbianStation(scene,profile){
  // inner edge, so the track-side platform keeps its place; length SZ .42 -> .32.
  const SX=.5,SXH=.3,SZ=.27,EDGE=.365,fx=x=>x<0?x*SXH+EDGE*(SXH-SX):x*SX,sx=x=>x<0?SXH:SX;
  const support=(kind,x,y,z,w,h,l,c)=>{const m=block(x,y,z,w,h,l,c);supportPads.push(stationPad({name:'林邊',kind,origin:[a.x,a.z],heading:a.heading,x:fx(x),z:z*SZ,width:w*sx(x),length:l*SZ,bottom:y-h/2,top:y+h/2}));return m;};
- support('ground-foyer',-1.02,.13,.01,1.45,.25,2.81,'#c0b39b');
- block(-1.03,.67*k,.02,1.33,.89*k,2.60,'#ddd4bd');
+ // V5.96 hourly (U49): the ground hall was a low wide foyer box with a smaller
+ // box on top, stopping well short of the raised deck (read as stacked boxes
+ // floating apart). Now a thin plinth and one hall block that runs up to the
+ // deck underside, with a teal fascia band, so the station reads as one building.
+ support('ground-foyer',-1.02,.04,.01,1.42,.08,2.74,'#c0b39b');
+ block(-1.03,(.08+rise+.10)/2,.02,1.33,rise+.02,2.60,'#ddd4bd');
+ block(-1.03,.08+(rise+.02)*.42,.02,1.35,.05,2.62,'#659493');
  block(-1.03,rise+.21,.02,1.09,.22,3.21,'#dfccac');
  // Stylized high-level island platform, stair approach and scale-like scalloped canopy.
  const roofColors=['#659792','#78a7a0','#87b3a9'];
