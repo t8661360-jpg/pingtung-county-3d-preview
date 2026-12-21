@@ -47,6 +47,11 @@ const capeJunction=geo(...HIGHWAY26[0]);
 function joinTai1(stations){
  const north=stations.map(p=>geo(...p)),south=FENGGANG_ROADS.one.map(p=>geo(...p));
  const shared=south[0];
+ // V5.96 U6 (:01 hourly): east of the 高屏大橋 the source end of the 台1 north
+ // extension makes a short 52° hook (two ~.3 edges near 六塊厝) that rounding
+ // could only bend with a tiny radius; drop such short-edge jogs west of x=-30
+ // so the corner rounds at the full .68 radius. Source data is unchanged.
+ for(let changed=true;changed;){changed=false;for(let i=1;i<north.length-1;i++){const a=north[i-1],b=north[i],c=north[i+1];if(b[0]>-30||c[0]>-27)continue;const la=Math.hypot(b[0]-a[0],b[1]-a[1]),lc=Math.hypot(c[0]-b[0],c[1]-b[1]),cos=((b[0]-a[0])*(c[0]-b[0])+(b[1]-a[1])*(c[1]-b[1]))/Math.max(1e-9,la*lc);if(Math.acos(Math.max(-1,Math.min(1,cos)))>.45&&Math.min(la,lc)<.6){north.splice(i,1);changed=true;break;}}}
  if(north.length&&Math.hypot(north.at(-1)[0]-shared[0],north.at(-1)[1]-shared[1])<.085)north.pop();
  // Trimming only redundant, near-coincident vertices prevents a tiny backward hitch.
  while(north.length>1&&Math.hypot(north.at(-1)[0]-shared[0],north.at(-1)[1]-shared[1])<.045)north.pop();
