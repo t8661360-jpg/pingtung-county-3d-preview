@@ -71,7 +71,7 @@ export function mountInlandLakes(scene,cover,lakes,{geo,heightAt}){
   const field=lakeField(cover,lake.cells),hs=[];
   // A lake is level: use the 5th percentile of the ground under the open water as
   // the surface, and only follow the terrain where it rises above that level.
-  for(let lon=field.lon0;lon<field.lon1;lon+=step)for(let lat=field.lat0;Math.abs(lat-field.lat0)<Math.abs(field.lat1-field.lat0);lat+=Math.sign(field.lat1-field.lat0)*step){if(field.at(lon,lat)<.48)continue;const p=geo(lon,lat);hs.push(heightAt(p[0],p[1])||0);}
+  for(let lon=field.lon0;lon<field.lon1;lon+=step)for(let lat=field.lat0;Math.abs(lat-field.lat0)<Math.abs(field.lat1-field.lat0);lat+=Math.sign(field.lat1-field.lat0)*step){const f=field.at(lon,lat);if(f<.39)continue;const p=geo(lon,lat);(lake.waterPts||=[]).push(p);if(f<.48)continue;hs.push(heightAt(p[0],p[1])||0);}
   hs.sort((a,b)=>a-b);const level=hs.length?hs[Math.floor(hs.length*.05)]:0;
   const ground=(x,z)=>Math.max(heightAt(x,z)||0,level);
   const r=contourFill(field,.39,step,geo,(x,z)=>(heightAt(x,z)||0)+.035,rim),t=contourFill(field,.48,step,geo,(x,z)=>ground(x,z)+.05,water);
@@ -81,4 +81,11 @@ export function mountInlandLakes(scene,cover,lakes,{geo,heightAt}){
  mesh(rim,0xcdc898,.95,'內陸湖泊沙岸',1);
  mesh(water,0x4fa6bd,.32,'內陸湖泊水面',2);
  return receipt;
+}
+// V5.96 :51 (U41): world-space test for "on the drawn lake or its sandy rim"
+// of a mounted lake, so rivers stop just outside the rim (visual only).
+export function inlandLakeWater(lakes,r=.16){
+ const pts=lakes.flatMap(l=>l.waterPts||[]),cell=new Map(),key=(i,j)=>i+','+j;
+ for(const p of pts){const k=key(Math.floor(p[0]),Math.floor(p[1]));if(!cell.has(k))cell.set(k,[]);cell.get(k).push(p);}
+ return (x,z)=>{for(let i=Math.floor(x-r);i<=Math.floor(x+r);i++)for(let j=Math.floor(z-r);j<=Math.floor(z+r);j++)for(const p of cell.get(key(i,j))||[])if(Math.hypot(p[0]-x,p[1]-z)<r)return true;return false;};
 }

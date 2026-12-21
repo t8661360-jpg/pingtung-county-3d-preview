@@ -68,8 +68,12 @@ function mesh(scene,pos,col,name,material){
 //    below the road surface and low railings mark a small bridge.
 //  - A reach that ends in a field (not at another river, a modelled channel
 //    or the sea) tapers to a point instead of a square cut.
-export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=inWater,omitWay=()=>false,sea=null,mouths=null,noMouth=()=>false,roads=[]}){
+export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=inWater,omitWay=()=>false,sea=null,mouths=null,noMouth=()=>false,roads=[],lake=null}){
  const STEP=.07,lift=.03,BANK=.06;
+ // V5.96 :51 (U41): a drawn inland lake (牡丹水庫) with its sandy rim takes over
+ // from the rivers: reaches under the lake and its rim are left out and the
+ // river ends taper just outside the rim, instead of the river crossing the
+ // lake and cutting jagged shards into the rim at the shore (same heights).
  const stats={ways:0,major:0,chains:0,joined:0,confluences:0,runs:0,vertices:0,tapered:0,crossings:0,rails:0,rejected:{skip:0,water:0,low:0}};
  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
  // 1. Ways in world space.
@@ -191,7 +195,7 @@ export function mountRivers(scene,{geo,groundAt,skip,inWater=()=>false,wetCore=i
  for(const w of ways){
   const pts=w.line,half=w.half;
   const dbg=globalThis.__riverDebugList;
-  const ok=pts.map(p=>{const g=groundAt(...p);if(!Number.isFinite(g)||g<=-.03){stats.rejected.low++;dbg?.push(['low',p]);return false;}if(skip(...p)){stats.rejected.skip++;dbg?.push(['skip',p]);return false;}if(inWater(...p)){stats.rejected.water++;dbg?.push(['water',p]);return false;}return true;});
+  const ok=pts.map(p=>{const g=groundAt(...p);if(!Number.isFinite(g)||g<=-.03){stats.rejected.low++;dbg?.push(['low',p]);return false;}if(skip(...p)){stats.rejected.skip++;dbg?.push(['skip',p]);return false;}if(inWater(...p)){stats.rejected.water++;dbg?.push(['water',p]);return false;}if(lake&&lake(...p)){stats.rejected.lake=(stats.rejected.lake||0)+1;return false;}return true;});
   let i=0;
   while(i<pts.length){
    while(i<pts.length&&!ok[i])i++;
