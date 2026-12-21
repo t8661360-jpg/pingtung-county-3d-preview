@@ -1,0 +1,45 @@
+source: https://download.geofabrik.de/asia/taiwan-latest.osm.pbf
+fetched: 2026-12-21T21:35:52Z
+source_sha256: c19f0db1aca24bf4134d5c0d8f305dde1dd5122e19e3a0ca98c06bb57de891bf
+extract_sha256: 9468104ae314baab94628584bfbe6edad508a43c45c6476704b2610d2b61e17c
+bbox: 120.430,22.625,120.550,22.725
+File:
+  Name: data/pingtung-city.osm.pbf
+  Format: PBF
+  Compression: none
+  Size: 2541143
+Header:
+  Bounding boxes:
+    (120.43,22.625,120.55,22.725)
+  With history: no
+  Options:
+    generator=osmium/1.19.0
+    pbf_dense_nodes=true
+    pbf_optional_feature_0=Sort.Type_then_ID
+    sorting=Type_then_ID
+Data:
+  Bounding box: (120.4117502,22.4772755,120.5689242,22.7792961)
+  Timestamps:
+    First: 2009-03-22T14:08:58Z
+    Last: 2026-12-20T14:10:41Z
+  Objects ordered (by type and id): yes
+  Multiple versions of same object: no
+  CRC32: not calculated (use --crc/-c to enable)
+  Number of changesets: 0
+  Number of nodes: 186176
+  Number of ways: 11578
+  Number of relations: 433
+  Smallest changeset ID: 0
+  Smallest node ID: 59943743
+  Smallest way ID: 25705828
+  Smallest relation ID: 449220
+  Largest changeset ID: 0
+  Largest node ID: 14498116592
+  Largest way ID: 1594930231
+  Largest relation ID: 22171958
+  Number of buffers: 734 (avg 270 objects per buffer)
+  Sum of buffer sizes: 47045280 (0.044 GB)
+  Sum of buffer capacities: 48103424 (0.045 GB, 98% full)
+Metadata:
+  All objects have following metadata attributes: version+timestamp
+  Some objects have following metadata attributes: version+timestamp
