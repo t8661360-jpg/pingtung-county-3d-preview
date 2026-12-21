@@ -1,0 +1,55 @@
+diff --git a/art-preview-v596/scenic-v30/county-station-clearance-art.js b/art-preview-v596/scenic-v30/county-station-clearance-art.js
+index 95242aa..86c210b 100644
+--- a/art-preview-v596/scenic-v30/county-station-clearance-art.js
++++ b/art-preview-v596/scenic-v30/county-station-clearance-art.js
+@@ -5,6 +5,19 @@ const colors={
+  '東海':['#6b7b86','#ceb98e','#6d8a89'], '佳冬':['#ac735c','#d5ae8b','#778c80'],
+  '鎮安':['#5c8982','#ccccaa','#76998e'], '南州':['#8c6e5e','#d1ab8b','#799695'], '崁頂':['#6b8c80','#d6c4a6','#8d9d82']
+ };
++
++// V5.96 hourly :31: the name boards were Sprites, which the coastal display
++// datum does not patch, so they never showed and only a bare post was left
++// (on 南州 etc. the post stood between the rails). Boards are now a two-faced
++// mesh quad (one draw call) standing on the platform, parallel to the track.
++function nameBoard(texture,w,h){
++ const a=w/2,b=h/2,e=.005;
++ const pos=[e,-b,a, e,-b,-a, e,b,-a, e,b,a, -e,-b,-a, -e,-b,a, -e,b,a, -e,b,-a];
++ const uv=[0,0,1,0,1,1,0,1, 0,0,1,0,1,1,0,1];
++ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
++ geo.setIndex([0,1,2,0,2,3,4,5,6,4,6,7]);geo.computeVertexNormals();
++ const m=new T.Mesh(geo,new T.MeshStandardMaterial({map:texture,roughness:.7}));m.name='站名板';m.castShadow=true;return m;
++}
+ export function addClearStation(scene,name,d,base=0,foundation=null){
+  const g=new T.Group();g.name=name+'側式月台縮景';g.position.set(d.position[0],base,d.position[1]);g.rotation.y=d.heading;scene.add(g);
+  const [ink,light,roof]=colors[name]??['#648782','#cdbda0','#80a1a1'];
+@@ -42,8 +55,10 @@ export function addClearStation(scene,name,d,base=0,foundation=null){
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=72;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#2d5c55';ctx.fillRect(0,0,256,72);ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='#fff1d0';ctx.font='700 43px sans-serif';ctx.fillText(name+'站',128,36);
+- const tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(canvas),depthWrite:false}));
+- tag.position.set(-track*w*.4,.6,0);tag.scale.set(.78,.22,1);g.add(tag);
++ const tex1=new T.CanvasTexture(canvas);tex1.colorSpace=T.SRGBColorSpace;
++ const bx=-track*w*.12,bz=-len*.42;
++ box(bx,P+.2,bz,.018,.4,.018,'sill');
++ const tag=nameBoard(tex1,.46,.13);tag.position.set(bx,P+.46,bz);g.add(tag);
+  return g;
+ }
+ 
+@@ -63,11 +78,15 @@ export function addStationTag(scene,name,[x,z],base=0,heading=null,side=1){
+   box(o+side*.22,.1,.18,.22,.2,.3,'#ead9b8');const roof=box(o+side*.22,.225,.18,.26,.05,.34,'#b5644b');roof.rotation.z=side*.08;
+   box(o+side*.111,.08,.18,.004,.07,.12,'#9fd0c5');
+  }
+- const post=new T.Mesh(new T.CylinderGeometry(.012,.017,.5,6),new T.MeshStandardMaterial({color:'#4d625a',roughness:.8}));post.position.y=.25;post.castShadow=true;g.add(post);
++ // Post on the platform end (not on the track centre line) when the kit is drawn.
++ const holder=new T.Group();g.add(holder);
++ if(Number.isFinite(heading)){holder.rotation.y=heading;holder.position.set(0,0,0);}else holder.rotation.y=Math.PI/2;
++ const px=Number.isFinite(heading)?side*.24:0,pz=Number.isFinite(heading)?-.45:0,py=Number.isFinite(heading)?.06:0;
++ const post=new T.Mesh(new T.CylinderGeometry(.011,.015,.42,6),new T.MeshStandardMaterial({color:'#4d625a',roughness:.8}));post.position.set(px,py+.21,pz);post.castShadow=true;holder.add(post);
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=72;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#2d5c55';ctx.fillRect(0,0,256,72);ctx.strokeStyle='#f1d28a';ctx.lineWidth=6;ctx.strokeRect(3,3,250,66);ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='#fff1d0';ctx.font='700 43px sans-serif';ctx.fillText(name+'站',128,37);
+  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+- const tag=new T.Sprite(new T.SpriteMaterial({map:texture,depthWrite:false}));tag.position.y=.62;tag.scale.set(.78,.22,1);g.add(tag);
++ const tag=nameBoard(texture,.5,.14);tag.position.set(px,py+.49,pz);holder.add(tag);
+  return g;
+ }
