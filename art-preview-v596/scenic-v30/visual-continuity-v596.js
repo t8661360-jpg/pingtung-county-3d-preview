@@ -271,6 +271,10 @@ export function mountBeaches(scene,rings,{heightAt,landAt,avoid=()=>false,riverW
   // Close short interruptions (up to 3 vertices) between beach runs.
   for(let pass=0;pass<6;pass++)flag=flag.map((f,i)=>f||(flag[(i-1+N)%N]&&(flag[(i+1)%N]||flag[(i+2)%N]||flag[(i+3)%N]))||(flag[(i+1)%N]&&(flag[(i-2+N)%N]||flag[(i-3+N)%N])));
   flag=flag.map((f,i)=>f&&(flag[(i-1+N)%N]||flag[(i+1)%N]));
+  // V5.96 :51 (U37): a run of only a few vertices (< ~1 unit of coast) on a
+  // stair-stepped edge read as loose pale slabs (南灣 west, "broken breakwater").
+  // Drop such short runs; a real beach stretch is longer than this.
+  {const MIN=6;let s0=flag.findIndex(f=>!f);if(s0>=0)for(let k=1;k<=N;k++){const i=(s0+k)%N;if(flag[i]&&!flag[(i-1+N)%N]){let e=0;while(e<N&&flag[(i+e)%N])e++;if(e<MIN){for(let q=0;q<e;q++)flag[(i+q)%N]=false;stats.shortRunsDropped=(stats.shortRunsDropped||0)+1;}}}}
   stats.vertices+=N;
   const rows=[[-.15,.008],[0,.006],[.32,-.3]],shade=[dry,wet,under];
   // V5.96 hourly: taper each beach run over its last few vertices instead of a square cut.
