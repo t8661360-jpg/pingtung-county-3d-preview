@@ -19,7 +19,7 @@ export function northernApproachProfile(points,inWater){
    const u=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/den)),err=Math.hypot(x-a[0]-u*dx,z-a[1]-u*dz);
    if(err<best){best=err;at=route.prefix[i-1]+u*Math.sqrt(den);}
   }
-  return best<.48?.48*(1-ease((at-end)/1.05)):0;
+  /* V5.96 hourly :21 (U54): longer, gentler fall to grade (was 1.05, ~27°) and a soft embankment shoulder instead of a 0.48 vertical side */return best<.48?.48*(1-ease((at-end)/2.4))*(1-ease((best-.2)/.28)):0;
  };
  const span=[];
  for(let d=.18;d<end;d+=.52){const p=sampleRoute(route,d);if(p&&inWater(p.x,p.z))span.push([p.x,p.z,p.heading]);}

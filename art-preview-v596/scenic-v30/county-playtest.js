@@ -71,7 +71,7 @@ import {selectNationalSurfacePaths,summarizeNationalGround} from './national3-gr
 import {EXTRA_PROVINCIAL} from './extra-provincial-source.js?v=v533';
 import {TAI24_SOURCE} from './tai24-source-reference.js?v=v528';
 import {NORTHERN_ROAD_EXTENSIONS} from './official-road-patches.js?v=v523-north-approaches';
-import {northernApproachProfile} from './northern-road-bridge-approaches.js?v=v523-north-approaches';
+import {northernApproachProfile} from './northern-road-bridge-approaches.js?v=v596-u54-ramp';
 import {mountCountyBeaches} from './beach-shore-art.js?v=v563';
 import {HUAQIAO_MARKET} from './donggang-market-reference.js?v=v522-waterfront';
 import {makeLinbianRiver,makeLaisheRiver} from './linbian-river-model.js?v=20261205-linbian-gravel-ravine';
