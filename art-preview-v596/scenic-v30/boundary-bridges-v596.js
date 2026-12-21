@@ -10,7 +10,7 @@ const MAT={
  fascia:new T.MeshStandardMaterial({color:'#bdb6a4',roughness:.9}),
  rail:new T.MeshStandardMaterial({color:'#dcd6c6',roughness:.8}),
  pier:new T.MeshStandardMaterial({color:'#a8a292',roughness:.9}),
- earth:new T.MeshStandardMaterial({color:'#b1bb93',emissive:'#283020',roughness:1}),
+ earth:new T.MeshStandardMaterial({color:'#a3b190',emissive:'#1c2418',roughness:1}),
  paint:new T.MeshBasicMaterial({color:'#e0c35a'})
 };
 // One road end carried on along `dir`.
@@ -18,6 +18,7 @@ const MAT={
 //  wet(x,z): inside the river; ground(x,z): visible ground height.
 //  water(x,z): river surface height (pier feet).
 //  ramp: length of the descent on the far bank.
+const BERM=.12;
 function carry(group,{start,dir,y0,width,wet,ground,water,ramp=1.8,maxSpan=9,lowDeck=false}){
  const l=Math.hypot(dir[0],dir[1])||1,u=[dir[0]/l,dir[1]/l],n=[-u[1],u[0]];
  // Walk to the far bank: three dry samples in a row.
@@ -26,7 +27,7 @@ function carry(group,{start,dir,y0,width,wet,ground,water,ramp=1.8,maxSpan=9,low
  const bank=Math.max(.3,s-.2);
  // Deck profile along the line: flat (or low arch) across, then a ramp down.
  const g0=ground(start[0]+u[0]*(bank+ramp),start[1]+u[1]*(bank+ramp));
- const yEnd=g0+.05,total=bank+ramp;
+ const yEnd=g0+.015,total=bank+ramp;
  const yAt=d=>{if(d<=bank)return lowDeck?y0+.05*Math.sin(Math.PI*Math.min(1,d/bank)):y0;const t=(d-bank)/ramp;return y0+(yEnd-y0)*(t*t*(3-2*t));};
  const N=Math.max(4,Math.ceil(total/.12)),pos=[],idx=[],epos=[],eidx=[];
  for(let k=0;k<=N;k++){
@@ -34,8 +35,10 @@ function carry(group,{start,dir,y0,width,wet,ground,water,ramp=1.8,maxSpan=9,low
   pos.push(x+n[0]*width,y,z+n[1]*width,x-n[0]*width,y,z-n[1]*width);
   if(k)idx.push(2*k-2,2*k,2*k-1,2*k-1,2*k,2*k+1);
   // Embankment under the ramp: from the deck edges down to the ground.
-  if(d>=bank-.01){const gl=ground(x+n[0]*width*1.6,z+n[1]*width*1.6),gr=ground(x-n[0]*width*1.6,z-n[1]*width*1.6);
-   const b=epos.length/3;epos.push(x+n[0]*width,y-.01,z+n[1]*width,x+n[0]*width*1.9,Math.min(y,gl)-.01,z+n[1]*width*1.9,x-n[0]*width,y-.01,z-n[1]*width,x-n[0]*width*1.9,Math.min(y,gr)-.01,z-n[1]*width*1.9);
+  // V5.96 hourly (U21): a low berm only (≤ BERM above ground); where the ramp is
+  // higher it stands on piers, so no tall earth wedge hangs off the deck.
+  if(d>=bank-.01){const gl=ground(x+n[0]*width*1.6,z+n[1]*width*1.6),gr=ground(x-n[0]*width*1.6,z-n[1]*width*1.6),gc=ground(x,z),top=Math.min(y-.01,Math.max(gc,gl,gr)+BERM);
+   const b=epos.length/3;epos.push(x+n[0]*width,top,z+n[1]*width,x+n[0]*width*1.9,Math.min(top,gl)-.01,z+n[1]*width*1.9,x-n[0]*width,top,z-n[1]*width,x-n[0]*width*1.9,Math.min(top,gr)-.01,z-n[1]*width*1.9);
    if(b)eidx.push(b-4,b,b-3,b-3,b,b+1,b-2,b-1,b+2,b-1,b+3,b+2);}
  }
  const deck=new T.BufferGeometry();deck.setAttribute('position',new T.Float32BufferAttribute(pos,3));deck.setIndex(idx);deck.computeVertexNormals();
@@ -47,10 +50,11 @@ function carry(group,{start,dir,y0,width,wet,ground,water,ramp=1.8,maxSpan=9,low
  const step=.3;
  for(let d=0;d<total-.01;d+=step){
   const {a,b,ya,yb}=piece(d,Math.min(total,d+step)),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],ym=(ya+yb)/2,len=Math.hypot(b[0]-a[0],b[1]-a[1]),pitch=Math.atan2(yb-ya,len);
-  boxes.fascia.push({m,y:ym-.03,len:len+.01,w:width*2+.012,h:.05,pitch});
+  boxes.fascia.push({m,y:ym-.042,len:len+.01,w:width*2+.012,h:.05,pitch});
   for(const side of [-1,1])boxes.rail.push({m:[m[0]+n[0]*side*(width+.006),m[1]+n[1]*side*(width+.006)],y:ym+.016,len:len+.01,w:.012,h:.026,pitch});
   if(Math.round(d/step)%2===0)boxes.paint.push({m,y:ym+.002,len:len*.55,w:.008,h:.002,pitch});
  }
+ for(let d=bank+.3;d<total-.2;d+=.5){const x=start[0]+u[0]*d,z=start[1]+u[1]*d,top=yAt(d)-.055,foot=Math.max(ground(x,z),-.16)+BERM*.5;if(top-foot>.08)piers.push([x,z,foot,top,.8]);}
  for(let d=.45;d<bank-.1;d+=.62){const x=start[0]+u[0]*d,z=start[1]+u[1]*d,top=yAt(d)-.055,foot=Math.min(water(x,z),top-.05)-.03;if(top-foot>.06)for(const side of [-1,1])piers.push([x+n[0]*side*width*.55,z+n[1]*side*width*.55,foot,top]);}
  const angle=Math.atan2(-u[1],u[0]);
  for(const [kind,list] of Object.entries(boxes)){
@@ -59,7 +63,7 @@ function carry(group,{start,dir,y0,width,wet,ground,water,ramp=1.8,maxSpan=9,low
   list.forEach((b,k)=>{o.position.set(b.m[0],b.y,b.m[1]);o.rotation.set(0,angle,0,'YZX');o.rotateZ(b.pitch);o.scale.set(b.len,b.h,b.w);o.updateMatrix();m.setMatrixAt(k,o.matrix);});
   m.castShadow=kind!=='paint';m.receiveShadow=true;group.add(m);
  }
- if(piers.length){const m=new T.InstancedMesh(new T.CylinderGeometry(.024,.03,1,8),MAT.pier,piers.length),o=new T.Object3D();piers.forEach(([x,z,f,t],k)=>{o.position.set(x,(f+t)/2,z);o.rotation.set(0,0,0);o.scale.set(1,t-f,1);o.updateMatrix();m.setMatrixAt(k,o.matrix);});m.castShadow=true;group.add(m);}
+ if(piers.length){const m=new T.InstancedMesh(new T.CylinderGeometry(.024,.03,1,8),MAT.pier,piers.length),o=new T.Object3D();piers.forEach(([x,z,f,t,r=1],k)=>{o.position.set(x,(f+t)/2,z);o.rotation.set(0,0,0);o.scale.set(r,t-f,r);o.updateMatrix();m.setMatrixAt(k,o.matrix);});m.castShadow=true;group.add(m);}
  return {span:+bank.toFixed(2),ramp,piers:piers.length};
 }
 export function addBoundaryBridges(scene,ends,{wet,ground,water}){
