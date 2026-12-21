@@ -19,7 +19,11 @@ export function mountFangshanMouth(scene,m,ground){
   const shift=.14*Math.sin(13*r.t)*(1-f),bank=1.46+.28*Math.sin(17*r.t)+.3*f;
   const row=[-bank-.14,-bank,-1,shift-.77,shift-.37,shift+.22,shift+.7,1,1.62,1.76].map((u,i)=>{
    const a=x+Math.cos(yaw)*u*r.half,b=z-Math.sin(yaw)*u*r.half;
-   const y=ground(a,b)+[.004,.036,.028,.027,.027,.027,.027,.028,.039,.004][i];
+   // V5.96 hourly (:31 U65): upstream of the fan the OSM river ribbon (wider, drawn on top) covers this
+   // channel; its raised sand banks poked through that water as a long V-shaped sand spit. Keep the banks
+   // just under the ribbon's water there and rise to the original bank heights across the fan.
+   const hi=[.004,.036,.028,.027,.027,.027,.027,.028,.039,.004][i],lo=[.004,.022,.022,.022,.022,.022,.022,.022,.022,.004][i];
+   const y=ground(a,b)+lo+(hi-lo)*f;
    if(Math.hypot(a-bridge.x,b-bridge.z)<.32)top=Math.max(top,y);
    return [a,y,b];
   });
