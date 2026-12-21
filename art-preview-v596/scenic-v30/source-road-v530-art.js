@@ -38,9 +38,14 @@ const FLARE=.045;
 // hairpins no longer show a fence of separate panels with gaps between them.
 // Wide (tall) verges take the grass foot tint all the way up.
 const FLARE_MAX=.16;
+// V5.96 hourly :31 (U75): the drop to the foot is never below .072 (road .052
+// over flat ground plus the .02 embed), so every plains road got the wide
+// .108 verge and read as a pale levee band. Only the height of the road above
+// the ground beyond the plains .052 now widens the verge: plains keep .045,
+// from ~.09 above the ground up the full U73 slope applies.
 function flareFoot(a,dx,dz,ground){
  const l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;let w=FLARE,y=a[1]-.072;
- for(let k=0;k<2;k++){const x=a[0]+ux*w,z=a[2]+uz*w,g=ground(x,z);y=Math.min(Number.isFinite(g)?g:a[1]-.052,a[1]-.052)-.02;w=Math.min(FLARE_MAX,Math.max(FLARE,(a[1]-y)*1.5));}
+ for(let k=0;k<2;k++){const x=a[0]+ux*w,z=a[2]+uz*w,g=ground(x,z),h=Number.isFinite(g)?a[1]-g:.052;y=Math.min(Number.isFinite(g)?g:a[1]-.052,a[1]-.052)-.02;const t=Math.max(0,Math.min(1,(h-.056)/.034));w=FLARE+t*(Math.min(FLARE_MAX,Math.max(FLARE,(a[1]-y)*1.5))-FLARE);}
  const f=[a[0]+ux*w,y,a[2]+uz*w];f.foot=1;f.wide=w>.07;return f;
 }
 function vergeJoin(patch,face,ground){
