@@ -1,0 +1,32 @@
+{
+ "tag": "v1",
+ "unit_per_value": 1.0,
+ "note": "value x 1 = what the source holds (canopy height); grid: 1 m cells, x from -3040 to 3520 east, y from -3040 to 3200 north of lon 120.487 lat 22.6735, first row is the north edge",
+ "sources": [
+  {
+   "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/132123231.tif",
+   "crs": "EPSG:3857",
+   "res": [
+    1.1943285669558747,
+    1.1943285669558819
+   ],
+   "nodata": null,
+   "dtype": "uint8",
+   "size": [
+    65536,
+    65536
+   ],
+   "scales": [
+    1.0
+   ],
+   "offsets": [
+    0.0
+   ],
+   "tags": {
+    "UNITS": "METERS",
+    "AREA_OR_POINT": "Area"
+   }
+  }
+ ],
+ "licence": "CC BY 4.0. Meta and World Resources Institute (WRI). High Resolution Canopy Height Maps (CHM). Source imagery for CHM (c) Maxar."
+}

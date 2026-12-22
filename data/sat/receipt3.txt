@@ -1,0 +1,102 @@
+fetched 2026-12-22T08:10:22Z
+   0s canopy tiles wanted ['132123231']
+   0s canopy v1 found 1
+   7s canopy v1 132123231.tif uint8 EPSG:3857 [1.1943285669558747, 1.1943285669558819] nodata None max 24.0 mean 0.598 over 3: 0.073
+  19s canopy v1 date records here 1 [{'acq_date': '2019-02-27'}]
+  19s canopy v2 layout: files [('forests/v2/global/dinov3_global_chm_v2_ml3/', 0), ('forests/v2/global/dinov3_global_chm_v2_ml3/tiles.geojson', 58856501)] folders ['forests/v2/global/dinov3_global_chm_v2_ml3/chm/', 'forests/v2/global/dinov3_global_chm_v2_ml3/metadata/']
+  23s   index forests/v2/global/dinov3_global_chm_v2_ml3/tiles.geojson tiles here [{'tile': '1321232312'}]
+  24s canopy v2 tiles [('forests/v2/global/dinov3_global_chm_v2_ml3/chm/1321232310.tif', 266721855), ('forests/v2/global/dinov3_global_chm_v2_ml3/chm/1321232311.tif', 346518691), ('forests/v2/global/dinov3_global_chm_v2_ml3/chm/1321232312.tif', 168065867), ('forests/v2/global/dinov3_global_chm_v2_ml3/chm/1321232313.tif', 296091280), ('forests/v2/global/dinov3_global_chm_v2_ml3/chm/1321232312.tif', 168065867)] other [('forests/v2/global/dinov3_global_chm_v2_ml3/metadata/1321232310.geojson', 21376992), ('forests/v2/global/dinov3_global_chm_v2_ml3/metadata/1321232311.geojson', 19913175), ('forests/v2/global/dinov3_global_chm_v2_ml3/metadata/1321232312.geojson', 14220984), ('forests/v2/global/dinov3_global_chm_v2_ml3/metadata/1321232313.geojson', 6129736), ('forests/v2/global/dinov3_global_chm_v2_ml3/metadata/1321232312.geojson', 14220984)]
+  25s canopy v2 1321232310.tif uint8 EPSG:3857 [1.1943285669559032, 1.194328566955889] nodata None max 0.0 mean 0.0 over 3: 0.0
+  25s canopy v2 1321232311.tif uint8 EPSG:3857 [1.1943285669558463, 1.194328566955889] nodata None max 0.0 mean 0.0 over 3: 0.0
+  31s canopy v2 1321232312.tif uint8 EPSG:3857 [1.1943285669559032, 1.1943285669558747] nodata None max 25.0 mean 1.137 over 3: 0.143
+  31s canopy v2 1321232313.tif uint8 EPSG:3857 [1.1943285669558463, 1.1943285669558747] nodata None max 0.0 mean 0.0 over 3: 0.0
+  42s canopy v2 date records here 0 []
+  43s search sentinel-2-l2a 100 newest 2026-12-07 tiles {'51QTF': 47, '50QRL': 53}
+  44s search sentinel-2-c1-l2a 100 newest 2026-12-07 tiles {'51QTF': 47, '50QRL': 53}
+  44s sentinel-2 scenes to look at 100 2025-10-18 2026-12-22
+  45s    S2C_51QTF_20251230_0_L2A 2025-12-30 cloud 0.385394 here: bad 0.000 empty 0.000
+  45s    S2B_51QTF_20260104_0_L2A 2026-01-04 cloud 1.140073 here: bad 0.000 empty 0.000
+  46s    S2C_50QRL_20251230_0_L2A 2025-12-30 cloud 2.294564 here: bad 0.000 empty 0.000
+  47s    S2B_50QRL_20260114_0_L2A 2026-01-14 cloud 2.406213 here: bad 0.000 empty 0.000
+  47s    S2A_50QRL_20251212_0_L2A 2025-12-12 cloud 2.45257 here: bad 0.058 empty 0.000
+  48s    S2B_50QRL_20260104_0_L2A 2026-01-04 cloud 2.999927 here: bad 0.000 empty 0.000
+  48s    S2B_51QTF_20260114_0_L2A 2026-01-14 cloud 4.930989 here: bad 0.000 empty 0.000
+  49s    S2C_50QRL_20260119_0_L2A 2026-01-19 cloud 5.560108 here: bad 0.000 empty 0.000
+  50s    S2B_50QRL_20261130_0_L2A 2026-11-30 cloud 5.656673 here: bad 0.069 empty 0.000
+  50s    S2A_51QTF_20251212_0_L2A 2025-12-12 cloud 5.731856 here: bad 0.069 empty 0.000
+  50s    S2C_51QTF_20260119_0_L2A 2026-01-19 cloud 6.267315 here: bad 0.000 empty 0.000
+  51s    S2A_50QRL_20251122_0_L2A 2025-11-22 cloud 7.085789 here: bad 0.000 empty 0.000
+  51s    S2B_51QTF_20260414_0_L2A 2026-04-14 cloud 7.157687 here: bad 0.000 empty 0.000
+  52s    S2B_50QRL_20251105_0_L2A 2025-11-05 cloud 7.645768 here: bad 0.108 empty 0.000
+  53s    S2B_50QRL_20261031_0_L2A 2026-10-31 cloud 8.02068 here: bad 0.000 empty 0.000
+  53s    S2B_50QRL_20260414_0_L2A 2026-04-14 cloud 8.128357 here: bad 0.000 empty 0.000
+  54s    S2B_51QTF_20261031_0_L2A 2026-10-31 cloud 8.550416 here: bad 0.000 empty 0.000
+  54s    S2B_50QRL_20251115_0_L2A 2025-11-15 cloud 9.047226 here: bad 0.242 empty 0.000
+  55s    S2B_51QTF_20251105_0_L2A 2025-11-05 cloud 9.145802 here: bad 0.104 empty 0.000
+  55s    S2B_51QTF_20261130_0_L2A 2026-11-30 cloud 9.654789 here: bad 0.066 empty 0.000
+  56s    S2B_51QTF_20251115_1_L2A 2025-11-15 cloud 10.359369 here: bad 0.239 empty 0.000
+  56s    S2B_50QRL_20260325_0_L2A 2026-03-25 cloud 10.459089 here: bad 0.066 empty 0.000
+  57s    S2C_50QRL_20261016_0_L2A 2026-10-16 cloud 10.691962 here: bad 0.000 empty 0.000
+  57s    S2C_50QRL_20260320_0_L2A 2026-03-20 cloud 11.352796 here: bad 0.123 empty 0.000
+  58s    S2B_50QRL_20260213_0_L2A 2026-02-13 cloud 12.708415 here: bad 0.001 empty 0.000
+  59s    S2B_50QRL_20260603_0_L2A 2026-06-03 cloud 13.100503 here: bad 0.225 empty 0.000
+  59s    S2B_50QRL_20251205_0_L2A 2025-12-05 cloud 13.244551 here: bad 0.004 empty 0.000
+  60s    S2C_50QRL_20260618_0_L2A 2026-06-18 cloud 13.754204 here: bad 0.188 empty 0.000
+  60s    S2A_51QTF_20251122_0_L2A 2025-11-22 cloud 13.761412 here: bad 0.000 empty 0.000
+  61s    S2C_50QRL_20260529_0_L2A 2026-05-29 cloud 13.763399 here: bad 0.249 empty 0.000
+  61s    S2C_50QRL_20261205_0_L2A 2026-12-05 cloud 14.159094 here: bad 0.001 empty 0.000
+  62s    S2C_50QRL_20260330_0_L2A 2026-03-30 cloud 14.250869 here: bad 0.000 empty 0.000
+  63s    S2C_51QTF_20261016_0_L2A 2026-10-16 cloud 14.275958 here: bad 0.000 empty 0.000
+  63s    S2A_50QRL_20260918_0_L2A 2026-09-18 cloud 14.293559 here: bad 0.304 empty 0.000
+  64s    S2C_51QTF_20251210_0_L2A 2025-12-10 cloud 14.327464 here: bad 0.000 empty 0.000
+  64s    S2C_51QTF_20261105_0_L2A 2026-11-05 cloud 14.442311 here: bad 0.266 empty 0.000
+  65s    S2B_50QRL_20260223_0_L2A 2026-02-23 cloud 14.916536 here: bad 0.000 empty 0.000
+  65s    S2C_51QTF_20260320_0_L2A 2026-03-20 cloud 15.448044 here: bad 0.242 empty 0.000
+  66s    S2C_50QRL_20260708_0_L2A 2026-07-08 cloud 15.536992 here: bad 0.347 empty 0.000
+  66s    S2B_51QTF_20260603_0_L2A 2026-06-03 cloud 15.678263 here: bad 0.222 empty 0.000
+  67s    S2C_51QTF_20260618_0_L2A 2026-06-18 cloud 15.86868 here: bad 0.196 empty 0.000
+  67s    S2A_51QTF_20260918_0_L2A 2026-09-18 cloud 15.896088 here: bad 0.301 empty 0.000
+  68s    S2B_51QTF_20260325_0_L2A 2026-03-25 cloud 15.903145 here: bad 0.063 empty 0.000
+  68s    S2A_51QTF_20260620_0_L2A 2026-06-20 cloud 15.955786 here: bad 0.385 empty 0.000
+  69s    S2C_50QRL_20261105_0_L2A 2026-11-05 cloud 16.126476 here: bad 0.254 empty 0.000
+  69s    S2C_51QTF_20260708_0_L2A 2026-07-08 cloud 16.504519 here: bad 0.344 empty 0.000
+  70s    S2B_51QTF_20260524_0_L2A 2026-05-24 cloud 16.864865 here: bad 0.049 empty 0.000
+  70s    S2B_50QRL_20260703_0_L2A 2026-07-03 cloud 17.253785 here: bad 0.677 empty 0.000
+  71s    S2B_50QRL_20260524_0_L2A 2026-05-24 cloud 17.760664 here: bad 0.050 empty 0.000
+  71s    S2B_51QTF_20251205_0_L2A 2025-12-05 cloud 18.417935 here: bad 0.004 empty 0.000
+  72s    S2C_50QRL_20261026_0_L2A 2026-10-26 cloud 18.749915 here: bad 0.413 empty 0.000
+  73s    S2C_50QRL_20251210_0_L2A 2025-12-10 cloud 18.764049 here: bad 0.000 empty 0.000
+  73s    S2C_51QTF_20261205_0_L2A 2026-12-05 cloud 19.214247 here: bad 0.000 empty 0.000
+  74s    S2A_50QRL_20260511_0_L2A 2026-05-11 cloud 19.403997 here: bad 0.166 empty 0.000
+  74s    S2B_50QRL_20261021_0_L2A 2026-10-21 cloud 19.407749 here: bad 0.264 empty 0.000
+  75s    S2C_51QTF_20260529_0_L2A 2026-05-29 cloud 19.529238 here: bad 0.250 empty 0.000
+  76s    S2A_50QRL_20260101_0_L2A 2026-01-01 cloud 19.56327 here: bad 0.000 empty 0.000
+  76s    S2B_51QTF_20260703_0_L2A 2026-07-03 cloud 19.591498 here: bad 0.677 empty 0.000
+  77s    S2B_51QTF_20260213_0_L2A 2026-02-13 cloud 19.595502 here: bad 0.000 empty 0.000
+  77s    S2B_51QTF_20260315_0_L2A 2026-03-15 cloud 19.910321 here: bad 0.077 empty 0.000
+  77s    S2C_51QTF_20260330_0_L2A 2026-03-30 cloud 20.121509 here: bad 0.000 empty 0.000
+  78s    S2A_50QRL_20260421_0_L2A 2026-04-21 cloud 20.380779 here: bad 0.032 empty 0.000
+  78s    S2B_51QTF_20261021_0_L2A 2026-10-21 cloud 20.505831 here: bad 0.267 empty 0.000
+  79s    S2A_50QRL_20260620_0_L2A 2026-06-20 cloud 20.523897 here: bad 0.389 empty 0.000
+  80s    S2C_50QRL_20260906_0_L2A 2026-09-06 cloud 21.229538 here: bad 0.455 empty 0.000
+  80s    S2C_50QRL_20260419_0_L2A 2026-04-19 cloud 21.347135 here: bad 0.043 empty 0.000
+  81s    S2A_51QTF_20260101_0_L2A 2026-01-01 cloud 21.7737 here: bad 0.000 empty 0.000
+  81s    S2C_51QTF_20261026_0_L2A 2026-10-26 cloud 23.588966 here: bad 0.439 empty 0.000
+  82s    S2B_50QRL_20251215_0_L2A 2025-12-15 cloud 23.860276 here: bad 0.000 empty 0.000
+  82s    S2B_50QRL_20260315_0_L2A 2026-03-15 cloud 24.787313 here: bad 0.076 empty 0.000
+  82s sentinel-2 picked [('S2C_51QTF_20251230_0_L2A', 0.0), ('S2B_51QTF_20260104_0_L2A', 0.0), ('S2B_50QRL_20260114_0_L2A', 0.0), ('S2A_50QRL_20251122_0_L2A', 0.0), ('S2B_51QTF_20260414_0_L2A', 0.0), ('S2B_50QRL_20261031_0_L2A', 0.0), ('S2C_50QRL_20261016_0_L2A', 0.0), ('S2B_50QRL_20260213_0_L2A', 0.0006), ('S2B_50QRL_20251205_0_L2A', 0.0037), ('S2C_50QRL_20261205_0_L2A', 0.0007)]
+  88s   saved 0 S2C_51QTF_20251230_0_L2A True [{'nodata': 0, 'data_type': 'uint16', 'spatial_resolution': 10, 'scale': 0.0001, 'offset': -0.1}] {'B02': 821, 'B03': 1074, 'B04': 1066, 'B08': 2337, 'B11': 2078, 'B12': 1580, 'SCL': 5}
+  94s   saved 1 S2B_51QTF_20260104_0_L2A True [{'nodata': 0, 'data_type': 'uint16', 'spatial_resolution': 10, 'scale': 0.0001, 'offset': -0.1}] {'B02': 897, 'B03': 1110, 'B04': 1106, 'B08': 2387, 'B11': 2084, 'B12': 1672, 'SCL': 5}
+ 100s   saved 2 S2B_50QRL_20260114_0_L2A True [{'nodata': 0, 'data_type': 'uint16', 'spatial_resolution': 10, 'scale': 0.0001, 'offset': -0.1}] {'B02': 969, 'B03': 1162, 'B04': 1175, 'B08': 2311, 'B11': 2106, 'B12': 1708, 'SCL': 5}
+ 106s   saved 3 S2A_50QRL_20251122_0_L2A True [{'nodata': 0, 'data_type': 'uint16', 'spatial_resolution': 10, 'scale': 0.0001, 'offset': -0.1}] {'B02': 978, 'B03': 1194, 'B04': 1136, 'B08': 2477, 'B11': 2200, 'B12': 1669, 'SCL': 5}
+ 112s   saved 4 S2B_51QTF_20260414_0_L2A True [{'nodata': 0, 'data_type': 'uint16', 'spatial_resolution': 10, 'scale': 0.0001, 'offset': -0.1}] {'B02': 1104, 'B03': 1366, 'B04': 1366, 'B08': 2780, 'B11': 2585, 'B12': 2133, 'SCL': 5}
+ 118s   saved 5 S2B_50QRL_20261031_0_L2A True [{'nodata': 0, 'data_type': 'uint16', 'spatial_resolution': 10, 'scale': 0.0001, 'offset': -0.1}] {'B02': 1028, 'B03': 1231, 'B04': 1205, 'B08': 2436, 'B11': 2293, 'B12': 1853, 'SCL': 5}
+ 124s   saved 6 S2C_50QRL_20261016_0_L2A True [{'nodata': 0, 'data_type': 'uint16', 'spatial_resolution': 10, 'scale': 0.0001, 'offset': -0.1}] {'B02': 1037, 'B03': 1282, 'B04': 1260, 'B08': 2470, 'B11': 2360, 'B12': 1826, 'SCL': 5}
+ 130s   saved 7 S2B_50QRL_20260213_0_L2A True [{'nodata': 0, 'data_type': 'uint16', 'spatial_resolution': 10, 'scale': 0.0001, 'offset': -0.1}] {'B02': 1063, 'B03': 1243, 'B04': 1252, 'B08': 2258, 'B11': 2194, 'B12': 1810, 'SCL': 5}
+ 136s   saved 8 S2B_50QRL_20251205_0_L2A True [{'nodata': 0, 'data_type': 'uint16', 'spatial_resolution': 10, 'scale': 0.0001, 'offset': -0.1}] {'B02': 1032, 'B03': 1204, 'B04': 1154, 'B08': 2501, 'B11': 2172, 'B12': 1711, 'SCL': 5}
+ 141s   saved 9 S2C_50QRL_20261205_0_L2A True [{'nodata': 0, 'data_type': 'uint16', 'spatial_resolution': 10, 'scale': 0.0001, 'offset': -0.1}] {'B02': 855, 'B03': 1099, 'B04': 1066, 'B08': 2337, 'B11': 2148, 'B12': 1617, 'SCL': 5}
+ 142s search sentinel-2-l2a 52 newest 2026-11-30 tiles {'50QRL': 12, '51QTF': 9, '50QRK': 16, '51QTE': 15}
+ 143s search sentinel-2-c1-l2a 52 newest 2026-11-30 tiles {'50QRL': 12, '51QTF': 9, '50QRK': 16, '51QTE': 15}
+ 143s wide days [('2025-12-30', ['50QRK', '50QRL', '51QTE', '51QTF']), ('2026-04-14', ['50QRK', '50QRL', '51QTE', '51QTF']), ('2026-01-04', ['50QRK', '50QRL', '51QTE', '51QTF']), ('2026-01-19', ['50QRK', '50QRL', '51QTE', '51QTF']), ('2025-11-05', ['50QRK', '50QRL', '51QTE', '51QTF']), ('2025-11-15', ['50QRK', '50QRL', '51QTE']), ('2026-03-30', ['50QRK', '51QTE']), ('2026-01-14', ['50QRL', '51QTF'])]
+ 156s   wide 2025-12-30 ['S2C_50QRK_20251230_0_L2A', 'S2C_51QTE_20251230_0_L2A', 'S2C_50QRL_20251230_0_L2A', 'S2C_51QTF_20251230_0_L2A'] filled 1.0
+ 169s   wide 2026-04-14 ['S2B_50QRK_20260414_0_L2A', 'S2B_51QTE_20260414_0_L2A', 'S2B_50QRL_20260414_0_L2A', 'S2B_51QTF_20260414_0_L2A'] filled 1.0
