@@ -12,22 +12,22 @@ concurrency:
 jobs:
   extract:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Install tools
-        run: pip install -q overturemaps duckdb requests pillow
-      - name: Fetch building footprints, places and freely licensed photos
-        run: python tools/fetch.py
+        run: pip install -q rasterio numpy requests pillow
+      - name: Fetch open tree canopy height and Sentinel-2 cut-outs
+        run: python tools/fetch2.py
       - name: Save to this branch
         run: |
           set -eu
-          ls -la data | head -40; du -sh data
+          ls -la data/sat | head -40; du -sh data/sat
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
-          git commit -m "Add Pingtung City footprints, places and photos"
+          git add data/sat
+          git commit -m "Add canopy height and Sentinel-2 cut-outs for Pingtung City"
           git push origin HEAD:data/osm-downtown-20261222
